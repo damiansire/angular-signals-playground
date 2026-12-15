@@ -1,17 +1,5 @@
-export interface CodeLineElement {
-  id: string;
-  text: string;
-  selected: boolean;
-  reservedWord?: boolean;
-  /** El nodo al que pertenece el token: la apertura, su texto y su cierre comparten dueño. */
-  dueno?: string | null;
-}
+/** One row of a code snippet shown on the ship's screen; `active` lights it up. */
 export interface CodeLine {
-  line?: CodeLineElement[] | string;
-  elements?: CodeLineElement[];
-  selected?: boolean;
-  id?: string;
-  // @deprecated
-  active?: boolean;
-  indent?: number;
+  readonly line: string;
+  readonly active?: boolean;
 }

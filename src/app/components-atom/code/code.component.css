@@ -46,7 +46,7 @@
 .codigo__luz:nth-child(3) {
   --luz: #f2a58e;
 }
-.p-4 {
+.codigo__cuerpo {
   padding: 0.6rem 0.55rem 0.75rem;
 }
 
@@ -61,10 +61,6 @@
   transition:
     background-color 0.25s ease,
     color 0.25s ease;
-}
-.renglon.flex {
-  padding-left: 0.95rem;
-  text-indent: 0;
 }
 .renglon::before {
   content: '';
@@ -91,48 +87,9 @@
 .renglon--activo::before {
   transform: scaleY(1);
 }
-.renglon--tocable {
-  cursor: pointer;
-}
-.renglon--tocable:hover:not(.renglon--activo) {
-  background: rgb(242 194 122 / 8%);
-  color: #fff7e6;
-}
-
-.token {
-  padding-inline: 0.1em;
-  border-radius: 6px;
-  transition:
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-/* Un elemento marcado son varios tokens seguidos: se redondea solo en sus puntas. */
-.token--marcado {
-  background: color-mix(in srgb, var(--marca) 26%, transparent);
-  box-shadow: inset 0 -2px 0 var(--marca);
-  color: #fff7e6;
-}
-.token--sigue {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-.token--continua {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-.palabra-clave {
-  color: #c9b6ea;
-  font-weight: 600;
-}
-.renglon--activo .palabra-clave,
-.token--marcado .palabra-clave {
-  color: #e2d6fa;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .renglon,
-  .renglon::before,
-  .token {
+  .renglon::before {
     transition: none;
   }
 }
