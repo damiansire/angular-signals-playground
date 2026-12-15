@@ -1,7 +1,4 @@
-<app-column-and-code-layout
-  [codeLines]="lines()"
-  concept="submit() retiene lo no verificado."
->
+<app-column-and-code-layout [codeLines]="lines()" concept="submit() retiene lo no verificado.">
   <!-- No intro on purpose: the three stations light up in order while the signal crosses. -->
   <section class="trs">
     <form class="trs-campos" novalidate (submit)="enviar($event)">
