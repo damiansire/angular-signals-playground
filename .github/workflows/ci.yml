@@ -42,10 +42,12 @@ jobs:
       - name: Presupuesto de prosa (ratchet)
         run: npm run gate:prosa
 
-      # ng test necesita un browser; ubuntu-latest trae Chrome preinstalado.
-      # ChromeHeadless corre sin display. --watch=false para no colgar el runner.
-      - name: Tests (ng test, ChromeHeadless)
-        run: npm test -- --watch=false --browsers=ChromeHeadless
+      # Vitest runs the specs in Playwright's headless Chromium, which npm ci does not download.
+      - name: Install headless Chromium for the tests
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Tests (ng test, Vitest in headless Chromium)
+        run: npm test
 
       # Gatea la config de producción (budgets, prod-only) en el PR, no recién en el deploy
       # post-merge: un PR que rompa solo el build de prod se descubría con el deploy ya fallado.
