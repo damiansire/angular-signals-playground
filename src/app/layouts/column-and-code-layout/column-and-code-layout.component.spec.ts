@@ -7,13 +7,12 @@ import { CodeLine } from '../../components-atom/component-atom.interface';
 @Component({
   imports: [ColumnAndCodeLayoutComponent],
   template: `
-    <app-column-and-code-layout [title]="title" [concept]="concept" [codeLines]="codeLines">
+    <app-column-and-code-layout [concept]="concept" [codeLines]="codeLines">
       <p class="proyectado">contenido proyectado</p>
     </app-column-and-code-layout>
   `,
 })
 class HostComponent {
-  title = 'Mi Layout';
   concept = '';
   codeLines: CodeLine[] = [];
 }
@@ -35,13 +34,6 @@ describe('ColumnAndCodeLayoutComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('refleja el input title en el app-title hijo', () => {
-    fixture.componentRef.setInput('title', 'Layout de prueba');
-    fixture.detectChanges();
-    const title = fixture.nativeElement.querySelector('app-title h1') as HTMLElement;
-    expect(title.textContent?.trim()).toBe('Layout de prueba!');
   });
 
   it('no muestra la tarjeta de concepto cuando concept esta vacio', () => {

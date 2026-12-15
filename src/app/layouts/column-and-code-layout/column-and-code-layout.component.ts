@@ -1,5 +1,4 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
-import { TitleComponent } from '../../components-atom/title/title.component';
 import { CodeLine } from '../../components-atom/component-atom.interface';
 import { CodeComponent } from '../../components-atom/code/code.component';
 import { ConceptCardComponent } from '../../components-atom/concept-card/concept-card.component';
@@ -9,10 +8,9 @@ import { ConceptCardComponent } from '../../components-atom/concept-card/concept
   templateUrl: './column-and-code-layout.component.html',
   styleUrl: './column-and-code-layout.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TitleComponent, CodeComponent, ConceptCardComponent],
+  imports: [CodeComponent, ConceptCardComponent],
 })
 export class ColumnAndCodeLayoutComponent {
-  readonly title = input('No Title');
   readonly codeLines = input<CodeLine[]>([]);
   // Tarjeta didáctica opcional: si se pasa `concept`, se muestra arriba.
   readonly concept = input('');
