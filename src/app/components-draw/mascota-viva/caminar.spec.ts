@@ -15,8 +15,8 @@ describe('el paso de la mascota', () => {
   it('arranca y termina un paseo con las piernas juntas (media fase)', () => {
     for (const fase of [0.5, 1.5, 7.5]) {
       const p = posturaDePaso(fase);
-      expect(p.piernaL).withContext(`fase ${fase}`).toBeCloseTo(0, 9);
-      expect(p.piernaR).withContext(`fase ${fase}`).toBeCloseTo(0, 9);
+      expect(p.piernaL, `fase ${fase}`).toBeCloseTo(0, 9);
+      expect(p.piernaR, `fase ${fase}`).toBeCloseTo(0, 9);
     }
   });
 
@@ -34,7 +34,7 @@ describe('el paso de la mascota', () => {
       // El apoyado es el que va hacia atrás (su giro crece).
       const apoyado = desde.piernaL < hasta.piernaL ? 'piernaL' : 'piernaR';
       const barrido = pie(desde[apoyado], LARGO[apoyado]) - pie(hasta[apoyado], LARGO[apoyado]);
-      expect(barrido).withContext(`paso ${paso}`).toBeCloseTo(zancada(), 0);
+      expect(barrido, `paso ${paso}`).toBeCloseTo(zancada(), 0);
     }
   });
 
@@ -90,7 +90,7 @@ describe('el paso de la mascota', () => {
         // Ahora atrás es la derecha: el apoyado es el que gira hacia ese lado (su giro decrece).
         const apoyado = desde.piernaL > hasta.piernaL ? 'piernaL' : 'piernaR';
         const barrido = pie(hasta[apoyado], LARGO[apoyado]) - pie(desde[apoyado], LARGO[apoyado]);
-        expect(barrido).withContext(`paso ${paso}`).toBeCloseTo(zancada(), 0);
+        expect(barrido, `paso ${paso}`).toBeCloseTo(zancada(), 0);
       }
     });
 
