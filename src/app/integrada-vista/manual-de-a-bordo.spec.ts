@@ -14,17 +14,15 @@ describe('el manual de a bordo', () => {
 
   it('lo que le dice a la tripulación sigue las reglas del guion', () => {
     for (const p of PAGINAS_DEL_MANUAL) {
-      expect(palabrasDe(p.enLaNave))
-        .withContext(p.id)
-        .toBeLessThanOrEqual(REGLAS_DE_LINEA.palabras);
-      expect(p.enLaNave).withContext(p.id).not.toMatch(/[—–]/);
+      expect(palabrasDe(p.enLaNave), p.id).toBeLessThanOrEqual(REGLAS_DE_LINEA.palabras);
+      expect(p.enLaNave, p.id).not.toMatch(/[—–]/);
     }
   });
 
   it('cada página carga su pantalla', async () => {
     for (const p of PAGINAS_DEL_MANUAL) {
       const { component } = await p.cargar();
-      expect(component).withContext(p.id).toBeDefined();
+      expect(component, p.id).toBeDefined();
     }
   });
 });

@@ -80,10 +80,8 @@ describe('armarReloj', () => {
     const reloj = armarReloj(GUION);
     reloj.forEach((linea, i) => {
       if (i === 0) return;
-      expect(linea.t0)
-        .withContext(linea.id)
-        .toBeGreaterThanOrEqual(reloj[i - 1].t0);
-      expect(linea.t1).withContext(linea.id).toBeGreaterThan(linea.t0);
+      expect(linea.t0, linea.id).toBeGreaterThanOrEqual(reloj[i - 1].t0);
+      expect(linea.t1, linea.id).toBeGreaterThan(linea.t0);
     });
   });
 });
@@ -135,9 +133,7 @@ describe('anclajesDe', () => {
     ];
     secuencia.forEach((momento, i) => {
       if (i === 0) return;
-      expect(momento)
-        .withContext(`momento ${i}`)
-        .toBeGreaterThan(secuencia[i - 1]);
+      expect(momento, `momento ${i}`).toBeGreaterThan(secuencia[i - 1]);
     });
   });
 
@@ -209,9 +205,7 @@ describe('el guion publicado', () => {
     const reloj = armarReloj(GUION);
     for (const id of ['dentro-esquiva-ya', 'reclamo-circulos']) {
       const i = reloj.findIndex((l) => l.id === id);
-      expect(reloj[i].t0)
-        .withContext(id)
-        .toBe(reloj[i - 1].t0);
+      expect(reloj[i].t0, id).toBe(reloj[i - 1].t0);
     }
   });
 
@@ -223,7 +217,7 @@ describe('el guion publicado', () => {
       const perfil = PERFILES[linea.quien];
       const entera = planDeBlips(linea.txt, Number.MAX_SAFE_INTEGER, perfil).length;
       const dicha = planDeBlips(linea.txt, linea.t1 - linea.t0, perfil).length;
-      expect(dicha).withContext(linea.id).toBe(entera);
+      expect(dicha, linea.id).toBe(entera);
     }
   });
 });

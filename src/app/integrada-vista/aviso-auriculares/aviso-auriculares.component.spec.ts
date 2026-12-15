@@ -37,21 +37,21 @@ describe('AvisoAuricularesComponent al retomar', () => {
   }
 
   it('quien había apagado el sonido lo encuentra apagado, y seguir no se lo prende', async () => {
-    spyOn(sonido(), 'activo').and.returnValue(false);
-    const alternar = spyOn(sonido(), 'alternar');
-    const desbloquear = spyOn(sonido(), 'desbloquear');
+    vi.spyOn(sonido(), 'activo').mockReturnValue(false);
+    const alternar = vi.spyOn(sonido(), 'alternar').mockReturnValue(false);
+    const desbloquear = vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
 
     const host = await retomar();
 
     expect(host.querySelector('.aa__mudo')?.getAttribute('aria-pressed')).toBe('true');
-    expect(alternar.calls.allArgs()).toEqual([[false]]);
+    expect(vi.mocked(alternar).mock.calls).toEqual([[false]]);
     expect(desbloquear).not.toHaveBeenCalled();
   });
 
   it('sigue a la vista mientras la pantalla se desvanece y se oculta cuando terminó', async () => {
     const host = await retomar();
-    expect(host.hasAttribute('hidden')).withContext('con el fundido andando').toBeFalse();
+    expect(host.hasAttribute('hidden'), 'con el fundido andando').toBe(false);
     await hasta(() => host.hasAttribute('hidden'));
-    expect(host.hasAttribute('hidden')).withContext('con el fundido terminado').toBeTrue();
+    expect(host.hasAttribute('hidden'), 'con el fundido terminado').toBe(true);
   });
 });

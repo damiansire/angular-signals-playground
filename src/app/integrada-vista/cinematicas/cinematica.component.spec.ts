@@ -41,7 +41,7 @@ describe('CinematicaComponent', () => {
     // host suelta `cine-host--antes`), no un tiempo fijo que con la CPU tomada no alcanza.
     const host: HTMLElement = fixture.nativeElement;
     await hasta(() => !host.classList.contains('cine-host--antes'));
-    expect(host.classList).withContext('la escena cargó y abrió').not.toContain('cine-host--antes');
+    expect(host.classList, 'la escena cargó y abrió').not.toContain('cine-host--antes');
     fixture.detectChanges();
     return { fixture, raiz: host.querySelector('.cine') as HTMLElement, fines };
   }
@@ -92,7 +92,7 @@ describe('CinematicaComponent', () => {
 
   it('destruida en pleno fundido de cierre, no avisa', async () => {
     const { fixture, fines } = await montar(1);
-    const advertencia = spyOn(console, 'warn');
+    const advertencia = vi.spyOn(console, 'warn').mockReturnValue(undefined);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.destroy();
     await new Promise((listo) => setTimeout(listo, 400)); // el fundido dura 280 ms
@@ -134,7 +134,7 @@ describe('CinematicaComponent', () => {
     const { fixture } = await montar(1);
     const e = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
     document.dispatchEvent(e);
-    expect(e.defaultPrevented).toBeTrue();
+    expect(e.defaultPrevented).toBe(true);
     fixture.destroy();
   });
 });

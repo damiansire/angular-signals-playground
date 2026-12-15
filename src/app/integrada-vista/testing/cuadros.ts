@@ -1,8 +1,8 @@
 /**
- * El tiempo en los specs de la vista integrada, sin atarse al reloj real de la máquina. Una espera
- * fija (`setTimeout(250)`) alcanza con la máquina tranquila y se queda corta con la CPU tomada, y
- * un espía global de `requestAnimationFrame` contado durante esa espera le anota a uno los cuadros
- * que pide cualquier otro código de la página de Karma. Hay dos salidas, según quién da los cuadros.
+ * Time in the integrated-view specs, without tying it to the machine's real clock. A fixed wait
+ * (`setTimeout(250)`) is enough on an idle machine and falls short under CPU load, and a global
+ * `requestAnimationFrame` spy counted during that wait credits one with frames requested by any
+ * other code on the test page. There are two ways out, depending on who supplies the frames.
  */
 
 const unCuadro = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => r()));
@@ -20,17 +20,18 @@ export async function hasta(condicion: () => boolean, tope = 3000): Promise<void
 /**
  * Los da el test: `requestAnimationFrame` pasa a ser una cola que se avanza a mano. Es síncrono,
  * así que entre un `avanzar` y el `expect` que lo sigue no corre nada ajeno ni pasa tiempo real.
- * Es un `spyOn`: Jasmine lo restaura al terminar el spec.
+ * These are `vi.spyOn` spies: `restoreMocks` (vitest-base.config.mts) puts them back after each
+ * spec.
  */
 export function cuadrosFalsos() {
   const pedidos = new Map<number, FrameRequestCallback>();
   let ultimoId = 0;
   let ahora = 0;
-  spyOn(window, 'requestAnimationFrame').and.callFake((cb: FrameRequestCallback) => {
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) => {
     pedidos.set(++ultimoId, cb);
     return ultimoId;
   });
-  spyOn(window, 'cancelAnimationFrame').and.callFake((id: number) => {
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id: number) => {
     pedidos.delete(id);
   });
   return {

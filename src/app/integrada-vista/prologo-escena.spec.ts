@@ -32,8 +32,16 @@ import { emergentCircleCenter } from './tusi-math';
 const reloj = armarReloj(GUION);
 const T = anclajesDe(reloj);
 const M = momentosDe(reloj);
-const distancia = (a: { x: number; y: number }, b: { x: number; y: number }): number =>
-  Math.hypot(a.x - b.x, a.y - b.y);
+const distancia = (
+  a: {
+    x: number;
+    y: number;
+  },
+  b: {
+    x: number;
+    y: number;
+  },
+): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Muestras cada 50 ms de un tramo, para afirmar sobre toda la curva y no sobre un punto. */
 const muestras = (t0: number, t1: number, paso = 50): number[] =>
@@ -61,9 +69,7 @@ describe('prologo-escena', () => {
 
     it('a la exploradora la anomalía nunca la agarra', () => {
       for (const t of muestras(0, T.zoom)) {
-        expect(distancia(exploradora(t, T, M), { x: CX, y: CY }))
-          .withContext(`t=${t}`)
-          .toBeGreaterThan(150);
+        expect(distancia(exploradora(t, T, M), { x: CX, y: CY }), `t=${t}`).toBeGreaterThan(150);
       }
     });
 
@@ -73,9 +79,10 @@ describe('prologo-escena', () => {
       const lider = formacionAfuera(medio, T);
       const antes = exploradora(M.vuelta.t0 - 1, T, M);
       expect(distancia(ella, lider)).toBeLessThan(distancia(antes, lider));
-      expect(distancia(exploradora(M.vuelta.t1 + 1, T, M), exploradora(M.vuelta.t1 - 1, T, M)))
-        .withContext('al terminar la vuelta retoma su camino sin salto')
-        .toBeLessThan(4);
+      expect(
+        distancia(exploradora(M.vuelta.t1 + 1, T, M), exploradora(M.vuelta.t1 - 1, T, M)),
+        'al terminar la vuelta retoma su camino sin salto',
+      ).toBeLessThan(4);
     });
 
     it('la anomalía crece hasta tapar la pantalla en el salto', () => {
@@ -102,7 +109,7 @@ describe('prologo-escena', () => {
       const fin = M.rxjs + OPERADORES[OPERADORES.length - 1].d + 1400;
       for (const t of muestras(M.rxjs, fin, 40)) {
         const legibles = proyectiles(t, OPERADORES, M.rxjs, T).filter((p) => p.vida > 0.3);
-        expect(legibles.length).withContext(`t=${t}`).toBeLessThanOrEqual(2);
+        expect(legibles.length, `t=${t}`).toBeLessThanOrEqual(2);
       }
     });
 
@@ -116,7 +123,7 @@ describe('prologo-escena', () => {
           const visibles = proyectiles(t, tanda, desde, T).filter(
             (p) => opacidadDelRotulo(p, true) > 0.05,
           );
-          expect(visibles.length).withContext(`t=${t}`).toBeLessThanOrEqual(1);
+          expect(visibles.length, `t=${t}`).toBeLessThanOrEqual(1);
         }
       }
     });
@@ -162,9 +169,7 @@ describe('prologo-escena', () => {
       const m = mascota(t, T)!;
       for (const i of FORMACION.keys()) {
         const n = naveAdentro(i, t, T, M)!;
-        expect(Math.sign(m.x - n.x))
-          .withContext(`nave ${i}`)
-          .toBe(n.mira);
+        expect(Math.sign(m.x - n.x), `nave ${i}`).toBe(n.mira);
         expect(n.suelta).toBe(0);
       }
     });
@@ -215,8 +220,13 @@ describe('prologo-escena', () => {
   });
 
   describe('la cámara en vertical', () => {
-    const adentro = (e: { x: number; ancho: number }, x: number): boolean =>
-      x >= e.x && x <= e.x + e.ancho;
+    const adentro = (
+      e: {
+        x: number;
+        ancho: number;
+      },
+      x: number,
+    ): boolean => x >= e.x && x <= e.x + e.ancho;
 
     it('apaisada se ve la escena entera, como se compuso', () => {
       expect(encuadreVertical([{ x: 300, y: 400 }], 16 / 9)).toEqual({ x: 0, ancho: ANCHO });
@@ -232,8 +242,8 @@ describe('prologo-escena', () => {
         390 / 664,
       );
       expect(e.ancho).toBeLessThan(ANCHO);
-      expect(adentro(e, 300 - 100)).toBeTrue();
-      expect(adentro(e, 800 + 100)).toBeTrue();
+      expect(adentro(e, 300 - 100)).toBe(true);
+      expect(adentro(e, 800 + 100)).toBe(true);
     });
 
     it('nunca más angosta que una nave de costado ni afuera del cuadro', () => {

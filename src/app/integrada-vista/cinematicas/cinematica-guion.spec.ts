@@ -187,7 +187,7 @@ describe('cinematica-guion', () => {
         const idx = c.lineas.findIndex((l) => l.quien === 'nave4');
         if (idx < 0) continue;
         const antes = c.lineas.slice(0, idx + 1).some((l) => l.beat === 'transmision');
-        expect(antes).withContext(`capítulo ${c.capitulo}`).toBeTrue();
+        expect(antes, `capítulo ${c.capitulo}`).toBe(true);
       }
     });
   });

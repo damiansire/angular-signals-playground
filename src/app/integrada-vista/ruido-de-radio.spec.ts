@@ -22,7 +22,14 @@ describe('el ruido de la radio', () => {
   const plan = planDeLaRadio();
   const chasquidos = plan.filter((g) => g.tipo === 'chasquido');
   const silbidos = plan.filter(
-    (g): g is Extract<GolpeDeRadio, { tipo: 'silbido' }> => g.tipo === 'silbido',
+    (
+      g,
+    ): g is Extract<
+      GolpeDeRadio,
+      {
+        tipo: 'silbido';
+      }
+    > => g.tipo === 'silbido',
   );
 
   it('es siempre el mismo con la misma semilla, y otro con otra', () => {

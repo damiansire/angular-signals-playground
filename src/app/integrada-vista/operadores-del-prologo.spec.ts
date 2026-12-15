@@ -54,7 +54,7 @@ describe('los huecos del minijuego de operadores', () => {
           .code({ [sistema.knobs[0].id]: sana })
           .find((l) => l.knob)!
           .text.trim();
-        expect(renglon.startsWith(`${operador}(`)).toBeTrue();
+        expect(renglon.startsWith(`${operador}(`)).toBe(true);
       });
 
       it('el hueco cambia de operador y el resto del renglón queda igual', () => {

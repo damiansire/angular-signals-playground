@@ -42,7 +42,7 @@ describe('inicio-angie', () => {
       const b = azar(2);
       const serie = Array.from({ length: 50 }, () => a());
       expect(serie).not.toEqual(Array.from({ length: 50 }, () => b()));
-      expect(serie.every((v) => v >= 0 && v < 1)).toBeTrue();
+      expect(serie.every((v) => v >= 0 && v < 1)).toBe(true);
     });
   });
 
@@ -69,9 +69,7 @@ describe('inicio-angie', () => {
         LO_QUE_RESPONDE_ANGIE,
         LO_QUE_DECIDE,
       ]) {
-        expect(vozDeLaColina(texto)?.archivo)
-          .withContext(texto)
-          .toMatch(/^voces\/.+\.mp3$/);
+        expect(vozDeLaColina(texto)?.archivo, texto).toMatch(/^voces\/.+\.mp3$/);
       }
       expect(vozDeLaColina(LO_QUE_PRESIENTE)?.archivo).toContain('voces/colina/');
     });
@@ -126,14 +124,14 @@ describe('inicio-angie', () => {
     it('el centro es lo más alto: Angie no queda en un pozo', () => {
       const cima = alturaDeColina(ANCHO / 2);
       for (const x of [200, 500, 1400, 1700]) {
-        expect(alturaDeColina(x)).withContext(`x = ${x}`).toBeGreaterThan(cima);
+        expect(alturaDeColina(x), `x = ${x}`).toBeGreaterThan(cima);
       }
     });
 
     it('el contorno cubre la pantalla de borde a borde y cierra por abajo', () => {
       const d = caminoDeColina();
-      expect(d.startsWith('M-40 ')).toBeTrue();
-      expect(d.endsWith('Z')).toBeTrue();
+      expect(d.startsWith('M-40 ')).toBe(true);
+      expect(d.endsWith('Z')).toBe(true);
       expect(d).toContain(`L${ANCHO + 40} 1080`);
     });
   });
@@ -156,9 +154,7 @@ describe('inicio-angie', () => {
     it('no crece donde pisa Angie: le taparía los pies', () => {
       for (const mata of matasDePasto(11, 70)) {
         const x = Number(/^M(-?[\d.]+)/.exec(mata.d)![1]);
-        expect(Math.abs(x - ANCHO / 2))
-          .withContext(mata.d.slice(0, 20))
-          .toBeGreaterThan(140);
+        expect(Math.abs(x - ANCHO / 2), mata.d.slice(0, 20)).toBeGreaterThan(140);
       }
     });
 
@@ -207,7 +203,7 @@ describe('inicio-angie', () => {
       for (let i = 0; i < 12; i++) {
         const lado = i % 2 ? 1 : -1;
         const d = dispersion(centro, { x: 200 + lado * 80, y: 300 }, i, 300);
-        expect(d.dy).withContext(`pieza ${i}`).toBeLessThan(0);
+        expect(d.dy, `pieza ${i}`).toBeLessThan(0);
       }
     });
 
@@ -221,15 +217,13 @@ describe('inicio-angie', () => {
     it('las piezas se separan de verdad: con saltos cortos quedaban pegadas', () => {
       for (let i = 0; i < 12; i++) {
         const d = dispersion(centro, { x: 200 + (i % 2 ? 60 : -60), y: 280 }, i, 300);
-        expect(Math.hypot(d.dx, d.dy))
-          .withContext(`pieza ${i}`)
-          .toBeGreaterThanOrEqual(300 * 0.3);
+        expect(Math.hypot(d.dx, d.dy), `pieza ${i}`).toBeGreaterThanOrEqual(300 * 0.3);
       }
     });
 
     it('una pieza justo en el centro igual tiene adónde ir', () => {
       const d = dispersion(centro, centro, 5, 300);
-      expect(Number.isFinite(d.dx) && Number.isFinite(d.dy)).toBeTrue();
+      expect(Number.isFinite(d.dx) && Number.isFinite(d.dy)).toBe(true);
       expect(d.dy).toBeLessThan(0);
     });
   });
@@ -255,7 +249,10 @@ describe('inicio-angie', () => {
       hosts.splice(0).forEach((h) => h.remove());
     });
 
-    function montar(): { host: HTMLElement; escena: HTMLElement } {
+    function montar(): {
+      host: HTMLElement;
+      escena: HTMLElement;
+    } {
       const host = document.createElement('div');
       host.innerHTML = `
         <div class="tusi__overlay ini" style="position:fixed;inset:0">
@@ -340,7 +337,15 @@ describe('inicio-angie', () => {
       cerrar.push(initInicioAngie(host).dispose);
       const golpes: string[] = [];
       const oir = (e: Event): void => {
-        golpes.push(String((e as CustomEvent<{ fuerza: number }>).detail.fuerza));
+        golpes.push(
+          String(
+            (
+              e as CustomEvent<{
+                fuerza: number;
+              }>
+            ).detail.fuerza,
+          ),
+        );
       };
       window.addEventListener(IMPACTO, oir);
       const tocar = (el: Element): void => {
@@ -370,7 +375,7 @@ describe('inicio-angie', () => {
     });
 
     it('con movimiento reducido la salida termina enseguida, sin viaje', async () => {
-      spyOn(window, 'matchMedia').and.returnValue({ matches: true } as MediaQueryList);
+      vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
       const { host, escena } = montar();
       const inicio = initInicioAngie(host);
       cerrar.push(inicio.dispose);
@@ -397,7 +402,7 @@ describe('inicio-angie', () => {
         for (let i = 0; i < 60 && !escena.classList.contains(clase); i++) {
           await new Promise((ok) => setTimeout(ok, 50));
         }
-        expect(escena.classList).withContext(clase).toContain(clase);
+        expect(escena.classList, clase).toContain(clase);
       };
       const tocar = (): void => {
         escena.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -449,7 +454,7 @@ describe('inicio-angie', () => {
       expect(escena.classList).not.toContain('ini--responde');
       expect(dicho.textContent).toBe('Así que… La hora ha llegado…');
       expect(sonrisas.length).toBe(1);
-      // Son cuatro globos con sus mínimos de lectura: más que los 5 s que jasmine da por defecto.
+      // Four balloons with their minimum reading times: longer than the default 5 s test timeout.
     }, 12000);
 
     it('cerrar a mitad de la salida no deja luces colgadas', async () => {

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { sonido } from '../libs/sonido';
 import { initPrologoAnomalia } from './prologo-anomalia';
 import { GUION } from './prologo-guion';
@@ -21,9 +22,9 @@ function nodoFalso(contexto: unknown) {
       this.conectadoA.push(destino);
       return destino;
     },
-    disconnect: jasmine.createSpy('disconnect'),
-    start: jasmine.createSpy('start'),
-    stop: jasmine.createSpy('stop'),
+    disconnect: vi.fn().mockName('disconnect'),
+    start: vi.fn().mockName('start'),
+    stop: vi.fn().mockName('stop'),
   };
 }
 
@@ -33,7 +34,7 @@ class ContextoFalso {
   sampleRate = 44100;
   osciladores: ReturnType<typeof nodoFalso>[] = [];
   ganancias: ReturnType<typeof nodoFalso>[] = [];
-  close = jasmine.createSpy('close');
+  close = vi.fn().mockName('close');
   createGain() {
     const n = nodoFalso(this);
     this.ganancias.push(n);
@@ -98,14 +99,14 @@ describe('initPrologoAnomalia', () => {
   const hosts: HTMLElement[] = [];
   /** La preferencia de sonido es global y persiste entre tests: cada uno la deja como la encontró. */
   let sonidoAlEntrar = true;
-  let salida: jasmine.Spy;
+  let salida: Mock;
 
   beforeEach(() => {
     sonidoAlEntrar = sonido().activo();
     // Sin gesto real no hay contexto que abrir, y sin contexto no hay salida: así ningún test
     // depende del hardware de audio. El que necesita una salida le pasa una falsa.
-    spyOn(sonido(), 'desbloquear');
-    salida = spyOn(sonido(), 'salida').and.returnValue(null);
+    vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
+    salida = vi.spyOn(sonido(), 'salida').mockReturnValue(null);
   });
 
   afterEach(() => {
@@ -138,7 +139,7 @@ describe('initPrologoAnomalia', () => {
     it('sin audio disponible corre igual, mudo, y termina sin tirar', () => {
       const p = arrancar();
 
-      expect(p.raiz.hidden).toBeFalse();
+      expect(p.raiz.hidden).toBe(false);
       expect(() => p.skip.click()).not.toThrow();
       expect(p.veces()).toBe(1);
     });
@@ -146,7 +147,7 @@ describe('initPrologoAnomalia', () => {
     it('sintetiza sobre la salida común y nunca cierra el contexto compartido', async () => {
       const ctx = new ContextoFalso();
       const comun = nodoFalso(ctx);
-      salida.and.returnValue({
+      salida.mockReturnValue({
         ctx: ctx as unknown as AudioContext,
         salida: comun as unknown as AudioNode,
       });
@@ -154,18 +155,19 @@ describe('initPrologoAnomalia', () => {
       await hasta(() => ctx.osciladores.length > 0);
 
       const [zumbido] = ctx.osciladores;
-      expect(zumbido).withContext('armó el zumbido').toBeDefined();
-      expect(ctx.ganancias.some((g) => g.conectadoA.includes(comun)))
-        .withContext('cuelga de la salida del director')
-        .toBeTrue();
+      expect(zumbido, 'armó el zumbido').toBeDefined();
+      expect(
+        ctx.ganancias.some((g) => g.conectadoA.includes(comun)),
+        'cuelga de la salida del director',
+      ).toBe(true);
 
       p.skip.click();
-      expect(ctx.close).withContext('al saltar').not.toHaveBeenCalled();
+      expect(ctx.close, 'al saltar').not.toHaveBeenCalled();
 
       p.cerrar();
       expect(zumbido.stop).toHaveBeenCalled();
       expect(zumbido.disconnect).toHaveBeenCalled();
-      expect(ctx.close).withContext('al cerrar').not.toHaveBeenCalled();
+      expect(ctx.close, 'al cerrar').not.toHaveBeenCalled();
     });
 
     it('el botón de sonido cambia la preferencia GLOBAL y se repinta si cambia desde otro lado', () => {
@@ -203,13 +205,13 @@ describe('initPrologoAnomalia', () => {
     }
 
     it('cada línea habla con la voz de su personaje, en la ventana que dura en pantalla', async () => {
-      const habla = spyOn(sonido(), 'hablar');
+      const habla = vi.spyOn(sonido(), 'hablar').mockReturnValue(undefined);
       const p = arrancar();
       aTodaVelocidad(p);
 
-      await hasta(() => habla.calls.count() > 0);
+      await hasta(() => vi.mocked(habla).mock.calls.length > 0);
 
-      const [quien, texto, ventana] = habla.calls.first().args;
+      const [quien, texto, ventana] = vi.mocked(habla).mock.calls[0];
       expect(quien).toBe(GUION[0].quien);
       expect(texto).toBe(GUION[0].txt);
       expect(ventana).toBeGreaterThan(0);
@@ -217,12 +219,12 @@ describe('initPrologoAnomalia', () => {
 
     it('un solo interruptor: apagar el sonido calla también a los personajes', () => {
       sonido().alternar(true);
-      const callar = spyOn(sonido(), 'callar');
+      const callar = vi.spyOn(sonido(), 'callar').mockReturnValue(undefined);
       const p = arrancar();
 
       p.sonido.click();
 
-      expect(sonido().activo()).toBeFalse();
+      expect(sonido().activo()).toBe(false);
       expect(callar).toHaveBeenCalled();
       expect(p.host.querySelector('.prologo__voice')).toBeNull();
     });
@@ -248,7 +250,7 @@ describe('initPrologoAnomalia', () => {
   it('con su markup completo NO cede la posta de entrada: el prólogo corre', () => {
     const p = arrancar();
     expect(p.veces()).toBe(0);
-    expect(p.raiz.hidden).toBeFalse();
+    expect(p.raiz.hidden).toBe(false);
   });
 
   describe('es modal: el recorrido de atrás no se mueve mientras corre', () => {
@@ -262,7 +264,7 @@ describe('initPrologoAnomalia', () => {
       arrancar();
 
       for (const key of ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']) {
-        expect(tecla(key).defaultPrevented).withContext(key).toBeTrue();
+        expect(tecla(key).defaultPrevented, key).toBe(true);
       }
     });
 
@@ -272,7 +274,7 @@ describe('initPrologoAnomalia', () => {
 
       p.raiz.dispatchEvent(rueda);
 
-      expect(rueda.defaultPrevented).toBeTrue();
+      expect(rueda.defaultPrevented).toBe(true);
     });
 
     it('la hoja del minijuego scrollea por dentro: ahí la rueda y el dedo no se frenan', () => {
@@ -284,11 +286,11 @@ describe('initPrologoAnomalia', () => {
       for (const tipo of ['wheel', 'touchmove']) {
         const adentro = new Event(tipo, { bubbles: true, cancelable: true });
         hoja.dispatchEvent(adentro);
-        expect(adentro.defaultPrevented).withContext(`${tipo} en la hoja`).toBeFalse();
+        expect(adentro.defaultPrevented, `${tipo} en la hoja`).toBe(false);
       }
       const afuera = new Event('touchmove', { bubbles: true, cancelable: true });
       p.raiz.dispatchEvent(afuera);
-      expect(afuera.defaultPrevented).withContext('el dedo en la escena').toBeTrue();
+      expect(afuera.defaultPrevented, 'el dedo en la escena').toBe(true);
     });
 
     it('el destello, que tapa la escena entera sin verse, no se queda con los toques', () => {
@@ -304,8 +306,8 @@ describe('initPrologoAnomalia', () => {
       const rueda = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
       p.raiz.dispatchEvent(rueda);
 
-      expect(tecla('ArrowDown').defaultPrevented).toBeFalse();
-      expect(rueda.defaultPrevented).toBeFalse();
+      expect(tecla('ArrowDown').defaultPrevented).toBe(false);
+      expect(rueda.defaultPrevented).toBe(false);
     });
   });
 
@@ -314,7 +316,7 @@ describe('initPrologoAnomalia', () => {
     function movimiento(reducido: boolean) {
       let avisar: ((e: MediaQueryListEvent) => void) | undefined;
       const real = window.matchMedia.bind(window);
-      spyOn(window, 'matchMedia').and.callFake((q: string) =>
+      vi.spyOn(window, 'matchMedia').mockImplementation((q: string) =>
         q.includes('reduced-motion')
           ? ({
               matches: reducido,
@@ -332,20 +334,20 @@ describe('initPrologoAnomalia', () => {
       const cuadros = cuadrosFalsos();
       const p = arrancar();
       cuadros.avanzar(3);
-      expect(p.veces()).withContext('arrancó corriendo').toBe(0);
+      expect(p.veces(), 'arrancó corriendo').toBe(0);
 
       m.reducir();
       cuadros.avanzar(2);
 
       expect(p.veces()).toBe(1);
-      expect(p.raiz.hidden).toBeTrue();
+      expect(p.raiz.hidden).toBe(true);
     });
 
     it('sin nada que jugar no se muestra: termina antes de destapar', () => {
       movimiento(true);
       const p = arrancar();
       expect(p.veces()).toBe(1);
-      expect(p.raiz.hidden).toBeTrue();
+      expect(p.raiz.hidden).toBe(true);
     });
 
     it('la Introducción se juega igual: quieto, salta a la orden del capitán y espera', async () => {
@@ -355,9 +357,10 @@ describe('initPrologoAnomalia', () => {
       hosts.push(host);
       let terminado = 0;
       let resolver: () => void = () => undefined;
-      const pedido = jasmine
-        .createSpy('operadores')
-        .and.callFake(() => new Promise<void>((ok) => (resolver = ok)));
+      const pedido = vi
+        .fn()
+        .mockName('operadores')
+        .mockImplementation(() => new Promise<void>((ok) => (resolver = ok)));
       cerrar.push(
         initPrologoAnomalia(host, {
           alTerminar: () => (terminado += 1),
@@ -371,7 +374,7 @@ describe('initPrologoAnomalia', () => {
       expect(pedido).toHaveBeenCalledTimes(1);
       expect(frase()).toContain('Activen todos los operadores');
       cuadros.avanzar(300);
-      expect(terminado).withContext('espera el minijuego').toBe(0);
+      expect(terminado, 'espera el minijuego').toBe(0);
 
       resolver();
       await new Promise((ok) => setTimeout(ok));
@@ -382,27 +385,27 @@ describe('initPrologoAnomalia', () => {
   });
 
   describe('pestaña oculta', () => {
-    function ocultarPestaña(oculta: boolean, spy: jasmine.Spy): void {
-      spy.and.returnValue(oculta);
+    function ocultarPestaña(oculta: boolean, spy: Mock): void {
+      spy.mockReturnValue(oculta);
       document.dispatchEvent(new Event('visibilitychange'));
     }
 
     it('se pausa al ocultarse y se reanuda al volver', () => {
       const p = arrancar();
       const pausa = p.host.querySelector<HTMLButtonElement>('.prologo__pause')!;
-      const oculta = spyOnProperty(document, 'hidden', 'get');
+      const oculta = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
 
       ocultarPestaña(true, oculta);
-      expect(pausa.getAttribute('aria-pressed')).withContext('oculta').toBe('true');
+      expect(pausa.getAttribute('aria-pressed'), 'oculta').toBe('true');
 
       ocultarPestaña(false, oculta);
-      expect(pausa.getAttribute('aria-pressed')).withContext('de vuelta').toBe('false');
+      expect(pausa.getAttribute('aria-pressed'), 'de vuelta').toBe('false');
     });
 
     it('si la pausa la puso la persona, volver a la pestaña no la saca', () => {
       const p = arrancar();
       const pausa = p.host.querySelector<HTMLButtonElement>('.prologo__pause')!;
-      const oculta = spyOnProperty(document, 'hidden', 'get');
+      const oculta = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
 
       pausa.click();
       ocultarPestaña(true, oculta);
@@ -418,9 +421,10 @@ describe('initPrologoAnomalia', () => {
       const host = hostCompleto();
       hosts.push(host);
       let resolver: () => void = () => undefined;
-      const pedido = jasmine
-        .createSpy('operadores')
-        .and.callFake(() => new Promise<void>((ok) => (resolver = ok)));
+      const pedido = vi
+        .fn()
+        .mockName('operadores')
+        .mockImplementation(() => new Promise<void>((ok) => (resolver = ok)));
       cerrar.push(
         initPrologoAnomalia(host, { alTerminar: () => undefined, desde, operadores: pedido }),
       );
@@ -473,13 +477,13 @@ describe('initPrologoAnomalia', () => {
 
     it('al retomar no repite la línea anterior: la primera que habla es la del punto guardado', () => {
       const cuadros = cuadrosFalsos();
-      const habla = spyOn(sonido(), 'hablar');
+      const habla = vi.spyOn(sonido(), 'hablar').mockReturnValue(undefined);
       const host = hostCompleto();
       hosts.push(host);
       cerrar.push(initPrologoAnomalia(host, { alTerminar: () => undefined, desde: 'anom-lento' }));
-      for (let i = 0; i < 200 && habla.calls.count() === 0; i++) cuadros.avanzar(1);
+      for (let i = 0; i < 200 && vi.mocked(habla).mock.calls.length === 0; i++) cuadros.avanzar(1);
 
-      expect(habla.calls.first().args[1]).toBe(GUION.find((l) => l.id === 'anom-lento')!.txt);
+      expect(vi.mocked(habla).mock.calls[0][1]).toBe(GUION.find((l) => l.id === 'anom-lento')!.txt);
     });
 
     it('sin nadie que escuche, la historia avanza igual por los puntos', () => {
@@ -499,9 +503,10 @@ describe('initPrologoAnomalia', () => {
       const host = hostCompleto();
       hosts.push(host);
       let resolver: () => void = () => undefined;
-      const pedido = jasmine
-        .createSpy('manual')
-        .and.callFake(() => new Promise<void>((ok) => (resolver = ok)));
+      const pedido = vi
+        .fn()
+        .mockName('manual')
+        .mockImplementation(() => new Promise<void>((ok) => (resolver = ok)));
       cerrar.push(
         initPrologoAnomalia(host, { alTerminar: () => undefined, desde, manual: pedido }),
       );
@@ -514,7 +519,7 @@ describe('initPrologoAnomalia', () => {
       const m = conManual('anom-velocidad');
       m.cuadros.avanzar(400);
       expect(m.pedido).toHaveBeenCalledTimes(1);
-      expect((m.pedido.calls.mostRecent().args[0] as readonly unknown[]).length).toBe(5);
+      expect((vi.mocked(m.pedido).mock.lastCall![0] as readonly unknown[]).length).toBe(5);
       expect(m.frase()).toContain('el manual de a bordo');
 
       m.cuadros.avanzar(1000);
@@ -543,16 +548,16 @@ describe('initPrologoAnomalia', () => {
       };
 
       // Las desplaza la vista, que muestra el manual (`pasoEnElManual`): el motor no las toca.
-      expect(tecla(manual, ' ', 'Space').defaultPrevented).toBeFalse();
-      expect(tecla(manual, 'ArrowDown').defaultPrevented).toBeFalse();
-      expect(tecla(document.body, 'ArrowDown').defaultPrevented).toBeFalse();
+      expect(tecla(manual, ' ', 'Space').defaultPrevented).toBe(false);
+      expect(tecla(manual, 'ArrowDown').defaultPrevented).toBe(false);
+      expect(tecla(document.body, 'ArrowDown').defaultPrevented).toBe(false);
       const pausa = m.host.querySelector<HTMLButtonElement>('.prologo__pause')!;
       expect(pausa.getAttribute('aria-pressed')).toBe('false');
       // Afuera del manual siguen frenadas: el recorrido de atrás las escucha.
-      expect(tecla(pausa, 'ArrowDown').defaultPrevented).toBeTrue();
+      expect(tecla(pausa, 'ArrowDown').defaultPrevented).toBe(true);
 
       // La rueda scrollea el manual, pero no llega al recorrido de atrás, que la escucha más arriba.
-      const atras = jasmine.createSpy('rueda del recorrido');
+      const atras = vi.fn().mockName('rueda del recorrido');
       m.host.addEventListener('wheel', atras);
       const ruedaAdentro = new WheelEvent('wheel', {
         deltaY: 100,
@@ -560,29 +565,29 @@ describe('initPrologoAnomalia', () => {
         cancelable: true,
       });
       manual.dispatchEvent(ruedaAdentro);
-      expect(ruedaAdentro.defaultPrevented).toBeFalse();
+      expect(ruedaAdentro.defaultPrevented).toBe(false);
       expect(atras).not.toHaveBeenCalled();
       m.host.removeEventListener('wheel', atras);
       const ruedaAfuera = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
       raiz.dispatchEvent(ruedaAfuera);
-      expect(ruedaAfuera.defaultPrevented).toBeTrue();
+      expect(ruedaAfuera.defaultPrevented).toBe(true);
     });
 
     describe('con la escena tapada por la pantalla', () => {
       const avisoDe = (m: ReturnType<typeof conManual>) =>
-        m.pedido.calls.mostRecent().args[1] as (tapada: boolean) => void;
+        vi.mocked(m.pedido).mock.lastCall![1] as (tapada: boolean) => void;
 
       it('deja de dibujarse, y vuelve cuando la pantalla está por dejarla ver', async () => {
         const m = conManual('anom-velocidad');
         m.cuadros.avanzar(400);
-        expect(m.cuadros.pendientes()).withContext('mientras la cámara se acerca').toBe(1);
+        expect(m.cuadros.pendientes(), 'mientras la cámara se acerca').toBe(1);
 
         avisoDe(m)(true);
         m.cuadros.avanzar(2);
-        expect(m.cuadros.pendientes()).withContext('tapada').toBe(0);
+        expect(m.cuadros.pendientes(), 'tapada').toBe(0);
 
         avisoDe(m)(false);
-        expect(m.cuadros.pendientes()).withContext('el negro se va').toBe(1);
+        expect(m.cuadros.pendientes(), 'el negro se va').toBe(1);
         // Vuelve a dibujarse, pero la historia sigue esperando a que el manual se cierre.
         m.cuadros.avanzar(200);
         expect(m.frase()).not.toContain('leyes del espacio');
@@ -627,20 +632,20 @@ describe('initPrologoAnomalia', () => {
 
         pausa.click();
         pausa.click();
-        expect(m.cuadros.pendientes()).withContext('al sacar la pausa').toBe(1);
+        expect(m.cuadros.pendientes(), 'al sacar la pausa').toBe(1);
         m.cuadros.avanzar(2);
-        expect(m.cuadros.pendientes()).withContext('sigue tapada').toBe(0);
+        expect(m.cuadros.pendientes(), 'sigue tapada').toBe(0);
 
         pausa.click();
         avisoDe(m)(false);
-        expect(m.cuadros.pendientes()).withContext('destapada en pausa').toBe(0);
+        expect(m.cuadros.pendientes(), 'destapada en pausa').toBe(0);
         pausa.click();
-        expect(m.cuadros.pendientes()).withContext('y sin pausa').toBe(1);
+        expect(m.cuadros.pendientes(), 'y sin pausa').toBe(1);
       });
 
       it('no descansa hasta que el zumbido terminó de irse, y al volver no entra de golpe', async () => {
         const ctx = new ContextoFalso();
-        salida.and.returnValue({
+        salida.mockReturnValue({
           ctx: ctx as unknown as AudioContext,
           salida: nodoFalso(ctx) as unknown as AudioNode,
         });
@@ -651,18 +656,18 @@ describe('initPrologoAnomalia', () => {
             m.cuadros.avanzar(1);
           }
         };
-        for (let i = 0; i < 2000 && !m.pedido.calls.count(); i++) avanzar(1);
+        for (let i = 0; i < 2000 && !vi.mocked(m.pedido).mock.calls.length; i++) avanzar(1);
         // La red se arma en este orden: la ganancia general y, después, la del zumbido.
         const zumbido = ctx.ganancias[1].gain;
         const sonando = zumbido.value;
-        expect(sonando).withContext('la anomalía ya zumba').toBeGreaterThan(0);
+        expect(sonando, 'la anomalía ya zumba').toBeGreaterThan(0);
 
         avisoDe(m)(true);
         avanzar(10);
-        expect(m.cuadros.pendientes()).withContext('el zumbido todavía se está yendo').toBe(1);
+        expect(m.cuadros.pendientes(), 'el zumbido todavía se está yendo').toBe(1);
         avanzar(80);
         expect(zumbido.value).toBe(0);
-        expect(m.cuadros.pendientes()).withContext('callado y tapada').toBe(0);
+        expect(m.cuadros.pendientes(), 'callado y tapada').toBe(0);
 
         // Un minuto leyendo: ese tiempo no cuenta como fundido.
         ctx.currentTime += 60;
@@ -700,9 +705,10 @@ describe('initPrologoAnomalia', () => {
       const host = hostCompleto();
       hosts.push(host);
       let resolver: () => void = () => undefined;
-      const pedido = jasmine
-        .createSpy('arbol')
-        .and.callFake(() => new Promise<void>((ok) => (resolver = ok)));
+      const pedido = vi
+        .fn()
+        .mockName('arbol')
+        .mockImplementation(() => new Promise<void>((ok) => (resolver = ok)));
       cerrar.push(initPrologoAnomalia(host, { alTerminar: () => undefined, desde, arbol: pedido }));
       const frase = (): string =>
         [...host.querySelectorAll('.prologo__frase')].map((f) => f.textContent).join(' | ');
@@ -715,9 +721,13 @@ describe('initPrologoAnomalia', () => {
       // queda quieta esperando el árbol.
       m.cuadros.avanzar(700);
       expect(m.pedido).toHaveBeenCalledTimes(1);
-      expect((m.pedido.calls.mostRecent().args[0] as { id: string }).id).toBe(
-        'signals-change-detection',
-      );
+      expect(
+        (
+          vi.mocked(m.pedido).mock.lastCall![0] as {
+            id: string;
+          }
+        ).id,
+      ).toBe('signals-change-detection');
       expect(m.frase()).toContain('Miren el árbol');
 
       m.cuadros.avanzar(1000);
@@ -749,18 +759,18 @@ describe('initPrologoAnomalia', () => {
         }),
       );
       cuadros.avanzar(700);
-      expect(vida.at(-1)).withContext('Angie ya nació').toBeTrue();
+      expect(vida.at(-1), 'Angie ya nació').toBe(true);
 
       tapar(true);
       cuadros.avanzar(2);
       expect(cuadros.pendientes()).toBe(0);
-      expect(vida.at(-1)).toBeFalse();
+      expect(vida.at(-1)).toBe(false);
 
       resolver();
       await new Promise((ok) => setTimeout(ok));
       cuadros.avanzar(2);
       expect(cuadros.pendientes()).toBe(1);
-      expect(vida.at(-1)).toBeTrue();
+      expect(vida.at(-1)).toBe(true);
     });
 
     it('quien arranca después de mostrarlo no lo vuelve a ver', () => {
@@ -787,7 +797,7 @@ describe('initPrologoAnomalia', () => {
     p.skip.click();
 
     expect(p.veces()).toBe(1);
-    expect(p.raiz.hidden).toBeTrue();
+    expect(p.raiz.hidden).toBe(true);
   });
 
   it('como fondo del viaje, saltar deja la escena a la vista hasta que se cierra', () => {
@@ -796,10 +806,10 @@ describe('initPrologoAnomalia', () => {
     p.skip.click();
 
     expect(p.veces()).toBe(1);
-    expect(p.raiz.hidden).toBeFalse();
+    expect(p.raiz.hidden).toBe(false);
     expect(p.raiz.classList).toContain('prologo--terminado');
     p.cerrar();
-    expect(p.raiz.hidden).toBeTrue();
+    expect(p.raiz.hidden).toBe(true);
     expect(p.raiz.classList).not.toContain('prologo--terminado');
   });
 

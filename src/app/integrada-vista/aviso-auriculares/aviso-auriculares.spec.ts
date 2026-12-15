@@ -114,7 +114,7 @@ describe('la caída: Angie se vuelve luz y cae en la colina', () => {
   it('arranca como el aviso: Angie entera, el texto a la vista y todavía sin luz ni espacio', () => {
     const c = cuadroDeLaCaida(0, ancha);
     expect(c.texto.opacidad).toBe(1);
-    expect(c.angie).toEqual(jasmine.objectContaining({ dy: -0, sx: 1, sy: 1, opacidad: 1 }));
+    expect(c.angie).toEqual(expect.objectContaining({ dy: -0, sx: 1, sy: 1, opacidad: 1 }));
     expect(c.estrella.opacidad).toBe(0);
     expect(c.espacio).toBe(0);
     expect(c.noche).toEqual({ dy: 0, opacidad: 1 });
@@ -188,16 +188,16 @@ describe('la caída: Angie se vuelve luz y cae en la colina', () => {
       for (const t of tiempos(CHOQUE_MS)) {
         const c = cuadroDeLaCaida(t, e);
         if (!c.estrella.opacidad) continue;
-        expect(c.estrella.x).withContext(`x a los ${t} ms`).toBeGreaterThan(0);
-        expect(c.estrella.x).withContext(`x a los ${t} ms`).toBeLessThan(e.ancho);
-        expect(c.estrella.y).withContext(`y a los ${t} ms`).toBeGreaterThan(0);
-        expect(c.estrella.y).withContext(`y a los ${t} ms`).toBeLessThan(e.alto);
+        expect(c.estrella.x, `x a los ${t} ms`).toBeGreaterThan(0);
+        expect(c.estrella.x, `x a los ${t} ms`).toBeLessThan(e.ancho);
+        expect(c.estrella.y, `y a los ${t} ms`).toBeGreaterThan(0);
+        expect(c.estrella.y, `y a los ${t} ms`).toBeLessThan(e.alto);
       }
     }
   });
 
   it('la cola va detrás de la estrella y se achica: no hay cola antes de que nazca', () => {
-    expect(cuadroDeLaCaida(SE_VUELVE_LUZ_MS, ancha).cola.every((p) => p.r === 0)).toBeTrue();
+    expect(cuadroDeLaCaida(SE_VUELVE_LUZ_MS, ancha).cola.every((p) => p.r === 0)).toBe(true);
     const { cola, estrella } = cuadroDeLaCaida(2500, ancha);
     expect(cola[0].r).toBeGreaterThan(cola[cola.length - 1].r);
     expect(Math.hypot(cola[0].x - estrella.x, cola[0].y - estrella.y)).toBeGreaterThan(0);

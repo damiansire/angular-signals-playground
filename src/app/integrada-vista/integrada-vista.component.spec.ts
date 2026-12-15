@@ -57,10 +57,10 @@ describe('IntegradaVistaComponent', () => {
     const fixture = await montar();
     const host: HTMLElement = fixture.nativeElement;
 
-    expect(host.querySelector('#stage')).withContext('#stage').toBeTruthy();
-    expect(host.querySelector('.intro .tusi')).withContext('la colina').toBeTruthy();
+    expect(host.querySelector('#stage'), '#stage').toBeTruthy();
+    expect(host.querySelector('.intro .tusi'), 'la colina').toBeTruthy();
     for (const molecula of ['svg.mol', '#atoms', '#bonds', '.card--sub', '.topbar', '.rail']) {
-      expect(host.querySelector(molecula)).withContext(molecula).toBeNull();
+      expect(host.querySelector(molecula), molecula).toBeNull();
     }
 
     fixture.destroy();
@@ -74,13 +74,13 @@ describe('IntegradaVistaComponent', () => {
 
       await viaje(fixture).abrirCinematica(1);
       await fixture.whenStable();
-      expect(intro.classList).withContext('tapada').toContain('intro--fuera');
-      expect(intro.inert).toBeTrue();
+      expect(intro.classList, 'tapada').toContain('intro--fuera');
+      expect(intro.inert).toBe(true);
 
       viaje(fixture).alTerminarCinematica();
       await fixture.whenStable();
-      expect(intro.classList).withContext('a la vista').not.toContain('intro--fuera');
-      expect(intro.inert).toBeFalse();
+      expect(intro.classList, 'a la vista').not.toContain('intro--fuera');
+      expect(intro.inert).toBe(false);
       fixture.destroy();
     });
 
@@ -88,9 +88,7 @@ describe('IntegradaVistaComponent', () => {
       const fixture = await montar();
       const intro = fixture.nativeElement.querySelector('.intro') as HTMLElement;
 
-      expect(await abrirEtapa(fixture, 0))
-        .withContext('la hoja')
-        .toBeTruthy();
+      expect(await abrirEtapa(fixture, 0), 'la hoja').toBeTruthy();
       expect(intro.classList).toContain('intro--fuera');
       fixture.destroy();
     });
@@ -149,19 +147,19 @@ describe('IntegradaVistaComponent', () => {
       expect(boton(host).textContent).toContain('toca para pausar');
       boton(host).click();
       fixture.detectChanges();
-      expect(boton(host).textContent)
-        .withContext('la etiqueta dice lo que hace')
-        .toContain('toca para reanudar');
+      expect(boton(host).textContent, 'la etiqueta dice lo que hace').toContain(
+        'toca para reanudar',
+      );
       expect(host.classList).toContain('fondo-en-pausa');
       const quieto = loop.currentTime;
       await new Promise((r) => setTimeout(r, 120));
-      expect(loop.currentTime).withContext('loop').toBe(quieto);
-      expect(entrada.playState).withContext('entrada').toBe('finished');
-      expect(encima.playState).withContext('cinemática').toBe('running');
+      expect(loop.currentTime, 'loop').toBe(quieto);
+      expect(entrada.playState, 'entrada').toBe('finished');
+      expect(encima.playState, 'cinemática').toBe('running');
 
       boton(host).click();
       expect(host.classList).not.toContain('fondo-en-pausa');
-      expect(loop.playbackRate).withContext('loop reanudado').toBe(1);
+      expect(loop.playbackRate, 'loop reanudado').toBe(1);
       fixture.destroy();
     });
 
@@ -176,7 +174,7 @@ describe('IntegradaVistaComponent', () => {
       const animacion = aviso.getAnimations()[0];
 
       boton(host).click();
-      expect(animacion.playState).withContext('sigue al scroll').not.toBe('finished');
+      expect(animacion.playState, 'sigue al scroll').not.toBe('finished');
       boton(host).click();
       fixture.destroy();
     });
@@ -202,7 +200,7 @@ describe('IntegradaVistaComponent', () => {
       (loop.effect as KeyframeEffect).target!.setAttribute('style', 'animation: none');
       expect(loop.playState).toBe('idle');
       boton(host).click();
-      expect(loop.playState).withContext('sigue cancelado').toBe('idle');
+      expect(loop.playState, 'sigue cancelado').toBe('idle');
       fixture.destroy();
     });
 
@@ -255,28 +253,34 @@ describe('IntegradaVistaComponent', () => {
       await new Promise((r) => setTimeout(r, 700)); // más que el glide más largo que había (620 ms)
 
       expect(stage.scrollTop).toBe(antes);
-      expect(e.defaultPrevented).toBeFalse();
+      expect(e.defaultPrevented).toBe(false);
       fixture.destroy();
     });
   });
 
   describe('la hoja de una etapa', () => {
     /**
-     * Con la pantalla montada, las naves y el circuito miden con `ResizeObserver`, y el navegador
-     * avisa por `window.onerror` cuando una medición queda para el cuadro siguiente. No es una falla:
-     * la medición llega igual. Jasmine toma cualquier `onerror` como excepción del spec: acá se
-     * cuentan todas menos ese aviso. Llega un cuadro después de la medición, así que se esperan unos
-     * cuadros antes de contar.
+     * Once the screen is mounted, the ships and the circuit measure with `ResizeObserver`, and the
+     * browser reports through `window.onerror` when a measurement is deferred to the next frame.
+     * That is not a failure: the measurement still arrives. Every other uncaught error counts as a
+     * failure of the spec. The report lands a frame after the measurement, so a few frames go by
+     * before counting.
      */
-    const sinElAvisoDelResizeObserver = (cuerpo: () => Promise<void>) => () =>
-      jasmine.spyOnGlobalErrorsAsync(async (errores) => {
+    const sinElAvisoDelResizeObserver = (cuerpo: () => Promise<void>) => async () => {
+      const errores: unknown[] = [];
+      const anotar = (e: ErrorEvent) => errores.push(e.error ?? e.message);
+      window.addEventListener('error', anotar);
+      try {
         await cuerpo();
         for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
-        const excepciones = errores.calls
-          .allArgs()
-          .filter(([error]) => !String(error).includes('ResizeObserver loop completed'));
-        expect(excepciones).withContext('excepciones globales').toEqual([]);
-      });
+      } finally {
+        window.removeEventListener('error', anotar);
+      }
+      const excepciones = errores.filter(
+        (error) => !String(error).includes('ResizeObserver loop completed'),
+      );
+      expect(excepciones, 'excepciones globales').toEqual([]);
+    };
 
     it(
       'monta el componente REAL de la pantalla dentro de la .subhost, y renderiza algo',
@@ -287,12 +291,14 @@ describe('IntegradaVistaComponent', () => {
         // La pantalla llega diferida: se espera la carga, no se da por vacía antes.
         await hasta(() => subhost.childElementCount > 0);
 
-        expect(subhost.childElementCount)
-          .withContext('la hoja se montó vacía: el montaje degrada sin ruido')
-          .toBeGreaterThan(0);
-        expect(subhost.textContent?.trim().length)
-          .withContext('el componente montó pero no pintó nada')
-          .toBeGreaterThan(0);
+        expect(
+          subhost.childElementCount,
+          'la hoja se montó vacía: el montaje degrada sin ruido',
+        ).toBeGreaterThan(0);
+        expect(
+          subhost.textContent?.trim().length,
+          'el componente montó pero no pintó nada',
+        ).toBeGreaterThan(0);
 
         fixture.destroy();
       }),
@@ -311,7 +317,7 @@ describe('IntegradaVistaComponent', () => {
         fixture.destroy();
 
         // El disposer usa un nodo propio justamente para no borrar la .subhost.
-        expect(subhost.contains(montado)).toBeFalse();
+        expect(subhost.contains(montado)).toBe(false);
       }),
     );
 
@@ -320,7 +326,7 @@ describe('IntegradaVistaComponent', () => {
       sinElAvisoDelResizeObserver(async () => {
         const [primera, segunda, tercera] = signalsRoutesTree[1].subLevels!;
         const pedidos = [primera, segunda, tercera].map((sub) =>
-          spyOn(sub, 'loadComponent' as never).and.callThrough(),
+          vi.spyOn(sub, 'loadComponent' as never),
         );
         const fixture = await montar();
 
@@ -328,9 +334,7 @@ describe('IntegradaVistaComponent', () => {
         await hasta(() => subhost.childElementCount > 0);
 
         expect(pedidos[0]).toHaveBeenCalled();
-        expect(pedidos[1])
-          .withContext('la página 2 se pide con la 1 a la vista')
-          .toHaveBeenCalled();
+        expect(pedidos[1], 'la página 2 se pide con la 1 a la vista').toHaveBeenCalled();
         expect(pedidos[2]).not.toHaveBeenCalled();
         fixture.destroy();
       }),
@@ -341,7 +345,7 @@ describe('IntegradaVistaComponent', () => {
     it('con el arranque sano no muestra ningún cartel de error', async () => {
       const fixture = await montar();
 
-      expect(fixture.componentInstance.bootFallo()).toBeFalse();
+      expect(fixture.componentInstance.bootFallo()).toBe(false);
       expect(fixture.nativeElement.querySelector('.boot-fallo')).toBeNull();
 
       fixture.destroy();
@@ -354,10 +358,10 @@ describe('IntegradaVistaComponent', () => {
       fixture.detectChanges();
 
       const cartel = fixture.nativeElement.querySelector('.boot-fallo') as HTMLElement;
-      expect(cartel).withContext('no hay fallback declarativo').toBeTruthy();
+      expect(cartel, 'no hay fallback declarativo').toBeTruthy();
       expect(cartel.getAttribute('role')).toBe('alert');
       expect(cartel.textContent).toContain('no pudo arrancar');
-      expect(cartel.querySelector('button')).withContext('sin salida para el usuario').toBeTruthy();
+      expect(cartel.querySelector('button'), 'sin salida para el usuario').toBeTruthy();
 
       fixture.destroy();
     });
@@ -365,9 +369,9 @@ describe('IntegradaVistaComponent', () => {
 
   describe('contrato de teardown', () => {
     it('después de destruir no queda ningún rAF pidiendo cuadros', async () => {
-      // Los cuadros los da el test y se mira lo que queda pedido. Antes se contaban pedidos durante
-      // 250 ms de reloj real: se le anotaban a la vista los de cualquier otro código de la página de
-      // Karma, y un cuadro que el cierre olvidaba cancelar no se veía, porque no pide otro.
+      // The test supplies the frames and looks at what is left requested. Counting requests over
+      // 250 ms of real time credited the view with frames from any other code on the test page,
+      // and missed a frame the teardown forgot to cancel, because that one asks for no other.
       const cuadros = cuadrosFalsos();
       const fixture = await montar();
       // The start screen draws no frames of its own: something has to be animating to cut it.
@@ -377,18 +381,17 @@ describe('IntegradaVistaComponent', () => {
         .dispatchEvent(
           new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 40, clientY: 40 }),
         );
-      expect(cuadros.pendientes())
-        .withContext('con algo animando hay cuadros pedidos: sin eso no hay nada que cortar')
-        .toBeGreaterThan(0);
+      expect(
+        cuadros.pendientes(),
+        'con algo animando hay cuadros pedidos: sin eso no hay nada que cortar',
+      ).toBeGreaterThan(0);
 
       fixture.destroy();
       // Destruir le avisa al scheduler zoneless de Angular, que pide un cuadro y lo cancela en su
       // propio setTimeout(0), agendado antes que este: al volver, lo pendiente es solo de la vista.
       await new Promise((r) => setTimeout(r));
 
-      expect(cuadros.pendientes())
-        .withContext('la vista sigue animando aunque ya no existe')
-        .toBe(0);
+      expect(cuadros.pendientes(), 'la vista sigue animando aunque ya no existe').toBe(0);
     });
 
     it('la mirada que pidió el mouse no queda pidiendo su cuadro', async () => {
@@ -399,9 +402,10 @@ describe('IntegradaVistaComponent', () => {
       hoja.dispatchEvent(
         new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 40, clientY: 40 }),
       );
-      expect(cuadros.pendientes())
-        .withContext('mover el mouse sobre la etapa pide un cuadro para la mirada')
-        .toBeGreaterThan(0);
+      expect(
+        cuadros.pendientes(),
+        'mover el mouse sobre la etapa pide un cuadro para la mirada',
+      ).toBeGreaterThan(0);
 
       fixture.destroy();
       await new Promise((r) => setTimeout(r));
@@ -411,7 +415,7 @@ describe('IntegradaVistaComponent', () => {
 
     it('al irse corta la voz que estaba sonando', async () => {
       const fixture = await montar();
-      const callar = spyOn(sonido(), 'callar').and.callThrough();
+      const callar = vi.spyOn(sonido(), 'callar');
       fixture.destroy();
       expect(callar).toHaveBeenCalled();
     });
@@ -446,9 +450,9 @@ describe('IntegradaVistaComponent', () => {
         const sinDevolver = [...tomados]
           .filter(([k, saldo]) => saldo > 0 && DE_LA_VISTA.includes(k.split(':')[1]))
           .map(([k]) => k);
-        expect(sinDevolver)
-          .withContext('listeners que quedaron colgados sobre una vista destruida')
-          .toEqual([]);
+        expect(sinDevolver, 'listeners que quedaron colgados sobre una vista destruida').toEqual(
+          [],
+        );
       } finally {
         objetivos.forEach((o, i) => {
           o.addEventListener = originales[i][0] as typeof o.addEventListener;
@@ -581,7 +585,7 @@ describe('IntegradaVistaComponent', () => {
       const fixture = await montar();
       await hasta(() => localStorage.getItem(CLAVE)?.startsWith('{"v"') ?? false);
 
-      expect(fixture.componentInstance.bootFallo()).toBeFalse();
+      expect(fixture.componentInstance.bootFallo()).toBe(false);
       const guardado = JSON.parse(localStorage.getItem(CLAVE) ?? '{}');
       expect(guardado.establecidos).toEqual([]);
       expect(guardado.viaje).toEqual({ concepto: 10, pagina: -1 });

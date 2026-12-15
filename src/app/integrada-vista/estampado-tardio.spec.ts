@@ -29,6 +29,6 @@ describe('vigilarEstampado', () => {
     const tarde = host.appendChild(document.createElement('p'));
     await despuesDeLosRegistros();
 
-    expect(tarde.hasAttribute(ENC)).toBeFalse();
+    expect(tarde.hasAttribute(ENC)).toBe(false);
   });
 });

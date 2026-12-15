@@ -10,19 +10,19 @@ describe('la tele del manual', () => {
 
     // Reloj falso: prender la pantalla deja timers que, sueltos, piden cuadros en medio de otro spec.
     beforeEach(() => {
-      jasmine.clock().install();
+      vi.useFakeTimers();
       escenario = document.body.appendChild(document.createElement('div'));
       negro = escenario.appendChild(document.createElement('div'));
       negro.className = 'prologo__tele';
       hoja = escenario.appendChild(document.createElement('section'));
     });
     afterEach(() => {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
       escenario.remove();
     });
 
     const conMovimiento = (hay: boolean) =>
-      spyOn(window, 'matchMedia').and.returnValue({ matches: !hay } as MediaQueryList);
+      vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: !hay } as MediaQueryList);
     /** Una animación terminada o cancelada avisa por promesa: se le da lugar sin esperar al reloj. */
     const asentar = async () => {
       for (let i = 0; i < 5; i++) await Promise.resolve();
@@ -34,7 +34,7 @@ describe('la tele del manual', () => {
 
     it('al prenderse, recién cuando el negro terminó de subir', async () => {
       conMovimiento(true);
-      const alQuedarNegro = jasmine.createSpy('alQuedarNegro');
+      const alQuedarNegro = vi.fn().mockName('alQuedarNegro');
       encenderLaTele(hoja, null, alQuedarNegro);
       expect(alQuedarNegro).not.toHaveBeenCalled();
 
@@ -44,7 +44,7 @@ describe('la tele del manual', () => {
 
     it('si la hoja se va antes de que el negro suba, no avisa', async () => {
       conMovimiento(true);
-      const alQuedarNegro = jasmine.createSpy('alQuedarNegro');
+      const alQuedarNegro = vi.fn().mockName('alQuedarNegro');
       encenderLaTele(hoja, null, alQuedarNegro);
 
       negro.getAnimations().forEach((a) => a.cancel());
@@ -54,20 +54,20 @@ describe('la tele del manual', () => {
 
     it('sin movimiento el negro está desde el principio, y avisa enseguida', () => {
       conMovimiento(false);
-      const alQuedarNegro = jasmine.createSpy('alQuedarNegro');
+      const alQuedarNegro = vi.fn().mockName('alQuedarNegro');
       encenderLaTele(hoja, null, alQuedarNegro);
       expect(alQuedarNegro).toHaveBeenCalledTimes(1);
     });
 
     it('al apagarse, con la pantalla ya apagada y antes de que el negro se vaya', async () => {
       conMovimiento(true);
-      const alVolver = jasmine.createSpy('alVolver');
+      const alVolver = vi.fn().mockName('alVolver');
       const apagada = apagarLaTele(hoja, alVolver);
       expect(alVolver).not.toHaveBeenCalled();
 
       await terminar(hoja);
       expect(alVolver).toHaveBeenCalledTimes(1);
-      expect(negro.getAnimations().length).withContext('el negro todavía se está yendo').toBe(1);
+      expect(negro.getAnimations().length, 'el negro todavía se está yendo').toBe(1);
 
       await terminar(negro);
       await apagada;
@@ -77,20 +77,20 @@ describe('la tele del manual', () => {
   it('se prende desde nada y termina en la imagen tal cual', () => {
     expect(SE_PRENDE[0]['clipPath']).toBe('inset(50.00% 50.00%)');
     expect(SE_PRENDE.at(-1)).toEqual(
-      jasmine.objectContaining({ clipPath: 'inset(0.00% 0.00%)', filter: 'brightness(1)' }),
+      expect.objectContaining({ clipPath: 'inset(0.00% 0.00%)', filter: 'brightness(1)' }),
     );
   });
 
   it('se apaga desde la imagen tal cual y no deja nada', () => {
     expect(SE_APAGA[0]).toEqual(
-      jasmine.objectContaining({ clipPath: 'inset(0.00% 0.00%)', filter: 'brightness(1)' }),
+      expect.objectContaining({ clipPath: 'inset(0.00% 0.00%)', filter: 'brightness(1)' }),
     );
     expect(SE_APAGA.at(-1)?.['clipPath']).toBe('inset(50.00% 50.00%)');
   });
 
   it('recorta y no achica: ningún cuadro toca la geometría de la página', () => {
     for (const cuadros of [SE_PRENDE, SE_APAGA]) {
-      expect(cuadros.some((k) => 'transform' in k || 'scale' in k)).toBeFalse();
+      expect(cuadros.some((k) => 'transform' in k || 'scale' in k)).toBe(false);
     }
   });
 

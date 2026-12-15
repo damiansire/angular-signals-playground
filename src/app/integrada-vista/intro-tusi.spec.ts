@@ -14,8 +14,8 @@ describe('initIntroTusi', () => {
 
   beforeEach(() => {
     sonidoAlEntrar = sonido().activo();
-    spyOn(sonido(), 'desbloquear');
-    spyOn(sonido(), 'salida').and.returnValue(null);
+    vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
+    vi.spyOn(sonido(), 'salida').mockReturnValue(null);
   });
 
   afterEach(() => {
@@ -68,7 +68,7 @@ describe('initIntroTusi', () => {
   describe('entrar', () => {
     it('arranca con el overlay puesto: hay que tocar Entrar', () => {
       const t = arrancar();
-      expect(t.overlay.classList.contains('gone')).toBeFalse();
+      expect(t.overlay.classList.contains('gone')).toBe(false);
       expect(t.entradas()).toBe(0);
     });
 
@@ -77,9 +77,9 @@ describe('initIntroTusi', () => {
 
       t.entrar.click();
 
-      expect(t.overlay.classList.contains('gone')).toBeTrue();
+      expect(t.overlay.classList.contains('gone')).toBe(true);
       // `.gone` only turns off opacity and pointer-events: without inert the buttons stay tabbable.
-      expect(t.overlay.inert).toBeTrue();
+      expect(t.overlay.inert).toBe(true);
     });
 
     it('avisa una sola vez aunque se toque Entrar de nuevo', () => {
@@ -99,7 +99,7 @@ describe('initIntroTusi', () => {
       t.handle.entrarSinDespedida();
       t.entrar.click();
 
-      expect(t.overlay.classList.contains('gone')).toBeTrue();
+      expect(t.overlay.classList.contains('gone')).toBe(true);
       expect(t.entradas()).toBe(1);
     });
   });
@@ -124,9 +124,9 @@ describe('initIntroTusi', () => {
       t.entrar.click();
       t.entrar.click();
 
-      expect(t.overlay.classList.contains('gone')).toBeFalse();
+      expect(t.overlay.classList.contains('gone')).toBe(false);
       // Angie's thoughts pass with a tap: inert, the tap never arrived.
-      expect(t.overlay.inert).toBeFalse();
+      expect(t.overlay.inert).toBe(false);
       expect(salidas).toBe(1);
       expect(t.entradas()).toBe(0);
     });
@@ -141,7 +141,7 @@ describe('initIntroTusi', () => {
       await Promise.resolve();
 
       expect(t.entradas()).toBe(1);
-      expect(t.overlay.classList.contains('gone')).toBeTrue();
+      expect(t.overlay.classList.contains('gone')).toBe(true);
     });
 
     it('si se desmonta en el medio, la salida que termina después no arranca nada', async () => {
@@ -174,7 +174,7 @@ describe('initIntroTusi', () => {
 
       t.ovSound.click();
 
-      expect(sonido().activo()).toBeFalse();
+      expect(sonido().activo()).toBe(false);
       expect(t.ovSoundTxt.textContent).toBe('Sonido silenciado · toca para activar');
     });
 
@@ -211,12 +211,12 @@ describe('initIntroTusi', () => {
       const intro = t.host.querySelector<HTMLElement>('.intro')!;
 
       t.handle.setVisible(false);
-      expect(intro.inert).toBeTrue();
-      expect(t.overlay.inert).withContext('sin entrar, el overlay no tapa lo de arriba').toBeTrue();
+      expect(intro.inert).toBe(true);
+      expect(t.overlay.inert, 'sin entrar, el overlay no tapa lo de arriba').toBe(true);
 
       t.handle.setVisible(true);
-      expect(intro.inert).toBeFalse();
-      expect(t.overlay.inert).toBeFalse();
+      expect(intro.inert).toBe(false);
+      expect(t.overlay.inert).toBe(false);
     });
   });
 });

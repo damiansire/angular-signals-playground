@@ -87,9 +87,9 @@ describe('el viaje', () => {
   it('después del cierre viene el fin, que es otro lugar: recargar no repite la revelación', () => {
     const subs = [7, 3, 0, 2];
     const cierre = siguienteEtapa(3, subs);
-    expect(esElFin(cierre, subs)).toBeFalse();
+    expect(esElFin(cierre, subs)).toBe(false);
     expect(finDelViaje(subs)).toEqual({ concepto: 4, pagina: 0 });
-    expect(esElFin(finDelViaje(subs), subs)).toBeTrue();
-    expect(esElFin({ concepto: 1, pagina: 0 }, subs)).toBeFalse();
+    expect(esElFin(finDelViaje(subs), subs)).toBe(true);
+    expect(esElFin({ concepto: 1, pagina: 0 }, subs)).toBe(false);
   });
 });

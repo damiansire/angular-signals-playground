@@ -16,16 +16,17 @@ describe('la música del presentimiento', () => {
   it('el fondo es grave y dura lo que se le pide', () => {
     const fondo = planDelFondo(12);
     expect(fondo.length).toBe(2);
-    expect(fondo.every((n) => n.voz === 'fondo' && n.t === 0 && n.dura === 12)).toBeTrue();
+    expect(fondo.every((n) => n.voz === 'fondo' && n.t === 0 && n.dura === 12)).toBe(true);
   });
 
   it('cada momento entra con su acorde y lo sostiene hasta que llega el siguiente', () => {
     for (const fase of FASES) {
       const acorde = planDeFase(fase, 7).filter((n) => n.voz === 'acorde');
-      expect(acorde.length).withContext(fase).toBeGreaterThan(2);
-      expect(acorde.every((n) => n.t === 0 && n.dura === 7))
-        .withContext(fase)
-        .toBeTrue();
+      expect(acorde.length, fase).toBeGreaterThan(2);
+      expect(
+        acorde.every((n) => n.t === 0 && n.dura === 7),
+        fase,
+      ).toBe(true);
     }
   });
 
@@ -49,10 +50,10 @@ describe('la música del presentimiento', () => {
 
   it('con las luces, la caja termina antes de que caiga la noche', () => {
     const luz = planDeFase('luz');
-    expect(luz.filter((n) => n.voz === 'caja').every((n) => n.t < HASTA_LA_NOCHE - 1)).toBeTrue();
-    expect(
-      luz.filter((n) => n.voz === 'acorde').every((n) => n.dura === HASTA_LA_NOCHE),
-    ).toBeTrue();
+    expect(luz.filter((n) => n.voz === 'caja').every((n) => n.t < HASTA_LA_NOCHE - 1)).toBe(true);
+    expect(luz.filter((n) => n.voz === 'acorde').every((n) => n.dura === HASTA_LA_NOCHE)).toBe(
+      true,
+    );
   });
 
   it('si un pensamiento dura poco, toca menos notas en vez de pisar el siguiente', () => {

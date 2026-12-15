@@ -13,7 +13,7 @@ describe('queHaceElToque', () => {
   it('una ráfaga de clics completa una vez y no se lleva el diálogo sin mostrarlo', () => {
     const rafaga = [100, 140, 190, 260, 330, 400];
     const hace = rafaga.map((ms) => queHaceElToque(ms, 1200, 100));
-    expect(hace.every((h) => h === 'nada')).toBeTrue();
+    expect(hace.every((h) => h === 'nada')).toBe(true);
   });
 
   it('completado, el toque siguiente pasa cuando ya se lo pudo ver', () => {
