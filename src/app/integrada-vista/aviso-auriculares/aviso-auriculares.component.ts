@@ -99,8 +99,6 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
   },
 })
 export class AvisoAuricularesComponent {
-  /** Se eligió (con o sin sonido) y Angie se va: la colina puede despertarse. */
-  readonly elegido = output<boolean>();
   /**
    * The hill is about to be drawn again under the clouds, and it has to be night already, without
    * Angie. Not before: its night multiplies, and that alone gave the hidden hill a full-screen layer
@@ -227,7 +225,6 @@ export class AvisoAuricularesComponent {
     sonido().alternar(conSonido);
     if (conSonido) sonido().desbloquear();
     this.momento.set('retomando');
-    this.elegido.emit(conSonido);
     this.retomar.emit();
     const fundido = this.fundidoDeLaPantalla();
     if (fundido) {
@@ -278,7 +275,7 @@ export class AvisoAuricularesComponent {
     const salida = sonido().salida();
     if (salida) tocarPrueba(salida, plan);
     if (sinMovimiento()) {
-      this.caer(true);
+      this.caer();
       return;
     }
     // La prueba le saca su música: ahora escucha de qué lado suena.
@@ -295,12 +292,12 @@ export class AvisoAuricularesComponent {
         vuelca[lado]();
       });
     }
-    this.luego(cuandoSeAbre(plan) * 1000, () => this.caer(true));
+    this.luego(cuandoSeAbre(plan) * 1000, () => this.caer());
   }
 
   private sinSonido(): void {
     sonido().alternar(false);
-    this.caer(false);
+    this.caer();
   }
 
   /**
@@ -310,8 +307,7 @@ export class AvisoAuricularesComponent {
    * notice, is drawn again under the clouds at its real size and at night (`anochece`), and gets Angie
    * back when the light touches the stone (`aterriza`).
    */
-  private caer(conSonido: boolean): void {
-    this.elegido.emit(conSonido);
+  private caer(): void {
     const escenario = sinMovimiento() ? null : this.escenarioDeLaCaida();
     if (!escenario) {
       this.llegar();

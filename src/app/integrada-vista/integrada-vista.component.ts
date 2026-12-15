@@ -818,13 +818,8 @@ export class IntegradaVistaComponent {
     this.pausaDelFondo = pausa;
     this.destroyRef.onDestroy(pausa.dispose);
 
-    // Landing "par de Tusi" (canvas + audio + pantalla de inicio).
-    //
-    // Entre entrar y la construcción va el PRÓLOGO. El orden importa y no es arbitrario: tocar
-    // Entrar es el gesto que el navegador exige para dejar sonar, así que el prólogo arranca con
-    // audio ya desbloqueado y sin pedirle nada más a nadie. Y la construcción de Tusi espera de
-    // verdad: si corriera detrás durante esos minutos, llegaría terminada y se comería su propio
-    // premio, que es ver aparecer el círculo.
+    // The start screen. Tapping Entrar is the gesture the browser demands before anything may
+    // sound, so the prologue that follows starts with audio already unlocked.
     //
     // Angie is seated on the stone from the start, behind the headphones notice: when she falls
     // there as light, the hill hides her until the light touches the stone (`aterrizar`).

@@ -87,30 +87,6 @@
   font-size: 0.92rem;
   line-height: 1.38;
 }
-/* Las líneas interactivas del árbol (nivel 0) son `.flex` con cada token en su propio div. La regla
-   general de arriba les aplica `overflow-wrap: anywhere`, que en un flex-item colapsa su min-content al
-   ancho de UN CARÁCTER: en la columna angosta del embed cada token se partía letra por letra ("of a DOM
-   tree" caía en una tira vertical). Para estas líneas bajamos a `break-word`: no colapsa el item a 1ch
-   (las palabras quedan enteras, solo rompe una palabra si de verdad no entra) y dejamos que la línea
-   así los tokens no se parten a 1ch. La línea se mantiene ENTERA (`flex-wrap: nowrap`, tokens que no
-   se encogen): wrappear tokens sueltos los tira a la columna 0 (cierres flotando), peor que el bug. El
-   ancho lo resuelve la densidad de fuente de abajo, no el wrap. */
-.card--dissolve .subhost app-code .flex {
-  flex-wrap: nowrap;
-}
-.card--dissolve .subhost app-code .flex > div {
-  flex-shrink: 0;
-  overflow-wrap: break-word;
-  white-space: nowrap;
-}
-/* El historial de eventos (app-event-history) es una LISTA DE DATOS, no un panel-ventana: al
-   des-encajonar los fondos claros, sus filas quedaban transparentes sobre lo que hubiera detrás y el
-   texto perdía contraste ("Count Number" sobre el aura roja de la molécula, que ya no existe). Un
-   respaldo translúcido tenue las reagrupa y las hace legibles, sin leerse como ventana. */
-.card--dissolve .subhost app-event-history .space-y-4 > div {
-  background: rgba(253, 251, 245, 0.6);
-  border-radius: 10px;
-}
 /* La caja de instrucciones se DES-ENCAJONA: deja de ser un panel (borde + fondo) y pasa a texto
    suelto sobre la escena, con sus tres partes (Concepto / Qué hacer / Qué observar) separadas y
    aireadas. Remata el "disolver el marco" y libera la columna. */
@@ -170,15 +146,6 @@
 .card--dissolve .subhost [class*='border-gray-100'],
 .card--dissolve .subhost [class*='border-gray-200'] {
   border-color: transparent;
-}
-/* Algunos demos dibujan el borde del contenedor desde su PROPIO CSS scopeado (border: 1px solid
-   #ccc en .counter-container / .profile-container), no con clases Tailwind, así que la regla de
-   arriba no los alcanza. Los desvanecemos por nombre para que la card no quede contorneada. Sin
-   borde, su padding corría el contenido 20-40 px fuera del eje del desafío (2/1, 1/5). */
-.card--dissolve .subhost .counter-container,
-.card--dissolve .subhost .profile-container {
-  border-color: transparent;
-  padding-inline: 0;
 }
 /* Chips de tags en fucsia-100: sobre la hoja (sin el panel blanco detrás) el relleno pálido casi
    desaparece. Un fill un toque más presente para que se lean como etiquetas, y el texto un tono

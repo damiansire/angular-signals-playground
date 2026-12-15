@@ -557,12 +557,6 @@
   animation-delay: var(--dly, 0s);
 }
 
-/* Un átomo secundario no gira: si todo se mueve, nada llama la atención. */
-.k-atomo.k-quieto .k-atomo__e {
-  animation: none;
-  offset-distance: var(--quieto, 20%);
-}
-
 .k-atomo__nucleo {
   left: 50%;
   top: 50%;

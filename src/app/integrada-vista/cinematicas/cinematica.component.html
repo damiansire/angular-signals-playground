@@ -6,19 +6,10 @@
   [class.cine--quieta]="quieta()"
   [class.cine--congelada]="congelada()"
 >
-  <!-- Las piezas que todas las escenas comparten: las naves y el átomo se dibujan una sola vez acá
-       y cada escena las usa con <use>. Van en un SVG sin tamaño para que no ocupen lugar. -->
+  <!-- The pieces every scene shares are drawn once here and each scene uses them with <use>.
+       They sit in a sizeless SVG so they take no room. -->
   <svg #defs class="cine__defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
-      <radialGradient id="cine-motor" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="#fff1d0" />
-        <stop offset="0.45" stop-color="#f2ab41" />
-        <stop offset="1" stop-color="#f2ab41" stop-opacity="0" />
-      </radialGradient>
-      <radialGradient id="cine-brillo" cx="50%" cy="50%" r="50%">
-        <stop offset="0" stop-color="currentColor" stop-opacity="0.55" />
-        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-      </radialGradient>
       <!-- Las naves de la tripulación, las mismas del prólogo y del viaje: se dibujan al montar
            (ver `dibujarNaves`) y cada escena las usa con <use>. Una por nave, con su paleta. -->
       <symbol id="cine-nave-cap" viewBox="-150 -70 245 135" overflow="visible"></symbol>

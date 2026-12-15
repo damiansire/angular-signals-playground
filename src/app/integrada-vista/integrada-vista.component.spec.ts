@@ -370,8 +370,15 @@ describe('IntegradaVistaComponent', () => {
       // Karma, y un cuadro que el cierre olvidaba cancelar no se veía, porque no pide otro.
       const cuadros = cuadrosFalsos();
       const fixture = await montar();
+      // The start screen draws no frames of its own: something has to be animating to cut it.
+      await abrirEtapa(fixture, 1);
+      fixture.nativeElement
+        .querySelector('.prologo__manual')
+        .dispatchEvent(
+          new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 40, clientY: 40 }),
+        );
       expect(cuadros.pendientes())
-        .withContext('la colina arranca con cuadros pedidos: sin eso no hay nada que cortar')
+        .withContext('con algo animando hay cuadros pedidos: sin eso no hay nada que cortar')
         .toBeGreaterThan(0);
 
       fixture.destroy();

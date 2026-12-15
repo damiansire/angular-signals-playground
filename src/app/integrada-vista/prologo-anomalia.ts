@@ -87,13 +87,8 @@ import {
  */
 
 export interface PrologoOpciones {
-  /** Corre cuando el prólogo termina o se saltea: es el empalme con la construcción de Tusi. */
+  /** Runs when the prologue ends or is skipped: the journey starts from there. */
   readonly alTerminar: () => void;
-  /**
-   * @deprecated Ya no se usa. El sonido es una preferencia global del director (`libs/sonido.ts`);
-   * queda para no romper a quien todavía la pasa.
-   */
-  readonly conSonido?: boolean;
   /**
    * Angie nace del choque y se va con el prólogo: quien la monta le prende y apaga la vida propia,
    * así no se balancea ni saluda mientras nadie la ve.

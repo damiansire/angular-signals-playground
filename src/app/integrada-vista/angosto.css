@@ -24,12 +24,6 @@
   .card--dissolve .subhost .flex:has(app-code) > :not(app-code, :has(app-code)) {
     flex: 1 1 12rem;
   }
-  /* El código con renglones interactivos (cada token es un blanco, como el árbol de 0/1) no
-     envuelve a propósito: su ancho mínimo es el renglón entero, así la fila lo baja a un renglón
-     propio en vez de cortarlo contra el borde del panel ("This is a simple examp"). */
-  .card--dissolve .subhost .flex:has(app-code) > :is(app-code, :has(app-code)):has(.p-4 > .flex) {
-    min-width: max-content;
-  }
 }
 
 /* Celular: instrucciones, demo y código van en una columna, y el código corta por palabra, nunca
