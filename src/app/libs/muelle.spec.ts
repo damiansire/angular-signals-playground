@@ -19,7 +19,7 @@ describe('muelle', () => {
     avanzarMuelle(m, 1 / 60);
     expect(m.x).toBeGreaterThan(0);
     simular(m, 4);
-    expect(enReposo(m)).toBeTrue();
+    expect(enReposo(m)).toBe(true);
     expect(Math.abs(m.x)).toBeLessThan(0.01);
   });
 
@@ -30,7 +30,7 @@ describe('muelle', () => {
       simular(m, 0.05);
     }
     simular(m, 6);
-    expect(enReposo(m)).toBeTrue();
+    expect(enReposo(m)).toBe(true);
   });
 
   it('con poca amortiguación oscila: cruza el destino antes de asentarse', () => {
@@ -52,7 +52,7 @@ describe('muelle', () => {
     const m = crearMuelle(10, 260, 11);
     avanzarMuelle(m, 5);
     expect(Math.abs(m.x)).toBeLessThanOrEqual(10);
-    expect(Number.isFinite(m.v)).toBeTrue();
+    expect(Number.isFinite(m.v)).toBe(true);
   });
 
   it('asentar lo deja exacto en el destino', () => {
@@ -100,7 +100,7 @@ describe('crearMotor', () => {
   it('sin nada que mover no agenda ningún cuadro', () => {
     const { motor } = motorManual();
     motor.despertar();
-    expect(motor.despierto()).toBeFalse();
+    expect(motor.despierto()).toBe(false);
   });
 
   it('agenda mientras algo se mueva y se duerme cuando todo quedó quieto', () => {
@@ -108,11 +108,11 @@ describe('crearMotor', () => {
     let restantes = 2;
     motor.agregar(() => --restantes > 0);
     motor.despertar();
-    expect(motor.despierto()).toBeTrue();
+    expect(motor.despierto()).toBe(true);
     cuadro(16);
-    expect(motor.despierto()).toBeTrue();
+    expect(motor.despierto()).toBe(true);
     cuadro(32);
-    expect(motor.despierto()).toBeFalse();
+    expect(motor.despierto()).toBe(false);
   });
 
   it('un cuerpo que se saca ya no corre', () => {
@@ -126,6 +126,6 @@ describe('crearMotor', () => {
     sacar();
     cuadro(16);
     expect(llamadas).toBe(0);
-    expect(motor.despierto()).toBeFalse();
+    expect(motor.despierto()).toBe(false);
   });
 });

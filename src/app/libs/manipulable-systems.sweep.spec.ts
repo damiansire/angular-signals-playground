@@ -144,13 +144,13 @@ describe('barrido de los 36 sistemas: cambiar el código arranca otra corrida', 
       // El caso que se vio en vivo (6/1, 2/3): accionar con el código roto y girar al sano.
       it('lo accionado con el código roto no se cura al girar al sano', () => {
         const sanas = posicionesSanas(sistema);
-        expect(sanas.length).withContext('ninguna posición llega a sano').toBeGreaterThan(0);
+        expect(sanas.length, 'ninguna posición llega a sano').toBeGreaterThan(0);
 
         for (const veces of [1, 2, 3]) {
           const roto = accionar(sistema, startOf(sistema), veces);
           // Antes de tener evidencia la lectura es neutra; después, el código roto se nota.
           const esperado = veces < accionesParaSaber(sistema) ? 'idle' : 'broken';
-          expect(healthOf(sistema, roto)).withContext(`roto tras ${veces}`).toBe(esperado);
+          expect(healthOf(sistema, roto), `roto tras ${veces}`).toBe(esperado);
 
           for (const posicion of sanas) {
             const contexto = `${veces} acciones rotas y giro a ${posicion}`;
@@ -158,13 +158,14 @@ describe('barrido de los 36 sistemas: cambiar el código arranca otra corrida', 
             const girado = recorrido.at(-1)!;
             const limpio = girarHasta(sistema, startOf(sistema), posicion).at(-1)!;
 
-            expect(recorrido.map((s) => healthOf(sistema, s)))
-              .withContext(contexto)
-              .toEqual(recorrido.map(() => 'idle'));
+            expect(
+              recorrido.map((s) => healthOf(sistema, s)),
+              contexto,
+            ).toEqual(recorrido.map(() => 'idle'));
             // Que la corrida nueva sea idéntica a una que nunca pasó por el código roto es lo que
             // prueba que el daño viejo no se filtró a las lecturas, ni para curar ni para empeorar.
-            expect(girado.values).withContext(contexto).toEqual(limpio.values);
-            expect(accionesHastaSano(sistema, girado)).withContext(contexto).not.toBeNull();
+            expect(girado.values, contexto).toEqual(limpio.values);
+            expect(accionesHastaSano(sistema, girado), contexto).not.toBeNull();
           }
         }
       });
@@ -180,9 +181,10 @@ describe('barrido de los 36 sistemas: cambiar el código arranca otra corrida', 
               : girarHasta(sistema, startOf(sistema), posicion).at(-1)!;
           for (let j = 1; j < necesarias; j++) {
             state = act(sistema, state);
-            expect(healthOf(sistema, state))
-              .withContext(`posición ${posicion}, ${j} de ${necesarias} acciones`)
-              .toBe('idle');
+            expect(
+              healthOf(sistema, state),
+              `posición ${posicion}, ${j} de ${necesarias} acciones`,
+            ).toBe('idle');
           }
         }
       });

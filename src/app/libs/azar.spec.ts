@@ -8,8 +8,8 @@ describe('azar', () => {
 
   it('cae siempre entre 0 y 1, sin llegar a 1', () => {
     for (let k = -50; k <= 500; k++) {
-      expect(azar(k)).withContext(`semilla ${k}`).toBeGreaterThanOrEqual(0);
-      expect(azar(k)).withContext(`semilla ${k}`).toBeLessThan(1);
+      expect(azar(k), `semilla ${k}`).toBeGreaterThanOrEqual(0);
+      expect(azar(k), `semilla ${k}`).toBeLessThan(1);
     }
   });
 

@@ -64,7 +64,7 @@ describe('render-pipeline (el flujo dibujado)', () => {
   it('la cadena arranca en DOM, que corre siempre', () => {
     expect(ESTACIONES[0]).toBe('DOM');
     for (const kind of ['transform', 'color', 'geometry'] as const) {
-      expect(estacionesQueCorren(kind)[0]).toBeTrue();
+      expect(estacionesQueCorren(kind)[0]).toBe(true);
     }
   });
 
@@ -75,12 +75,12 @@ describe('render-pipeline (el flujo dibujado)', () => {
       'layout→paint',
       'paint→composite',
     ]);
-    expect(recorridoDelFlujo('textContent').some((p) => p.salto)).toBeFalse();
+    expect(recorridoDelFlujo('textContent').some((p) => p.salto)).toBe(false);
   });
 
   it('transform salta de style a composite, por encima de layout y paint', () => {
     expect(nombres('transform')).toEqual(['DOM→style', 'style→composite']);
-    expect(recorridoDelFlujo('transform')[1].salto).toBeTrue();
+    expect(recorridoDelFlujo('transform')[1].salto).toBe(true);
     expect(estacionesQueCorren('transform')).toEqual([true, true, false, false, true]);
   });
 

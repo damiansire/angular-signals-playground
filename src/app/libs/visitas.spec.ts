@@ -29,6 +29,6 @@ describe('visitas', () => {
   it('manda el referente solo si lo hay', () => {
     const url = new URL(urlDeConteo(visita({ referente: 'https://dev.to/x' }))!);
     expect(url.searchParams.get('r')).toBe('https://dev.to/x');
-    expect(new URL(urlDeConteo(visita())!).searchParams.has('r')).toBeFalse();
+    expect(new URL(urlDeConteo(visita())!).searchParams.has('r')).toBe(false);
   });
 });

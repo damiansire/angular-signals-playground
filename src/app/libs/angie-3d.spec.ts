@@ -24,7 +24,7 @@ describe('angie-3d', () => {
   it('es simétrica: cada vértice tiene su espejo del otro lado', () => {
     for (const [x, y, z] of gema.verts) {
       const espejo = gema.verts.some((w) => Math.hypot(w[0] + x, w[1] - y, w[2] - z) < 1e-6);
-      expect(espejo).toBeTrue();
+      expect(espejo).toBe(true);
     }
   });
 

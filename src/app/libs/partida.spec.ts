@@ -134,7 +134,7 @@ describe('partida', () => {
 
   it('en la versión de hoy, el comienzo visto se respeta', () => {
     const hoy = escribirPartida({ ...PARTIDA_VACIA, prologo: true, punto: { lugar: 'viaje' } });
-    expect(leerPartida(hoy, SUBS).prologo).toBeTrue();
+    expect(leerPartida(hoy, SUBS).prologo).toBe(true);
     expect(leerPartida(hoy, SUBS).punto).toEqual({ lugar: 'viaje' });
   });
 
@@ -186,9 +186,9 @@ describe('partida', () => {
       },
     };
     expect(cargarPartida(roto, SUBS)).toEqual(PARTIDA_VACIA);
-    expect(guardarPartida(roto, conPrologo(PARTIDA_VACIA))).toBeFalse();
+    expect(guardarPartida(roto, conPrologo(PARTIDA_VACIA))).toBe(false);
     expect(cargarPartida(null, SUBS)).toEqual(PARTIDA_VACIA);
-    expect(guardarPartida(null, PARTIDA_VACIA)).toBeFalse();
+    expect(guardarPartida(null, PARTIDA_VACIA)).toBe(false);
   });
 
   it('guarda y carga contra un almacén real bajo la clave del cuaderno', () => {
@@ -198,8 +198,8 @@ describe('partida', () => {
       setItem: (k: string, v: string) => void memoria.set(k, v),
     };
     const p = conEstablecido(conPrologo(PARTIDA_VACIA), 0, 5);
-    expect(guardarPartida(almacen, p)).toBeTrue();
-    expect(memoria.has(CLAVE_PARTIDA)).toBeTrue();
+    expect(guardarPartida(almacen, p)).toBe(true);
+    expect(memoria.has(CLAVE_PARTIDA)).toBe(true);
     expect(cargarPartida(almacen, SUBS)).toEqual(p);
   });
   describe('el punto donde quedó la historia', () => {

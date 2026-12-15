@@ -16,7 +16,10 @@ class ContextoFalso {
   state: AudioContextState = 'suspended';
   currentTime = 0;
   destination = { connect: () => undefined } as unknown as AudioDestinationNode;
-  osciladores: { hz: number; paradas: number }[] = [];
+  osciladores: {
+    hz: number;
+    paradas: number;
+  }[] = [];
   resumidas = 0;
   suspendidas = 0;
 
@@ -48,10 +51,15 @@ class ContextoFalso {
       onended: null,
     } as unknown as OscillatorNode;
   }
-  grabaciones: { segundos: number; paradas: number }[] = [];
+  grabaciones: {
+    segundos: number;
+    paradas: number;
+  }[] = [];
   createBufferSource() {
     const fuente = {
-      buffer: null as { duration: number } | null,
+      buffer: null as {
+        duration: number;
+      } | null,
       connect: (destino: unknown) => destino,
       start: () => this.grabaciones.push(registro),
       stop: () => {
@@ -147,9 +155,9 @@ describe('sonido', () => {
 
   describe('preferencia', () => {
     it('arranca encendido salvo que se haya guardado apagado', () => {
-      expect(leerPreferencia(null)).toBeTrue();
-      expect(leerPreferencia(almacenEnMemoria())).toBeTrue();
-      expect(leerPreferencia(almacenEnMemoria({ [CLAVE_SONIDO]: '0' }))).toBeFalse();
+      expect(leerPreferencia(null)).toBe(true);
+      expect(leerPreferencia(almacenEnMemoria())).toBe(true);
+      expect(leerPreferencia(almacenEnMemoria({ [CLAVE_SONIDO]: '0' }))).toBe(false);
     });
 
     it('un almacén que tira no apaga el sonido ni rompe', () => {
@@ -158,7 +166,7 @@ describe('sonido', () => {
           throw new Error('SecurityError');
         },
       };
-      expect(leerPreferencia(roto)).toBeTrue();
+      expect(leerPreferencia(roto)).toBe(true);
     });
   });
 
@@ -172,7 +180,7 @@ describe('sonido', () => {
         s.callar();
         s.alternar();
       }).not.toThrow();
-      expect(s.disponible()).toBeFalse();
+      expect(s.disponible()).toBe(false);
       expect(s.salida()).toBeNull();
     });
 
@@ -187,7 +195,7 @@ describe('sonido', () => {
       });
       s.desbloquear();
       s.desbloquear();
-      expect(s.disponible()).toBeFalse();
+      expect(s.disponible()).toBe(false);
       expect(intentos).toBe(1);
     });
 
@@ -229,9 +237,9 @@ describe('sonido', () => {
 
       const avisos: boolean[] = [];
       s.alCambiar((activo) => avisos.push(activo));
-      expect(s.alternar(false)).toBeFalse();
+      expect(s.alternar(false)).toBe(false);
       expect(almacen.datos.get(CLAVE_SONIDO)).toBe('0');
-      expect(ctx.osciladores.every((o) => o.paradas > 0)).toBeTrue();
+      expect(ctx.osciladores.every((o) => o.paradas > 0)).toBe(true);
       expect(avisos).toEqual([false]);
 
       s.hablar('cap', 'Otra vez', 3000);
@@ -247,7 +255,7 @@ describe('sonido', () => {
       });
       s.desbloquear();
       s.efecto('titulo');
-      expect(s.activo()).toBeFalse();
+      expect(s.activo()).toBe(false);
       expect(ctx.osciladores.length).toBe(0);
     });
 
