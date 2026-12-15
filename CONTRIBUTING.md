@@ -16,7 +16,8 @@ spend time on a change.
 ## What is not
 
 - **Stack changes.** Angular, signals-first, standalone components, `OnPush`
-  everywhere, Tailwind for styling and Karma for tests are settled decisions.
+  everywhere, Tailwind for styling and Vitest in a real headless Chromium for tests are settled
+  decisions.
 - **Large rewrites.** Changes should read as diffs. If a change touches many
   areas at once, it is easier to review as several smaller ones.
 - **Broadening the scope beyond signals.** This does not aim to cover all of
@@ -29,10 +30,11 @@ Small, reviewable steps. Domain logic (parsers, helpers, anything under
 `TestBed` or a browser; the screen is tested separately. If you touch domain
 logic, leave a test that covers it.
 
-Before opening a pull request, run the same gates CI runs:
+Before opening a pull request, run the same gates CI runs. The first time, install the browser
+the unit tests run in with `npx playwright install chromium --only-shell`.
 
 ```bash
-npm run lint && npm run format:check && npm run gate:prosa && npm run test:scripts && npm test -- --watch=false --browsers=ChromeHeadless && npm run build
+npm run lint && npm run format:check && npm run gate:prosa && npm run test:scripts && npm test && npm run build
 ```
 
 A couple of these are less obvious than the rest:

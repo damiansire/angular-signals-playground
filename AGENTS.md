@@ -12,10 +12,12 @@ todos lados, estilada con Tailwind. No es una librería ni un monorepo.
   `TestBed` ni navegador. La pantalla se prueba aparte.
 - Si tocás lógica de dominio, dejá un test que la cubra.
 - Antes de dar por terminado un cambio de código, corré lo mismo que CI, sin
-  errores ni warnings nuevos (`npm test` a secas queda esperando en modo watch):
+  errores ni warnings nuevos (`npm test` corre una vez; `npm run test:watch` queda mirando). Los
+  tests son Vitest en un Chromium headless de Playwright ([ADR 0031](./docs/adr/0031-los-tests-corren-con-vitest-en-chromium.md)):
+  la primera vez, `npx playwright install chromium --only-shell`.
 
   ```bash
-  npm run lint && npm run format:check && npm run gate:prosa && npm run test:scripts && npm test -- --watch=false --browsers=ChromeHeadless && npm run build
+  npm run lint && npm run format:check && npm run gate:prosa && npm run test:scripts && npm test && npm run build
   ```
 
   Si un paso falla en CI, el PR no mergea y el deploy a Pages tampoco ocurre:

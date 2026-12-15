@@ -85,7 +85,8 @@ npm start
 ```
 
 > **Requirements:** Node.js 22 or newer (that is what `package.json` `engines` and
-> `.nvmrc` pin, and what CI runs) and a Chromium-based browser for the unit tests.
+> `.nvmrc` pin, and what CI runs) and Playwright's Chromium for the unit tests
+> (`npx playwright install chromium --only-shell`, once).
 
 ## Available scripts
 
@@ -94,7 +95,8 @@ npm start
 | `npm start`            | Dev server with HMR at `http://localhost:4200`                    |
 | `npm run build`        | Production build into `dist/angular-examples`                     |
 | `npm run watch`        | Rebuild on change (development configuration)                     |
-| `npm test`             | Unit tests (Karma + Jasmine)                                      |
+| `npm test`             | Unit tests, once (Vitest in headless Chromium)                    |
+| `npm run test:watch`   | Unit tests in watch mode                                          |
 | `npm run lint`         | Lint with ESLint + `angular-eslint`                               |
 | `npm run format`       | Format `src/` with Prettier                                       |
 | `npm run format:check` | Check formatting without writing                                  |
