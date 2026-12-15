@@ -26,7 +26,7 @@ describe('AppComponent', () => {
     (el.querySelector('a.skip-link') as HTMLAnchorElement).dispatchEvent(click);
 
     // Sin cancelar, el navegador sigue el enlace: con `<base href>` eso es irse a la raíz.
-    expect(click.defaultPrevented).toBeTrue();
+    expect(click.defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(el.querySelector('#main-content'));
     el.remove();
   });
