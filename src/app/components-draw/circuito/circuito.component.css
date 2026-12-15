@@ -4,7 +4,7 @@
   /* Apretar y arrastrar estira el nodo; sin esto seleccionaría el texto de la página. */
   user-select: none;
   -webkit-user-select: none;
-  --ci-pulso: var(--glow, var(--accent-source));
+  --ci-pulso: var(--accent-source);
   --ci-tinta: #201d16;
   --ci-lado: clamp(5rem, 6.6vw, 6.2rem);
 }

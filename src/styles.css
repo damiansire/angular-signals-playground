@@ -51,44 +51,13 @@ body {
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-editorial: 'Fraunces', Georgia, serif;
 
-  /* Banco (modo oscuro = panel grafito cálido) */
-  --bench-graphite: #2b2823;
-  --bench-graphite-2: #322e28;
-
   /* Acento semántico consistente en TODA la app */
-  --accent-source: #eb9b3c;  /* ámbar = fuente / signal / escritura */
+  --accent-source: #eb9b3c; /* ámbar = fuente / signal / escritura */
   --accent-derived: #62c4ad; /* jade  = derivado / computed       */
-  --accent-effect: #ff5a4a;  /* rojo  = effect disparado          */
 
   /* Lenguaje de movimiento común: cada cambio MUESTRA la propagación */
   --propagation-duration: 400ms;
   --propagation-ease: cubic-bezier(0.4, 0.7, 0.3, 1);
-
-  /* Instrumento 01 · Signal Flow (patchbay) — signal() */
-  --sf-silk: #e9e3d3;          /* serigrafía crema */
-  --sf-cable-mustard: #d6a23b;
-  --sf-cable-rust: #bd4a3b;
-  --sf-led: #ff5a4a;
-
-  /* Instrumento 02 · Osciloscopio (CRT) — effect() */
-  --scope-phosphor: #46e07e;
-  --scope-bg: #07120a;
-  --scope-grid: #16361f;
-  --scope-ch2: #e0b84a;
-
-  /* Instrumento 03 · Celdas reactivas (planilla) — computed() */
-  --cell-paper: #f6f5f1;
-  --cell-source-bg: #fff8ec;
-  --cell-source-ink: #b5740f;
-  --cell-derived-bg: #eafaf3;
-  --cell-derived-ink: #0f7a59;
-  --cell-derived-border: #45b892;
-
-  /* Instrumento 04 · Manual técnico (editorial) — teoría / gotchas */
-  --manual-paper: #f4efe4;
-  --manual-ink: #1d1a14;
-  --manual-oxblood: #8a2c22;
-  --manual-prose: #3a342a;
 }
 
 body {
@@ -120,9 +89,7 @@ body {
    imágenes/GIF montadas como pantallas con bisel. Viven en el stylesheet GLOBAL
    (no en integrada-vista.component.css) porque ALCANZAN internals de componentes
    DESCENDIENTES: es theming cross-component, no estilo scoped del host — así no
-   dependen del truco de stamping ni presionan el budget de estilo del componente.
-   El color del concepto llegaba por `--glow` desde la card de la molécula; sin ella
-   (ADR 0021) manda el gris de respaldo de cada `var()`. */
+   dependen del truco de stamping ni presionan el budget de estilo del componente. */
 
 /* Scroll único: nada adentro de la pantalla embebida scrollea por su cuenta. Una barra de sistema
    pegada a un panel embebido se lee como "iframe ajeno" y rompe la inmersión. */
@@ -131,29 +98,6 @@ body {
 }
 .card--dissolve .subhost * {
   scrollbar-width: none;
-}
-
-/* Familia material: carbón cálido (editor) o vidrio entonado (card clara), redondeados
-   y flotando sobre una sombra (--frame) que los hace leer como parte de la hoja, no
-   paneles de otra app. */
-.card--dissolve .subhost img,
-.card--dissolve .subhost app-count-increment section {
-  --frame: 0 26px 64px -34px color-mix(in srgb, var(--glow, #9a9081) 68%, #000);
-  border-radius: 16px;
-}
-/* GIF/imágenes: montadas como pantalla con bisel entonado (en vez de un rectángulo blanco). */
-.card--dissolve .subhost img {
-  max-height: 62vh;
-  width: auto;
-  border: 1px solid color-mix(in srgb, var(--glow, #9a9081) 34%, #ded5c2);
-  box-shadow: var(--frame);
-}
-/* Card del contador (bg-gray-100): del blanco plano a un vidrio cálido entonado. */
-.card--dissolve .subhost app-count-increment section {
-  background: color-mix(in srgb, var(--glow, #9a9081) 10%, rgba(252, 251, 245, 0.72));
-  backdrop-filter: blur(7px);
-  border: 1px solid color-mix(in srgb, var(--glow, #9a9081) 26%, #e6dfcf);
-  box-shadow: var(--frame);
 }
 
 /* ============================================================================
@@ -194,7 +138,7 @@ body {
 .prologo__manual.card--dissolve .subhost button[class*='bg-purple-'],
 .prologo__manual.card--dissolve .subhost button[class*='bg-sky-'],
 .prologo__manual.card--dissolve .subhost button[class*='bg-cyan-'] {
-  background: var(--glow, #eb9b3c);
+  background: var(--accent-source);
   color: #201d16;
 }
 .prologo__manual.card--dissolve .subhost button[class*='bg-gray-'] {
@@ -242,7 +186,7 @@ body {
     [class*='text-emerald-'],
     [class*='text-rose-']
   ):not([class*='bg-']) {
-  color: var(--glow, #eb9b3c);
+  color: var(--accent-source);
 }
 /* El error es el único rojo con significado: queda rojo, pero oscuro (red-600 daba 3:1 sobre la escena). */
 .prologo__manual.card--dissolve .subhost [class*='text-red-6'] {
@@ -278,7 +222,9 @@ body {
   cursor: pointer;
   transition: filter 0.15s ease;
 }
-.prologo__manual.card--dissolve .subhost button:not([class*='bg-'], .boton-tinta):hover:not(:disabled) {
+.prologo__manual.card--dissolve
+  .subhost
+  button:not([class*='bg-'], .boton-tinta):hover:not(:disabled) {
   filter: brightness(1.08);
 }
 /* Foco de los inputs de texto en el acento del concepto en vez del cian/teal/rosa/naranja
@@ -286,7 +232,7 @@ body {
 .prologo__manual.card--dissolve .subhost input[type='text']:focus,
 .prologo__manual.card--dissolve .subhost input[type='number']:focus {
   outline: none;
-  box-shadow: 0 0 0 2px var(--glow, #eb9b3c);
+  box-shadow: 0 0 0 2px var(--accent-source);
   border-color: transparent;
 }
 
@@ -526,7 +472,11 @@ body {
   gap: 0.5rem;
 }
 /* Son controles de un banco, no la llamada principal de la página: la pastilla global es enorme acá. */
-.prologo__manual.prologo__manual.card--dissolve .subhost .lab .lab__acciones button:not([class*='bg-']) {
+.prologo__manual.prologo__manual.card--dissolve
+  .subhost
+  .lab
+  .lab__acciones
+  button:not([class*='bg-']) {
   padding: 0.42rem 0.95rem;
   font-size: 0.88rem;
 }
@@ -557,7 +507,7 @@ body {
 .prologo__manual.card--dissolve .subhost .lab .lab__chip[aria-pressed='true'],
 .lab .lab__chip[aria-pressed='true'] {
   color: #201d16;
-  background: var(--glow, var(--accent-source));
+  background: var(--accent-source);
   border-color: #201d16;
 }
 /* Un chip que no se toca: un dato (una dependencia, un valor anterior). */
@@ -569,12 +519,6 @@ body {
   background: rgba(255, 253, 247, 0.72);
   border: 1.5px solid #8a8069;
   border-radius: 999px;
-}
-/* La dependencia que existe en el código pero no en esta corrida: se ve, pero no está enchufada. */
-.lab .lab__dato--ausente {
-  color: #3d3729;
-  background: transparent;
-  border-style: dashed;
 }
 .lab .lab__rotulo {
   font-family: var(--font-mono);
@@ -647,44 +591,6 @@ body {
   text-align: left;
   color: #4a4436;
 }
-/* En fila: los últimos disparos ocupan un renglón y la card no crece con el uso. */
-.lab app-event-history .space-y-4 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0.25rem;
-}
-.lab app-event-history .space-y-4 > div > div:first-child > span:first-child {
-  display: none;
-}
-/* Del primer panel importa quién lo disparó: el valor ya está en el nodo, y con él no entran dos en
-   un renglón. */
-.lab app-event-history:first-child .space-y-4 > div > div:first-child {
-  display: none;
-}
-/* Dos veces `.lab`: el `space-y-4` de Tailwind pesa tres clases y empujaba cada chip hacia abajo. */
-.lab.lab app-event-history .space-y-4 > * {
-  margin: 0;
-}
-.lab app-event-history .space-y-4 > p {
-  flex: 1 1 100%;
-}
-.lab app-event-history .space-y-4 > div {
-  padding: 0.14rem 0.6rem;
-  background: rgba(255, 253, 247, 0.72);
-  box-shadow: none;
-  border: 1.5px solid #8a8069;
-  font-family: var(--font-mono);
-}
-.lab app-event-history .space-y-4 h3 {
-  display: none;
-}
-.lab app-event-history .space-y-4 span {
-  padding: 0;
-  font-size: 0.8rem;
-  color: #201d16;
-  background: transparent;
-}
 .lab app-event-history p,
 .lab app-click-history p,
 .lab app-computed-tracker p {
@@ -701,18 +607,6 @@ body {
   padding: 0;
   box-shadow: none;
 }
-.lab app-dependencies-status > div > .absolute {
-  display: none;
-}
-.lab app-dependencies-status > div > .mt-4 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-}
 .prologo__manual.prologo__manual.card--dissolve .subhost .lab.lab app-dependencies-status h2 {
   margin: 0;
   font-family: var(--font-mono);
@@ -720,9 +614,6 @@ body {
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #4a4436;
-}
-.lab app-dependencies-status .text-white {
-  color: #201d16;
 }
 .lab app-dependencies-status span {
   padding: 0.1rem 0.55rem;
