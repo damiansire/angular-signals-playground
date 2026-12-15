@@ -33,7 +33,7 @@ describe('WhatIsSignalsComponent', () => {
 
   it('convertToContainer marca el tipo como contenedor e incrementa clickCount', () => {
     expect(component.clickCount()).toBe(0);
-    component.convertToContainer({ name: 'Number', value: '' });
+    component.convertToContainer('Number');
 
     const numberType = component.dataTypes().find((t) => t.text === 'Number')!;
     expect(numberType.isContainer).toBeTrue();
@@ -41,7 +41,7 @@ describe('WhatIsSignalsComponent', () => {
   });
 
   it('convertToContainer ignora un tipo inexistente', () => {
-    component.convertToContainer({ name: 'NoExiste', value: '' });
+    component.convertToContainer('NoExiste');
     expect(component.clickCount()).toBe(0);
   });
 

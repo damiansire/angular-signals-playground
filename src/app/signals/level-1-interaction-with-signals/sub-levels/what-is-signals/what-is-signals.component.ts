@@ -1,4 +1,4 @@
-import { Component, computed, signal, Signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TitleComponent } from '../../../../components-atom/title/title.component';
 import { TextDescriptionComponent } from '../../../../components-atom/text-description/text-description.component';
 import { CircuitoComponent } from '../../../../components-draw/circuito/circuito.component';
@@ -43,7 +43,7 @@ const LUGARES: Record<string, { col: number; fila: number }> = {
 })
 export class WhatIsSignalsComponent {
   readonly closingSystem = WHAT_IS_SIGNAL_SYSTEM;
-  title = '¿Qué es un signal?';
+  readonly title = '¿Qué es un signal?';
   readonly clickCount = signal(0);
   readonly dataTypes = signal([
     { text: 'Number', isContainer: false, muestra: 0 },
@@ -85,7 +85,7 @@ export class WhatIsSignalsComponent {
     const tipo = this.dataTypes().find((type) => type.text === id);
     if (!tipo) return;
     if (!tipo.isContainer) {
-      this.convertToContainer({ name: id, value: '' });
+      this.convertToContainer(id);
       return;
     }
     const muestra = (tipo.muestra + 1) % MUESTRAS[id].length;
@@ -95,8 +95,7 @@ export class WhatIsSignalsComponent {
     this.ultimo.set(MUESTRAS[id][muestra]);
   }
 
-  convertToContainer($event: { name: string; value: string }) {
-    const id = $event.name;
+  convertToContainer(id: string) {
     if (!this.dataTypes().some((type) => type.text === id)) return;
     this.dataTypes.update((types) =>
       types.map((type) => (type.text === id ? { ...type, isContainer: true } : type)),
@@ -125,7 +124,7 @@ export class WhatIsSignalsComponent {
       active: false,
       id: 'signal-initialization',
     },
-    { line: '  }', active: false, id: 'constructor-end' }, // Closing curly brace for constructor
-    { line: '}', active: false, id: 'signal-wrapper-class-end' }, // Closing curly brace for class
+    { line: '  }', active: false, id: 'constructor-end' },
+    { line: '}', active: false, id: 'signal-wrapper-class-end' },
   ];
 }

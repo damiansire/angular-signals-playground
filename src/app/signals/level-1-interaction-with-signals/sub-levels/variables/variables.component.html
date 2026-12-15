@@ -16,7 +16,7 @@
             type="button"
             class="lab__chip"
             [attr.aria-pressed]="type === selectedType().name"
-            (click)="selectType({ name: type, value: '' })"
+            (click)="selectType(type)"
           >
             {{ type }}
           </button>
@@ -28,7 +28,7 @@
             type="button"
             class="lab__chip"
             [attr.aria-pressed]="item === selectedExampleValue()"
-            (click)="selectExample({ name: item, value: '' })"
+            (click)="selectExample(item)"
           >
             {{ item }}
           </button>
@@ -36,7 +36,7 @@
       </div>
       <app-circuito [nodos]="cajas()" />
     </div>
-    <app-code [lines]="lines"></app-code>
+    <app-code [lines]="lines()"></app-code>
   </div>
 </div>
 

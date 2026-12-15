@@ -101,8 +101,8 @@ describe('EffectComponent', () => {
 
   it('cada effect declara su propia dependencia', () => {
     create();
-    expect(component.dependencies()).toEqual(['count']);
-    expect(component.dependencies2()).toEqual(['count2']);
+    expect(component.dependencies).toEqual(['count']);
+    expect(component.dependencies2).toEqual(['count2']);
   });
 
   it('Count1 late solo: sin input, tras el intervalo su count sube y effect(1) corre', () => {

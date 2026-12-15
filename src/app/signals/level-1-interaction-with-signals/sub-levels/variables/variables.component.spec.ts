@@ -22,21 +22,21 @@ describe('VariablesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('ngOnInit completa dataTypes con todas las claves de typesExamples', () => {
+  it('dataTypes lista todas las claves de typesExamples', () => {
     expect(component.dataTypes).toEqual(['Number', 'String', 'Boolean', 'Object', 'Array']);
   });
 
   it('selectType cambia el tipo seleccionado y sus ejemplos', () => {
-    component.selectType({ name: 'Boolean', value: '' });
+    component.selectType('Boolean');
     expect(component.selectedType().name).toBe('Boolean');
     expect(component.selectedType().examples).toEqual(['true', 'false']);
   });
 
   it('selectExample fija el valor seleccionado y lo refleja en lines', () => {
-    component.selectExample({ name: '42', value: '' });
+    component.selectExample('42');
     expect(component.selectedExampleValue()).toBe('42');
 
-    const lines = component.lines.map((l) => l.line as string);
+    const lines = component.lines().map((l) => l.line as string);
     expect(lines).toContain('var value = 42');
     expect(lines).toContain('const value = 42');
     expect(lines).toContain('let value = 42');

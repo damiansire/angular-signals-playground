@@ -9,7 +9,6 @@ import { Component, ChangeDetectionStrategy, model } from '@angular/core';
 export class RatingComponent {
   // model() = input + output que habilita el binding two-way [(value)].
   readonly value = model(0);
-  readonly max = 5;
   readonly stars = [1, 2, 3, 4, 5];
 
   setValue(stars: number) {

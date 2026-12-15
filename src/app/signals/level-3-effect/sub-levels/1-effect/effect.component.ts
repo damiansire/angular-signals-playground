@@ -1,6 +1,5 @@
 import {
   Component,
-  computed,
   effect,
   signal,
   ChangeDetectionStrategy,
@@ -17,6 +16,7 @@ import { CodeComponent } from '../../../../components-atom/code/code.component';
 import { ConceptCardComponent } from '../../../../components-atom/concept-card/concept-card.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { EFFECT_READS_SYSTEM } from '../../effect-systems';
+import { sinMovimiento } from '../../../../libs/muelle';
 
 /** Tope del historial de eventos: Count1 late por un intervalo, así que sin límite la lista (y la
  *  altura de la card en la vista integrada) crecería sin fin. Mostramos la actividad reciente. */
@@ -40,23 +40,19 @@ export class EffectComponent {
   readonly closingSystem = EFFECT_READS_SYSTEM;
   readonly count = signal(0);
   readonly count2 = signal(0);
-  readonly dependencies = computed<string[]>(() => {
-    return ['count'];
-  });
-  readonly dependencies2 = computed<string[]>(() => {
-    return ['count2'];
-  });
+  readonly dependencies = ['count'];
+  readonly dependencies2 = ['count2'];
   readonly appEventHistory = signal<HistoryElement[]>([]);
   constructor() {
     effect(() => {
       const trigger = this.count() === 0 ? 'effect(1) inicial' : 'effect(1) corrió';
-      this.addConditionalCountRecomputation(trigger, this.count(), false);
+      this.registrarCorrida(trigger, this.count());
       // eslint-disable-next-line no-console -- demo didactica: refleja el console.log mostrado en pantalla
       console.log(`The current count is: ${this.count()}`);
     });
     effect(() => {
       const trigger = this.count2() === 0 ? 'effect(2) inicial' : 'effect(2) corrió';
-      this.addConditionalCountRecomputation(trigger, this.count2(), false);
+      this.registrarCorrida(trigger, this.count2());
       // eslint-disable-next-line no-console -- demo didactica: refleja el console.log mostrado en pantalla
       console.log(`The current count is: ${this.count2()}`);
     });
@@ -71,14 +67,10 @@ export class EffectComponent {
     // la vida de fondo del recorrido (`.fondo-en-pausa`) no late. Es vida, igual que lo que apaga
     // reduced-motion, y cada latido deja "The current count is: N" en la consola.
     const host = inject(ElementRef).nativeElement as HTMLElement;
-    // La preferencia se mira en cada latido: leída una sola vez al nacer, cambiarla con la pantalla
-    // abierta no lo frenaba.
-    const quieto =
-      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null;
+    // The preference is checked on every beat: read once at birth, changing it with the screen
+    // open did not stop it.
     const beatId = setInterval(() => {
-      if (quieto?.matches || host.closest('[inert], .fondo-en-pausa')) return;
+      if (sinMovimiento() || host.closest('[inert], .fondo-en-pausa')) return;
       this.count.update((c) => c + 1);
     }, 1300);
     inject(DestroyRef).onDestroy(() => clearInterval(beatId));
@@ -105,23 +97,10 @@ export class EffectComponent {
   upCount2() {
     this.count2.update((currentCount: number) => currentCount + 1);
   }
-  addConditionalCountRecomputation(
-    trigger: string,
-    newState: number | string,
-    isCountIncrement: boolean,
-  ) {
-    this.appEventHistory.update((prevHistory) => {
-      const newHistory = prevHistory.length ? [...prevHistory] : [];
-      newHistory.push({
-        date: new Date(),
-        trigger,
-        newState,
-        isCountIncrement,
-      });
-      // Count1 late solo por un intervalo, así que el historial CRECERÍA sin tope y la card se
-      // estiraría infinito (bajo el fold). Nos quedamos con los últimos eventos: en un demo "vivo"
-      // lo que importa es la actividad reciente, no una lista infinita.
-      return newHistory.length > MAX_HISTORY ? newHistory.slice(-MAX_HISTORY) : newHistory;
-    });
+  private registrarCorrida(trigger: string, newState: number) {
+    const corrida = { date: new Date(), trigger, newState, isCountIncrement: false };
+    // Count1 beats on its own, so an uncapped history would stretch the card forever: in a live
+    // demo only the recent activity matters.
+    this.appEventHistory.update((previas) => [...previas, corrida].slice(-MAX_HISTORY));
   }
 }

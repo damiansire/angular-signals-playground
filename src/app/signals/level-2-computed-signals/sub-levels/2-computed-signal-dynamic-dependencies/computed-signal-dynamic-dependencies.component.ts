@@ -45,7 +45,7 @@ export class ComputedSignalDynamicDependenciesComponent {
   readonly dependencies = computed<string[]>(() => {
     return this.showCount() ? ['showCount', 'count'] : ['showCount'];
   });
-  readonly signalsInside = signal(['showCount', 'count']);
+  readonly signalsInside = ['showCount', 'count'];
 
   /** El cable de `count` existe solo mientras esta corrida lo lee: si no, cuelga y no lleva nada. */
   readonly enlaces = computed<EnlaceCircuito[]>(() => [
@@ -105,42 +105,22 @@ export class ComputedSignalDynamicDependenciesComponent {
   upCount() {
     this.count.update((currentCount: number) => currentCount + 1);
     if (this.showCount()) {
-      this.addConditionalCountRecomputation('count', this.conditionalCount(), false);
+      this.registrarRecomputo('count', this.conditionalCount());
     }
-    this.addCountRecomputation('count', this.count());
+    this.registrarCuenta('count', this.count());
   }
   onShowCountChange() {
-    this.showCount.set(!this.showCount());
-    this.addConditionalCountRecomputation('showCount', this.conditionalCount(), false);
+    this.showCount.update((v) => !v);
+    this.registrarRecomputo('showCount', this.conditionalCount());
   }
 
-  addConditionalCountRecomputation(
-    trigger: string,
-    newState: number | string,
-    isCountIncrement: boolean,
-  ) {
-    this.conditionalCountHistory.update((prevHistory) => {
-      const newHistory = prevHistory.length ? [...prevHistory] : [];
-      newHistory.push({
-        date: new Date(),
-        trigger,
-        newState,
-        isCountIncrement,
-      });
-      return newHistory.length > MAX_HISTORY ? newHistory.slice(-MAX_HISTORY) : newHistory;
-    });
+  private registrarRecomputo(trigger: string, newState: number | string) {
+    const evento = { date: new Date(), trigger, newState, isCountIncrement: false };
+    this.conditionalCountHistory.update((previos) => [...previos, evento].slice(-MAX_HISTORY));
   }
 
-  addCountRecomputation(trigger: string, newState: number | string) {
-    this.appEventHistory.update((prevHistory) => {
-      const newHistory = prevHistory.length ? [...prevHistory] : [];
-      newHistory.push({
-        date: new Date(),
-        trigger,
-        newState,
-        isCountIncrement: true,
-      });
-      return newHistory.length > MAX_HISTORY ? newHistory.slice(-MAX_HISTORY) : newHistory;
-    });
+  private registrarCuenta(trigger: string, newState: number) {
+    const evento = { date: new Date(), trigger, newState, isCountIncrement: true };
+    this.appEventHistory.update((previos) => [...previos, evento].slice(-MAX_HISTORY));
   }
 }
