@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  debounced,
-  linkedSignal,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, debounced, linkedSignal, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
@@ -45,7 +38,7 @@ export class DebouncedNativoComponent {
   readonly rawSearches = searchesWhenReading(this.query);
   readonly debouncedSearches = searchesWhenReading(() => this.debouncedQuery.value());
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: '// @experimental 22.0', active: false },
     { line: 'import { debounced } from "@angular/core";', active: true },
     { line: '', active: false },
@@ -54,5 +47,5 @@ export class DebouncedNativoComponent {
     { line: '', active: false },
     { line: 'debouncedQuery.value();  // el último estable', active: false },
     { line: 'debouncedQuery.status(); // "loading" al esperar', active: false },
-  ]);
+  ];
 }

@@ -41,11 +41,11 @@ export class ReferenceEqualityComponent {
     this.user.set({ name: this.user().name === 'Ada' ? 'Grace' : 'Ada' });
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: "user = signal({ name: 'Ada' });", active: false },
     { line: '', active: false },
     { line: '// Object.is compara por referencia:', active: true },
     { line: "user.set({ name: 'Ada' });  // objeto nuevo -> NOTIFICA", active: true },
     { line: 'user.set(user());           // misma ref  -> no notifica', active: true },
-  ]);
+  ];
 }

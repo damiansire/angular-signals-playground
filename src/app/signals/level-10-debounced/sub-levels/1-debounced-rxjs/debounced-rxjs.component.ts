@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { debounceTime } from 'rxjs';
 import { form, FormField } from '@angular/forms/signals';
@@ -24,7 +24,7 @@ export class DebouncedRxjsComponent {
     initialValue: '',
   });
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'query = signal("");', active: false },
     { line: '', active: false },
     { line: 'debounced = toSignal(', active: true },
@@ -33,5 +33,5 @@ export class DebouncedRxjsComponent {
     { line: '  ),', active: true },
     { line: '  { initialValue: "" }', active: false },
     { line: ');', active: false },
-  ]);
+  ];
 }

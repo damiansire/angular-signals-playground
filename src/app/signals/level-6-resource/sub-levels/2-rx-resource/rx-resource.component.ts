@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { map, timer } from 'rxjs';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
@@ -33,7 +33,7 @@ export class RxResourceComponent {
     this.userResource.reload();
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: "import { rxResource } from '@angular/core/rxjs-interop';", active: false },
     { line: '', active: false },
     { line: 'userResource = rxResource({', active: true },
@@ -41,5 +41,5 @@ export class RxResourceComponent {
     { line: '  stream: ({ params }) =>', active: true },
     { line: '    timer(800).pipe(map(() => fetchUser(params))),', active: true },
     { line: '});', active: true },
-  ]);
+  ];
 }

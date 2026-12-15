@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, linkedSignal, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, linkedSignal, signal } from '@angular/core';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
@@ -31,7 +31,7 @@ export class BasicLinkedSignalComponent {
     this.shippingOptions.set(['Air', 'Sea', 'Express']);
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: "shippingOptions = signal(['Ground', 'Air', 'Sea']);", active: false },
     { line: '', active: false },
     { line: 'selectedOption = linkedSignal(', active: true },
@@ -40,5 +40,5 @@ export class BasicLinkedSignalComponent {
     { line: '', active: false },
     { line: '// Sigue siendo editable como un signal:', active: false },
     { line: "selectedOption.set('Air');", active: false },
-  ]);
+  ];
 }

@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   ElementRef,
   afterRenderEffect,
-  computed,
   signal,
   viewChild,
 } from '@angular/core';
@@ -39,7 +38,7 @@ export class AfterRenderEffectComponent {
     });
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'text = signal("...");', active: false },
     { line: 'measured = viewChild("measured");', active: false },
     { line: '', active: false },
@@ -48,5 +47,5 @@ export class AfterRenderEffectComponent {
     { line: '  const el = this.measured().nativeElement;', active: true },
     { line: '  this.widthPx.set(el.getBoundingClientRect().width);', active: true },
     { line: '});', active: true },
-  ]);
+  ];
 }

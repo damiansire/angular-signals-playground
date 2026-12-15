@@ -37,7 +37,7 @@ export class ViewChildComponent {
     this.focusField();
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: '<input #nameField [formField]="typedField" />', active: false },
     { line: '', active: false },
     { line: 'nameField = viewChild<ElementRef>("nameField");', active: true },
@@ -45,5 +45,5 @@ export class ViewChildComponent {
     { line: 'focusField() {', active: true },
     { line: '  this.nameField()?.nativeElement.focus();', active: true },
     { line: '}', active: true },
-  ]);
+  ];
 }

@@ -44,11 +44,11 @@ export class UpdateSignalComponent {
     console.log(this.count());
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'count = signal(0);', active: false },
     { line: 'update() {', active: false },
     { line: '  this.count.update((value) => value + 1);', active: true },
     { line: '  console.log(this.count());', active: false },
     { line: '}', active: false },
-  ]);
+  ];
 }

@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, resource, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, resource, signal } from '@angular/core';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { DemoUser, lookupUser } from '../../users.data';
@@ -48,7 +48,7 @@ export class ResourceBasicComponent {
     this.userResource.reload();
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'userId = signal(1);', active: false },
     { line: '', active: false },
     { line: 'userResource = resource({', active: true },
@@ -61,5 +61,5 @@ export class ResourceBasicComponent {
       line: '// status(): idle | loading | reloading | resolved | error | local',
       active: false,
     },
-  ]);
+  ];
 }

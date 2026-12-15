@@ -104,7 +104,7 @@ export class WhatIsSignalsComponent {
     this.clickCount.update((n) => n + 1);
   }
 
-  readonly signalWrapperLines: Signal<CodeLine[]> = computed<CodeLine[]>(() => [
+  readonly signalWrapperLines: CodeLine[] = [
     {
       line: 'export class SignalWrapper<T> {',
       active: false,
@@ -127,5 +127,5 @@ export class WhatIsSignalsComponent {
     },
     { line: '  }', active: false, id: 'constructor-end' }, // Closing curly brace for constructor
     { line: '}', active: false, id: 'signal-wrapper-class-end' }, // Closing curly brace for class
-  ]);
+  ];
 }

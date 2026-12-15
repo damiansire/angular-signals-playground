@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { TagListComponent } from './tag-list/tag-list.component';
@@ -25,7 +25,7 @@ export class ContentQueriesComponent {
     this.names.update((list) => list.slice(0, -1));
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: '// En el hijo (app-tag-list):', active: false },
     { line: 'tags = contentChildren("tag");', active: true },
     { line: 'first = contentChild("tag");', active: true },
@@ -36,5 +36,5 @@ export class ContentQueriesComponent {
     { line: '    <span #tag>{{ n }}</span>', active: false },
     { line: '  }', active: false },
     { line: '</app-tag-list>', active: false },
-  ]);
+  ];
 }

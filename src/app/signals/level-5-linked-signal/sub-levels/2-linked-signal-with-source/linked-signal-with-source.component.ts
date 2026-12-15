@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, linkedSignal, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, linkedSignal, signal } from '@angular/core';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
@@ -35,7 +35,7 @@ export class LinkedSignalWithSourceComponent {
     this.shippingOptions.set(['Air', 'Sea', 'Express']);
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'selectedOption = linkedSignal({', active: true },
     { line: '  source: this.shippingOptions,', active: true },
     { line: '  computation: (options, previous) =>', active: true },
@@ -43,5 +43,5 @@ export class LinkedSignalWithSourceComponent {
     { line: '      ? previous.value // se preserva', active: true },
     { line: '      : options[0],   // o se reinicia', active: true },
     { line: '});', active: true },
-  ]);
+  ];
 }

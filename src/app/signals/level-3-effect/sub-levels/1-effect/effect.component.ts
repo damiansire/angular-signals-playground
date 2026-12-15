@@ -83,7 +83,7 @@ export class EffectComponent {
     }, 1300);
     inject(DestroyRef).onDestroy(() => clearInterval(beatId));
   }
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'count = signal(0);', active: false },
     { line: 'count2 = signal(0);', active: false },
     { line: 'effect(() => {', active: false },
@@ -98,7 +98,7 @@ export class EffectComponent {
       active: true,
     },
     { line: '});', active: false },
-  ]);
+  ];
   upCount() {
     this.count.update((currentCount: number) => currentCount + 1);
   }

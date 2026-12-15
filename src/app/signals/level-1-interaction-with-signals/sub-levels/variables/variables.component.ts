@@ -53,14 +53,14 @@ export class VariablesComponent implements OnInit {
   };
   readonly selectedType = signal(this.typesExamples['Number']);
   readonly selectedExampleValue = signal(this.selectedType().examples[0]);
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: `var value = ${this.selectedExampleValue()}`, active: false },
     {
       line: `const value = ${this.selectedExampleValue()}`,
       active: false,
     },
     { line: `let value = ${this.selectedExampleValue()}`, active: false },
-  ]);
+  ];
 
   /** Tres cajas y ningún enlace: una variable guarda el valor y no le avisa a nadie. */
   readonly cajas = computed<NodoCircuito[]>(() =>

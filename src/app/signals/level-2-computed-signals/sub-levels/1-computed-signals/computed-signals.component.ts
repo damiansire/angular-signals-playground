@@ -66,7 +66,7 @@ export class ComputedSignalsComponent {
     this.circuito()?.rebotar('fullName', 'es derivado');
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     {
       line: 'firstName: WritableSignal<string> = signal("Damian");',
       active: false,
@@ -81,5 +81,5 @@ export class ComputedSignalsComponent {
       active: true,
     },
     { line: '});', active: true },
-  ]);
+  ];
 }

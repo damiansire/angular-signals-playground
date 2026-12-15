@@ -40,12 +40,12 @@ export class WritableSignalsComponent {
     },
   ]);
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'count = signal(0);', active: true },
     { line: 'setValue() {', active: false },
     { line: '    this.count.set(inputValue);', active: true },
     { line: '}', active: false },
-  ]);
+  ];
   setValue() {
     const inputValue = this.draft();
     // invalid() also covers text the browser cannot parse ("1e"), which never reaches the draft.

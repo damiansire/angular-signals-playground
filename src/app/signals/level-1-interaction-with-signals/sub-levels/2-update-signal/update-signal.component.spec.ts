@@ -44,9 +44,9 @@ describe('UpdateSignalComponent', () => {
   });
 
   it('lines marca como activa la linea de update()', () => {
-    const updateLine = component
-      .lines()
-      .find((l) => typeof l.line === 'string' && l.line.includes('update((value)'));
+    const updateLine = component.lines.find(
+      (l) => typeof l.line === 'string' && l.line.includes('update((value)'),
+    );
     expect(updateLine?.active).toBeTrue();
   });
 });

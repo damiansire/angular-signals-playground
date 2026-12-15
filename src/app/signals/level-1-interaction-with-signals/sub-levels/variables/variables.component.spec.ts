@@ -36,7 +36,7 @@ describe('VariablesComponent', () => {
     component.selectExample({ name: '42', value: '' });
     expect(component.selectedExampleValue()).toBe('42');
 
-    const lines = component.lines().map((l) => l.line as string);
+    const lines = component.lines.map((l) => l.line as string);
     expect(lines).toContain('var value = 42');
     expect(lines).toContain('const value = 42');
     expect(lines).toContain('let value = 42');

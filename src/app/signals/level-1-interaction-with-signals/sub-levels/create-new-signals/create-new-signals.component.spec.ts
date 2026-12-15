@@ -37,13 +37,13 @@ describe('CreateNewSignalsComponent', () => {
   });
 
   it('lines resalta la declaracion del signal', () => {
-    const active = component.lines().filter((l) => l.active);
+    const active = component.lines.filter((l) => l.active);
     expect(active.length).toBe(1);
     expect(active[0].line).toBe('count = signal(0);');
   });
 
   it('htmlLines resalta la lectura del getter count()', () => {
-    const active = component.htmlLines().filter((l) => l.active);
+    const active = component.htmlLines.filter((l) => l.active);
     expect(active.length).toBe(1);
     expect((active[0].line as string).trim()).toBe('count()');
   });

@@ -35,12 +35,12 @@ export class CustomEqualComponent {
     this.user.set({ name: this.user().name === 'Ada' ? 'Grace' : 'Ada' });
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'user = signal(', active: false },
     { line: "  { name: 'Ada' },", active: false },
     { line: '  { equal: (a, b) => a.name === b.name }', active: true },
     { line: ');', active: false },
     { line: '', active: false },
     { line: "user.set({ name: 'Ada' }); // mismo name -> NO notifica", active: true },
-  ]);
+  ];
 }

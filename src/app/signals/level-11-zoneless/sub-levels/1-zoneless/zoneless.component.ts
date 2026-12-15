@@ -20,12 +20,12 @@ export class ZonelessComponent {
     this.count.update((value) => value + 1);
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'bootstrapApplication(App, {', active: false },
     { line: '  providers: [', active: false },
     { line: '    // zoneless por defecto desde v21:', active: true },
     { line: '    // sin zone.js ni provideZoneChangeDetection()', active: true },
     { line: '  ],', active: false },
     { line: '});', active: false },
-  ]);
+  ];
 }

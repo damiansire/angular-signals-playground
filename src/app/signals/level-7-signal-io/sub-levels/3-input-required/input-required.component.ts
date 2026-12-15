@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { BadgeComponent } from './badge/badge.component';
@@ -25,7 +25,7 @@ export class InputRequiredComponent {
     this.highlight.update((value) => !value);
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: '// En el hijo:', active: false },
     { line: 'label = input.required<string>();', active: true },
     { line: 'count = input(0, { transform: numberAttribute });', active: true },
@@ -34,5 +34,5 @@ export class InputRequiredComponent {
     { line: '// En el padre:', active: false },
     { line: '<app-badge label="Mensajes" [count]="count()"', active: false },
     { line: '           [highlight]="highlight()" />', active: false },
-  ]);
+  ];
 }

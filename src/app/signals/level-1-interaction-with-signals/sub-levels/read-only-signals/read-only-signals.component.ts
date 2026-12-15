@@ -49,7 +49,7 @@ export class ReadOnlySignalsComponent {
     this._count.set(0);
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'private _count = signal(0);', active: false },
     { line: '', active: false },
     { line: '// asReadonly(): solo lectura hacia afuera', active: true },
@@ -57,5 +57,5 @@ export class ReadOnlySignalsComponent {
     { line: '', active: false },
     { line: 'this._count.set(5);   // ✅ adentro', active: false },
     { line: 'this.count.set(5);    // ❌ error de compilación', active: false },
-  ]);
+  ];
 }

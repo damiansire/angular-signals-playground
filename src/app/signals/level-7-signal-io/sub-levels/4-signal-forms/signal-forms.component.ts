@@ -49,7 +49,7 @@ export class SignalFormsComponent {
     this.tripulante().reset({ ...VACIO });
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'modelo = signal({ nombre: "", correo: "" });', active: false },
     { line: 'tripulante = form(this.modelo, (t) => {', active: true },
     { line: '  required(t.nombre);', active: false },
@@ -60,5 +60,5 @@ export class SignalFormsComponent {
     { line: '<input [formField]="tripulante.correo" />', active: true },
     { line: 'tripulante.correo().errors();', active: false },
     { line: 'tripulante().valid();', active: false },
-  ]);
+  ];
 }

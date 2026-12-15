@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, effect, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, effect, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
@@ -27,7 +27,7 @@ export class DebouncedManualComponent {
     });
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'effect((onCleanup) => {', active: true },
     { line: '  const value = this.query();', active: true },
     { line: '  const id = setTimeout(() => {', active: true },
@@ -35,5 +35,5 @@ export class DebouncedManualComponent {
     { line: '  }, 400);', active: true },
     { line: '  onCleanup(() => clearTimeout(id));', active: true },
     { line: '});', active: false },
-  ]);
+  ];
 }

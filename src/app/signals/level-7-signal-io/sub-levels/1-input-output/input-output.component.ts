@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { CounterInputComponent } from './counter-input/counter-input.component';
@@ -25,7 +25,7 @@ export class InputOutputComponent {
     this.lastEmitted.set(value);
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: '// En el hijo:', active: false },
     { line: 'label = input("Contador");', active: false },
     { line: 'step = input(1);', active: true },
@@ -35,5 +35,5 @@ export class InputOutputComponent {
     { line: '<app-counter-input', active: false },
     { line: '  [step]="step()"', active: true },
     { line: '  (countChange)="onCountChange($event)" />', active: true },
-  ]);
+  ];
 }

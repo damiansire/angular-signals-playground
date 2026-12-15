@@ -37,12 +37,12 @@ export class ViewChildrenComponent {
     this.names.update((list) => list.slice(0, -1));
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: '@for (n of names(); track $index) {', active: false },
     { line: '  <span #chip>{{ n }}</span>', active: false },
     { line: '}', active: false },
     { line: '', active: false },
     { line: 'chips = viewChildren("chip");', active: true },
     { line: 'chipCount = computed(() => this.chips().length);', active: true },
-  ]);
+  ];
 }

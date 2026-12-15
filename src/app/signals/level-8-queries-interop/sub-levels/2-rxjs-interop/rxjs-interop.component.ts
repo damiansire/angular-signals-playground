@@ -63,7 +63,7 @@ export class RxjsInteropComponent {
     this.multiplier.update((value) => value + 1);
   }
 
-  readonly lines = computed<CodeLine[]>(() => [
+  readonly lines: CodeLine[] = [
     { line: 'seconds = toSignal(interval(1000), ...);', active: false },
     { line: '', active: false },
     { line: 'count$ = toObservable(this.count);', active: false },
@@ -71,5 +71,5 @@ export class RxjsInteropComponent {
     { line: 'result = computed(() =>', active: true },
     { line: '  this.base() * untracked(() => this.multiplier())', active: true },
     { line: ');', active: true },
-  ]);
+  ];
 }
