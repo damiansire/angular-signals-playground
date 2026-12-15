@@ -5,7 +5,6 @@ import { RelojesDelHijo } from '../../../relojes-del-hijo';
 @Component({
   selector: 'app-destroy-box',
   templateUrl: './destroy-box.component.html',
-  styleUrl: './destroy-box.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe],
 })

@@ -7,7 +7,6 @@ import { CUSTOM_EQUAL_SYSTEM } from '../../equality-systems';
 @Component({
   selector: 'app-custom-equal',
   templateUrl: './custom-equal.component.html',
-  styleUrl: './custom-equal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ColumnAndCodeLayoutComponent, ManipulableSystemComponent],
 })

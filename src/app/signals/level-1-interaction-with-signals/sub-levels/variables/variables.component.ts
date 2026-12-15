@@ -17,7 +17,6 @@ interface DataTypeExample {
   imports: [ManipulableSystemComponent, CircuitoComponent, CodeComponent, ConceptCardComponent],
   templateUrl: './variables.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './variables.component.css',
 })
 export class VariablesComponent {
   readonly closingSystem = PLAIN_VARIABLE_SYSTEM;

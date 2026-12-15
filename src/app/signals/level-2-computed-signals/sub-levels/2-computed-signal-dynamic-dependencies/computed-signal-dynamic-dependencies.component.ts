@@ -18,7 +18,6 @@ const MAX_HISTORY = 2;
 @Component({
   selector: 'app-computed-signal-dynamic-dependencies',
   templateUrl: './computed-signal-dynamic-dependencies.component.html',
-  styleUrl: './computed-signal-dynamic-dependencies.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ManipulableSystemComponent,

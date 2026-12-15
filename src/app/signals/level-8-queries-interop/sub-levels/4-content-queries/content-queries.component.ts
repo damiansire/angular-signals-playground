@@ -8,7 +8,6 @@ import { CONTENT_QUERY_SYSTEM } from '../../queries-systems';
 @Component({
   selector: 'app-content-queries',
   templateUrl: './content-queries.component.html',
-  styleUrl: './content-queries.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, TagListComponent],
 })

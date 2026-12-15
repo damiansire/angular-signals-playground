@@ -12,7 +12,6 @@ import { READ_SIGNAL_SYSTEM } from '../../signals-systems';
   imports: [ManipulableSystemComponent, CodeComponent, ConceptCardComponent, CircuitoComponent],
   templateUrl: './create-new-signals.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './create-new-signals.component.css',
 })
 export class CreateNewSignalsComponent {
   readonly closingSystem = READ_SIGNAL_SYSTEM;

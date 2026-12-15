@@ -15,7 +15,6 @@ import { VIEW_CHILD_SYSTEM } from '../../queries-systems';
 @Component({
   selector: 'app-view-child',
   templateUrl: './view-child.component.html',
-  styleUrl: './view-child.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })

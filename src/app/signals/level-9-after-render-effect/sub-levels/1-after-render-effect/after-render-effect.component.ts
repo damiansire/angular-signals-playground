@@ -15,7 +15,6 @@ import { AFTER_RENDER_SYSTEM } from '../../after-render-systems';
 @Component({
   selector: 'app-after-render-effect',
   templateUrl: './after-render-effect.component.html',
-  styleUrl: './after-render-effect.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })

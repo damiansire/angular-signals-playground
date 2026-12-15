@@ -23,7 +23,6 @@ import { RelojesDelHijo } from '../../relojes-del-hijo';
 @Component({
   selector: 'app-destroy-effect',
   templateUrl: './destroy-effect.component.html',
-  styleUrl: './destroy-effect.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DestroyBoxComponent,

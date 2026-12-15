@@ -7,7 +7,6 @@ import { LINKED_BASIC_SYSTEM } from '../../linked-systems';
 @Component({
   selector: 'app-basic-linked-signal',
   templateUrl: './basic-linked-signal.component.html',
-  styleUrl: './basic-linked-signal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })

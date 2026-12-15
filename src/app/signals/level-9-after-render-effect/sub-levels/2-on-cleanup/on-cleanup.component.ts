@@ -7,7 +7,6 @@ import { ON_CLEANUP_SYSTEM } from '../../after-render-systems';
 @Component({
   selector: 'app-on-cleanup',
   templateUrl: './on-cleanup.component.html',
-  styleUrl: './on-cleanup.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })

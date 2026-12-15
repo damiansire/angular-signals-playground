@@ -7,7 +7,6 @@ import { REFERENCE_EQUALITY_SYSTEM } from '../../equality-systems';
 @Component({
   selector: 'app-reference-equality',
   templateUrl: './reference-equality.component.html',
-  styleUrl: './reference-equality.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ColumnAndCodeLayoutComponent, ManipulableSystemComponent],
 })

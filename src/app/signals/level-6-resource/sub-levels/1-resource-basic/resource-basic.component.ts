@@ -8,7 +8,6 @@ import { RESOURCE_BASIC_SYSTEM } from '../../resource-systems';
 @Component({
   selector: 'app-resource-basic',
   templateUrl: './resource-basic.component.html',
-  styleUrl: './resource-basic.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })

@@ -8,7 +8,6 @@ import { INPUT_REQUIRED_SYSTEM } from '../../io-systems';
 @Component({
   selector: 'app-input-required',
   templateUrl: './input-required.component.html',
-  styleUrl: './input-required.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, BadgeComponent],
 })

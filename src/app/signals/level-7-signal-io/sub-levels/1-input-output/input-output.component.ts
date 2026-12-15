@@ -8,7 +8,6 @@ import { INPUT_OUTPUT_SYSTEM } from '../../io-systems';
 @Component({
   selector: 'app-input-output',
   templateUrl: './input-output.component.html',
-  styleUrl: './input-output.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, CounterInputComponent],
 })

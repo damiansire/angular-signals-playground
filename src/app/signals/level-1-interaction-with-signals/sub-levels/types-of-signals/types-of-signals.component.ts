@@ -28,7 +28,6 @@ interface SignalKind {
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, CircuitoComponent],
   templateUrl: './types-of-signals.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './types-of-signals.component.css',
 })
 export class TypesOfSignalsComponent {
   readonly closingSystem = SIGNAL_TYPES_SYSTEM;

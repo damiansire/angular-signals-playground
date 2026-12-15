@@ -10,7 +10,6 @@ import { DEBOUNCE_RXJS_SYSTEM } from '../../debounce-systems';
 @Component({
   selector: 'app-debounced-rxjs',
   templateUrl: './debounced-rxjs.component.html',
-  styleUrl: './debounced-rxjs.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })

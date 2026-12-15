@@ -8,7 +8,6 @@ import { DEBOUNCE_MANUAL_SYSTEM } from '../../debounce-systems';
 @Component({
   selector: 'app-debounced-manual',
   templateUrl: './debounced-manual.component.html',
-  styleUrl: './debounced-manual.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })

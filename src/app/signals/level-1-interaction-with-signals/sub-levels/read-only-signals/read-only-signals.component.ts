@@ -9,7 +9,6 @@ import { READONLY_SIGNAL_SYSTEM } from '../../signals-systems';
 @Component({
   selector: 'app-read-only-signals',
   templateUrl: './read-only-signals.component.html',
-  styleUrl: './read-only-signals.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, CircuitoComponent],
 })

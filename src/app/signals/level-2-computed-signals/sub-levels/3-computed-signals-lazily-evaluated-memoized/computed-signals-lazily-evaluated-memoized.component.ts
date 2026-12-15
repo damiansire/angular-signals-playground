@@ -16,7 +16,6 @@ const MAX_HISTORY = 3;
 @Component({
   selector: 'app-computed-signals-lazily-evaluated-memoized',
   templateUrl: './computed-signals-lazily-evaluated-memoized.component.html',
-  styleUrl: './computed-signals-lazily-evaluated-memoized.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ManipulableSystemComponent,

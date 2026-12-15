@@ -10,7 +10,6 @@ import { RX_RESOURCE_SYSTEM } from '../../resource-systems';
 @Component({
   selector: 'app-rx-resource',
   templateUrl: './rx-resource.component.html',
-  styleUrl: './rx-resource.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })

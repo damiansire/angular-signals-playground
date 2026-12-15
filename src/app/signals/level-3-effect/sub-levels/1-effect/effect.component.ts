@@ -25,7 +25,6 @@ const MAX_HISTORY = 4;
 @Component({
   selector: 'app-effect',
   templateUrl: './effect.component.html',
-  styleUrl: './effect.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     VariableBoxComponent,

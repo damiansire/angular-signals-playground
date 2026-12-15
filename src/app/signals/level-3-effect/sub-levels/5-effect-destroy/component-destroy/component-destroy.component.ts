@@ -7,7 +7,6 @@ import { RelojesDelHijo } from '../../../relojes-del-hijo';
   imports: [DatePipe],
   templateUrl: './component-destroy.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './component-destroy.component.css',
 })
 export class ComponentDestroyComponent {
   /** Del padre, igual que en 3/2: así la única diferencia entre los dos hijos es el onCleanup. */

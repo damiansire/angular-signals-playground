@@ -12,7 +12,6 @@ const ESLABONES = 5;
 @Component({
   selector: 'app-update-signal',
   templateUrl: './update-signal.component.html',
-  styleUrl: './update-signal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, CircuitoComponent],
 })

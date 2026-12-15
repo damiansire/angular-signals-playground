@@ -37,7 +37,6 @@ const LUGARES: Record<string, { col: number; fila: number }> = {
   ],
   templateUrl: './what-is-signals.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './what-is-signals.component.css',
 })
 export class WhatIsSignalsComponent {
   readonly closingSystem = WHAT_IS_SIGNAL_SYSTEM;

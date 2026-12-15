@@ -18,7 +18,6 @@ import { COMPUTED_BASIC_SYSTEM } from '../../computed-systems';
 @Component({
   selector: 'app-computed-signals',
   templateUrl: './computed-signals.component.html',
-  styleUrl: './computed-signals.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, CircuitoComponent, FormField],
 })

@@ -7,7 +7,6 @@ import { LINKED_SOURCE_SYSTEM } from '../../linked-systems';
 @Component({
   selector: 'app-linked-signal-with-source',
   templateUrl: './linked-signal-with-source.component.html',
-  styleUrl: './linked-signal-with-source.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })

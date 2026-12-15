@@ -14,7 +14,6 @@ import { VIEW_CHILDREN_SYSTEM } from '../../queries-systems';
 @Component({
   selector: 'app-view-children',
   templateUrl: './view-children.component.html',
-  styleUrl: './view-children.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })

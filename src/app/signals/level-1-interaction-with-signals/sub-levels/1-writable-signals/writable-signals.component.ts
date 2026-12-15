@@ -10,7 +10,6 @@ import { SET_SIGNAL_SYSTEM } from '../../signals-systems';
 @Component({
   selector: 'app-writable-signals',
   templateUrl: './writable-signals.component.html',
-  styleUrl: './writable-signals.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, CircuitoComponent, FormField],
 })

@@ -17,7 +17,6 @@ import { RXJS_INTEROP_SYSTEM } from '../../queries-systems';
 @Component({
   selector: 'app-rxjs-interop',
   templateUrl: './rxjs-interop.component.html',
-  styleUrl: './rxjs-interop.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })

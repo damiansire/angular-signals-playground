@@ -8,7 +8,6 @@ import { MODEL_SYSTEM } from '../../io-systems';
 @Component({
   selector: 'app-model-two-way',
   templateUrl: './model-two-way.component.html',
-  styleUrl: './model-two-way.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, RatingComponent],
 })
