@@ -1,10 +1,10 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, output, effect, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RelojesDelHijo } from '../../../relojes-del-hijo';
 
 @Component({
   selector: 'app-component-destroy',
-  imports: [CommonModule],
+  imports: [DatePipe],
   templateUrl: './component-destroy.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './component-destroy.component.css',

@@ -1,5 +1,5 @@
 import { Component, output, effect, input, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { RelojesDelHijo } from '../../../relojes-del-hijo';
 
 @Component({
@@ -7,7 +7,7 @@ import { RelojesDelHijo } from '../../../relojes-del-hijo';
   templateUrl: './destroy-box.component.html',
   styleUrl: './destroy-box.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [DatePipe],
 })
 export class DestroyBoxComponent {
   /** Del padre: el intervalo late ahí y no por un output, que muere con este componente. */
