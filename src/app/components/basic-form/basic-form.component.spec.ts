@@ -38,7 +38,12 @@ describe('BasicFormComponent', () => {
   });
 
   it('setValue lee los inputs, actualiza signals y emite buttonClicked', () => {
-    let clicked: { firstName: string; surname: string } | undefined;
+    let clicked:
+      | {
+          firstName: string;
+          surname: string;
+        }
+      | undefined;
     component.buttonClicked.subscribe((e) => (clicked = e));
 
     const [nombre, apellido] = fixture.nativeElement.querySelectorAll('input');
@@ -57,7 +62,10 @@ describe('BasicFormComponent', () => {
   });
 
   it('el effect emite signalComputed con los valores actuales', () => {
-    const emissions: { firstName: string; surname: string }[] = [];
+    const emissions: {
+      firstName: string;
+      surname: string;
+    }[] = [];
     component.signalComputed.subscribe((e) => emissions.push(e));
 
     component.firstName.set('Linus');
