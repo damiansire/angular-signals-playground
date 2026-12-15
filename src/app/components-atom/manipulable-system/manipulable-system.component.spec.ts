@@ -169,6 +169,11 @@ describe('ManipulableSystemComponent', () => {
     expect(crear().componentInstance.knobLabel('no-existe')).toBe('');
   });
 
+  it('la perilla se nombra con el código que muestra, y después con lo que hace', () => {
+    const knob: HTMLElement = crear().nativeElement.querySelector('.ms__knob');
+    expect(knob.getAttribute('aria-label')).toBe(`${knob.textContent}: la perilla`);
+  });
+
   describe('evento de cierre', () => {
     function contarEventos(fixture: ReturnType<typeof crear>) {
       const vistos: Event[] = [];

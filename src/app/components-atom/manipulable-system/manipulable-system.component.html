@@ -11,7 +11,7 @@
           <button
             type="button"
             class="ms__knob"
-            [attr.aria-label]="knobLabel(line.knob)"
+            [attr.aria-label]="knobName(line.body, line.knob)"
             (click)="move(line.knob)"
           >
             @for (token of line.tokens; track $index) {

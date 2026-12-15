@@ -138,4 +138,13 @@ export class ManipulableSystemComponent {
   knobLabel(knobId: string): string {
     return this.system().knobs.find((knob) => knob.id === knobId)?.label ?? '';
   }
+
+  /**
+   * The accessible name starts with the code on screen, so whoever speaks to the page can say what
+   * they see (WCAG 2.5.3, label in name); the purpose of the knob follows for whoever listens.
+   */
+  knobName(body: string, knobId: string): string {
+    const label = this.knobLabel(knobId);
+    return label ? `${body}: ${label}` : body;
+  }
 }
