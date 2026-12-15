@@ -33,10 +33,14 @@ export class ResourceBasicComponent {
             reject(error);
           }
         }, 800);
-        abortSignal.addEventListener('abort', () => {
-          clearTimeout(timer);
-          reject(new DOMException('Pedido cancelado', 'AbortError'));
-        });
+        abortSignal.addEventListener(
+          'abort',
+          () => {
+            clearTimeout(timer);
+            reject(new DOMException('Pedido cancelado', 'AbortError'));
+          },
+          { once: true },
+        );
       }),
   });
 

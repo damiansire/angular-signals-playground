@@ -15,16 +15,15 @@ export class ComponentDestroyComponent {
   readonly autoRefreshEvent = output<boolean>();
   readonly currentTime = signal(new Date());
   readonly autoRefresh = signal(false);
-  intervalSave: ReturnType<typeof setInterval> | undefined;
   constructor() {
     effect((onCleanup) => {
       if (this.autoRefresh()) {
-        this.intervalSave = setInterval(() => this.latir(), 1000);
-        this.relojes().registrar(this.intervalSave);
+        const id = setInterval(() => this.latir(), 1000);
+        this.relojes().registrar(id);
         // Es la lección del onCleanup idiomático: corre al re-evaluar el effect (apagar el
         // intervalo) Y cuando el effect muere con el componente, que es justo el caso que la rama
         // else de 3/2 nunca alcanza. Por eso acá destruirlo sí frena los latidos.
-        onCleanup(() => clearInterval(this.intervalSave));
+        onCleanup(() => clearInterval(id));
       }
     });
   }
@@ -34,7 +33,7 @@ export class ComponentDestroyComponent {
   }
   toggleAutoRefresh() {
     this.autoRefreshEvent.emit(!this.autoRefresh());
-    this.autoRefresh.set(!this.autoRefresh());
+    this.autoRefresh.update((v) => !v);
   }
 
   private latir() {

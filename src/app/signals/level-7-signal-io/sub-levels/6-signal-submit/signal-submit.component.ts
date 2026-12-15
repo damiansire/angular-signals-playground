@@ -130,6 +130,8 @@ export class SignalSubmitComponent {
       action: async (f) => {
         const { canal, mensaje } = this.modelo();
         await esperar(CRUZAR_EL_ESPACIO_MS, this.corte.signal);
+        // Destroyed mid-flight: the form is gone, so nothing must be written or reset.
+        if (this.corte.signal.aborted) return undefined;
         if (canal === CANAL_QUE_REBOTA) {
           return { kind: 'rebote', fieldTree: f.canal, message: 'La señal rebotó' };
         }

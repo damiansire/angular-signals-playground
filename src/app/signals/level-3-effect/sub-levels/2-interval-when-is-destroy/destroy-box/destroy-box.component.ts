@@ -15,7 +15,7 @@ export class DestroyBoxComponent {
   readonly autoRefreshEvent = output<boolean>();
   readonly currentTime = signal(new Date());
   readonly autoRefresh = signal(false);
-  intervalSave: ReturnType<typeof setInterval> | undefined;
+  private intervalSave: ReturnType<typeof setInterval> | undefined;
   constructor() {
     effect(() => {
       if (this.autoRefresh()) {
@@ -34,7 +34,7 @@ export class DestroyBoxComponent {
   }
   toggleAutoRefresh() {
     this.autoRefreshEvent.emit(!this.autoRefresh());
-    this.autoRefresh.set(!this.autoRefresh());
+    this.autoRefresh.update((v) => !v);
   }
 
   private latir() {
