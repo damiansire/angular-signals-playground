@@ -28,9 +28,6 @@ const FILA = { x: 226, ancho: 150, alto: 44, y0: 40, paso: 54 } as const;
 // Apoyado debajo del último lugar, a la derecha: a la vista, sin tapar ningún número.
 const REPOSO = { x: 360, y: 236 };
 
-/** Lo que dibuja la pantalla: los tres lugares y, debajo, el lápiz que descansa. */
-export const PANTALLA_A_MANO = '214 26 174 222';
-
 /**
  * Lámina de la ley 4, que es el escenario de su página: el panel de la nave (`render`, al lado del
  * handler) tiene tres lugares que

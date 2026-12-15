@@ -13,11 +13,6 @@ export interface Llamada {
   readonly parcheada: boolean;
 }
 
-/**
- * Lo que dibuja la pantalla: la cerca con el árbol y su lectura adentro, y a su izquierda, afuera,
- * la anomalía. Arriba entra la llamada; abajo pasa lo que la cerca no ve.
- */
-export const PANTALLA_ZONA = '182 0 218 236';
 /** La cerca de Zone.js: rodea la app de la pantalla (el árbol y su lectura), y nada más. */
 const CERCA = { x: 212, y: 22, ancho: 182, alto: 190 } as const;
 // Afuera de la cerca, a la izquierda: lo que Zone.js no parchea no existe para ella.

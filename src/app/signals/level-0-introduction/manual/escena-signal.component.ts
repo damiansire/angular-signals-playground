@@ -12,8 +12,6 @@ export interface Aviso {
   readonly signal: boolean;
 }
 
-/** Lo que dibuja la pantalla: arriba la lectura, el árbol, y debajo la caja del valor. */
-export const PANTALLA_SIGNAL = '214 26 174 214';
 /** La caja del valor, debajo del árbol y entre sus dos lectores: de ahí suben los hilos. */
 const CAJA = { x: 320, y: 214 };
 /**
