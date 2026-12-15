@@ -25,12 +25,6 @@ describe('WhatIsSignalsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('muestra el titulo del componente via app-title', () => {
-    const title = fixture.nativeElement.querySelector('app-title h1') as HTMLElement;
-    // Sin "!" pegado: el título ya cierra con signo de pregunta (ver TitleComponent.displayTitle).
-    expect(title.textContent?.trim()).toBe('¿Qué es un signal?');
-  });
-
   it('convertToContainer marca el tipo como contenedor e incrementa clickCount', () => {
     expect(component.clickCount()).toBe(0);
     component.convertToContainer('Number');

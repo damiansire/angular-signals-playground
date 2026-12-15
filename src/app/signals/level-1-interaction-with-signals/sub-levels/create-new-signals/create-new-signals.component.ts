@@ -1,6 +1,5 @@
 import { Component, computed, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
-import { TitleComponent } from '../../../../components-atom/title/title.component';
 import { CodeComponent } from '../../../../components-atom/code/code.component';
 import { ConceptCardComponent } from '../../../../components-atom/concept-card/concept-card.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
@@ -10,13 +9,7 @@ import { READ_SIGNAL_SYSTEM } from '../../signals-systems';
 
 @Component({
   selector: 'app-create-new-signals',
-  imports: [
-    ManipulableSystemComponent,
-    TitleComponent,
-    CodeComponent,
-    ConceptCardComponent,
-    CircuitoComponent,
-  ],
+  imports: [ManipulableSystemComponent, CodeComponent, ConceptCardComponent, CircuitoComponent],
   templateUrl: './create-new-signals.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './create-new-signals.component.css',

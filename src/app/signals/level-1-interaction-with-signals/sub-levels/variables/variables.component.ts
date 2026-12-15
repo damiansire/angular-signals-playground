@@ -2,7 +2,6 @@ import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/c
 import { CircuitoComponent } from '../../../../components-draw/circuito/circuito.component';
 import { NodoCircuito } from '../../../../components-draw/circuito/circuito.modelo';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
-import { TitleComponent } from '../../../../components-atom/title/title.component';
 import { CodeComponent } from '../../../../components-atom/code/code.component';
 import { ConceptCardComponent } from '../../../../components-atom/concept-card/concept-card.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
@@ -15,13 +14,7 @@ interface DataTypeExample {
 
 @Component({
   selector: 'app-variables',
-  imports: [
-    ManipulableSystemComponent,
-    CircuitoComponent,
-    TitleComponent,
-    CodeComponent,
-    ConceptCardComponent,
-  ],
+  imports: [ManipulableSystemComponent, CircuitoComponent, CodeComponent, ConceptCardComponent],
   templateUrl: './variables.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './variables.component.css',

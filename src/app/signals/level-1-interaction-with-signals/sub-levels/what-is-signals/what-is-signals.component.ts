@@ -1,5 +1,4 @@
 import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
-import { TitleComponent } from '../../../../components-atom/title/title.component';
 import { TextDescriptionComponent } from '../../../../components-atom/text-description/text-description.component';
 import { CircuitoComponent } from '../../../../components-draw/circuito/circuito.component';
 import { EnlaceCircuito, NodoCircuito } from '../../../../components-draw/circuito/circuito.modelo';
@@ -31,7 +30,6 @@ const LUGARES: Record<string, { col: number; fila: number }> = {
   selector: 'app-what-is-signals',
   imports: [
     ManipulableSystemComponent,
-    TitleComponent,
     TextDescriptionComponent,
     CircuitoComponent,
     CodeComponent,
@@ -43,7 +41,6 @@ const LUGARES: Record<string, { col: number; fila: number }> = {
 })
 export class WhatIsSignalsComponent {
   readonly closingSystem = WHAT_IS_SIGNAL_SYSTEM;
-  readonly title = '¿Qué es un signal?';
   readonly clickCount = signal(0);
   readonly dataTypes = signal([
     { text: 'Number', isContainer: false, muestra: 0 },
