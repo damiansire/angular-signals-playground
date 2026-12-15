@@ -7,7 +7,6 @@ import {
   effect,
   inject,
   input,
-  output,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -55,32 +54,9 @@ const PALABRAS = {
   mareada: ['me mareo…', 'uuuh…'],
 };
 
-/**
- * Sentada, girada hacia la derecha: otro cuerpo (`mv__perfil`), la gema del modelo 3D oficial vista
- * a 45°, con la cara 2D proyectada punto a punto sobre el visor curvo, apoyada en el pasto y con las
- * piernas estiradas ladera abajo. Una sola afín para toda la cara la deformaba: el visor es curvo y,
- * más girada, el ojo de atrás cae donde el visor ya da la espalda.
- */
-const SENTADA_BAJA = 80;
-/** Cuánto gira cada pierna hacia adelante; la de atrás un poco menos, para que no se tapen. */
-const SENTADA_ESTIRA_L = 74;
-const SENTADA_ESTIRA_R = 84;
-/**
- * Las caderas van al borde de abajo de la gema de perfil: de ahí salen las piernas, una detrás de la
- * otra. Más adentro, la gema las tapaba enteras.
- */
-const CADERA_L = { x: 55, y: 20 };
-const CADERA_R = { x: -150, y: 15 };
-/** El hombro del brazo cercano va al hueco del costado de la gema, no al del escudo de frente. */
-const HOMBRO_DE_PERFIL = 'translate(54 58)';
-/**
- * Sentada de frente, en el borde de la loma: la gema apoya en el filo y las piernas cuelgan ladera
- * abajo, balanceándose. Con los ojos en el cielo se lee pensativa; girada de perfil, la cara quedaba
- * lejos de quien la mira. La mano en el mentón le tapaba la cara: los brazos quedan al costado.
- */
-const SENTADA_DE_FRENTE = true;
-/** Pensativa mira al sol, el cielo de donde van a llegar; si no, mira su lamparita. */
-const MIRA_AL_SOL = true;
+// Seated she faces front on the edge of the hill: the gem rests on the rim and the legs hang down
+// the slope, swinging. With her eyes on the sky she reads thoughtful; turned in profile her face was
+// far from whoever looks at her. A hand on her chin covered her face: the arms stay at her sides.
 /**
  * Cuánto bajan los párpados con la pena: en reposo la línea del párpado queda arriba del ojo y no
  * recorta nada.
@@ -114,11 +90,8 @@ type Postura = 'parada' | 'caminando' | 'sentada';
 const REPOSO: Record<Postura, Readonly<Record<string, number>>> = {
   parada: {},
   caminando: { cara: 12, mirarX: 12, mirarY: 1 },
-  sentada: SENTADA_DE_FRENTE
-    ? MIRA_AL_SOL
-      ? { mirarX: 13, mirarY: -10, cara: 10, giro: 3, pena: 1 }
-      : { mirarX: -12, mirarY: -10, cara: -8, giro: 3, pena: 1 }
-    : { mirarX: -4, mirarY: -2, giro: -6, cejas: -4, boca: -0.3 },
+  // Thoughtful, she looks at the sun: the sky they are going to arrive from.
+  sentada: { mirarX: 13, mirarY: -10, cara: 10, giro: 3, pena: 1 },
 };
 
 /** Lo del reposo caminando que apunta hacia donde va: hacia la izquierda va en espejo. */
@@ -141,7 +114,7 @@ let instancias = 0;
  * golpe de la pantalla (`impacto-vivo`) la sacude según la distancia.
  *
  * Es decoración viva, no contenido: el SVG va `aria-hidden` y quien la usa decide si la envuelve en
- * un botón. Por eso `tocada` sale también al activarla sin puntero: basta con llamar a `saludar`.
+ * un botón.
  */
 @Component({
   selector: 'app-mascota-viva',
@@ -156,10 +129,6 @@ export class MascotaVivaComponent {
    * ella es la escena (la pantalla de inicio); en una card o en el mapa competiría con el contenido.
    */
   readonly vidaPropia = input(false);
-  /** Un toque sin arrastre: quien la envuelve puede responder (abrir la pista, por ejemplo). */
-  readonly tocada = output<void>();
-  /** Cayó después de un agarre, con la fuerza del golpe. */
-  readonly aterrizo = output<number>();
 
   protected readonly uid = `mv${++instancias}-`;
   /** Ancha y con las comisuras arriba: la boca abierta y la lengua se recortan con la misma forma. */
@@ -174,7 +143,6 @@ export class MascotaVivaComponent {
   private readonly elFoco = viewChild.required<ElementRef<SVGGElement>>('foco');
   private readonly elCara = viewChild.required<ElementRef<SVGGElement>>('cara');
   private readonly elRostro = viewChild.required<ElementRef<SVGGElement>>('rostro');
-  private readonly elRostroPerfil = viewChild.required<ElementRef<SVGGElement>>('rostroPerfil');
   private readonly elOjos = viewChild.required<ElementRef<SVGGElement>>('ojos');
   private readonly elCejaL = viewChild.required<ElementRef<SVGGElement>>('cejaL');
   private readonly elCejaR = viewChild.required<ElementRef<SVGGElement>>('cejaR');
@@ -219,11 +187,11 @@ export class MascotaVivaComponent {
   private cayendo = false;
   private paciencia = 0;
   private ultimoToque = 0;
-  private temporizadores = new Set<ReturnType<typeof setTimeout>>();
+  private readonly temporizadores = new Set<ReturnType<typeof setTimeout>>();
   private ocurrencia: Ocurrencia | null = null;
   private ladoDelPeso: 1 | -1 = 1;
   /** Los pasos del gesto en curso: dejar de tener vida propia los corta sin tocar los del toque. */
-  private pasosDelGesto = new Set<ReturnType<typeof setTimeout>>();
+  private readonly pasosDelGesto = new Set<ReturnType<typeof setTimeout>>();
   private postura: Postura = 'parada';
   /** El paso no es un muelle: lo dicta quien la mueve, cuadro a cuadro, según lo que avanzó. */
   private pisada: PosturaDePaso = QUIETA;
@@ -233,6 +201,14 @@ export class MascotaVivaComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    // Registered here and not in `arrancar`: the life effect below can schedule timers before the
+    // first render, and a mascot destroyed before it would leave them rescheduling forever.
+    this.destroyRef.onDestroy(() => {
+      this.temporizadores.forEach(clearTimeout);
+      this.temporizadores.clear();
+      this.pasosDelGesto.forEach(clearTimeout);
+      this.pasosDelGesto.clear();
+    });
     afterNextRender(() => this.arrancar());
     effect(() => {
       const viva = this.vidaPropia();
@@ -265,10 +241,6 @@ export class MascotaVivaComponent {
       sacar();
       window.removeEventListener(IMPACTO, alImpacto);
       window.removeEventListener('pointermove', alMover);
-      this.temporizadores.forEach(clearTimeout);
-      this.temporizadores.clear();
-      this.pasosDelGesto.forEach(clearTimeout);
-      this.pasosDelGesto.clear();
     });
     this.pintar();
   }
@@ -474,7 +446,6 @@ export class MascotaVivaComponent {
       return;
     }
     this.tocar(e);
-    this.tocada.emit();
   }
 
   private tocar(e: PointerEvent): void {
@@ -802,7 +773,6 @@ export class MascotaVivaComponent {
     const piesY = (PIES_Y / LADO) * r.height;
     chispas(this.host, r.width * 0.5, piesY, 'rgba(140,110,90,.75)', 8);
     emitirImpacto(this.host, { x: r.left + r.width / 2, y: r.top + piesY, fuerza: f });
-    this.aterrizo.emit(f);
   }
 
   private pintar(): void {
@@ -810,14 +780,10 @@ export class MascotaVivaComponent {
     const p = this.pisada;
     const sentada = m.sentar.x;
     const aplastar = limitar(m.aplastar.x, -0.4, 0.4);
-    const bajar =
-      m.y.x + sentada * (SENTADA_DE_FRENTE ? SENTADA_EN_LA_PIEDRA : SENTADA_BAJA) + p.alzar;
+    const bajar = m.y.x + sentada * SENTADA_EN_LA_PIEDRA + p.alzar;
     const ancho = 1 + aplastar * 0.82;
-    // Se da vuelta a mitad de sentarse, de un cuadro al otro: así giran los dibujos animados.
-    const perfil = !SENTADA_DE_FRENTE && sentada > 0.5;
-    const pensativa = SENTADA_DE_FRENTE && sentada > 0.5;
-    this.host.classList.toggle('mv--perfil', perfil);
-    this.host.classList.toggle('mv--pensativa', pensativa);
+    // The face changes halfway through sitting, from one frame to the next, like cartoons do.
+    this.host.classList.toggle('mv--pensativa', sentada > 0.5);
     set(
       this.elCuerpo(),
       `translate(${n(m.x.x)} ${n(bajar)}) translate(${PIES_X} ${PIES_Y}) rotate(${n(m.giro.x + p.giro)}) ` +
@@ -828,22 +794,16 @@ export class MascotaVivaComponent {
     const altura = limitar(-m.y.x / 900, 0, 0.7);
     set(
       this.elSombra(),
-      `translate(${n(PIES_X + m.x.x + sentada * (SENTADA_DE_FRENTE ? 0 : 90))} ${n(930 + (SENTADA_DE_FRENTE ? SOMBRA_EN_LA_PIEDRA * sentada : 0))}) ` +
-        `scale(${n((1 - altura + aplastar * 0.5) * (SENTADA_DE_FRENTE ? 1 - 0.3 * sentada : 1))} ${n(1 - altura * 0.6)}) translate(${-PIES_X} -930)`,
+      `translate(${n(PIES_X + m.x.x)} ${n(930 + SOMBRA_EN_LA_PIEDRA * sentada)}) ` +
+        `scale(${n((1 - altura + aplastar * 0.5) * (1 - 0.3 * sentada))} ${n(1 - altura * 0.6)}) translate(${-PIES_X} -930)`,
     );
     this.elSombra().nativeElement.style.opacity = n(1 - altura * 0.7);
-    const hombro = perfil ? `${HOMBRO_DE_PERFIL} ` : '';
-    set(this.elBrazoL(), `${hombro}rotate(${n(m.brazoL.x + p.brazoL)} 286.7 557.42)`);
+    set(this.elBrazoL(), `rotate(${n(m.brazoL.x + p.brazoL)} 286.7 557.42)`);
     set(this.elBrazoR(), `rotate(${n(m.brazoR.x + p.brazoR)} 828.71 623.84)`);
     set(this.elFoco(), `rotate(${n(m.foco.x)} 184 470)`);
     const cara = m.cara.x;
     set(this.elCara(), `translate(${n(cara * 0.5)} 0)`);
     set(this.elRostro(), `translate(${n(cara)} ${n(m.aplastar.x * 18)})`);
-    // De perfil la cara ya viene proyectada sobre el visor: solo se asoma un poco hacia la mirada.
-    set(
-      this.elRostroPerfil(),
-      `translate(${n(cara * 0.3 + m.mirarX.x * 0.4)} ${n(m.mirarY.x * 0.5)})`,
-    );
     set(this.elOjos(), `translate(${n(m.mirarX.x)} ${n(m.mirarY.x)})`);
     set(
       this.elCejaL(),
@@ -859,21 +819,17 @@ export class MascotaVivaComponent {
       this.elBoca(),
       `translate(526.58 650) scale(${n(1 + m.boca.x * 0.2)} ${n(boca)}) translate(-526.58 -650)`,
     );
-    // Cada pierna por su lado: caminando se cruzan, y sentada se estiran hacia adelante, ladera abajo.
-    // De frente las piernas cuelgan derechas del borde: ni caderas corridas ni estiradas.
-    const estira = SENTADA_DE_FRENTE ? 0 : sentada;
-    const cadera = (c: { x: number; y: number }): string =>
-      `translate(${n(c.x * estira)} ${n(c.y * estira)})`;
-    const largo = SENTADA_DE_FRENTE ? 1 + COLGADA_ALARGA * sentada : 1;
+    // Each leg on its own: walking they cross, and seated they hang straight from the edge.
+    const largo = 1 + COLGADA_ALARGA * sentada;
     const colgar = (x: number, y: number): string =>
       `translate(${x} ${y}) scale(1 ${n(largo)}) translate(${-x} ${-y})`;
     set(
       this.elPiernaL(),
-      `${cadera(CADERA_L)} ${colgar(465, 770)} rotate(${n(m.piernas.x + p.piernaL + m.vaiven.x - SENTADA_ESTIRA_L * estira)} 465 770)`,
+      `${colgar(465, 770)} rotate(${n(m.piernas.x + p.piernaL + m.vaiven.x)} 465 770)`,
     );
     set(
       this.elPiernaR(),
-      `${cadera(CADERA_R)} ${colgar(650, 790)} rotate(${n(m.piernas.x + p.piernaR - m.vaiven.x - SENTADA_ESTIRA_R * estira)} 650 790)`,
+      `${colgar(650, 790)} rotate(${n(m.piernas.x + p.piernaR - m.vaiven.x)} 650 790)`,
     );
   }
 }

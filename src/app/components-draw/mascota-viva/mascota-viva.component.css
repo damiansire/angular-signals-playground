@@ -27,16 +27,6 @@
   fill: rgba(60, 22, 50, 0.22);
 }
 
-/* De perfil cambia el cuerpo entero y el brazo de atrás queda tapado por la gema. `display` y no opacidad,
-   para que la despedida no desarme también las piezas que no se ven. */
-.mv__perfil,
-:host(.mv--perfil) .mv__frente {
-  display: none;
-}
-:host(.mv--perfil) .mv__perfil {
-  display: inline;
-}
-
 /* Pensativa (sentada de frente): la sonrisa abierta pasa a una boca casi recta, apenas caída en las
    puntas: melancólica. Chica y curvada hacia arriba se leía como una sonrisa, y la "o" de antes,
    preocupada. */
