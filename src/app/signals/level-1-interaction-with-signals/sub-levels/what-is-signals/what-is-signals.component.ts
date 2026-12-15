@@ -107,24 +107,20 @@ export class WhatIsSignalsComponent {
     {
       line: 'export class SignalWrapper<T> {',
       active: false,
-      id: 'signal-wrapper-class',
     },
     {
       line: '  private _signal: Signal<T>;',
       active: false,
-      id: 'private-signal',
     },
     {
       line: '  constructor(initialValue: T) {',
       active: false,
-      id: 'constructor',
     },
     {
       line: '    this._signal = signal(initialValue);',
       active: false,
-      id: 'signal-initialization',
     },
-    { line: '  }', active: false, id: 'constructor-end' },
-    { line: '}', active: false, id: 'signal-wrapper-class-end' },
+    { line: '  }', active: false },
+    { line: '}', active: false },
   ];
 }
