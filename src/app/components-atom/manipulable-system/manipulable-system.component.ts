@@ -120,8 +120,8 @@ export class ManipulableSystemComponent {
   }
 
   /**
-   * When it turns healthy it says so with a DOM event, only on the transition and not on every tap.
-   * Nobody listens since the molecule that drew the link to the next concept was retired (ADR 0019).
+   * When it turns healthy it says so with a DOM event (`sistema-establecido`), only on the
+   * transition and not on every tap: the journey sheet and the operators minigame listen to it.
    */
   private settle(next: () => SystemState): void {
     const wasHealthy = this.healthy();
