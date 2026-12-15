@@ -23,29 +23,32 @@ export class AfterRenderEffectComponent {
   readonly closingSystem = AFTER_RENDER_SYSTEM;
   readonly text = signal('Escribe algo y miro su ancho');
   readonly textField = form(this.text);
-  private readonly measured = viewChild<ElementRef<HTMLElement>>('measured');
+  private readonly measured = viewChild.required<ElementRef<HTMLElement>>('measured');
 
   // Ancho REAL del texto ya renderizado: solo el DOM lo sabe, y un effect lo leería un render tarde.
   readonly widthPx = signal(0);
 
   constructor() {
-    afterRenderEffect(() => {
-      this.text(); // se re-mide cuando cambia el texto
-      const element = this.measured()?.nativeElement;
-      if (element) {
-        this.widthPx.set(Math.round(element.getBoundingClientRect().width));
-      }
+    // Only the `read` phase: a single callback runs as `mixedReadWrite`, which Angular warns
+    // against because it forces layout in the middle of everyone's writes.
+    afterRenderEffect({
+      read: () => {
+        this.text(); // re-measure when the text changes
+        const el = this.measured().nativeElement;
+        this.widthPx.set(Math.round(el.getBoundingClientRect().width));
+      },
     });
   }
 
   readonly lines: CodeLine[] = [
     { line: 'text = signal("...");', active: false },
-    { line: 'measured = viewChild("measured");', active: false },
+    { line: 'measured = viewChild.required<ElementRef>("measured");', active: false },
     { line: '', active: false },
-    { line: 'afterRenderEffect(() => {', active: true },
-    { line: '  // corre DESPUÉS del render', active: true },
-    { line: '  const el = this.measured().nativeElement;', active: true },
-    { line: '  this.widthPx.set(el.getBoundingClientRect().width);', active: true },
+    { line: 'afterRenderEffect({', active: true },
+    { line: '  read: () => { // DESPUÉS del render', active: true },
+    { line: '    const el = this.measured().nativeElement;', active: true },
+    { line: '    this.widthPx.set(el.getBoundingClientRect().width);', active: true },
+    { line: '  },', active: true },
     { line: '});', active: true },
   ];
 }

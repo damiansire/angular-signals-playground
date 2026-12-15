@@ -16,10 +16,10 @@ export const VIEW_CHILD_SYSTEM: ManipulableChallenge = {
   action: 'montar',
   start: { encontrado: 0 },
   code: (k) => [
-    { text: 'readonly caja = viewChild<ElementRef>("caja");' },
+    { text: 'readonly caja = viewChild<ElementRef<HTMLElement>>("caja");' },
     { text: '' },
     k[K] === 1
-      ? { text: 'afterRenderEffect(() => medir(this.caja()));', knob: K }
+      ? { text: 'afterRenderEffect({ read: () => medir(this.caja()) });', knob: K }
       : { text: 'const alto = this.caja()!.nativeElement.offsetHeight;', knob: K },
   ],
   // En el constructor la vista no se creó: la query devuelve undefined.
@@ -55,7 +55,7 @@ export const VIEW_CHILDREN_SYSTEM: ManipulableChallenge = {
   action: 'agregar una fila',
   start: { vistos: 3, reales: 3 },
   code: (k) => [
-    { text: 'readonly filas = viewChildren<ElementRef>("fila");' },
+    { text: 'readonly filas = viewChildren<ElementRef<HTMLElement>>("fila");' },
     { text: '' },
     k[K] === 1
       ? { text: 'const total = computed(() => this.filas().length);', knob: K }

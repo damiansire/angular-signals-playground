@@ -20,12 +20,12 @@ export const AFTER_RENDER_SYSTEM: ManipulableChallenge = {
   start: { medido: 200, real: 200 },
   code: (k) => [
     k[K] === 1
-      ? { text: 'afterRenderEffect(() => {', knob: K }
+      ? { text: 'afterRenderEffect({ read: () => {', knob: K }
       : { text: 'effect(() => {', knob: K },
     { text: '  filas(); // re-mide al crecer' },
     { text: '  const alto = panel().nativeElement.offsetHeight;' },
     { text: '  acomodar(alto);' },
-    { text: '});' },
+    k[K] === 1 ? { text: '} });' } : { text: '});' },
   ],
   // offsetHeight no miente: fuerza el layout y da el alto de lo que HAY en el DOM. El problema
   // es cuándo: effect corre antes de que Angular renderice la fila nueva, así que mide el panel
@@ -48,12 +48,12 @@ export const ON_CLEANUP_SYSTEM: ManipulableChallenge = {
   action: 'cambiar de panel',
   start: { vivos: 1, esperado: 1 },
   code: (k) => [
-    { text: 'afterRenderEffect((onCleanup) => {' },
+    { text: 'afterRenderEffect({ read: (onCleanup) => {' },
     { text: '  const off = escuchar(panel());' },
     k[K] === 1
       ? { text: '  onCleanup(off);', knob: K }
       : { text: '  // el listener queda', knob: K },
-    { text: '});' },
+    { text: '} });' },
   ],
   settle: (s: SystemState) => ({
     vivos: s.knobs[K] === 1 ? 1 : s.actions + 1,
