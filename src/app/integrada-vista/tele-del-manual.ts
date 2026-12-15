@@ -59,16 +59,17 @@ const PRENDER_SIN_ESPERAR_MS = 4000;
  * trababa un segundo. `escena`, si hay, es el prólogo detrás: la cámara se le acerca rápido y
  * después se frena, mientras el negro sube. Sin ella (el manual suelto), solo se oscurece.
  * `alQuedarNegro` avisa cuando el negro ya tapa todo: desde ahí lo de atrás no se ve.
+ * `cancelar` stops the pending timers when the page goes away before the screen turns on.
  */
 export function encenderLaTele(
   hoja: HTMLElement,
   escena: HTMLElement | null,
   alQuedarNegro?: () => void,
-): () => void {
+): TeleQueSePrende {
   if (sinMovimiento()) {
     // Sin movimiento el negro no sube: está desde el primer cuadro.
     if (tele(hoja)) alQuedarNegro?.();
-    return () => undefined;
+    return { prender: () => undefined, cancelar: () => undefined };
   }
   const desde = performance.now();
   hoja.style.clipPath = NADA;
@@ -85,25 +86,39 @@ export function encenderLaTele(
     easing: 'ease-out',
   });
   let prendida = false;
+  let espera = 0;
+  let cuadro = 0;
   const prender = () => {
     if (prendida) return;
     prendida = true;
     clearTimeout(porLasDudas);
     const falta = Math.max(0, ACERCARSE_MS - (performance.now() - desde));
     // Dos cuadros: el primero pinta la página recién montada, el segundo ya la tiene asentada.
-    setTimeout(
-      () =>
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            hoja.style.clipPath = '';
-            hoja.animate([...SE_PRENDE], { duration: PRENDERSE_MS });
-          }),
-        ),
-      falta,
-    );
+    espera = window.setTimeout(() => {
+      cuadro = requestAnimationFrame(() => {
+        cuadro = requestAnimationFrame(() => {
+          hoja.style.clipPath = '';
+          hoja.animate([...SE_PRENDE], { duration: PRENDERSE_MS });
+        });
+      });
+    }, falta);
   };
-  const porLasDudas = setTimeout(prender, PRENDER_SIN_ESPERAR_MS);
-  return prender;
+  const porLasDudas = window.setTimeout(prender, PRENDER_SIN_ESPERAR_MS);
+  return {
+    prender,
+    cancelar: () => {
+      prendida = true;
+      clearTimeout(porLasDudas);
+      clearTimeout(espera);
+      cancelAnimationFrame(cuadro);
+    },
+  };
+}
+
+/** How to turn on the screen once the page is mounted, or give up if it left first. */
+export interface TeleQueSePrende {
+  readonly prender: () => void;
+  readonly cancelar: () => void;
 }
 
 /**

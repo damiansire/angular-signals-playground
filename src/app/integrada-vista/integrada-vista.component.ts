@@ -643,7 +643,7 @@ export class IntegradaVistaComponent {
     const previa = this.paginaPrevia;
     this.paginaPrevia = i;
     // La primera página del libro entra prendiendo la pantalla, cuando ya está montada.
-    const prender =
+    const tele =
       previa === null && this.libro().concepto === undefined
         ? encenderLaTele(
             hoja,
@@ -682,7 +682,7 @@ export class IntegradaVistaComponent {
         },
       ],
       () => {
-        prender?.();
+        tele?.prender();
         // Con la página a la vista se pide la que sigue: pasar de página no espera a la red.
         void siguiente?.cargar().catch(() => undefined);
       },
@@ -702,6 +702,7 @@ export class IntegradaVistaComponent {
       });
     }
     onCleanup(() => {
+      tele?.cancelar();
       vigia?.();
       montada.dispose();
     });
