@@ -6,7 +6,6 @@ import { ConceptCardComponent } from '../../components-atom/concept-card/concept
 @Component({
   selector: 'app-column-and-code-layout',
   templateUrl: './column-and-code-layout.component.html',
-  styleUrl: './column-and-code-layout.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CodeComponent, ConceptCardComponent],
 })
