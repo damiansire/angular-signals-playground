@@ -2189,7 +2189,9 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     ) {
       return;
     }
-    // El recorrido de atrás escucha las flechas en `window` y el `inert` no alcanza a su scroller.
+    // The operators sheet scrolls on small screens: its keys are its own, like the wheel's.
+    if (scrollerDe(e.target)) return;
+    // Nothing behind the prologue should scroll with the arrows while it plays.
     if (TECLAS_DE_DESPLAZAMIENTO.has(e.key)) {
       e.preventDefault();
       return;
