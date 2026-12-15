@@ -51,6 +51,8 @@ que suenan igual en cualquier máquina.
   la deuda visible (enlaces punteados, final a medias), no una puerta.
 - **Silencio al acertar**: establecer un sistema no dispara ningún cartel ni sonido de acierto.
 - **La intro "par de Tusi" no se rediseña**: solo cambió la plomería de su audio.
+  > Reemplazado por el [ADR 0030](./0030-la-construccion-de-tusi-se-borra.md): la construcción se
+  > borró, la pantalla de inicio es la colina.
 
 ## Consecuencias
 
