@@ -1,10 +1,10 @@
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { ClickInButton } from '../component.interface';
 
 @Component({
   selector: 'app-computed-tracker',
-  imports: [CommonModule],
+  imports: [DatePipe],
   templateUrl: './computed-tracker.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './computed-tracker.component.css',

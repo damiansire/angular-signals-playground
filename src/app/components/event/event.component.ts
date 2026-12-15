@@ -1,6 +1,6 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { ClickInButton } from '../component.interface';
-import { CommonModule } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { SvgComponent } from '../../../icons/click.component';
 
 @Component({
@@ -8,7 +8,7 @@ import { SvgComponent } from '../../../icons/click.component';
   templateUrl: './event.component.html',
   styleUrl: './event.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, SvgComponent],
+  imports: [DatePipe, SvgComponent],
 })
 export class EventComponent {
   readonly event = input<ClickInButton>({
