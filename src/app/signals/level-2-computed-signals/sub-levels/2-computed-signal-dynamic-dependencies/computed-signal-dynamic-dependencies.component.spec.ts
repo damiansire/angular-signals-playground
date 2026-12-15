@@ -23,7 +23,7 @@ describe('ComputedSignalDynamicDependenciesComponent', () => {
   });
 
   it('con showCount en false conditionalCount no muestra el count', () => {
-    expect(component.showCount()).toBeFalse();
+    expect(component.showCount()).toBe(false);
     expect(component.conditionalCount()).toBe('Nothing to see here!');
   });
 
@@ -31,7 +31,7 @@ describe('ComputedSignalDynamicDependenciesComponent', () => {
     expect(component.dependencies()).toEqual(['showCount']);
 
     component.onShowCountChange();
-    expect(component.showCount()).toBeTrue();
+    expect(component.showCount()).toBe(true);
     expect(component.dependencies()).toEqual(['showCount', 'count']);
     expect(component.conditionalCount()).toBe('The count is 0.');
   });

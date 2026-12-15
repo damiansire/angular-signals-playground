@@ -15,7 +15,7 @@ async function expectNoA11yViolations(element: Element): Promise<void> {
           .join('\n    ')}`,
     )
     .join('\n');
-  expect(results.violations.length).withContext(summary).toBe(0);
+  expect(results.violations.length, summary).toBe(0);
 }
 
 describe('ResourceBasicComponent', () => {

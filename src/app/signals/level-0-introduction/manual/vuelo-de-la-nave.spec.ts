@@ -4,44 +4,44 @@ describe('VueloDeLaNave', () => {
   let vuelo: VueloDeLaNave;
 
   beforeEach(() => {
-    jasmine.clock().install();
-    jasmine.clock().mockDate(new Date(2026, 10, 11));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 11));
     vuelo = new VueloDeLaNave();
   });
-  afterEach(() => jasmine.clock().uninstall());
+  afterEach(() => vi.useRealTimers());
 
   it('sin despegue, la nave de la página nueva ya está en su lugar', () => {
-    expect(vuelo.llegaVolando()).toBeFalse();
+    expect(vuelo.llegaVolando()).toBe(false);
   });
 
   it('despega la escena anotada y la página siguiente la recibe una sola vez', async () => {
-    const despegue = jasmine.createSpy('despegue').and.resolveTo();
+    const despegue = vi.fn().mockName('despegue').mockResolvedValue(undefined);
     vuelo.alDespegar(despegue);
     await vuelo.despegar();
     expect(despegue).toHaveBeenCalledTimes(1);
-    expect(vuelo.llegaVolando()).toBeTrue();
-    expect(vuelo.llegaVolando()).toBeFalse();
+    expect(vuelo.llegaVolando()).toBe(true);
+    expect(vuelo.llegaVolando()).toBe(false);
   });
 
   it('avisa que está volando mientras dura el despegue, venga de donde venga', async () => {
     let salir: () => void = () => undefined;
     vuelo.alDespegar(() => new Promise<void>((ok) => (salir = ok)));
     const despegue = vuelo.despegar();
-    expect(vuelo.volando()).toBeTrue();
+    expect(vuelo.volando()).toBe(true);
     salir();
     await despegue;
-    expect(vuelo.volando()).toBeFalse();
+    expect(vuelo.volando()).toBe(false);
   });
 
   it('una página que tarda demasiado en montarse ya no la espera', async () => {
     await vuelo.despegar();
-    jasmine.clock().tick(VIGENCIA_DEL_VUELO_MS + 1);
-    expect(vuelo.llegaVolando()).toBeFalse();
+    vi.advanceTimersByTime(VIGENCIA_DEL_VUELO_MS + 1);
+    expect(vuelo.llegaVolando()).toBe(false);
   });
 
   it('una escena que se desmonta suelta su despegue, pero no el de la que llegó después', async () => {
-    const vieja = jasmine.createSpy('vieja').and.resolveTo();
-    const nueva = jasmine.createSpy('nueva').and.resolveTo();
+    const vieja = vi.fn().mockName('vieja').mockResolvedValue(undefined);
+    const nueva = vi.fn().mockName('nueva').mockResolvedValue(undefined);
     const soltarVieja = vuelo.alDespegar(vieja);
     vuelo.alDespegar(nueva);
     soltarVieja();

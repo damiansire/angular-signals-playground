@@ -31,49 +31,49 @@ describe('EffectDestroyComponent', () => {
 
   it('setAutoRefresh actualiza el signal', () => {
     component.setAutoRefresh(true);
-    expect(component.autoRefresh()).toBeTrue();
+    expect(component.autoRefresh()).toBe(true);
   });
 
   it('destroy solo saca al hijo: no toca autoRefresh (el mismo destroy que 3/2)', () => {
     component.setAutoRefresh(true);
     component.destroy();
-    expect(component.showComponent()).toBeFalse();
-    expect(component.autoRefresh()).toBeTrue();
+    expect(component.showComponent()).toBe(false);
+    expect(component.autoRefresh()).toBe(true);
   });
 
   it('destroy oculta al hijo y su onCleanup frena los latidos (sin leak)', () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
     try {
       hijo().toggleAutoRefresh();
       fixture.detectChanges(); // corre el effect del hijo -> programa el intervalo
-      jasmine.clock().tick(1000);
+      vi.advanceTimersByTime(1000);
       expect(component.relojes.latidos()).toBe(1);
 
       component.destroy();
       fixture.detectChanges(); // el hijo muere -> su effect muere -> onCleanup apaga el intervalo
       expect(fixture.debugElement.query(By.directive(ComponentDestroyComponent))).toBeNull();
 
-      jasmine.clock().tick(3000);
+      vi.advanceTimersByTime(3000);
       expect(component.relojes.latidos()).toBe(1);
     } finally {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
     }
   });
 
   it('al destruir la pantalla (navegación) el intervalo también se detiene', () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
     try {
       hijo().toggleAutoRefresh();
       fixture.detectChanges();
-      jasmine.clock().tick(1000);
+      vi.advanceTimersByTime(1000);
       const beforeDestroy = component.relojes.latidos();
       expect(beforeDestroy).toBe(1);
 
       fixture.destroy();
-      jasmine.clock().tick(5000);
+      vi.advanceTimersByTime(5000);
       expect(component.relojes.latidos()).toBe(beforeDestroy);
     } finally {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
     }
   });
 
@@ -87,6 +87,6 @@ describe('EffectDestroyComponent', () => {
           l.line.includes('onCleanup') &&
           l.line.includes('clearInterval'),
       );
-    expect(cleanupLine?.active).toBeTrue();
+    expect(cleanupLine?.active).toBe(true);
   });
 });

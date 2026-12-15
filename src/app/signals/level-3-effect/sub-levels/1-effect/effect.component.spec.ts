@@ -14,27 +14,27 @@ describe('EffectComponent', () => {
       imports: [EffectComponent],
       providers: [provideZonelessChangeDetection()],
     }).compileComponents();
-    jasmine.clock().install();
+    vi.useFakeTimers();
   });
 
   afterEach(() => {
     fixture?.destroy();
-    jasmine.clock().uninstall();
+    vi.useRealTimers();
   });
 
   // La vida autónoma se pausa con prefers-reduced-motion, así que el matchMedia se controla por test.
   const create = (reduce = false): void => {
-    spyOn(window, 'matchMedia').and.callFake(
+    vi.spyOn(window, 'matchMedia').mockImplementation(
       (query: string) =>
         ({
           matches: reduce && query.includes('reduced-motion'),
           media: query,
           onchange: null,
-          addEventListener: jasmine.createSpy('addEventListener'),
-          removeEventListener: jasmine.createSpy('removeEventListener'),
-          addListener: jasmine.createSpy('addListener'),
-          removeListener: jasmine.createSpy('removeListener'),
-          dispatchEvent: jasmine.createSpy('dispatchEvent').and.returnValue(false),
+          addEventListener: vi.fn().mockName('addEventListener'),
+          removeEventListener: vi.fn().mockName('removeEventListener'),
+          addListener: vi.fn().mockName('addListener'),
+          removeListener: vi.fn().mockName('removeListener'),
+          dispatchEvent: vi.fn().mockName('dispatchEvent').mockReturnValue(false),
         }) as MediaQueryList,
     );
     fixture = TestBed.createComponent(EffectComponent);
@@ -111,7 +111,7 @@ describe('EffectComponent', () => {
     fixture.detectChanges();
     expect(component.count()).toBe(0);
 
-    jasmine.clock().tick(1400); // pasa un latido (< 1.5s), sin ningun click
+    vi.advanceTimersByTime(1400); // pasa un latido (< 1.5s), sin ningun click
     fixture.detectChanges();
     fixture.detectChanges();
 
@@ -126,7 +126,7 @@ describe('EffectComponent', () => {
     fixture.detectChanges();
     fixture.detectChanges();
 
-    jasmine.clock().tick(5000); // aunque pase mucho tiempo, sin input no cambia
+    vi.advanceTimersByTime(5000); // aunque pase mucho tiempo, sin input no cambia
     fixture.detectChanges();
 
     expect(component.count()).toBe(0);
@@ -138,16 +138,16 @@ describe('EffectComponent', () => {
       addEventListener: () => undefined,
       removeEventListener: () => undefined,
     };
-    spyOn(window, 'matchMedia').and.returnValue(preferencia as unknown as MediaQueryList);
+    vi.spyOn(window, 'matchMedia').mockReturnValue(preferencia as unknown as MediaQueryList);
     fixture = TestBed.createComponent(EffectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    jasmine.clock().tick(1400);
+    vi.advanceTimersByTime(1400);
     expect(component.count()).toBe(1);
 
     preferencia.matches = true;
-    jasmine.clock().tick(5000);
+    vi.advanceTimersByTime(5000);
     expect(component.count()).toBe(1);
   });
 
@@ -158,11 +158,11 @@ describe('EffectComponent', () => {
     recorrido.appendChild(fixture.nativeElement);
     fixture.detectChanges();
 
-    jasmine.clock().tick(5000);
+    vi.advanceTimersByTime(5000);
     expect(component.count()).toBe(0);
 
     recorrido.classList.remove('fondo-en-pausa');
-    jasmine.clock().tick(1400);
+    vi.advanceTimersByTime(1400);
     expect(component.count()).toBe(1);
     recorrido.remove();
   });

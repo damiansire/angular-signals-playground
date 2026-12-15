@@ -38,21 +38,19 @@ describe('dom-is-alive (dominio "el DOM está vivo")', () => {
     const corrida = correr(INITIAL_DOM, lineas(ROTO));
     expect(corrida.envios.map((e) => e.destino)).toEqual(['count', 'status', null]);
     expect(texto(corrida.dom, 'title')).toBe('Contador');
-    expect(algunaFallo(corrida)).toBeTrue();
+    expect(algunaFallo(corrida)).toBe(true);
   });
 
   it('con h1, las tres llegan y el título cambia', () => {
     const corrida = correr(INITIAL_DOM, lineas(BIEN));
     expect(corrida.envios.map((e) => e.destino)).toEqual(['count', 'status', 'title']);
     expect(texto(corrida.dom, 'title')).toBe('Listo');
-    expect(algunaFallo(corrida)).toBeFalse();
+    expect(algunaFallo(corrida)).toBe(false);
   });
 
   it('solo h1 encuentra el título: los otros selectores de la rueda fallan', () => {
     for (const sel of SELECTORES_DEL_TITULO) {
-      expect(encontrar(INITIAL_DOM, sel) !== null)
-        .withContext(sel)
-        .toBe(sel === 'h1');
+      expect(encontrar(INITIAL_DOM, sel) !== null, sel).toBe(sel === 'h1');
     }
   });
 

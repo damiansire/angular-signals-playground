@@ -47,7 +47,7 @@ describe('ComputedSignalsComponent', () => {
     ) as HTMLLabelElement[];
     expect(labels.length).toBe(2);
     for (const label of labels) {
-      expect(label.control).withContext(label.htmlFor).toBeInstanceOf(HTMLInputElement);
+      expect(label.control, label.htmlFor).toBeInstanceOf(HTMLInputElement);
     }
   });
 

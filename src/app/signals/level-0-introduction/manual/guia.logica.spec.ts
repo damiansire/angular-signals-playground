@@ -32,19 +32,19 @@ describe('puntaDeLaMano', () => {
 
 describe('sigueMostrando', () => {
   it('sigue mientras la página señale algo nuevo', () => {
-    expect(sigueMostrando(null, '[data-el-id="main"]', 0, 12)).toBeTrue();
-    expect(sigueMostrando('[data-el-id="main"]', '[data-el-id="section"]', 1, 12)).toBeTrue();
+    expect(sigueMostrando(null, '[data-el-id="main"]', 0, 12)).toBe(true);
+    expect(sigueMostrando('[data-el-id="main"]', '[data-el-id="section"]', 1, 12)).toBe(true);
   });
 
   it('para cuando ya no hay nada que tocar', () => {
-    expect(sigueMostrando('[data-el-id="p"]', null, 9, 12)).toBeFalse();
+    expect(sigueMostrando('[data-el-id="p"]', null, 9, 12)).toBe(false);
   });
 
   it('para si el toque no movió la guía: no toca lo mismo para siempre', () => {
-    expect(sigueMostrando('.correr', '.correr', 1, 12)).toBeFalse();
+    expect(sigueMostrando('.correr', '.correr', 1, 12)).toBe(false);
   });
 
   it('para en el tope aunque la página siga señalando', () => {
-    expect(sigueMostrando('a', 'b', 12, 12)).toBeFalse();
+    expect(sigueMostrando('a', 'b', 12, 12)).toBe(false);
   });
 });

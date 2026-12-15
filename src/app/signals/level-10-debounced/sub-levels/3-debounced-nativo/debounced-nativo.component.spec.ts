@@ -9,7 +9,7 @@ describe('DebouncedNativoComponent', () => {
   let fixture: ComponentFixture<DebouncedNativoComponent>;
 
   beforeEach(async () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
     await TestBed.configureTestingModule({
       imports: [DebouncedNativoComponent],
       providers: [provideZonelessChangeDetection()],
@@ -20,7 +20,7 @@ describe('DebouncedNativoComponent', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => jasmine.clock().uninstall());
+  afterEach(() => vi.useRealTimers());
 
   /** Una tecla tal como pasa en pantalla: el input cambia y la vista se vuelve a pintar. */
   function tipear(value: string) {
@@ -35,7 +35,7 @@ describe('DebouncedNativoComponent', () => {
    * en su `.then`, que es una microtarea: sin vaciarla, el reloj avanzó pero el valor todavía no.
    */
   async function pasan(ms: number) {
-    jasmine.clock().tick(ms);
+    vi.advanceTimersByTime(ms);
     await Promise.resolve();
     fixture.detectChanges();
   }
@@ -46,7 +46,7 @@ describe('DebouncedNativoComponent', () => {
   it('arranca estable, con la consulta vacía', () => {
     expect(component.debouncedQuery.status()).toBe('resolved');
     expect(component.debouncedQuery.value()).toBe('');
-    expect(component.debouncedQuery.isLoading()).toBeFalse();
+    expect(component.debouncedQuery.isLoading()).toBe(false);
   });
 
   it('mientras espera, .value() sostiene el último valor estable y status() dice loading', () => {
@@ -54,7 +54,7 @@ describe('DebouncedNativoComponent', () => {
 
     expect(component.query()).toBe('ho');
     expect(component.debouncedQuery.status()).toBe('loading');
-    expect(component.debouncedQuery.isLoading()).toBeTrue();
+    expect(component.debouncedQuery.isLoading()).toBe(true);
     expect(component.debouncedQuery.value()).toBe('');
   });
 

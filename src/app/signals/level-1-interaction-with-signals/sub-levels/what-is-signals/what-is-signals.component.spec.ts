@@ -30,7 +30,7 @@ describe('WhatIsSignalsComponent', () => {
     component.convertToContainer('Number');
 
     const numberType = component.dataTypes().find((t) => t.text === 'Number')!;
-    expect(numberType.isContainer).toBeTrue();
+    expect(numberType.isContainer).toBe(true);
     expect(component.clickCount()).toBe(1);
   });
 

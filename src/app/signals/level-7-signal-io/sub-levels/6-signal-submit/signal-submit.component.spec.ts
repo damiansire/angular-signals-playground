@@ -37,7 +37,7 @@ describe('SignalSubmitComponent', () => {
       await new Promise((listo) => setTimeout(listo, 20));
     }
     await fixture.whenStable();
-    expect(condicion()).withContext('la condición nunca se cumplió').toBeTrue();
+    expect(condicion(), 'la condición nunca se cumplió').toBe(true);
   }
 
   const canalVerificado = () => hasta(() => component.etapa() === 'quieta');
@@ -51,7 +51,7 @@ describe('SignalSubmitComponent', () => {
   it('enviar vacío marca los dos campos y no transmite nada', async () => {
     const salio = await component.transmitir();
     await fixture.whenStable();
-    expect(salio).toBeFalse();
+    expect(salio).toBe(false);
     expect(errores()).toEqual(['Falta el canal', 'Falta el mensaje']);
     expect(component.enviados()).toEqual([]);
     expect(component.retenidos()).toBe(1);
@@ -62,7 +62,7 @@ describe('SignalSubmitComponent', () => {
     const envio = new Event('submit', { cancelable: true });
     host.querySelector('form')!.dispatchEvent(envio);
     await fixture.whenStable();
-    expect(envio.defaultPrevented).toBeTrue();
+    expect(envio.defaultPrevented).toBe(true);
     expect(component.retenidos()).toBe(1);
   });
 
@@ -78,7 +78,7 @@ describe('SignalSubmitComponent', () => {
   it('el canal ocupado se descubre verificando, sin enviar', async () => {
     await canalYMensaje('ruido');
     expect(errores()).toEqual(['Canal ocupado']);
-    expect(await component.transmitir()).toBeFalse();
+    expect(await component.transmitir()).toBe(false);
     expect(component.enviados()).toEqual([]);
   });
 
@@ -88,7 +88,7 @@ describe('SignalSubmitComponent', () => {
     // Checked right here: whenStable() would wait for the validator this test needs still running.
     expect(component.etapa()).toBe('pending');
 
-    expect(await component.transmitir()).toBeFalse();
+    expect(await component.transmitir()).toBe(false);
     expect(component.enviados()).toEqual([]);
     expect(component.retenidos()).toBe(1);
   });
@@ -100,11 +100,11 @@ describe('SignalSubmitComponent', () => {
     await fixture.whenStable();
     expect(host.querySelector('.trs-pulso')).not.toBeNull();
 
-    expect(await envio).toBeTrue();
+    expect(await envio).toBe(true);
     await fixture.whenStable();
     expect(component.enviados()).toEqual(['Hola']);
     expect(component.modelo()).toEqual({ canal: '', mensaje: '' });
-    expect(component.transmision().touched()).toBeFalse();
+    expect(component.transmision().touched()).toBe(false);
     expect(host.querySelector('.trs-pulso')).toBeNull();
     expect(host.querySelector('.trs-enviado')?.textContent).toBe('Hola');
   });
@@ -118,13 +118,13 @@ describe('SignalSubmitComponent', () => {
     await fixture.whenStable();
 
     expect(errores()).toEqual(['La señal rebotó']);
-    expect(component.rebote()).toBeTrue();
+    expect(component.rebote()).toBe(true);
     expect(component.enviados()).toEqual([]);
     expect(component.modelo().mensaje).toBe('Hola');
 
     component.elegirCanal('alfa');
     await canalVerificado();
-    expect(component.rebote()).toBeFalse();
+    expect(component.rebote()).toBe(false);
     expect(errores()).toEqual([]);
   });
 

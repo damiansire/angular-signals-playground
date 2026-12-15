@@ -22,9 +22,9 @@ describe('dom-to-pixel (dominio "no todo cambio cuesta lo mismo")', () => {
   });
 
   it('queda fluida recién cuando corre transform, no al ponerlo en el código', () => {
-    expect(quedoFluida(TRANSFORM, COLOR)).toBeFalse();
-    expect(quedoFluida(TRANSFORM, TRANSFORM)).toBeTrue();
-    expect(quedoFluida(COLOR, COLOR)).toBeFalse();
+    expect(quedoFluida(TRANSFORM, COLOR)).toBe(false);
+    expect(quedoFluida(TRANSFORM, TRANSFORM)).toBe(true);
+    expect(quedoFluida(COLOR, COLOR)).toBe(false);
   });
 
   it('la guía alterna correr y el hueco hasta que corre transform', () => {

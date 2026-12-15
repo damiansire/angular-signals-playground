@@ -4,8 +4,8 @@ const [SIN_PARCHE, PARCHEADA] = APIS;
 
 describe('old-change-detection (dominio "Zone.js solo ve lo que parchea")', () => {
   it('arranca con la API que Zone.js no parchea, y las demás sí', () => {
-    expect(SIN_PARCHE.parcheada).toBeFalse();
-    expect(APIS.slice(1).every((api) => api.parcheada)).toBeTrue();
+    expect(SIN_PARCHE.parcheada).toBe(false);
+    expect(APIS.slice(1).every((api) => api.parcheada)).toBe(true);
   });
 
   it('cada API trae su renglón real', () => {
@@ -15,14 +15,14 @@ describe('old-change-detection (dominio "Zone.js solo ve lo que parchea")', () =
   it('sin parche, el valor sube pero la pantalla no se entera ni revisa nada', () => {
     const estado = correr(ZONA_INICIAL, SIN_PARCHE);
     expect(estado).toEqual({ total: 1, enPantalla: 0, revisados: 0 });
-    expect(quedoVieja(estado)).toBeTrue();
+    expect(quedoVieja(estado)).toBe(true);
   });
 
   it('con parche, revisa el árbol entero y la pantalla queda al día', () => {
     const roto = correr(correr(ZONA_INICIAL, SIN_PARCHE), SIN_PARCHE);
     const arreglado = correr(roto, PARCHEADA);
     expect(arreglado).toEqual({ total: 3, enPantalla: 3, revisados: 7 });
-    expect(quedoVieja(arreglado)).toBeFalse();
+    expect(quedoVieja(arreglado)).toBe(false);
   });
 
   it('cualquier API parcheada revisa los siete', () => {

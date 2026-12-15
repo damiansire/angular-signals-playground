@@ -28,7 +28,7 @@ describe('signalsRoutesTree', () => {
     const diferidos = subLevels.filter(({ sub }) => sub.loadComponent);
     for (const { id, sub } of diferidos) {
       const cargado = await sub.loadComponent!();
-      expect(cargado.component).withContext(id).toBeTruthy();
+      expect(cargado.component, id).toBeTruthy();
     }
   });
 

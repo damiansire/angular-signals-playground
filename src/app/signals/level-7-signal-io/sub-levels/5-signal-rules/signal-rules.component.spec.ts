@@ -40,10 +40,10 @@ describe('SignalRulesComponent', () => {
   }
 
   it('arranca al aire: la clave oculta no invalida el panel', () => {
-    expect(component.panel.clave().hidden()).toBeTrue();
-    expect(component.alAire()).toBeTrue();
+    expect(component.panel.clave().hidden()).toBe(true);
+    expect(component.alAire()).toBe(true);
     expect(clave()).toBeNull();
-    expect(activa('hidden(')).toBeTrue();
+    expect(activa('hidden(')).toBe(true);
   });
 
   it('el dial respeta los límites del schema', () => {
@@ -54,49 +54,49 @@ describe('SignalRulesComponent', () => {
 
   it('automatica apaga el dial y dice por qué', async () => {
     await tocar(0);
-    expect(dial().disabled).toBeTrue();
+    expect(dial().disabled).toBe(true);
     expect(host.textContent).toContain('La elige el repetidor');
-    expect(activa('disabled(')).toBeTrue();
+    expect(activa('disabled(')).toBe(true);
 
     await tocar(0);
-    expect(dial().disabled).toBeFalse();
-    expect(activa('disabled(')).toBeFalse();
+    expect(dial().disabled).toBe(false);
+    expect(activa('disabled(')).toBe(false);
   });
 
   it('cifrar muestra la clave, y su regla saca al repetidor del aire', async () => {
     await tocar(1);
     expect(clave()).not.toBeNull();
-    expect(component.alAire()).toBeFalse();
+    expect(component.alAire()).toBe(false);
     expect(error()).toBe('Falta la clave');
-    expect(activa('required(')).toBeTrue();
+    expect(activa('required(')).toBe(true);
 
     await escribir(clave()!, 'gema');
-    expect(component.alAire()).toBeTrue();
+    expect(component.alAire()).toBe(true);
     expect(error()).toBe('');
   });
 
   it('mover el dial rompe y arregla una clave que nadie tocó', async () => {
     await tocar(1);
     await escribir(clave()!, 'x100');
-    expect(component.alAire()).toBeTrue();
+    expect(component.alAire()).toBe(true);
 
     await escribir(dial(), '100');
     expect(error()).toBe('Contiene la frecuencia');
-    expect(component.alAire()).toBeFalse();
-    expect(activa('validate(')).toBeTrue();
+    expect(component.alAire()).toBe(false);
+    expect(activa('validate(')).toBe(true);
 
     await escribir(dial(), '101');
     expect(error()).toBe('');
-    expect(component.alAire()).toBeTrue();
+    expect(component.alAire()).toBe(true);
   });
 
   it('volver a ocultar la clave inválida devuelve el panel al aire y conserva el valor', async () => {
     await tocar(1);
     await escribir(clave()!, '98');
-    expect(component.alAire()).toBeFalse();
+    expect(component.alAire()).toBe(false);
 
     await tocar(1);
-    expect(component.alAire()).toBeTrue();
+    expect(component.alAire()).toBe(true);
     expect(component.modelo().clave).toBe('98');
   });
 

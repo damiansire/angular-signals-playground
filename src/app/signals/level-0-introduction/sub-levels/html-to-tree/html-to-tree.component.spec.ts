@@ -18,7 +18,12 @@ describe('HtmlToTreeComponent', () => {
   const pantalla = () => el.querySelector('app-escena-arbol svg')?.getAttribute('aria-label') ?? '';
   const renglones = () =>
     [...el.querySelectorAll('.htt-linea')].map((r) => (r.textContent ?? '').replace(/\s+/g, ''));
-  const mano = () => (fixture.componentInstance as unknown as { guia: () => string | null }).guia();
+  const mano = () =>
+    (
+      fixture.componentInstance as unknown as {
+        guia: () => string | null;
+      }
+    ).guia();
   /** "Leer": la portada se va con una animación corta y recién después aparece la demo. */
   const leer = async () => {
     click('.pm-leer');
@@ -38,7 +43,7 @@ describe('HtmlToTreeComponent', () => {
   it('abre con la portada: el árbol armado y "Leer", sin la demo', async () => {
     expect(el.querySelector('.pm-portada .htt-portada')).not.toBeNull();
     expect(el.querySelectorAll('.htt-portada-nodo').length).toBe(NODOS.length);
-    expect(el.querySelector('.htt-codigo')?.isConnected ?? false).toBeFalse();
+    expect(el.querySelector('.htt-codigo')?.isConnected ?? false).toBe(false);
     expect(mano()).toBe('[data-guia="abre-main"]');
     await leer();
     expect(el.querySelector('.pm-portada')).toBeNull();
@@ -160,10 +165,10 @@ describe('HtmlToTreeComponent', () => {
         [...el.querySelectorAll('.htt-arbol-caja')[cual].querySelectorAll('.htt-nodo--cambia')].map(
           (n) => n.textContent?.trim(),
         );
-      expect(comparando()).toBeFalse();
+      expect(comparando()).toBe(false);
       expect(el.querySelectorAll('.htt-nodo--cambia').length).toBe(0);
       click('[data-guia="cierre"]');
-      expect(comparando()).toBeTrue();
+      expect(comparando()).toBe(true);
       expect(cambian(0)).toEqual(['h3', 'p']);
       expect(cambian(1)).toEqual(['h3', 'p']);
       const [antes, despues] = [...el.querySelectorAll('.htt-arbol')].map(
@@ -211,7 +216,7 @@ describe('HtmlToTreeComponent', () => {
 describe('HtmlToTreeComponent en el libro', () => {
   it('"Siguiente" llega con la página cumplida, y pasa de hoja después de que la nave despega', async () => {
     const cumplida = signal(false);
-    const pasar = jasmine.createSpy('pasar');
+    const pasar = vi.fn().mockName('pasar');
     TestBed.configureTestingModule({
       imports: [HtmlToTreeComponent],
       providers: [
@@ -228,7 +233,7 @@ describe('HtmlToTreeComponent en el libro', () => {
         },
       ],
     });
-    const despegar = spyOn(TestBed.inject(VueloDeLaNave), 'despegar').and.callThrough();
+    const despegar = vi.spyOn(TestBed.inject(VueloDeLaNave), 'despegar');
     const fixture = TestBed.createComponent(HtmlToTreeComponent);
     const el = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
@@ -247,6 +252,7 @@ describe('HtmlToTreeComponent en el libro', () => {
     expect(despegar).toHaveBeenCalledTimes(1);
     await fixture.whenStable();
     await new Promise((listo) => setTimeout(listo, 1700));
-    expect(pasar).toHaveBeenCalledOnceWith(1);
+    expect(pasar).toHaveBeenCalledTimes(1);
+    expect(pasar).toHaveBeenCalledWith(1);
   });
 });

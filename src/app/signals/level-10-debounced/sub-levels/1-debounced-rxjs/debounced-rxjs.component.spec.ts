@@ -34,9 +34,9 @@ describe('DebouncedRxjsComponent', () => {
     expect(component.query()).toBe('ho');
   });
 
-  // `debounceTime` corre sobre el `asyncScheduler` real de RxJS (mide la ventana con
-  // `Date.now()`), que no coopera con el `jasmine.clock()` mockeado: hay que usar timers reales.
-  // `flushDebounce` fuerza el effect de `toObservable` (zoneless no lo vuelca solo).
+  // `debounceTime` runs on RxJS's real `asyncScheduler` (it measures the window with
+  // `Date.now()`), which does not play along with mocked timers: real timers are needed.
+  // `flushDebounce` forces the `toObservable` effect (zoneless does not flush it on its own).
   const flushDebounce = () => fixture.detectChanges();
   const VENTANA_MS = 400;
 

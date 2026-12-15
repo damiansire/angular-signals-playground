@@ -49,8 +49,8 @@ describe('manual-sync-pain (dominio "a mano no escala")', () => {
   });
 
   it('un múltiplo dice que sí; el número y el "No" no', () => {
-    expect(diceQueSi(deriveOutputs(6).mult3)).toBeTrue();
-    expect(diceQueSi(deriveOutputs(4).mult3)).toBeFalse();
-    expect(diceQueSi(deriveOutputs(6).value)).toBeFalse();
+    expect(diceQueSi(deriveOutputs(6).mult3)).toBe(true);
+    expect(diceQueSi(deriveOutputs(4).mult3)).toBe(false);
+    expect(diceQueSi(deriveOutputs(6).value)).toBe(false);
   });
 });

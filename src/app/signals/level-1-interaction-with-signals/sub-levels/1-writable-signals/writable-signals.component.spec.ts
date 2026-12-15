@@ -49,7 +49,7 @@ describe('WritableSignalsComponent', () => {
     component.setValue();
     fixture.detectChanges();
     expect(component.count()).toBe(7);
-    expect(component.rejected()).toBeTrue();
+    expect(component.rejected()).toBe(true);
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Escribe un número');
   });
@@ -59,14 +59,14 @@ describe('WritableSignalsComponent', () => {
     escribir('');
     component.setValue();
     expect(component.count()).toBe(7);
-    expect(component.rejected()).toBeTrue();
+    expect(component.rejected()).toBe(true);
   });
 
   it('escribir de nuevo borra el aviso de rechazo', () => {
     escribir('');
     component.setValue();
-    expect(component.rejected()).toBeTrue();
+    expect(component.rejected()).toBe(true);
     escribir('3');
-    expect(component.rejected()).toBeFalse();
+    expect(component.rejected()).toBe(false);
   });
 });

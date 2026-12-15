@@ -36,7 +36,7 @@ describe('ComponentDestroyComponent', () => {
   });
 
   it('arranca con autoRefresh false y sin latidos', () => {
-    expect(component.autoRefresh()).toBeFalse();
+    expect(component.autoRefresh()).toBe(false);
     expect(relojes.latidos()).toBe(0);
   });
 
@@ -45,42 +45,42 @@ describe('ComponentDestroyComponent', () => {
     component.autoRefreshEvent.subscribe((v) => (emitted = v));
 
     component.toggleAutoRefresh();
-    expect(emitted).toBeTrue();
-    expect(component.autoRefresh()).toBeTrue();
+    expect(emitted).toBe(true);
+    expect(component.autoRefresh()).toBe(true);
   });
 
   it('con el intervalo prendido late sobre los relojes del padre, y apagarlo lo frena', () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
     try {
       component.autoRefresh.set(true);
       fixture.detectChanges(); // corre el effect -> programa el intervalo
 
-      jasmine.clock().tick(2000);
+      vi.advanceTimersByTime(2000);
       expect(relojes.latidos()).toBe(2);
 
       component.autoRefresh.set(false);
       fixture.detectChanges(); // re-corre el effect -> onCleanup apaga el intervalo
-      jasmine.clock().tick(2000);
+      vi.advanceTimersByTime(2000);
       expect(relojes.latidos()).toBe(2);
     } finally {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
     }
   });
 
   // El contraste con 3/2: el padre sigue vivo (no se llama irsePadre) y aun así el intervalo muere,
   // porque el onCleanup corre cuando el effect se destruye con el componente.
   it('destruido con el intervalo prendido, onCleanup lo apaga sin ayuda del padre', () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
     try {
       component.autoRefresh.set(true);
       fixture.detectChanges();
-      jasmine.clock().tick(1000);
+      vi.advanceTimersByTime(1000);
 
       fixture.destroy();
-      jasmine.clock().tick(3000);
+      vi.advanceTimersByTime(3000);
       expect(relojes.latidos()).toBe(1);
     } finally {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
     }
   });
 });

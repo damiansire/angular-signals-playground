@@ -47,6 +47,6 @@ describe('UpdateSignalComponent', () => {
     const updateLine = component.lines.find(
       (l) => typeof l.line === 'string' && l.line.includes('update((value)'),
     );
-    expect(updateLine?.active).toBeTrue();
+    expect(updateLine?.active).toBe(true);
   });
 });

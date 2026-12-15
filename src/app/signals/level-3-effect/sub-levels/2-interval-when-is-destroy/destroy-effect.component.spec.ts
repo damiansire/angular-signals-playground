@@ -32,46 +32,46 @@ describe('DestroyEffectComponent', () => {
 
   it('setAutoRefresh actualiza el signal autoRefresh', () => {
     component.setAutoRefresh(true);
-    expect(component.autoRefresh()).toBeTrue();
+    expect(component.autoRefresh()).toBe(true);
   });
 
   it('destroy oculta al hijo pero su intervalo sigue latiendo (leak intencional)', () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
     try {
       hijo().toggleAutoRefresh();
       fixture.detectChanges(); // corre el effect del hijo -> programa el intervalo
-      jasmine.clock().tick(1000);
+      vi.advanceTimersByTime(1000);
       expect(component.relojes.latidos()).toBe(1);
 
       component.destroy();
       fixture.detectChanges();
-      expect(component.showComponent()).toBeFalse();
+      expect(component.showComponent()).toBe(false);
       expect(fixture.debugElement.query(By.directive(DestroyBoxComponent))).toBeNull();
 
       // el hijo ya no existe y su intervalo sigue: los latidos siguen subiendo
-      jasmine.clock().tick(2000);
+      vi.advanceTimersByTime(2000);
       expect(component.relojes.latidos()).toBe(3);
     } finally {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
     }
   });
 
   it('al salir de la pantalla el padre apaga el intervalo que el hijo filtró', () => {
-    jasmine.clock().install();
+    vi.useFakeTimers();
     try {
       hijo().toggleAutoRefresh();
       fixture.detectChanges();
       component.destroy();
       fixture.detectChanges();
-      jasmine.clock().tick(1000);
+      vi.advanceTimersByTime(1000);
       const alIrse = component.relojes.latidos();
       expect(alIrse).toBe(1);
 
       fixture.destroy();
-      jasmine.clock().tick(5000);
+      vi.advanceTimersByTime(5000);
       expect(component.relojes.latidos()).toBe(alIrse);
     } finally {
-      jasmine.clock().uninstall();
+      vi.useRealTimers();
     }
   });
 
@@ -79,6 +79,6 @@ describe('DestroyEffectComponent', () => {
     const leakLine = component
       .lines()
       .find((l) => typeof l.line === 'string' && l.line.includes('leak'));
-    expect(leakLine?.active).toBeTrue();
+    expect(leakLine?.active).toBe(true);
   });
 });

@@ -11,8 +11,8 @@ describe('RelojesDelHijo', () => {
     },
   };
 
-  beforeEach(() => jasmine.clock().install());
-  afterEach(() => jasmine.clock().uninstall());
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
 
   it('cada latido suma al total y queda en el historial con su hora HH:mm:ss', () => {
     const relojes = new RelojesDelHijo(padre);
@@ -33,11 +33,11 @@ describe('RelojesDelHijo', () => {
   it('cuando el padre se va, apaga los intervalos que el hijo dejó latiendo', () => {
     const relojes = new RelojesDelHijo(padre);
     relojes.registrar(setInterval(() => relojes.latir(new Date()), 1000));
-    jasmine.clock().tick(2000);
+    vi.advanceTimersByTime(2000);
     expect(relojes.latidos()).toBe(2);
 
     irse();
-    jasmine.clock().tick(5000);
+    vi.advanceTimersByTime(5000);
     expect(relojes.latidos()).toBe(2);
   });
 });

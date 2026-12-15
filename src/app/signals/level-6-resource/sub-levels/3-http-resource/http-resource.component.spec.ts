@@ -23,7 +23,7 @@ async function expectNoA11yViolations(element: Element): Promise<void> {
           .join('\n    ')}`,
     )
     .join('\n');
-  expect(results.violations.length).withContext(summary).toBe(0);
+  expect(results.violations.length, summary).toBe(0);
 }
 
 describe('HttpResourceComponent', () => {
@@ -80,7 +80,7 @@ describe('HttpResourceComponent', () => {
     const primero = http.expectOne('datos/tripulacion/1.json');
     elegir(2);
 
-    expect(primero.cancelled).toBeTrue();
+    expect(primero.cancelled).toBe(true);
     http.expectOne('datos/tripulacion/2.json').flush(ALDRIN);
     await fixture.whenStable();
 
@@ -98,7 +98,7 @@ describe('HttpResourceComponent', () => {
     await fixture.whenStable();
 
     expect(component.tripulante.status()).toBe('error');
-    expect(component.tripulante.hasValue()).toBeFalse();
+    expect(component.tripulante.hasValue()).toBe(false);
     expect(host().querySelector('.htr-fallo')?.textContent).toContain('404');
     expect(host().textContent).not.toContain('Neil Armstrong');
     expect(red()).toEqual(['404', '200']);
@@ -134,9 +134,7 @@ describe('aTripulante', () => {
       { nombre: 'Neil' },
       { name: 'Neil', rol: 1 },
     ]) {
-      expect(() => aTripulante(crudo))
-        .withContext(JSON.stringify(crudo) ?? 'undefined')
-        .toThrow();
+      expect(() => aTripulante(crudo), JSON.stringify(crudo) ?? 'undefined').toThrow();
     }
   });
 });

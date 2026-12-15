@@ -14,7 +14,7 @@ describe('RxjsInteropComponent', () => {
       imports: [RxjsInteropComponent],
       providers: [provideZonelessChangeDetection()],
     }).compileComponents();
-    jasmine.clock().install();
+    vi.useFakeTimers();
 
     fixture = TestBed.createComponent(RxjsInteropComponent);
     component = fixture.componentInstance;
@@ -23,7 +23,7 @@ describe('RxjsInteropComponent', () => {
 
   afterEach(() => {
     fixture.destroy();
-    jasmine.clock().uninstall();
+    vi.useRealTimers();
   });
 
   // Mueve el host de la card adentro de un contenedor, como hace la vista integrada con las cards.
@@ -51,21 +51,21 @@ describe('RxjsInteropComponent', () => {
   it('toSignal: con la card visible el cronómetro cuenta un segundo por tick', () => {
     expect(component.seconds()).toBe(0);
 
-    jasmine.clock().tick(3000);
+    vi.advanceTimersByTime(3000);
 
     expect(component.seconds()).toBe(3);
   });
 
   it('con la card inerte no cuenta, y al volver sigue desde donde quedó sin saltar', () => {
-    jasmine.clock().tick(2000);
+    vi.advanceTimersByTime(2000);
     expect(component.seconds()).toBe(2);
 
     const card = envolver((c) => (c.inert = true));
-    jasmine.clock().tick(5000); // parado en otro nivel
+    vi.advanceTimersByTime(5000); // parado en otro nivel
     expect(component.seconds()).toBe(2);
 
     card.inert = false;
-    jasmine.clock().tick(1000);
+    vi.advanceTimersByTime(1000);
     expect(component.seconds()).toBe(3); // no 8: los segundos inertes no se cobran al volver
     card.remove();
   });
@@ -73,7 +73,7 @@ describe('RxjsInteropComponent', () => {
   it('la pausa de la vida de fondo del recorrido NO frena el conteo (es la lección)', () => {
     const recorrido = envolver((c) => (c.className = 'fondo-en-pausa'));
 
-    jasmine.clock().tick(2000);
+    vi.advanceTimersByTime(2000);
 
     expect(component.seconds()).toBe(2);
     recorrido.remove();

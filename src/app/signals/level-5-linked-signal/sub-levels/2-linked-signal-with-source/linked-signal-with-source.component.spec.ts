@@ -10,7 +10,7 @@ async function expectNoA11yViolations(element: Element): Promise<void> {
   const summary = results.violations
     .map((v) => `- ${v.id} (${v.impact}): ${v.nodes.length} nodo(s) — ${v.help}`)
     .join('\n');
-  expect(results.violations.length).withContext(summary).toBe(0);
+  expect(results.violations.length, summary).toBe(0);
 }
 
 describe('LinkedSignalWithSourceComponent', () => {

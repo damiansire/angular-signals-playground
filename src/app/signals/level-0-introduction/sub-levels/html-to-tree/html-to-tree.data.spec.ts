@@ -47,7 +47,7 @@ describe('html-to-tree (dominio "el navegador lee los tags, no la sangría")', (
     expect(padres(A_MEDIAS)['h3']).toBe('article');
     expect(padres(A_MEDIAS)['p2']).toBe('main');
     expect(fueraDelPanel(A_MEDIAS)).toEqual(['p2']);
-    expect(balanceados(A_MEDIAS)).toBeTrue();
+    expect(balanceados(A_MEDIAS)).toBe(true);
     expect(abiertos(A_MEDIAS)).toEqual([...NODOS]);
   });
 
@@ -59,7 +59,7 @@ describe('html-to-tree (dominio "el navegador lee los tags, no la sangría")', (
 
   it('lo demás tiene el mismo padre en las dos versiones', () => {
     for (const id of NODOS.filter((n) => n !== 'h3' && n !== 'p2')) {
-      expect(padres(CON_BUG)[id]).withContext(id).toBe(padres(ARREGLADO)[id]);
+      expect(padres(CON_BUG)[id], id).toBe(padres(ARREGLADO)[id]);
     }
     expect(padres(CON_BUG)['main']).toBeNull();
   });
@@ -70,8 +70,8 @@ describe('html-to-tree (dominio "el navegador lee los tags, no la sangría")', (
   });
 
   it('los tags quedan balanceados en las dos versiones', () => {
-    expect(balanceados(CON_BUG)).toBeTrue();
-    expect(balanceados(ARREGLADO)).toBeTrue();
+    expect(balanceados(CON_BUG)).toBe(true);
+    expect(balanceados(ARREGLADO)).toBe(true);
   });
 
   it('un cierre cruzado o uno de menos no está balanceado', () => {
@@ -86,8 +86,8 @@ describe('html-to-tree (dominio "el navegador lee los tags, no la sangría")', (
         ],
       },
     ];
-    expect(balanceados(cruzado)).toBeFalse();
-    expect(balanceados(CON_BUG.slice(0, -1))).toBeFalse();
+    expect(balanceados(cruzado)).toBe(false);
+    expect(balanceados(CON_BUG.slice(0, -1))).toBe(false);
   });
 
   it('solo se mueve el cierre: un renglón más, y el resto igual', () => {
@@ -135,13 +135,13 @@ describe('html-to-tree (dominio "el navegador lee los tags, no la sangría")', (
 
     it('con el bug, article es una hoja y el título cuelga de main, a su altura', () => {
       expect(nodo(CON_BUG, 'article')?.nivel).toBe(1);
-      expect(nodo(CON_BUG, 'h3')).toEqual(jasmine.objectContaining({ padre: 'main', nivel: 1 }));
+      expect(nodo(CON_BUG, 'h3')).toEqual(expect.objectContaining({ padre: 'main', nivel: 1 }));
       expect(disponerArbol(CON_BUG).hojas).toBe(5);
     });
 
     it('arreglado, el título y el párrafo bajan bajo article, centrado sobre ellos', () => {
       expect(nodo(ARREGLADO, 'h3')).toEqual(
-        jasmine.objectContaining({ padre: 'article', nivel: 2 }),
+        expect.objectContaining({ padre: 'article', nivel: 2 }),
       );
       expect(nodo(ARREGLADO, 'article')?.x).toBe(((nodo(ARREGLADO, 'h3')?.x ?? 0) + 3) / 2);
       expect(disponerArbol(ARREGLADO).hojas).toBe(4);
