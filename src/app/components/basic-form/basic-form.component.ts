@@ -19,7 +19,6 @@ import { ClickInButton } from '../component.interface';
   imports: [FormField],
   templateUrl: './basic-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './basic-form.component.css',
 })
 export class BasicFormComponent {
   readonly firstName: WritableSignal<string> = signal('Damian');

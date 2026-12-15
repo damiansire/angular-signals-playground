@@ -6,7 +6,6 @@ import { EventComponent } from '../event/event.component';
 @Component({
   selector: 'app-click-history',
   templateUrl: './click-history.component.html',
-  styleUrl: './click-history.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EventComponent],
 })
