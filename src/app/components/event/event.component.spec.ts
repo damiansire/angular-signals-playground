@@ -15,6 +15,7 @@ describe('EventComponent', () => {
 
     fixture = TestBed.createComponent(EventComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('event', { date: new Date(), firstName: '', surname: '' });
     fixture.detectChanges();
   });
 
@@ -44,10 +45,5 @@ describe('EventComponent', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('10:20:30');
-  });
-
-  it('renderiza el icono de click', () => {
-    const icon = fixture.nativeElement.querySelector('app-click-icon');
-    expect(icon).toBeTruthy();
   });
 });

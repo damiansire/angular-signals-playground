@@ -791,9 +791,6 @@ body {
   border: 1.5px solid #8a8069;
   border-radius: 0.4rem;
 }
-.lab app-event .w-16 {
-  display: none;
-}
 .lab app-event .ml-2 {
   display: flex;
   flex-wrap: wrap;

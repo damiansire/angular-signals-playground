@@ -1,19 +1,13 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { ClickInButton } from '../component.interface';
 import { DatePipe } from '@angular/common';
-import { SvgComponent } from '../../../icons/click.component';
 
 @Component({
   selector: 'app-event',
   templateUrl: './event.component.html',
-  styleUrl: './event.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, SvgComponent],
+  imports: [DatePipe],
 })
 export class EventComponent {
-  readonly event = input<ClickInButton>({
-    date: new Date(),
-    firstName: '',
-    surname: '',
-  });
+  readonly event = input.required<ClickInButton>();
 }
