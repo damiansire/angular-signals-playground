@@ -5,7 +5,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './text-description.component.html',
-  styleUrl: './text-description.component.css',
 })
 export class TextDescriptionComponent {
   readonly text = input<string>('');
