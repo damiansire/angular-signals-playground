@@ -2,7 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  effect,
+  afterRenderEffect,
   input,
   viewChild,
 } from '@angular/core';
@@ -37,12 +37,15 @@ export class RetratoDeNaveComponent {
   private readonly id = `rn${++instancias}`;
 
   constructor() {
-    effect(() => {
-      const svg = this.lienzo().nativeElement;
-      svg.replaceChildren();
-      const defs = el(svg, 'defs');
-      gradientesDeNaves(defs, this.id);
-      dibujarNave(el(svg, 'g'), this.indice(), defs, this.id).pose.style.cursor = '';
+    // Drawing is a DOM write: it belongs after render, not in a plain effect.
+    afterRenderEffect({
+      write: () => {
+        const svg = this.lienzo().nativeElement;
+        svg.replaceChildren();
+        const defs = el(svg, 'defs');
+        gradientesDeNaves(defs, this.id);
+        dibujarNave(el(svg, 'g'), this.indice(), defs, this.id).pose.style.cursor = '';
+      },
     });
   }
 }
