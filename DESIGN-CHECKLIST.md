@@ -12,6 +12,12 @@ y el reposo de las paradas se fueron con ella. Los ítems que quedan de la card,
 ellos para las pantallas embebidas (sin costura, sin scroll anidado, legibilidad) se mide en la hoja
 del viaje, que lleva la misma `.card--dissolve`.
 
+**La construcción de Tusi se borró (2026-12-15).** Su gatillo nunca se llamaba: debajo de la colina
+quedaban el canvas, el contador, el título, el HUD de velocidad y otra Angie, sin arrancar nunca.
+`intro-tusi.ts` es hoy solo la pantalla de inicio (Entrar, su sonido y la visibilidad). Los ítems
+que hablan de ese canvas, de su HUD o de su portada describen algo que ya no existe. También se fue
+el modo interactivo de `app-code` (tokens tocables, `selectBy`): todo snippet es de solo lectura.
+
 ## Gramática de modal (la card debe sentirse parte de la escena, no una ventana)
 
 - [ ] Sin scroll anidado dentro de la card/sub-nivel: el scroll es de la
@@ -497,10 +503,14 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       1920, 1440, 1280, 820, 500 y 375, y medir con `getBoundingClientRect` sol, kicker, título,
       Entrar, Angie y barra de abajo entre sí y contra el borde: cero solapes y nada afuera. El
       átomo-sol pisaba "Signals" a 1024 px; en vertical va a la esquina, más chico, y el texto baja.
-- [ ] Los controles de la construcción (sonido, pausa, velocidad, ayuda) viven debajo de la
-      pantalla de inicio en el mismo `.tusi`: van `inert` hasta que arranca la construcción. Antes
-      de entrar, Tab pasaba por cinco botones tapados. Contar los tabulables: saltar, Entrar y los
-      dos interruptores, nada más.
+- [ ] Debajo de la pantalla de inicio no vive nada: `.tusi` tiene un solo hijo, el overlay. Antes
+      de entrar, Tab pasaba por cinco botones tapados de la construcción de Tusi, que se borró
+      (2026-12-15). Contar los tabulables: saltar, Entrar y los dos interruptores, nada más.
+- [ ] (2026-12-15) Lo que la colina deja al irse es el prólogo, no una portada vieja. Defecto
+      resuelto: el gatillo de la construcción de Tusi no se llamaba nunca, así que su canvas, su
+      contador («1 de 8 líneas»), el título, «Esta página es scrolleable» y su HUD asomaban un
+      instante al fundirse la colina y quedaban inertes toda la sesión. Se borraron. Verificar
+      entrando con click real: colina, Angie se desarma en luz, noche y naves, sin nada en el medio.
 - [ ] La noche cae en dos tiempos, como cae de verdad: primero un atardecer dorado y rosado, después
       todo se apaga hacia el azul con la colina como silueta, y las estrellas se prenden de a una.
       Ni un fundido parejo de negro (pasaba por un gris sucio) ni una cortina que baja (dejaba una
