@@ -66,7 +66,7 @@ describe('CodeComponent', () => {
       const [sangrado, vacio]: HTMLElement[] = Array.from(
         fixture.nativeElement.querySelectorAll('.font-mono'),
       );
-      expect(sangrado.textContent!.startsWith('  querySelector(')).toBeTrue();
+      expect(sangrado.textContent!.startsWith('  querySelector(')).toBe(true);
       expect(sangrado.querySelectorAll('wbr').length).toBeGreaterThan(0);
       // Un renglón vacío conserva su alto: lleva un espacio, no queda sin texto.
       expect(vacio.textContent).toBe(' ');

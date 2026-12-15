@@ -61,7 +61,7 @@ describe('VariableBoxComponent', () => {
     box.dispatchEvent(baja);
     box.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space' }));
 
-    expect(baja.defaultPrevented).toBeTrue();
+    expect(baja.defaultPrevented).toBe(true);
     expect(emitted).toBe(1);
   });
 });

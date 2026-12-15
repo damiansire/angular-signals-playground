@@ -48,7 +48,7 @@ describe('ManipulableSystemComponent', () => {
   it('arranca sin correr: ni averiado ni sano hasta accionarlo', () => {
     const c = crear().componentInstance;
     expect(c.health()).toBe('idle');
-    expect(c.healthy()).toBeFalse();
+    expect(c.healthy()).toBe(false);
   });
 
   it('girar la perilla vuelve a una corrida sin correr, aunque haya accionado antes', () => {
@@ -232,7 +232,7 @@ describe('ManipulableSystemComponent', () => {
       fixture.componentInstance.press();
 
       expect(vistos.length).toBe(1);
-      expect(vistos[0].bubbles).toBeTrue();
+      expect(vistos[0].bubbles).toBe(true);
       fixture.nativeElement.remove();
     });
   });
