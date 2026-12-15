@@ -61,8 +61,8 @@ describe('cart.model', () => {
   });
 
   it('qualifiesFreeShipping compara contra el umbral', () => {
-    expect(qualifiesFreeShipping(12000, 12000)).toBeTrue();
-    expect(qualifiesFreeShipping(11999, 12000)).toBeFalse();
+    expect(qualifiesFreeShipping(12000, 12000)).toBe(true);
+    expect(qualifiesFreeShipping(11999, 12000)).toBe(false);
   });
 
   it('shippingProgress queda acotado en 0..1', () => {
