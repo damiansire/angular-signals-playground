@@ -182,6 +182,10 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
 - [ ] Ningún loop de dibujo (rAF de canvas) corre sin algo que mover: parado en
       pausa, antes de entrar o fuera de vista, contar `requestAnimationFrame`
       durante un segundo y esperar cero (review de animaciones, 2026-09-24).
+      Con el sonido activado, la Angie del aviso de auriculares baila al compás (`escuchar`, un
+      tiempo cada 600 ms) y sus muelles no se asientan nunca: esos cuadros son el baile, no un loop
+      vacío. Medir el aviso con el sonido apagado (`signals-sonido=0`): entre gestos, cero
+      (verificado el 2026-12-15).
 - [ ] Toda animación infinita sobre algo en opacidad 0 queda pausada. Verificar
       con `getComputedStyle(el).animationPlayState`, no leyendo la regla: un
       shorthand `animation` más específico resetea el play-state y le gana.
