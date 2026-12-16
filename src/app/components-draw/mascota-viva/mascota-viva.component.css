@@ -251,16 +251,64 @@
   }
 }
 
-/* Quien la desarma (la pantalla de inicio) mueve cada pieza con `translate`/`rotate` sueltos, que
-   se suman al `transform` de los muelles sin pisarlo. El origen va en el envoltorio, que no tiene
-   `transform` propio: puesto en el grupo del muelle, le corría el pivote a su rotación. */
-[data-pieza] {
-  transform-box: fill-box;
-  transform-origin: center;
+/* The gem's inner edges light up only while she turns into light (the hill drives them). */
+.mv__aristas {
+  opacity: 0;
 }
-/* Her heart (the back of the gem, the face plate and the features on it) is three elements that move
-   as one: same pivot, the plate's center, or turning would slide the eyes off the plate. */
-[data-pieza='corazon'] {
-  transform-box: view-box;
-  transform-origin: 555px 615px;
+
+/* Expressions. Every part that comes or goes fades in 180ms: swapped from one frame to the next,
+   the face read as a cut. Eyes, brows and arms already travel on their springs. */
+.mv__ojos-abiertos,
+.mv__ojos-cerrados,
+.mv__boca-base,
+.mv__boca-chica,
+.mv__boca-triste,
+.mv__brazo,
+.mv__abrazo,
+.mv__halo {
+  transition: opacity 180ms ease-out;
+}
+.mv__ojos-cerrados,
+.mv__boca-chica,
+.mv__boca-triste,
+.mv__abrazo,
+.mv__halo {
+  opacity: 0;
+}
+:host(:is([data-expresion='silencio'], .mv--ojos-cerrados)) .mv__ojos-abiertos,
+:host(
+    :is([data-expresion='nostalgia'], [data-expresion='silencio'], [data-expresion='no_intervenir'])
+  )
+  .mv__boca-base,
+:host([data-expresion='silencio']) .mv__brazo {
+  opacity: 0;
+}
+:host(:is([data-expresion='silencio'], .mv--ojos-cerrados)) .mv__ojos-cerrados,
+:host(:is([data-expresion='nostalgia'], [data-expresion='silencio'])) .mv__boca-chica,
+:host([data-expresion='no_intervenir']) .mv__boca-triste,
+:host([data-expresion='silencio']) .mv__abrazo,
+:host([data-expresion='guia']) .mv__halo {
+  opacity: 1;
+}
+/* Guiding, she smiles like when she has decided, and the lamp shines faster. */
+:host([data-expresion='guia']) :is(.mv__sonrisa, .mv__rubor) {
+  display: inline;
+}
+:host([data-expresion='guia']) :is(.mv__boca-o, .mv__boca-pena) {
+  display: none;
+}
+:host([data-expresion='guia']) .mv__rayos {
+  animation-duration: 1.1s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv__ojos-abiertos,
+  .mv__ojos-cerrados,
+  .mv__boca-base,
+  .mv__boca-chica,
+  .mv__boca-triste,
+  .mv__brazo,
+  .mv__abrazo,
+  .mv__halo {
+    transition: none;
+  }
 }

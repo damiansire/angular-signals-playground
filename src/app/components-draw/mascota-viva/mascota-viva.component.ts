@@ -26,6 +26,7 @@ import {
 } from '../../libs/muelle';
 import { chispas, palabra } from '../../libs/rastros';
 import { posturaDePaso, type PosturaDePaso } from './caminar';
+import { reposoCon, type Expresion } from './expresiones';
 import { movidaDelTiempo } from './escuchar';
 import { elegirOcurrencia, esperaHastaLaProxima, type Ocurrencia } from './ocurrencias';
 
@@ -121,7 +122,7 @@ let instancias = 0;
   templateUrl: './mascota-viva.component.html',
   styleUrl: './mascota-viva.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.mv--viva]': 'vidaPropia()' },
+  host: { '[class.mv--viva]': 'vidaPropia()', '[attr.data-expresion]': 'expresion()' },
 })
 export class MascotaVivaComponent {
   /**
@@ -134,6 +135,11 @@ export class MascotaVivaComponent {
    * music: with sunglasses on, eyes that follow it are not seen.
    */
   readonly caraAlPuntero = input(false);
+  /**
+   * What her face and arms say while she talks (`expresiones.ts`). A change travels on her springs
+   * and the parts that come or go fade; the first one she is born with, without travel.
+   */
+  readonly expresion = input<Expresion>('neutral');
 
   protected readonly uid = `mv${++instancias}-`;
   /** Ancha y con las comisuras arriba: la boca abierta y la lengua se recortan con la misma forma. */
@@ -177,6 +183,8 @@ export class MascotaVivaComponent {
     boca: crearMuelle(0, 220, 14),
     /** Las cejas suben apenas por el lado de adentro y los párpados bajan: la nostalgia. */
     pena: crearMuelle(0, 60, 12),
+    /** Only the brows' inner ends go up, the eyes stay open: sorry, not sad. */
+    empatia: crearMuelle(0, 120, 14),
   };
   private readonly muelles = Object.values(this.m);
 
@@ -207,6 +215,8 @@ export class MascotaVivaComponent {
   private haciaElPuntero = { cara: 0, giro: 0 };
 
   private readonly destroyRef = inject(DestroyRef);
+  /** Until the first render the parts are not there: the first expression is a rest, not a move. */
+  private nacida = false;
 
   constructor() {
     // Registered here and not in `arrancar`: the life effect below can schedule timers before the
@@ -222,6 +232,31 @@ export class MascotaVivaComponent {
       const viva = this.vidaPropia();
       untracked(() => (viva ? this.programarOcurrencia(PRIMERA_OCURRENCIA_MS) : this.aquietarse()));
     });
+    effect(() => {
+      this.expresion();
+      untracked(() => this.cambiarExpresion());
+    });
+  }
+
+  private cambiarExpresion(): void {
+    this.calmar();
+    if (!this.nacida || sinMovimiento()) {
+      this.muelles.forEach(asentar);
+      if (this.nacida) this.pintar();
+      return;
+    }
+    // A light hop as the face changes: without it, a new expression on a still body read as a
+    // sticker swapped on her face.
+    this.lienzo().nativeElement.animate(
+      [{ translate: '0 0' }, { translate: '0 -3px', offset: 0.35 }, { translate: '0 0' }],
+      { duration: 180, easing: 'ease-out' },
+    );
+    this.despertar();
+  }
+
+  /** Closes her eyes whatever the expression: she does it just before turning into light. */
+  cerrarOjos(si = true): void {
+    this.host.classList.toggle('mv--ojos-cerrados', si);
   }
 
   private arrancar(): void {
@@ -239,6 +274,7 @@ export class MascotaVivaComponent {
       e.stopPropagation();
       e.preventDefault();
     };
+    this.nacida = true;
     window.addEventListener(IMPACTO, alImpacto);
     window.addEventListener('pointermove', alMover, { passive: true });
     this.host.addEventListener('pointermove', alArrastrar);
@@ -612,7 +648,8 @@ export class MascotaVivaComponent {
 
   private ocurrirse(): void {
     if (!this.vidaPropia()) return;
-    if (!this.puedeOcurrirse() || this.postura === 'caminando') {
+    // While she says something with her face, a gesture of her own would talk over it.
+    if (!this.puedeOcurrirse() || this.postura === 'caminando' || this.expresion() !== 'neutral') {
       this.programarOcurrencia(1500);
       return;
     }
@@ -735,7 +772,7 @@ export class MascotaVivaComponent {
    * decide la postura, no un gesto).
    */
   private calmar(): void {
-    const reposo = REPOSO[this.postura];
+    const reposo = reposoCon(REPOSO[this.postura], this.expresion());
     const caminando = this.postura === 'caminando';
     for (const [nombre, k] of Object.entries(this.m)) {
       if (k === this.m.y || k === this.m.sentar) continue;
@@ -828,13 +865,14 @@ export class MascotaVivaComponent {
     set(this.elCara(), `translate(${n(cara * 0.5)} 0)`);
     set(this.elRostro(), `translate(${n(cara)} ${n(m.aplastar.x * 18)})`);
     set(this.elOjos(), `translate(${n(m.mirarX.x)} ${n(m.mirarY.x)})`);
+    const alzar = m.cejas.x + m.pena.x - m.empatia.x * 5;
     set(
       this.elCejaL(),
-      `translate(0 ${n(m.cejas.x + m.pena.x)}) rotate(${n(m.cejas.x * 0.5 - m.pena.x * 7)} 463 547)`,
+      `translate(0 ${n(alzar)}) rotate(${n(m.cejas.x * 0.5 - m.pena.x * 7 - m.empatia.x * 13)} 463 547)`,
     );
     set(
       this.elCejaR(),
-      `translate(0 ${n(m.cejas.x + m.pena.x)}) rotate(${n(-m.cejas.x * 0.5 + m.pena.x * 6)} 612 563)`,
+      `translate(0 ${n(alzar)}) rotate(${n(-m.cejas.x * 0.5 + m.pena.x * 6 + m.empatia.x * 11)} 612 563)`,
     );
     set(this.elParpados(), `translate(0 ${n(-PARPADO_ALTO * (1 - limitar(m.pena.x, 0, 1)))})`);
     const boca = limitar(1 + m.boca.x, 0.5, 2.2);

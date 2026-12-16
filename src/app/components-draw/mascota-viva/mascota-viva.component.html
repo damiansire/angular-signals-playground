@@ -76,6 +76,12 @@
       <stop offset="0" stop-color="#ffd473" />
       <stop offset="1" stop-color="#ffb900" />
     </linearGradient>
+    <!-- The lamp lit while she guides: a halo and not a filter, which would take a layer of its own. -->
+    <radialGradient [attr.id]="uid + 'halo'">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".95" />
+      <stop offset=".45" stop-color="#ffd473" stop-opacity=".55" />
+      <stop offset="1" stop-color="#ffb900" stop-opacity="0" />
+    </radialGradient>
     <clipPath [attr.id]="uid + 'visor'">
       <path
         d="M440 497L472 502L665 558L685 555L710 544L782 502L794 499L796 509L787 561L758 689L736 709L701 734L674 746L657 749L633 747L591 737L506 704L477 691L474 686L467 648L456 616L446 571L436 510L436 501Z"
@@ -116,19 +122,27 @@
       <!-- Brazo con la lamparita: gira desde el hombro; la lamparita sigue con retraso. El vaivﾃｩn
            de reposo (`mv__alza`, `mv__bambolea`, `mv__cuelga`) va en un grupo propio: un
            `transform` de CSS en el grupo del muelle le pisarﾃｭa el atributo que pinta el muelle. -->
-      <g data-pieza>
+      <g class="mv__brazo">
         <g class="mv__alza">
           <g #brazoL>
             <path
+              class="mv__extremidad"
               fill="none"
               stroke="#eadbe7"
               stroke-width="68.81"
               stroke-linecap="round"
               d="M286.7,557.42c-42.55-4.34-82.29-30.43-103.19-67.75"
             />
-            <g data-pieza>
+            <g class="mv__lampara">
               <g class="mv__bambolea">
                 <g #foco>
+                  <circle
+                    class="mv__halo"
+                    [attr.fill]="'url(#' + uid + 'halo)'"
+                    cx="184"
+                    cy="320"
+                    r="150"
+                  />
                   <path
                     [attr.fill]="'url(#' + uid + 'foco)'"
                     d="M256.25,317.73c0-33.48-27.66-69.62-72.83-69.62s-72.82,36.15-72.82,69.62,13.29,43.05,30.29,60.59c12.03,12.41,14.76,25.36,15.32,35.44.21,3.82,3.36,6.81,7.19,6.81h40.04c3.82,0,6.98-2.99,7.19-6.81.56-10.09,3.29-23.04,15.32-35.44,17.01-17.54,30.29-27.1,30.29-60.59Z"
@@ -169,6 +183,7 @@
               </g>
             </g>
             <path
+              class="mv__extremidad"
               fill="#e90464"
               d="M153.79,510.5s4.22,6.48,11.06,16.15c.04.05,17.44,23.21,42.45,19.74,7.46-1.04,14.19-5.24,18.39-11.5,14.09-20.98.92-46.78.89-46.84,0,0,0,0,0,0,1.94-8.75,5.38-30.48-6.62-37.11-4.27-2.36-8.62-.7-12.67,2.89-.73-1.17-1.46-2.32-2.19-3.43-27.06-41.11-89.68-1.95-64.63,40.41,3.63,6.14,8.03,12.7,13.33,19.68Z"
             />
@@ -177,7 +192,7 @@
       </g>
 
       <!-- Pierna izquierda, por detrﾃ｡s del escudo. -->
-      <g data-pieza>
+      <g class="mv__extremidad">
         <g #piernaL>
           <g class="mv__colgada mv__colgada--l">
             <path
@@ -197,39 +212,46 @@
            la gema de perfil. -->
       <g>
         <path
-          data-pieza
           [attr.fill]="'url(#' + uid + 'lomo)'"
           d="M909.12,427.64l-254.48-240.9c-3.91-3.73-8.76-5.92-13.79-6.49l-59.09-6.67-15.98,28.6-7.78,21.41-21.69,192.03,385.65,43.55c.26-11.77-4.23-23.33-12.85-31.54Z"
         />
         <path
-          data-pieza="corazon"
           fill="#9b005c"
           d="M741.84,724.19l-225.61,102.42-.33,2.96,50.97,5.76h0c6.75.76,13.68-.09,20.25-2.61l194.68-78.58c7.04-2.76,13.36-7.05,18.61-12.48l-58.56-17.45Z"
         />
-        <!-- The back of the gem goes with her face when she comes apart: it is almost her whole
-             silhouette, and flying on its own it covered every piece next to it. So does the
-             underside above, a sliver that on its own read as nothing. -->
         <path
-          data-pieza="corazon"
           fill="#ac015f"
           d="M921.97,459.18h0c.04-1.77-.04-3.53-.21-5.27l-384.85-43.46,21.1-186.85-233.85,137.98c-14.74,8.76-22.71,26.23-19.89,43.62l48.7,267.64c2.57,14.56,10.69,27.34,22.5,35.4l142.89,99.56-2.12,18.81,236.75-99.1,47.42,14.13c4.68-4.84,8.51-10.59,11.22-17.01l107.16-250.03c2.03-5,3.07-10.23,3.18-15.42Z"
         />
         <path
-          data-pieza
           [attr.fill]="'url(#' + uid + 'luz)'"
           d="M581.76,173.58c-4.87-.55-9.93.52-14.44,3.3l-293.05,179.06c-14.31,8.81-22.1,26.3-19.43,43.67l46.25,267.36c2.43,14.55,10.26,27.29,21.68,35.31l166.48,119.37c5.65,3.9,12,6.25,18.53,6.99l73.98-655.06Z"
         />
         <path
-          data-pieza
           [attr.fill]="'url(#' + uid + 'sombra)'"
           d="M507.78,828.64c6.53.74,13.25-.14,19.63-2.68l188.91-79.24c12.92-5.27,23.39-15.95,29.01-29.58l104.71-250.31c6.48-16.34,2.79-35.13-9.2-46.9l-245.73-239.91c-3.78-3.71-8.47-5.88-13.34-6.44l-73.98,655.06Z"
         />
+        <!-- The gem's inner edges, lit when she resonates before turning into light: gold over the
+             seams, with a wide magenta stroke under each as its glow. Hidden until then. -->
+        <g class="mv__aristas" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <g stroke="#ff5fa8" stroke-width="30" stroke-opacity=".45">
+            <path d="M581.76 173.58L507.78 828.64" />
+            <path d="M558 223L537 415L922 459" />
+            <path d="M581.76 173.58L274 356L320 667L487 786" />
+            <path d="M664 190L909 428L800 700L716 747" />
+          </g>
+          <g stroke="#ffe7a3" stroke-width="9">
+            <path d="M581.76 173.58L507.78 828.64" />
+            <path d="M558 223L537 415L922 459" />
+            <path d="M581.76 173.58L274 356L320 667L487 786" />
+            <path d="M664 190L909 428L800 700L716 747" />
+          </g>
+        </g>
       </g>
 
       <!-- The face shifts a little against the body's turn: that is what gives the three-quarter
-           volume. In profile the gem's visor is the plate. Plate and features are one piece
-           (`corazon`) when she comes apart: split, the smile was left alone on the stone. -->
-      <g data-pieza="corazon">
+           volume. In profile the gem's visor is the plate. -->
+      <g>
         <g #cara>
           <path
             fill="#940054"
@@ -255,7 +277,7 @@
       </g>
 
       <!-- Pierna derecha, por delante. -->
-      <g data-pieza>
+      <g class="mv__extremidad">
         <g #piernaR>
           <g class="mv__colgada mv__colgada--r">
             <path
@@ -271,11 +293,11 @@
         </g>
       </g>
 
-      <g data-pieza="corazon">
+      <g>
         <g #rostro>
           <!-- La mirada mueve los ojos; el parpadeo vive en un grupo aparte para no pisarla. -->
           <g #ojos>
-            <g [attr.clip-path]="'url(#' + uid + 'pena)'">
+            <g class="mv__ojos-abiertos" [attr.clip-path]="'url(#' + uid + 'pena)'">
               <g class="mv__parpado">
                 <ellipse
                   fill="#0f0f11"
@@ -314,6 +336,18 @@
             <path d="M602,623c0-5 8-6 11 0s-3 16-13 15-17-13-13-24 19-16 30-9 13 26 3 35" />
             <path d="M461,607c0-5 8-6 11 0s-3 16-13 15-17-13-13-24 19-16 30-9 13 26 3 35" />
           </g>
+          <!-- Closed, the eyes are two lines curved down, calm: shut tight they read as pain. They
+               fade in over the open ones, which fade out. -->
+          <g
+            class="mv__ojos-cerrados"
+            fill="none"
+            stroke="#0f0f11"
+            stroke-width="8"
+            stroke-linecap="round"
+          >
+            <path d="M440 604Q461 621 482 606" />
+            <path d="M581 620Q603 637 624 623" />
+          </g>
           <!-- Lo que se pone en la cara (unos lentes) va con la cara y no con la mirada, y debajo
                de las cejas: que asomen por arriba del marco es lo que la deja expresiva. -->
           <ng-content select="[mvCara]" />
@@ -336,50 +370,64 @@
             <ellipse cx="612" cy="670" rx="22" ry="11" />
           </g>
           <g #boca>
-            <g class="mv__sonrisa" transform="rotate(6.72 526.58 666.57)">
-              <!-- El trazo del mismo color redondea las comisuras: en punta, la sonrisa se leía rara. -->
+            <g class="mv__boca-base">
+              <g class="mv__sonrisa" transform="rotate(6.72 526.58 666.57)">
+                <!-- El trazo del mismo color redondea las comisuras: en punta, la sonrisa se leía rara. -->
+                <path
+                  fill="#940054"
+                  stroke="#940054"
+                  stroke-width="5"
+                  stroke-linejoin="round"
+                  [attr.d]="sonrisa"
+                />
+                <ellipse
+                  fill="#e2477f"
+                  cx="527"
+                  cy="694"
+                  rx="22"
+                  ry="12"
+                  [attr.clip-path]="'url(#' + uid + 'boca)'"
+                />
+              </g>
               <path
-                fill="#940054"
+                class="mv__boca-pena"
+                fill="none"
                 stroke="#940054"
-                stroke-width="5"
-                stroke-linejoin="round"
-                [attr.d]="sonrisa"
+                stroke-width="7"
+                stroke-linecap="round"
+                d="M511 671Q526 665 541 671"
+                transform="rotate(6.72 526.58 666.57)"
               />
-              <ellipse
-                fill="#e2477f"
-                cx="527"
-                cy="694"
-                rx="22"
-                ry="12"
-                [attr.clip-path]="'url(#' + uid + 'boca)'"
+              <rect
+                class="mv__boca-o"
+                fill="#940054"
+                x="513.92"
+                y="647.17"
+                width="25.32"
+                height="38.81"
+                rx="12.66"
+                transform="rotate(6.72 526.58 666.57)"
               />
             </g>
-            <path
-              class="mv__boca-pena"
+            <!-- The expressions' own mouths fade in over the posture's, which fades out: a small
+                 half smile, higher on one side (memory, calm), and a soft frown (sorrow). -->
+            <g
               fill="none"
               stroke="#940054"
               stroke-width="7"
               stroke-linecap="round"
-              d="M511 671Q526 665 541 671"
               transform="rotate(6.72 526.58 666.57)"
-            />
-            <rect
-              class="mv__boca-o"
-              fill="#940054"
-              x="513.92"
-              y="647.17"
-              width="25.32"
-              height="38.81"
-              rx="12.66"
-              transform="rotate(6.72 526.58 666.57)"
-            />
+            >
+              <path class="mv__boca-chica" d="M509 667Q526 679 545 661" />
+              <path class="mv__boca-triste" d="M509 679Q527 663 545 679" />
+            </g>
           </g>
         </g>
       </g>
 
       <!-- De perfil, este brazo queda del otro lado del cuerpo: no se ve. Sentada de frente queda
            al costado: con la mano en el mentón le tapaba la cara. -->
-      <g data-pieza>
+      <g class="mv__brazo mv__extremidad">
         <g class="mv__cuelga">
           <g #brazoR>
             <path
@@ -394,6 +442,32 @@
               d="M931.24,696.59s-5.53-5.41-14.31-13.35c-.05-.04-22.07-18.85-45.73-10.04-7.06,2.63-12.71,8.19-15.44,15.2-9.18,23.51,9.29,45.81,9.33,45.86,0,0,0,0,0,0,0,8.95,1.39,30.88,14.54,34.75,4.68,1.37,8.57-1.18,11.74-5.57.97.98,1.93,1.94,2.89,2.87,35.36,34.21,87.95-17.54,54.28-53.42-4.88-5.2-10.6-10.64-17.29-16.3Z"
             />
           </g>
+        </g>
+      </g>
+
+      <!-- Silence: both arms hold the lamp against her chest. The arm with the lamp is drawn behind
+           the gem, so turned over to the front it was hidden: the hug is drawn here, in front, and
+           fades in as the arms fade out. It goes below the face so the hands never cover it. -->
+      <g class="mv__abrazo">
+        <g fill="none" stroke="#eadbe7" stroke-width="60" stroke-linecap="round">
+          <path d="M290 590Q340 800 498 806" />
+          <path d="M826 640Q780 826 604 814" />
+        </g>
+        <g transform="translate(550 772) scale(.64) translate(-184 -357)">
+          <circle [attr.fill]="'url(#' + uid + 'halo)'" cx="184" cy="330" r="150" />
+          <path
+            [attr.fill]="'url(#' + uid + 'foco)'"
+            d="M256.25,317.73c0-33.48-27.66-69.62-72.83-69.62s-72.82,36.15-72.82,69.62,13.29,43.05,30.29,60.59c12.03,12.41,14.76,25.36,15.32,35.44.21,3.82,3.36,6.81,7.19,6.81h40.04c3.82,0,6.98-2.99,7.19-6.81.56-10.09,3.29-23.04,15.32-35.44,17.01-17.54,30.29-27.1,30.29-60.59Z"
+          />
+          <path
+            fill="#3d2ecc"
+            d="M157.87,427.65h53.64v11.5c0,14.8-12.02,26.82-26.82,26.82h0c-14.8,0-26.82-12.02-26.82-26.82v-11.5h0Z"
+          />
+          <rect fill="#5c44e4" x="150.79" y="413.49" width="66.17" height="14.17" rx="7.08" />
+        </g>
+        <g fill="#e90464" stroke="#b8004f" stroke-width="5">
+          <ellipse cx="500" cy="810" rx="31" ry="37" transform="rotate(-18 500 810)" />
+          <ellipse cx="602" cy="816" rx="31" ry="37" transform="rotate(16 602 816)" />
         </g>
       </g>
 
