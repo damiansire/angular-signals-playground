@@ -1,4 +1,4 @@
-import type { Partida } from './partida';
+import type { LugarDelViaje, Partida } from './partida';
 import { CONTADOR, seCuenta, type Visita } from './visitas';
 
 /**
@@ -80,6 +80,81 @@ export function tramoDeMinutos(ms: number): string {
   if (min < 15) return '5-15 min';
   if (min < 30) return '15-30 min';
   return '30+ min';
+}
+
+/**
+ * A page of the journey as the events name it: `03-2` is chapter 3, page 2, both counted the way the
+ * player reads them. The cinematic before the pages (page -1) and the closing are not pages.
+ */
+export function nombreDePagina(lugar: LugarDelViaje, forma: FormaDelRecorrido): string | null {
+  const cap = forma.capituloDeConcepto[lugar.concepto];
+  if (cap === undefined || lugar.pagina < 0) return null;
+  return `${String(cap).padStart(2, '0')}-${lugar.pagina + 1}`;
+}
+
+/** Whether `lugar` lies past `masLejos` in play order: a chapter later, or a page later in it. */
+export function masAdelante(lugar: LugarDelViaje, masLejos: LugarDelViaje | null): boolean {
+  if (!masLejos) return true;
+  return (
+    lugar.concepto > masLejos.concepto ||
+    (lugar.concepto === masLejos.concepto && lugar.pagina > masLejos.pagina)
+  );
+}
+
+/**
+ * The challenges a save solved for the first time, by page name. A solved challenge stays in the
+ * saved game, so it can only be sent once.
+ */
+export function resueltosNuevos(
+  antes: Partida,
+  despues: Partida,
+  forma: FormaDelRecorrido,
+): string[] {
+  const ya = new Set(antes.establecidos);
+  return despues.establecidos.flatMap((id) => {
+    if (ya.has(id)) return [];
+    const [concepto, pagina] = id.split('/').map(Number);
+    const nombre = nombreDePagina({ concepto, pagina }, forma);
+    return nombre ? [nombre] : [];
+  });
+}
+
+/**
+ * Where a visit picks up a saved game, or `null` if there is nothing saved to pick up: that is a
+ * first visit, or a game erased.
+ */
+export function dondeRetoma(partida: Partida, forma: FormaDelRecorrido): string | null {
+  const { punto, viaje, cinematicas, establecidos } = partida;
+  if (viaje) {
+    const cap = forma.capituloDeConcepto[viaje.concepto];
+    return cap === undefined ? 'cierre' : capitulo(cap);
+  }
+  if (punto?.lugar === 'prologo') return 'prologo';
+  if (punto || partida.prologo || cinematicas.length || establecidos.length) return 'viaje';
+  return null;
+}
+
+/** How long a challenge took, from entering its page: a finer scale than the visit's minutes. */
+export function tramoDeSegundos(ms: number): string {
+  const s = ms / 1000;
+  if (s < 30) return '<30 s';
+  if (s < 60) return '30-60 s';
+  if (s < 120) return '1-2 min';
+  if (s < 300) return '2-5 min';
+  return '5+ min';
+}
+
+/**
+ * Minutes of visible page that send an event when reached. A visit's length is the last one sent:
+ * a notice when the tab closes is lost too often (ADR 0034), and these go out while it is open.
+ */
+export const MINUTOS_VISIBLES = [2, 5, 10, 20, 40] as const;
+
+/** The marks crossed going from `antes` to `ahora` ms of visible page, as event milestones. */
+export function minutosCruzados(antes: number, ahora: number): string[] {
+  return MINUTOS_VISIBLES.filter((m) => antes < m * 60_000 && ahora >= m * 60_000).map(
+    (m) => `visible-${String(m).padStart(2, '0')}-min`,
+  );
 }
 
 /** The pixel for an event, or `null` where nothing is counted (dev server, previews, bots). */

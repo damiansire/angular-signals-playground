@@ -1,11 +1,17 @@
 import {
+  dondeRetoma,
   type FormaDelRecorrido,
   hitosDe,
   hitosDelRecorrido,
   hitosNuevos,
+  masAdelante,
+  minutosCruzados,
+  nombreDePagina,
   nombreDelEvento,
+  resueltosNuevos,
   respuestaNueva,
   tramoDeMinutos,
+  tramoDeSegundos,
   urlDeEvento,
 } from './estadisticas';
 import { PARTIDA_VACIA, type Partida } from './partida';
@@ -147,6 +153,89 @@ describe('estadisticas', () => {
     it('is not sent from the dev server or a bot', () => {
       expect(urlDeEvento({ host: 'localhost', automatizado: false }, 'final/uso', '')).toBeNull();
       expect(urlDeEvento({ ...publicado, automatizado: true }, 'final/uso', '')).toBeNull();
+    });
+  });
+  describe('nombreDePagina', () => {
+    it('is the chapter and the page as the player reads them', () => {
+      expect(nombreDePagina({ concepto: 2, pagina: 1 }, FORMA)).toBe('03-2');
+    });
+
+    it('the cinematic before the pages and the closing are not pages', () => {
+      expect(nombreDePagina({ concepto: 0, pagina: -1 }, FORMA)).toBeNull();
+      expect(nombreDePagina({ concepto: 3, pagina: 0 }, FORMA)).toBeNull();
+    });
+  });
+
+  describe('masAdelante', () => {
+    it('anything is ahead of nothing', () => {
+      expect(masAdelante({ concepto: 0, pagina: 0 }, null)).toBe(true);
+    });
+
+    it('a later page or chapter is ahead; going back or staying is not', () => {
+      const aca = { concepto: 1, pagina: 2 };
+      expect(masAdelante({ concepto: 1, pagina: 3 }, aca)).toBe(true);
+      expect(masAdelante({ concepto: 2, pagina: 0 }, aca)).toBe(true);
+      expect(masAdelante({ concepto: 1, pagina: 2 }, aca)).toBe(false);
+      expect(masAdelante({ concepto: 1, pagina: 1 }, aca)).toBe(false);
+      expect(masAdelante({ concepto: 0, pagina: 5 }, aca)).toBe(false);
+    });
+  });
+
+  describe('resueltosNuevos', () => {
+    it('names the challenges the save solved for the first time', () => {
+      const antes = partida({ establecidos: ['0/0'] });
+      const despues = partida({ establecidos: ['0/0', '1/2'] });
+      expect(resueltosNuevos(antes, despues, FORMA)).toEqual(['02-3']);
+    });
+
+    it('a challenge already solved is not sent again', () => {
+      const ya = partida({ establecidos: ['0/0'] });
+      expect(resueltosNuevos(ya, ya, FORMA)).toEqual([]);
+    });
+  });
+
+  describe('dondeRetoma', () => {
+    it('a first visit picks up nothing', () => {
+      expect(dondeRetoma(PARTIDA_VACIA, FORMA)).toBeNull();
+    });
+
+    it('says the chapter of the saved place in the journey', () => {
+      expect(dondeRetoma(partida({ viaje: { concepto: 1, pagina: 0 } }), FORMA)).toBe(
+        'capitulo-02',
+      );
+      expect(dondeRetoma(partida({ viaje: { concepto: 3, pagina: -1 } }), FORMA)).toBe('cierre');
+    });
+
+    it('in the prologue, or in the journey without a page, it says so', () => {
+      expect(dondeRetoma(enElPrologo('anom-rxjs'), FORMA)).toBe('prologo');
+      expect(dondeRetoma(partida({ prologo: true, punto: { lugar: 'viaje' } }), FORMA)).toBe(
+        'viaje',
+      );
+    });
+  });
+
+  it('a challenge takes ranges of seconds', () => {
+    expect(tramoDeSegundos(10_000)).toBe('<30 s');
+    expect(tramoDeSegundos(45_000)).toBe('30-60 s');
+    expect(tramoDeSegundos(90_000)).toBe('1-2 min');
+    expect(tramoDeSegundos(200_000)).toBe('2-5 min');
+    expect(tramoDeSegundos(600_000)).toBe('5+ min');
+  });
+
+  describe('minutosCruzados', () => {
+    const min = 60_000;
+
+    it('sends each mark once, when it is crossed', () => {
+      expect(minutosCruzados(1.9 * min, 2.1 * min)).toEqual(['visible-02-min']);
+      expect(minutosCruzados(2.1 * min, 4 * min)).toEqual([]);
+    });
+
+    it('a late check, with timers slowed down, can cross several marks at once', () => {
+      expect(minutosCruzados(0, 11 * min)).toEqual([
+        'visible-02-min',
+        'visible-05-min',
+        'visible-10-min',
+      ]);
     });
   });
 });
