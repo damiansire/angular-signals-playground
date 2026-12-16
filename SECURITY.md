@@ -6,7 +6,11 @@ This is a static, client-side teaching playground published to GitHub Pages. It
 has no backend, no accounts, no authentication and no user data: everything runs
 in your browser, and the only thing it persists is a cart demo's quantities in
 `localStorage`. The published site counts visits with GoatCounter's image pixel
-(the route and the referrer; no cookies and no third-party script). That keeps
+(the route and the referrer; no cookies and no third-party script), and through
+the same pixel how far players get in the journey, split by the level of
+signals experience they picked in the opening notice (the milestone, that level
+and a range of minutes; nothing that tells one player from another, see ADR
+0034). That keeps
 the realistic attack surface small, and worth being
 explicit about rather than implying more than there is.
 
