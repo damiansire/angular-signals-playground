@@ -759,6 +759,25 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       moverse (`dejarDeEscuchar`) y vuelve su vida propia. La prueba de auriculares también corta
       la música. El primer tiempo llega con el timer, no al montar: si la vista se destruye
       enseguida, no queda un cuadro pedido al motor (lo vigila el contrato de teardown).
+- [ ] (2026-12-17) La música de Angie se ve en el cielo del aviso: dos cortinas de aurora
+      (`CORTINAS_DE_LA_AURORA`, verde arriba y rosa más abajo) debajo del velo, que se mecen lentas y
+      se encienden en cada tiempo (más en el primero del compás), y en cada tiempo destella una de las
+      estrellas grandes (tres en el primero, `destellosDelTiempo`). Sin sonido no hay pulso: la
+      aurora baja a la mitad y solo se mece. Con el mouse, las estrellas por donde pasa el cursor
+      chispean (`estrellasQueSeEncienden`, cada una descansa 1,4 s) y Angie vuelve la cara y el cuerpo
+      hacia él también mientras baila (`caraAlPuntero`): con lentes de sol, los ojos que ya lo seguían no
+      se veían. Defectos resueltos: (1) el aviso se leía sobrio: todo el color en una isla chica en el
+      medio y la mitad de arriba era noche plana; (2) con el violeta de arriba de la cortina fuerte, el
+      cielo debajo de la aurora quedaba más oscuro y se leía como una sierra: la cortina es casi
+      transparente arriba y brilla en su borde de abajo; (3) a 390 px el dibujo se aplastaba cinco
+      veces y la aurora era una montaña oscura detrás de Angie: la cortina mide al menos 1200 px y una
+      pantalla angosta ve su medio; (4) la cara a ±12 corría los lentes 5 px y no se veía que mirara:
+      a ±30 los lentes se corren ~40 px de un lado al otro, promediado en un compás. Lo que NO puede
+      pasar: un desenfoque que se redibuja en cada cuadro (se mueve la cortina entera, el dibujo es
+      fijo), `mix-blend-mode` en la aurora, chispas en una pantalla táctil, pulso o chispas con
+      movimiento reducido (cero animaciones corriendo, medido). Medido a 390×844, 1280×600, 1600×900,
+      3396×1355 y 3440×1300; la caída sigue igual (la aurora se va con la noche y al final no queda
+      ninguna infinita corriendo). Falta medirlo en Opera Neon con poca memoria de video.
 - [ ] La colina tiene su música (`musica-de-la-colina.ts`): melancólica, en re menor como la
       despedida, una vuelta de cuatro acordes que termina suspendida y vuelve a empezar. Cada vuelta
       se agenda en el reloj del audio pegada a la anterior (un timer atrasado no abre huecos), y al
