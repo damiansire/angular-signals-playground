@@ -1,5 +1,19 @@
-import { ChangeDetectionStrategy, Component, input, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
+
+/**
+ * Opening the hint says so with a DOM event that bubbles: the journey sheet counts it (ADR 0035), and
+ * the card does not need to know where it is shown.
+ */
+export const PISTA_ABIERTA = 'pista-abierta';
 
 /**
  * Tarjeta didáctica reutilizable: explica de qué va una demo sin obligar a leer el código
@@ -21,9 +35,13 @@ export class ConceptCardComponent {
   /** La pista arranca cerrada; se abre al tocar la mascota. */
   readonly open = signal(false);
   private readonly mascota = viewChild(MascotaVivaComponent);
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
 
   toggle(): void {
     this.open.update((v) => !v);
+    if (this.open()) {
+      this.host.nativeElement.dispatchEvent(new CustomEvent(PISTA_ABIERTA, { bubbles: true }));
+    }
   }
 
   /** Con puntero, el toque ya lo resolvió la física de la mascota; con teclado, saluda. */
