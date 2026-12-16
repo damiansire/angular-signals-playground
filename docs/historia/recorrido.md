@@ -59,7 +59,8 @@ prólogo, contada desde el lado de Angie.
 4. Angie contesta en voz alta: "Supongo que sí… Desde su perspectiva puede ser caótico." Lo que
    dice sube al sol hecho luz.
 5. Con el atardecer, sonríe y piensa: "Así que… La hora ha llegado…"
-6. Se desarma en luz, y las luces van al sol, como hoy.
+6. Cierra los ojos y se disuelve en tres haces de luz que suben trenzados al cielo, donde se apagan
+   en un destello (2026-12-17; antes se desarmaba en piezas y las luces iban al sol).
 
 Cada globo se escribe de a una letra, como los diálogos de un RPG. Los pasos 3 y 4 dicen exactamente lo mismo que en "La voz y Angie": así, cuando la tripulación los
 dice, se reconocen. Cada línea la pasa quien juega con un toque, como los pensamientos. No hay cartel
