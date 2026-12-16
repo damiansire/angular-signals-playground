@@ -530,22 +530,33 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       ninguna animación infinita.
 - [ ] (2026-12-17) Angie se DISUELVE en haces de luz, no se desarma: nada de fragmentos ni de manos
       o pies flotando sueltos. Seis fases en 1,4 s (`FASES_DE_LA_DISOLUCION`), con un solo reloj
-      para el cuerpo y la luz: (1) cierra los ojos y sube 6 px; (2) resuenan las aristas internas de
-      la gema (`.mv__aristas`, oro sobre magenta) y brazos y piernas empiezan a irse; (3) la gema se
-      va estirándose (`scaleY` hasta 1,15) y desenfocada mientras nacen de su centro tres cintas
-      (magenta, oro y rosa) que suben en espiral, y la luz de la lamparita viaja a ese centro; (4)
-      solo quedan las tres cintas trenzadas, con chispas; (5) se estiran y aceleran
+      para el cuerpo y la luz: (1) cierra los ojos y sube 6 px; (2) RESONANCIA: la gema se vuelve
+      cristal rosa intenso (`.mv__cristal`, recortado a su silueta), con 24 facetas en tres tonos
+      (`gema.ts`), un núcleo de luz dorada, aristas de oro, un aura cálida detrás con rayos tenues y
+      chispas; la placa de la cara pierde su borde oscuro y brazos y piernas siguen ahí, apenas más
+      suaves; (3) DISOLUCIÓN: la gema se estira (`scaleY` hasta 1,15) y se va mientras de su
+      contorno crecen mechones de luz (`mechonesDe`, `caminoDeMechon`: angostos en la raíz,
+      ondulando en S, delante y detrás), se desprenden motas rosas y doradas, la luz de la lamparita
+      viaja al centro y la cara se va ÚLTIMA, nítida y sonriendo; los tres haces nacen recién cuando
+      ella se va; (4) solo quedan las tres cintas trenzadas, con chispas; (5) se estiran y aceleran
       (`cubic-bezier(0.4, 0, 0.2, 1)`) hasta estelas finas; (6) un destello en el cielo, detrás del
-      cual entra el negro del prólogo. La noche cae con ella, desde la primera fase. Las cintas son
-      trazos con degradé (halo, cuerpo y núcleo blanco), no un `blur` de pantalla entera, que tomaría
-      una capa propia. Defectos resueltos: (1) los ojos no se cerraban: el cuerpo que la colina le
-      pasa a `initInicioAngie` no reenviaba `cerrarOjos`; (2) la lamparita movida al centro pasaba
-      por DETRÁS de la gema (el brazo se dibuja atrás) y desaparecía de golpe: ahora se enciende en la
-      mano y lo que viaja al centro es su luz, en la capa de luces. Revisar grabando video con input
-      real (Playwright `recordVideo`) y sacando cuadros cada 40 ms: las capturas sueltas tardan ~300 ms
-      y saltean las tres primeras fases.
-- [ ] Manos y pies se van antes que el cuerpo, en todo instante (`cuerpoQueSeDisuelve`, test): si
-      el cuerpo se fuera primero, quedarían flotando solos.
+      cual entra el negro del prólogo. La noche cae con ella, desde la primera fase. Cintas,
+      mechones y aura son trazos y degradés, sin `blur` ni `drop-shadow` (cada filtro toma una capa
+      propia). La referencia es la ilustración de Damian del 2026-12-17 (resonancia en cristal,
+      disolución en mechones): comparar con ella al tocar esto. Defectos resueltos: (1) los ojos no
+      se cerraban: el cuerpo que la colina le pasa a `initInicioAngie` no reenviaba `cerrarOjos`;
+      (2) la lamparita movida al centro pasaba por DETRÁS de la gema (el brazo se dibuja atrás) y
+      desaparecía de golpe: ahora se enciende en la mano y lo que viaja al centro es su luz, en la
+      capa de luces; (3) el cristal pastel, con una faceta por lado, se leía como una caja pálida y
+      no como piedra: rosa intenso, dos facetas por lado y luz dorada adentro; (4) los mechones con
+      la raíz redonda se veían como gotas pegadas al borde, con una sola curva como cuernos, y
+      cortos como lenguas: raíz fina, curva en S, largos; (5) los rayos llenos se leían como
+      palitos: son tenues y se van antes de la disolución; (6) los haces de neón nacían sobre la
+      cara: nacen cuando ella se va; (7) las líneas de faceta que se juntan abajo hacían rayas: van
+      finas y tenues. Revisar grabando video con input real (Playwright `recordVideo`) y sacando
+      cuadros cada 40 ms: las capturas sueltas tardan ~300 ms y saltean las tres primeras fases.
+- [ ] Manos y pies se van antes que la gema, y la gema antes que la cara, en todo instante
+      (`cuerpoQueSeDisuelve`, tests): si la gema se fuera primero, quedarían flotando solos.
 - [ ] Al disolverse no queda nada en el piso: la sombra de contacto se apaga mientras sube, o
       quedaba en el pasto como una mancha oscura durante toda la noche.
 - [ ] Entrar es un objeto de la escena, no un botón encima: la lamparita de Angie (un `<button>`
