@@ -532,6 +532,21 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       quedan suspendidas un momento; la noche tarda ~3 s y las luces viajan al sol, que late con
       cada una y se apaga con el destello. Con un segundo de noche y saltos cortos se veía todo
       pegado y apurado. Se revisa con capturas encadenadas tras un click real.
+- [ ] (2026-12-17) Angie se ABRE, no se rompe: su corazón (el dorso de la gema, el canto de abajo y
+      la placa con la cara, `data-pieza="corazon"`, que giran desde el mismo pivote) sube apenas en
+      el centro, sonriendo, y el resto se abre alrededor en un abanico hacia arriba (`abanico`): cada
+      pieza conserva su lado, toma una porción del abanico según su tamaño, cerca y lejos alternan, y
+      va a un lugar fijo del abanico, no a un salto desde donde estaba. Primero se abren las costuras
+      (`T.abrir`) y después vuelan con un recorrido que se ve. La lamparita vuela en la mano y se
+      suelta recién al volverse luz. Las luces salen de los bordes hacia adentro y el corazón es el
+      último. Defectos resueltos (Damian): (1) la cara eran dos piezas y la sonrisa, justo en el
+      centro, salía para abajo y quedaba sola sobre la piedra; (2) piernas y canto caían al pasto;
+      (3) las mitades del escudo y su dorso se amontonaban en una mancha; (4) la lamparita sumaba su
+      salto al del brazo y volaba hasta las nubes (y medida contra el brazo, sus resortes la
+      corrían); (5) las piezas llegaban en ~200 ms, un corte de un cuadro al otro. Medir a 1600, 1280,
+      800×737 y 390 en el cuadro de ~1,1 s: nada cortado contra el borde y las formas sin tocarse
+      (en un celular los tres pétalos pueden rozarse: el abanico se achica de costado y conserva su
+      altura). Las cajas de triángulos girados se pisan en las esquinas vacías: mirar el cuadro.
 - [ ] Cada pieza se CONVIERTE en luz, no se cambia por una: se carga de brillo, se condensa en un
       núcleo que se enciende en su centro, el núcleo flota un instante y recién al arrancar le
       crece la estela. Si la pieza se apagaba y al lado aparecía una estela ya hecha, se leían como
