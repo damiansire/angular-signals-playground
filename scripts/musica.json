@@ -2,60 +2,75 @@
   "nota": "Prompts de la música grabada del juego (Lyria). Cada tema es un bucle de fondo: sin intro, sin final, con la misma energía de punta a punta. Cómo se usa: docs/musica.md.",
   "modelo": "lyria-3.5",
   "costoPorCancion": 0.08,
-  "claves": [
-    "GEMINI_API_KEY_2",
-    "GEMINI_API_KEY_3",
-    "GEMINI_API_KEY_4",
-    "GEMINI_API_KEY"
-  ],
+  "claves": ["GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_4", "GEMINI_API_KEY"],
   "momentos": {
     "colina": {
       "volumen": 0.32,
-      "emisoras": [
-        "colina-a",
-        "colina-c",
-        "colina-b"
-      ]
+      "emisoras": ["colina-a", "colina-c", "colina-b"]
     },
     "manual": {
       "volumen": 0.22,
-      "emisoras": [
-        "manual-b",
-        "manual-a",
-        "manual-c"
-      ]
+      "emisoras": ["manual-b", "manual-a", "manual-c"]
     },
     "arco1": {
       "volumen": 0.25,
-      "emisoras": [
-        "arco1-c",
-        "arco1-a",
-        "arco1-b"
-      ]
+      "emisoras": ["arco1-c", "arco1-a", "arco1-b"]
     },
     "arco2": {
       "volumen": 0.25,
-      "emisoras": [
-        "arco2-c",
-        "arco2-a",
-        "arco2-b"
-      ]
+      "emisoras": ["arco2-c", "arco2-a", "arco2-b"]
     },
     "arco3": {
       "volumen": 0.25,
-      "emisoras": [
-        "arco3-a",
-        "arco3-b",
-        "arco3-c"
-      ]
+      "emisoras": ["arco3-a", "arco3-b", "arco3-c"]
     },
     "salida": {
       "volumen": 0.3,
-      "emisoras": [
-        "salida-a",
-        "salida-b",
-        "salida-c"
-      ]
+      "emisoras": ["salida-a", "salida-b", "salida-c"]
+    },
+    "casa": {
+      "volumen": 0.25,
+      "emisoras": ["casa-c", "casa-a", "casa-b"]
+    },
+    "anomalia": {
+      "volumen": 0.25,
+      "emisoras": ["anomalia-c", "anomalia-a", "anomalia-b"]
+    },
+    "caos": {
+      "volumen": 0.25,
+      "emisoras": ["caos-b", "caos-a"]
+    },
+    "voz": {
+      "volumen": 0.25,
+      "emisoras": ["voz-c", "voz-a", "voz-b"]
+    },
+    "armonia": {
+      "volumen": 0.25,
+      "emisoras": ["armonia-a", "armonia-b", "armonia-c"]
+    },
+    "revelacion": {
+      "volumen": 0.28,
+      "emisoras": ["revelacion-c", "revelacion-a", "revelacion-b"]
+    },
+    "despedida": {
+      "volumen": 0.3,
+      "emisoras": ["despedida-c", "despedida-a", "despedida-b"]
+    },
+    "sting-titulo": {
+      "volumen": 0.5,
+      "emisoras": ["sting-titulo-a", "sting-titulo-b"]
+    },
+    "sting-cierre": {
+      "volumen": 0.5,
+      "emisoras": ["sting-cierre-a"]
+    },
+    "sting-luz": {
+      "volumen": 0.5,
+      "emisoras": ["sting-luz-a", "sting-luz-b"]
+    },
+    "sting-final": {
+      "volumen": 0.5,
+      "emisoras": ["sting-final-a"]
     }
   },
   "comun": "Strictly 100% instrumental video game background music (BGM) for a gentle, story-driven indie RPG set in a cosmic world made of light and signals, where a small glowing gem girl waits on a hill under a bright sun. NO vocals, NO singing, NO humming, NO choir, NO vocal chops, NO spoken words, NO lyrics. Loop-friendly: no long intro, no big ending, no fade-out; keep the same energy from start to end, phrases in clean 4-bar units, and finish on the last beat of a bar so it can loop back to the start. Mix: it plays quietly while the player reads and under spoken dialogue, so keep 1 kHz to 3.5 kHz open and soft, no harsh highs, no sudden hits, no risers. Target length about 100 seconds.",
@@ -203,6 +218,228 @@
       "idea": "La salida: aventura de RPG japonés, cuerdas y piano rápido",
       "bpm": 132,
       "prompt": "Mood: the climactic escape in a heartfelt Japanese RPG, solving the last puzzle against the clock. 132 BPM, D minor, 4/4. Fast piano arpeggios, urgent pizzicato and spiccato strings, a warm horn melody, light energetic percussion with tambourine and soft drum kit, and a glockenspiel echoing the melody. Urgent but warm and hopeful; leaves space for short spoken lines."
+    },
+    {
+      "id": "casa-a",
+      "momento": "casa",
+      "nombre": "Rumbo a casa",
+      "idea": "Volver a casa: aventura alegre de naves que vuelven",
+      "bpm": 112,
+      "prompt": "Mood: four little spaceships flying home together after a long trip, chatting about what they miss: family, chocolate ice cream, french fries. Light-hearted, warm, a bit playful. 112 BPM, F major, 4/4. Bouncy pizzicato strings and a glockenspiel melody, warm acoustic guitar strums, a cheerful clarinet answering, soft shaker and light brushed drums. Cozy adventure, like the opening of a gentle animated space movie."
+    },
+    {
+      "id": "casa-b",
+      "momento": "casa",
+      "nombre": "Vuelo tranquilo",
+      "idea": "Volver a casa: synth-pop suave y luminoso",
+      "bpm": 108,
+      "prompt": "Mood: a calm, happy flight home through a starry sky, friends joking on the radio. 108 BPM, F major, 4/4. Warm analog synth pads, a bouncy sequenced arpeggio, a round friendly bass, a bright flute-like synth lead with a simple happy melody, and a soft, laid-back electronic beat. Nostalgic and sunny."
+    },
+    {
+      "id": "casa-c",
+      "momento": "casa",
+      "nombre": "Cielo de regreso",
+      "idea": "Volver a casa: orquesta chica tipo película animada",
+      "bpm": 104,
+      "prompt": "Mood: the comfort of heading home with friends, a peaceful and slightly playful moment before something goes wrong. 104 BPM, D major, 4/4. Light strings, a cheerful oboe and flute melody, warm French horn pads, harp glissandos and soft timpani pulses. Gentle Japanese animated film feel, optimistic and warm."
+    },
+    {
+      "id": "anomalia-a",
+      "momento": "anomalia",
+      "nombre": "Tirón de la anomalía",
+      "idea": "La anomalía: tensión que crece, cuerdas urgentes",
+      "bpm": 104,
+      "prompt": "Mood: a mysterious anomaly is pulling the spaceships in; nothing works, panic is rising, a desperate attempt to fight it. 104 BPM, D minor, 4/4. Urgent spiccato string ostinato, tense low brass swells, a ticking high piano note on every beat, rising tension without exploding, ominous but still musical. It plays together with a low synthesized hum from the anomaly (around 46 Hz): keep the sub-bass below 60 Hz light and leave that hum room."
+    },
+    {
+      "id": "anomalia-b",
+      "momento": "anomalia",
+      "nombre": "Atracción",
+      "idea": "La anomalía: sintes oscuros con pulso de alarma",
+      "bpm": 110,
+      "prompt": "Mood: being dragged toward something unknown in space; systems failing, the crew trying everything. 110 BPM, D minor, 4/4. Pulsing dark synth arpeggios, a tense rhythmic pulse like a warning beacon, distorted but soft synth stabs, and a cinematic tension pad that slowly grows. Urgent, electronic, cinematic. It plays together with a low synthesized hum from the anomaly (around 46 Hz): keep the sub-bass below 60 Hz light and leave that hum room."
+    },
+    {
+      "id": "anomalia-c",
+      "momento": "anomalia",
+      "nombre": "Sin control",
+      "idea": "La anomalía: percusión y cuerdas de película de aventura",
+      "bpm": 120,
+      "prompt": "Mood: losing control of the ship, a strange force pulling everyone; a frantic puzzle against the clock. 120 BPM, D minor, 4/4. Driving taiko-like toms kept medium, staccato low strings, urgent piano octaves, short brass hits now and then, and a high string tremolo for tension. Adventure-movie urgency, not horror. It plays together with a low synthesized hum from the anomaly (around 46 Hz): keep the sub-bass below 60 Hz light and leave that hum room."
+    },
+    {
+      "id": "caos-a",
+      "momento": "caos",
+      "nombre": "Esquivar el caos",
+      "idea": "Adentro: caos y esquives, acción frenética",
+      "bpm": 140,
+      "prompt": "Mood: inside a chaotic world of flying molecules and particles, dodging everything, nothing makes sense. 140 BPM, D minor, 4/4. Fast chaotic strings runs, frantic xylophone and marimba patterns, energetic drums with syncopated hits, quirky brass stabs. Chaotic but musical and a little playful, like an action scene in an animated movie."
+    },
+    {
+      "id": "caos-b",
+      "momento": "caos",
+      "nombre": "Tormenta de partículas",
+      "idea": "Adentro: electrónica caótica con glitches suaves",
+      "bpm": 136,
+      "prompt": "Mood: a storm of particles everywhere, the ships dodging at full speed, total confusion. 136 BPM, D minor, 4/4. Energetic electronic drums, fast glitchy arpeggios that change direction, a gritty but rounded synth bass, swirling pads and sudden filter sweeps. Exciting, disorienting and fun, never harsh."
+    },
+    {
+      "id": "caos-c",
+      "momento": "caos",
+      "nombre": "Molecular",
+      "idea": "Adentro: orquesta en movimiento rápido tipo RPG",
+      "bpm": 150,
+      "prompt": "Mood: a fast, chaotic chase through a strange universe of molecules; adrenaline and confusion. 150 BPM, D minor, 4/4. Racing violins, staccato woodwinds, pounding orchestral percussion, a heroic but nervous horn motif, piano runs. Japanese RPG battle energy but lighter, more confusion than combat."
+    },
+    {
+      "id": "voz-a",
+      "momento": "voz",
+      "nombre": "Una voz en el caos",
+      "idea": "La voz: misterio y asombro, una voz tranquila en medio del caos",
+      "bpm": 70,
+      "prompt": "Mood: in the middle of chaos, everything slows down; a calm, mysterious voice speaks and says the chaos is harmony. Wonder and mystery. 70 BPM, D minor to F major, 4/4. Shimmering ethereal pads, slow celesta and harp notes, a soft music box motif appearing from far away, gentle low strings. Floating, magical, curious, no drums."
+    },
+    {
+      "id": "voz-b",
+      "momento": "voz",
+      "nombre": "Eco del sol",
+      "idea": "La voz: ambiente espacial con brillo",
+      "bpm": 66,
+      "prompt": "Mood: a strange stillness after the storm; a voice coming from the light, nobody knows who she is. 66 BPM, D minor, 4/4. Vast ambient synth textures, distant bell tones, a slow evolving pad, a soft pulsing low note, and a few crystalline notes like stars. Mysterious and beautiful, slightly eerie but kind."
+    },
+    {
+      "id": "voz-c",
+      "momento": "voz",
+      "nombre": "Quién eres",
+      "idea": "La voz: piano y cuerdas suspendidas",
+      "bpm": 72,
+      "prompt": "Mood: meeting a mysterious, calm guide for the first time; curiosity, doubt and a hint of tenderness. 72 BPM, D minor, 4/4. Sparse felt piano chords with suspended harmony, a solo violin playing a questioning phrase, soft string pads and a delicate music box answering. Intimate and mysterious, no drums."
+    },
+    {
+      "id": "armonia-a",
+      "momento": "armonia",
+      "nombre": "El caos es orden",
+      "idea": "La armonía: asombro cálido, el mundo empieza a tener sentido",
+      "bpm": 84,
+      "prompt": "Mood: the chaos reveals itself as harmony; a gentle guide shows how this world works and everything starts to make sense. Wonder, warmth, hope. 84 BPM, F major, 4/4. Flowing harp arpeggios, a warm string section, a music box playing a hopeful version of a lullaby, soft flute melody, light celesta sparkles, very soft percussion. Uplifting and magical."
+    },
+    {
+      "id": "armonia-b",
+      "momento": "armonia",
+      "nombre": "Las reglas del mundo",
+      "idea": "La armonía: electrónica suave y ordenada",
+      "bpm": 88,
+      "prompt": "Mood: particles that looked like chaos now dance in perfect order; learning the rules of a beautiful world. 88 BPM, F major, 4/4. Clean, gently interlocking synth arpeggios in perfect patterns, warm pads, soft marimba, a calm bass, and a light, soft electronic pulse. Orderly, luminous and calm, like a mesmerizing pattern."
+    },
+    {
+      "id": "armonia-c",
+      "momento": "armonia",
+      "nombre": "Dos círculos",
+      "idea": "La armonía: piano y cuerdas, emoción contenida",
+      "bpm": 80,
+      "prompt": "Mood: realizing that what seemed impossible becomes simple when you look from the right angle; quiet amazement. 80 BPM, D major, 4/4. Lyrical piano melody with warm strings, a gentle cello counter-melody, harp and a soft music box echo, no drums. Emotional, hopeful, like a sunrise."
+    },
+    {
+      "id": "revelacion-a",
+      "momento": "revelacion",
+      "nombre": "Porque entré",
+      "idea": "La revelación: el tema de Angie con orquesta, emoción",
+      "bpm": 66,
+      "prompt": "Mood: the heartbreaking revelation that the gentle guide was their lost friend all along; she waited alone for a very long time. Tearful, tender, bittersweet, deeply moving. 66 BPM, D minor, 4/4. A fragile music box plays a simple descending lullaby, then felt piano and a solo cello take it, warm strings swell slowly into a big, emotional but gentle climax and fall back to the music box. No drums."
+    },
+    {
+      "id": "revelacion-b",
+      "momento": "revelacion",
+      "nombre": "Siempre fuiste tú",
+      "idea": "La revelación: piano solo y cuerdas, íntimo",
+      "bpm": 60,
+      "prompt": "Mood: understanding at last who she is; a quiet, emotional moment full of love and loneliness. 60 BPM, D minor, 4/4. Intimate solo piano with a melancholic lullaby melody, slowly joined by soft strings and a distant music box, with long silences between phrases. Very tender, no drums."
+    },
+    {
+      "id": "revelacion-c",
+      "momento": "revelacion",
+      "nombre": "La espera",
+      "idea": "La revelación: ambiente emotivo con coro de cuerdas",
+      "bpm": 64,
+      "prompt": "Mood: a lifetime of waiting on a hill under the sun, finally revealed; nostalgia, grief and relief together. 64 BPM, D minor, 4/4. Swelling string orchestra with warm low strings, a celesta and music box motif, soft harp, a gentle piano bass line, rising slowly to a luminous resolution. Cinematic and emotional, no drums, no choir."
+    },
+    {
+      "id": "despedida-a",
+      "momento": "despedida",
+      "nombre": "Despedida en la colina",
+      "idea": "La despedida: tranquila pero con algo que se viene, cajita",
+      "bpm": 60,
+      "prompt": "Mood: on a quiet hill a gem girl senses that the friends she waited for are finally here; calm, with something important about to happen. She whispers two thoughts and decides to go. 60 BPM, D minor moving to B flat major, 4/4. A slow music box motif related to a lullaby, a low warm drone on D, soft felt piano chords, distant strings that slowly brighten. No drums. Still, tender, expectant."
+    },
+    {
+      "id": "despedida-b",
+      "momento": "despedida",
+      "nombre": "La hora ha llegado",
+      "idea": "La despedida: cuerdas suaves que se iluminan",
+      "bpm": 64,
+      "prompt": "Mood: a decision quietly taken; the long wait is over and it is time to go toward the light. 64 BPM, D minor to B flat major, 4/4. Soft sustained strings, a celesta answering a music box, a gentle harp, a low cello note held like a heartbeat. No drums. Hopeful melancholy."
+    },
+    {
+      "id": "despedida-c",
+      "momento": "despedida",
+      "nombre": "Presentimiento",
+      "idea": "La despedida: ambiente con piano y radio lejana",
+      "bpm": 58,
+      "prompt": "Mood: a premonition on a hill at dusk while a faint radio crackles from the sun far away; calm and expectant. 58 BPM, D minor, 4/4. Warm ambient pad, sparse felt piano notes, a music box playing a few notes of a lullaby, a soft low drone. No drums, no noise. Dreamy and suspended."
+    },
+    {
+      "id": "sting-titulo-a",
+      "momento": "sting-titulo",
+      "nombre": "Título mágico",
+      "idea": "Golpe de título de cinemática: arpa y cajita",
+      "bpm": 90,
+      "prompt": "This is the source of a short musical sting: the very first 3 to 5 seconds matter most and must stand alone: start immediately on the first beat with no lead-in, play the sting, let it ring out, then continue softly. Mood: the title card of a chapter in a gentle space RPG. A minor. The sting: a bright harp glissando up and a music box arpeggio A-C-E-A rising, ringing out with a soft shimmer. After it, a calm soft pad continues. No drums.",
+      "sting": true
+    },
+    {
+      "id": "sting-titulo-b",
+      "momento": "sting-titulo",
+      "nombre": "Título de cuerdas",
+      "idea": "Golpe de título de cinemática: cuerdas y celesta",
+      "bpm": 90,
+      "prompt": "This is the source of a short musical sting: the very first 3 to 5 seconds matter most and must stand alone: start immediately on the first beat with no lead-in, play the sting, let it ring out, then continue softly. Mood: a chapter title appearing in a cozy animated space adventure. A minor. The sting: a soft swell of strings with a celesta arpeggio rising on top, ending on a warm open A minor chord that rings. After it, soft sustained strings continue. No drums.",
+      "sting": true
+    },
+    {
+      "id": "sting-luz-a",
+      "momento": "sting-luz",
+      "nombre": "Hacia el sol",
+      "idea": "Cuando Angie se vuelve luz: subida luminosa",
+      "bpm": 80,
+      "prompt": "This is the source of a short musical sting: the very first 3 to 5 seconds matter most and must stand alone: start immediately on the first beat with no lead-in, play the sting, let it ring out, then continue softly. Mood: a girl turns into light and rises toward the sun. D major. The sting: celesta, harp and high strings rising quickly upward, opening into a shimmering bright high chord that rings and fades. After it, a soft airy pad. No drums.",
+      "sting": true
+    },
+    {
+      "id": "sting-luz-b",
+      "momento": "sting-luz",
+      "nombre": "Se vuelve luz",
+      "idea": "Cuando Angie se vuelve luz: cajita que sube y brilla",
+      "bpm": 80,
+      "prompt": "This is the source of a short musical sting: the very first 3 to 5 seconds matter most and must stand alone: start immediately on the first beat with no lead-in, play the sting, let it ring out, then continue softly. Mood: transformation into light, flying upward. D major. The sting: a music box melody climbing fast up the scale, joined by a glittering synth shimmer and a soft string swell into a luminous chord. After it, a calm glowing pad. No drums.",
+      "sting": true
+    },
+    {
+      "id": "sting-final-a",
+      "momento": "sting-final",
+      "nombre": "Acorde del encuentro",
+      "idea": "Fin del prólogo: acorde que resuelve en mayor",
+      "bpm": 80,
+      "prompt": "This is the source of a short musical sting: the very first 3 to 5 seconds matter most and must stand alone: start immediately on the first beat with no lead-in, play the sting, let it ring out, then continue softly. Mood: chaos finally becomes harmony; a moment of resolution and hope. A major. The sting: a warm rising arpeggio A-C sharp-E-A on harp and celesta over a soft string chord that blooms and rings. After it, a gentle warm pad continues. No drums.",
+      "sting": true
+    },
+    {
+      "id": "sting-cierre-a",
+      "momento": "sting-cierre",
+      "nombre": "Cierre de cinemática",
+      "idea": "Cierre de cinemática: dos notas que bajan",
+      "bpm": 80,
+      "prompt": "This is the source of a short musical sting: the very first 3 to 5 seconds matter most and must stand alone: start immediately on the first beat with no lead-in, play the sting, let it ring out, then continue softly. Mood: the gentle end of a short story scene in a space RPG. A minor. The sting: two soft notes falling (A then E) on music box and harp with a soft string chord underneath, ringing out calmly. After it, a quiet pad. No drums.",
+      "sting": true
     }
   ]
 }
