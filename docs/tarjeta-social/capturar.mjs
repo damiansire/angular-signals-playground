@@ -76,6 +76,11 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
+  // Con la pregunta de experiencia sin contestar, el aviso solo sigue tocando un nivel (ADR 0033):
+  // contestada de antemano, el click de abajo lo pasa como siempre.
+  await cdp('Page.addScriptToEvaluateOnNewDocument', {
+    source: "localStorage.setItem('signals-experiencia', 'uso')",
+  });
   await cdp('Page.navigate', { url });
   // El aviso de auriculares se pasa con un click real: uno sintético no lo cierra. Antes de los
   // 6 s el aviso todavía no escucha y el click se pierde.

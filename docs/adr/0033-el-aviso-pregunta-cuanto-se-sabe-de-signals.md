@@ -10,26 +10,32 @@ instrucciones que se contradicen, y una pantalla aparte sumaba un paso antes de 
 
 ## Decisión
 
-1. **Contestar es el mismo toque.** Debajo de "Oye… Mira que esta página tendrá sonido… Busca tus
-   auriculares" va "¿Qué tanto sabes de signals?" con cuatro fichas: "No sé qué son", "Los he
-   escuchado nombrar", "Los uso pero no los entiendo" y "Soy un experto". Tocar una guarda la
-   respuesta y sigue como cualquier toque: deja sonar, prueba los auriculares y Angie cae. Para el
-   teclado, cada ficha es un botón y Enter hace lo mismo.
-2. **Es opcional.** Debajo, más chica, sigue la invitación ("o toca en cualquier lado para
-   seguir"): tocar afuera de las fichas sigue sin contestar, y nadie queda frenado.
-3. **Se pregunta una sola vez.** La respuesta se guarda en el navegador (`signals-experiencia`,
-   `EXPERIENCIAS` en `aviso-auriculares.ts`). Con respuesta guardada el aviso vuelve a ser el de
-   antes, con la invitación entera. Quien no contestó, o tiene el almacenamiento bloqueado, la vuelve
-   a ver la próxima vez.
-4. **Por ahora no sale del navegador.** La app es estática (GitHub Pages) y no tiene ningún servicio
-   de estadísticas. Elegir uno, qué se mide además de la respuesta (por ejemplo, hasta qué capítulo
-   llega cada uno) y cómo se cuida la privacidad es otra decisión, en otro ADR. Lo recomendado hasta
-   ahora: un servicio sin cookies (Plausible o Umami), que no obliga a mostrar un cartel de
-   consentimiento; Google Analytics sí lo obligaría.
+1. **Contestar es el toque que sigue.** Debajo de "Oye… Mira que esta página tendrá sonido… Busca tus
+   auriculares" va "¿Qué tanto sabes de signals?" con cuatro niveles, cada uno con sus barras de
+   señal (de una a cuatro): "No sé qué son", "Los he escuchado nombrar", "Los uso pero no los
+   entiendo" y "Soy un experto". Elegir uno guarda la respuesta y sigue como cualquier toque: deja
+   sonar, prueba los auriculares y Angie cae. Para el teclado, cada nivel es un botón y Enter hace lo
+   mismo.
+2. **Es obligatoria** (Damian, 2026-12-17; reemplaza la primera versión, en la que tocar afuera seguía
+   sin contestar). La invitación dice "Haz click en tu nivel para continuar" ("Toca tu nivel…" en una
+   pantalla táctil), y debajo, en cursiva, "No cambiará nada, solo es por temas estadísticos". Tocar
+   afuera de los niveles no sigue: los niveles dan un saltito uno tras otro y la invitación se
+   enciende, para que el toque tenga respuesta y diga adónde ir. El control de sonido y "Empezar de
+   cero" siguen funcionando.
+3. **Ningún nivel parece elegido de antemano.** El foco del principio va al grupo de la pregunta, no a
+   un nivel: con el anillo de foco al cargar, el primero se leía como ya marcado y empujaba la
+   respuesta. Tab llega al primer nivel.
+4. **Se pregunta una sola vez.** La respuesta se guarda en el navegador (`signals-experiencia`,
+   `EXPERIENCIAS` en `aviso-auriculares.ts`). Contestada, el aviso vuelve a ser el de antes, con la
+   invitación a tocar en cualquier lado. Con el almacenamiento bloqueado se vuelve a preguntar.
+5. **No cambia nada del juego**, como promete la aclaración: la respuesta solo se mide.
+6. **Medirla es otra decisión.** El sitio publicado ya cuenta visitas con GoatCounter, por su píxel y
+   sin cookies (`src/app/libs/visitas.ts`, `SECURITY.md`). Mandar la respuesta y medir el recorrido
+   (hasta qué capítulo llega cada uno) va en su propio ADR.
 
 ## Consecuencias
 
-- Con la pregunta a la vista, Angie se achica (`aa--pregunta`) para que entren las fichas, en un
+- Con la pregunta a la vista, Angie se achica (`aa--pregunta`) para que entren los niveles, en un
   renglón en el escritorio y de a dos en un celular, sin tocar las lomas.
-- La respuesta queda disponible para usarla en el juego (por ejemplo, ofrecerle a quien elige "Soy un
-  experto" saltar lo básico), cosa que todavía no se hace.
+- Todo lo que pasa el aviso con un click en cualquier lado (las capturas de `docs/preview` y
+  `docs/tarjeta-social`, los tests) tiene que llegar con la respuesta guardada.

@@ -522,38 +522,32 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       oscurecen sin lavar. El negro del prólogo entra recién detrás del destello final. Se revisa
       grabando la salida cuadro a cuadro (input real por CDP), no con capturas sueltas del panel,
       que no alcanzan la animación a mitad de camino.
-- [ ] El desarme escala con Angie: con un salto fijo en píxeles, en un celular (donde ocupa casi
-      todo el ancho) las piezas llegaban al borde. Grabarlo a 1280 y a 390.
+- [ ] La disolución escala con Angie: el vaivén y el grosor de los haces salen de su ancho, y en una
+      pantalla baja igual suben (`hacesDeLuz` nunca baja de 1,6 anchos). Grabarlo a 1280 y a 390.
 - [ ] Lo que la salida crea a mano (las luces) lleva el atributo de encapsulación del componente:
       sin él el CSS no lo alcanza.
 - [ ] Con movimiento reducido Entrar pasa directo, sin desarme ni luces, y en la escena no queda
       ninguna animación infinita.
-- [ ] La despedida es el foco: las piezas se separan lejos (al menos 0.3 del ancho de Angie) y
-      quedan suspendidas un momento; la noche tarda ~3 s y las luces viajan al sol, que late con
-      cada una y se apaga con el destello. Con un segundo de noche y saltos cortos se veía todo
-      pegado y apurado. Se revisa con capturas encadenadas tras un click real.
-- [ ] (2026-12-17) Angie se ABRE, no se rompe: su corazón (el dorso de la gema, el canto de abajo y
-      la placa con la cara, `data-pieza="corazon"`, que giran desde el mismo pivote) sube apenas en
-      el centro, sonriendo, y el resto se abre alrededor en un abanico hacia arriba (`abanico`): cada
-      pieza conserva su lado, toma una porción del abanico según su tamaño, cerca y lejos alternan, y
-      va a un lugar fijo del abanico, no a un salto desde donde estaba. Primero se abren las costuras
-      (`T.abrir`) y después vuelan con un recorrido que se ve. La lamparita vuela en la mano y se
-      suelta recién al volverse luz. Las luces salen de los bordes hacia adentro y el corazón es el
-      último. Defectos resueltos (Damian): (1) la cara eran dos piezas y la sonrisa, justo en el
-      centro, salía para abajo y quedaba sola sobre la piedra; (2) piernas y canto caían al pasto;
-      (3) las mitades del escudo y su dorso se amontonaban en una mancha; (4) la lamparita sumaba su
-      salto al del brazo y volaba hasta las nubes (y medida contra el brazo, sus resortes la
-      corrían); (5) las piezas llegaban en ~200 ms, un corte de un cuadro al otro. Medir a 1600, 1280,
-      800×737 y 390 en el cuadro de ~1,1 s: nada cortado contra el borde y las formas sin tocarse
-      (en un celular los tres pétalos pueden rozarse: el abanico se achica de costado y conserva su
-      altura). Las cajas de triángulos girados se pisan en las esquinas vacías: mirar el cuadro.
-- [ ] Cada pieza se CONVIERTE en luz, no se cambia por una: se carga de brillo, se condensa en un
-      núcleo que se enciende en su centro, el núcleo flota un instante y recién al arrancar le
-      crece la estela. Si la pieza se apagaba y al lado aparecía una estela ya hecha, se leían como
-      dos cosas distintas. Las luces que esperan turno van con `fill: 'both'`: con `forwards` se
-      veían enteras, sin girar, como rayas colgando de las piezas.
-- [ ] Al desarmarse no queda nada en el piso: la sombra de contacto no es una pieza y quedaba en el
-      pasto como una mancha oscura durante toda la noche. Se apaga cuando las piezas despegan.
+- [ ] (2026-12-17) Angie se DISUELVE en haces de luz, no se desarma: nada de fragmentos ni de manos
+      o pies flotando sueltos. Seis fases en 1,4 s (`FASES_DE_LA_DISOLUCION`), con un solo reloj
+      para el cuerpo y la luz: (1) cierra los ojos y sube 6 px; (2) resuenan las aristas internas de
+      la gema (`.mv__aristas`, oro sobre magenta) y brazos y piernas empiezan a irse; (3) la gema se
+      va estirándose (`scaleY` hasta 1,15) y desenfocada mientras nacen de su centro tres cintas
+      (magenta, oro y rosa) que suben en espiral, y la luz de la lamparita viaja a ese centro; (4)
+      solo quedan las tres cintas trenzadas, con chispas; (5) se estiran y aceleran
+      (`cubic-bezier(0.4, 0, 0.2, 1)`) hasta estelas finas; (6) un destello en el cielo, detrás del
+      cual entra el negro del prólogo. La noche cae con ella, desde la primera fase. Las cintas son
+      trazos con degradé (halo, cuerpo y núcleo blanco), no un `blur` de pantalla entera, que tomaría
+      una capa propia. Defectos resueltos: (1) los ojos no se cerraban: el cuerpo que la colina le
+      pasa a `initInicioAngie` no reenviaba `cerrarOjos`; (2) la lamparita movida al centro pasaba
+      por DETRÁS de la gema (el brazo se dibuja atrás) y desaparecía de golpe: ahora se enciende en la
+      mano y lo que viaja al centro es su luz, en la capa de luces. Revisar grabando video con input
+      real (Playwright `recordVideo`) y sacando cuadros cada 40 ms: las capturas sueltas tardan ~300 ms
+      y saltean las tres primeras fases.
+- [ ] Manos y pies se van antes que el cuerpo, en todo instante (`cuerpoQueSeDisuelve`, test): si
+      el cuerpo se fuera primero, quedarían flotando solos.
+- [ ] Al disolverse no queda nada en el piso: la sombra de contacto se apaga mientras sube, o
+      quedaba en el pasto como una mancha oscura durante toda la noche.
 - [ ] Entrar es un objeto de la escena, no un botón encima: la lamparita de Angie (un `<button>`
       transparente sobre el dibujo, con nombre "Entrar") y abajo solo el llamado, que es su
       `<label>` (el texto de hoy está en el ítem siguiente). Una píldora oscura bajo el título se
@@ -812,18 +806,23 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       ficha de sonido ni se sale por arriba. En un celular se ve solo el capitán, entero.
 - [ ] (2026-12-17) El aviso dice por qué hace falta el toque ("Oye… Mira que esta página tendrá
       sonido…" chico arriba, "Busca tus auriculares" grande) y pregunta una sola vez "¿Qué tanto sabes
-      de signals?" con cuatro fichas (ADR 0033): contestar es el mismo toque que deja sonar, y la
-      invitación de abajo, más chica, es para seguir sin contestar. Con la pregunta, Angie se achica
-      (`aa--pregunta`). Defectos resueltos: (1) en tres y una, "Soy un experto" quedaba sola como si
-      fuera aparte: en el escritorio van en un renglón, en un celular de a dos; (2) cuatro renglones de
-      fichas en un celular empujaban la invitación sobre las lomas: Angie a 31vh en un celular bajo;
-      (3) `.aa__seguir`, declarada más abajo, le devolvía el tamaño a la invitación chica; (4)
-      "Izquierda…" caía en el medio de las fichas que se desvanecían: va arriba, en el lugar de la
-      pregunta, que se va en el acto. Medir en 360×640, 375×667, 390×844, 1024×768, 1280×600,
-      1600×900 y 3396×1355: nada afuera de la pantalla y la invitación arriba de la cresta de las
-      lomas; el capitán sigue con aire sobre Angie. Probar con input real: click en una ficha y Enter
-      sobre otra guardan y arrancan la prueba; click afuera sigue sin guardar; al volver no pregunta y
-      la invitación vuelve a ser la entera.
+      de signals?" con cuatro niveles, cada uno con sus barras de señal (ADR 0033). Elegir un nivel es
+      el toque que deja sonar y sigue; es obligatorio: "Haz click en tu nivel para continuar" y, en
+      cursiva, "No cambiará nada, solo es por temas estadísticos". Tocar afuera no sigue: los niveles
+      saltan uno tras otro (`senalarLosNiveles`). Con la pregunta, Angie se achica (`aa--pregunta`).
+      Defectos resueltos: (1) en tres y uno, "Soy un experto" quedaba sola como si fuera aparte: en
+      el escritorio van en un renglón, en un celular de a dos; (2) en un celular las fichas en tres
+      renglones empujaban todo sobre las lomas (la regla del celular perdía contra la general, que
+      viene después: va como `.aa__opciones .aa__opcion`); (3) "Izquierda…" caía en el medio de las
+      fichas que se desvanecían: va arriba, en el lugar de la pregunta, que se va en el acto; (4) la
+      aclaración no se veía: `.aa__nota` ya era la clase de las notas musicales, que arrancan en
+      opacidad 0 (ahora es `.aa__aclaracion`; antes de nombrar una clase, buscarla en el CSS); (5)
+      con el foco al cargar, el primer nivel tenía el anillo y se leía como elegido, empujando la
+      respuesta: el foco va al grupo. Medir en 360×640, 375×667, 390×844, 412×915, 1024×768,
+      1280×600, 1600×900 y 3396×1355: nada afuera de la pantalla y la aclaración arriba de la cresta
+      de las lomas. Probar con input real: click en un nivel, y Tab + Enter, guardan y arrancan la
+      prueba; click afuera no sigue ni guarda; al volver no pregunta y la invitación vuelve a ser
+      "Haz click en cualquier lado para continuar".
 - [ ] La colina tiene su música (`musica-de-la-colina.ts`): melancólica, en re menor como la
       despedida, una vuelta de cuatro acordes que termina suspendida y vuelve a empezar. Cada vuelta
       se agenda en el reloj del audio pegada a la anterior (un timer atrasado no abre huecos), y al
@@ -1784,6 +1783,19 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
 
 - [ ] Se sabe QUIÉN habla sin leer: retrato, nombre y timbre de voz por personaje. El prólogo no
       lo mostraba y era la fricción número uno de un jugador nuevo.
+- [ ] (2026-12-17) Angie dice cada línea con su cara (`caras-de-angie.ts`, en el prólogo y en los
+      retratos): `guia` (sonrisa y la lamparita levantada y encendida) al explicar cómo funciona el
+      mundo, `nostalgia` (mirada baja, media sonrisa) en las pistas del bucle, `silencio` (ojos
+      cerrados, abraza la lamparita) mientras transmite la exploradora, `no_intervenir` (cejas de
+      empatía, boca triste, palmas abiertas) cuando dice que no puede intervenir; el resto, neutral.
+      Al cambiar, el cuerpo da un rebote de 3 px en 180 ms y lo que entra o sale (ojos, boca, el
+      abrazo, el halo) se funde en 180 ms; cejas, mirada y brazos viajan en sus resortes. Con una
+      cara puesta no hace gestos propios (taparían lo que dice). Defectos resueltos: (1) en `guia`
+      la lamparita subía detrás de la cabeza y no se veía: el brazo sube 16°, no 38°; (2) en
+      `silencio` la lamparita abrazada era chica y quedaba entre las piernas: va al 64 % y más arriba,
+      debajo de la boca. El abrazo se dibuja aparte, delante del cuerpo: el brazo de la lamparita va
+      detrás de la gema y girado hacia el pecho quedaba tapado. Mirar las cinco en el prólogo, en
+      grande, y un id viejo en el mapa lo caza su test.
 - [ ] (2026-11-11) Las naves son las del prólogo y el viaje (`nave-del-prologo.ts`), dibujadas una
       vez en los símbolos `#cine-nave*` con la paleta de cada una: la flecha vieja hacía que la
       historia tuviera dos tripulaciones. El retrato encuadra el CUERPO de la nave (`viewBox` del

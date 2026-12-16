@@ -90,7 +90,7 @@ try {
   await cdp('Page.navigate', { url: base });
   await dormir(1500);
   await evaluar(
-    `localStorage.clear(); localStorage.setItem('signals-cuaderno', ${JSON.stringify(JSON.stringify(partida))}); localStorage.setItem('signals-sonido', 'no'); 1`,
+    `localStorage.clear(); localStorage.setItem('signals-cuaderno', ${JSON.stringify(JSON.stringify(partida))}); localStorage.setItem('signals-sonido', 'no'); localStorage.setItem('signals-experiencia', 'uso'); 1`,
   );
   await cdp('Page.navigate', { url: `${base}?nivel=7&sub-nivel=1` });
   // The headphones notice only listens after 6 s, and a synthetic click does not close it.
