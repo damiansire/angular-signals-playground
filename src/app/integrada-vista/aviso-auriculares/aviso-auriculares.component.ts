@@ -16,6 +16,7 @@ import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
 import { ALBA_MS, type LuzQueLlega } from '../inicio-angie';
+import { musicaDeFondo } from '../musica-de-fondo';
 import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from '../piedra-de-la-colina';
 import {
   BASE_DE_LA_PIEDRA,
@@ -54,6 +55,7 @@ import {
   type EscenarioDeLaCaida,
   type Lado,
 } from './aviso-auriculares';
+import { crearSonidoDeLaCaida, type SonidoDeLaCaida } from './sonido-de-la-caida';
 
 type Momento = 'esperando' | 'probando' | 'cayendo' | 'retomando' | 'listo';
 
@@ -203,6 +205,7 @@ export class AvisoAuricularesComponent {
   private readonly host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly temporizadores = new Set<ReturnType<typeof setTimeout>>();
   private cuadro = 0;
+  private sonidoDeLaCaida: SonidoDeLaCaida | null = null;
   /**
    * La colina de atrás, mientras el aviso la tapa. Es un diálogo modal: Tab salía de la invitación a
    * la lamparita, a las fichas y a "Entrar" de la colina, que no se veían.
@@ -217,6 +220,7 @@ export class AvisoAuricularesComponent {
     this.destroyRef.onDestroy(() => {
       this.temporizadores.forEach(clearTimeout);
       cancelAnimationFrame(this.cuadro);
+      this.sonidoDeLaCaida?.callar();
       this.soltarLaColina();
     });
     // El foco va a la invitación, así Enter alcanza; no si la landing arranca tapada (un deep-link).
@@ -503,6 +507,11 @@ export class AvisoAuricularesComponent {
       return;
     }
     const piezas = this.piezasDeLaCaida();
+    const oido = crearSonidoDeLaCaida(() => sonido().salida());
+    this.sonidoDeLaCaida = oido;
+    // The hill's theme takes over from the morning: it has to be downloaded by then, or the
+    // morning would leave into silence.
+    musicaDeFondo().precargar('colina');
     this.aquietarElAviso();
     this.momento.set('cayendo');
     let reloj = 0;
@@ -529,13 +538,17 @@ export class AvisoAuricularesComponent {
         // multiplies, it is a full-screen layer of its own, and keeping it while the sun came up
         // was more than a loaded PC's video memory.
         const caja = this.host.getBoundingClientRect();
-        const { x, y, escala } = cuadroDeLaCaida(CHOQUE_MS, escenario).estrella;
+        const choque = cuadroDeLaCaida(CHOQUE_MS, escenario);
+        oido.oir(CHOQUE_MS, choque, escenario);
+        const { x, y, escala } = choque.estrella;
         this.host.style.display = 'none';
         this.aterriza.emit({ x: caja.left + x, y: caja.top + y, r: RADIO_DE_LA_LUZ * escala });
         this.luego(EL_TITULO_ENTRA_MS - reloj, () => this.llegar());
         return;
       }
-      pintarLaCaida(piezas, cuadroDeLaCaida(reloj, escenario), reloj, escenario.alto);
+      const cuadro = cuadroDeLaCaida(reloj, escenario);
+      pintarLaCaida(piezas, cuadro, reloj, escenario.alto);
+      oido.oir(reloj, cuadro, escenario);
       this.cuadro = requestAnimationFrame(pintar);
     };
     pintar(anterior);
@@ -616,6 +629,8 @@ export class AvisoAuricularesComponent {
 
   /** La colina queda a la vista: vuelve a ser tocable y a estar en el orden de foco. */
   private llegar(): void {
+    // The hill's theme comes in now: the morning of the fall leaves under it.
+    this.sonidoDeLaCaida?.soltar();
     this.soltarLaColina();
     this.momento.set('listo');
     this.llego.emit();
