@@ -103,9 +103,8 @@ function despertarLoops(quietos: LoopQuieto[]): void {
 
 /**
  * Pantalla de inicio: una mañana en la colina. Angie está sentada en la piedra del centro, mirando
- * a lo lejos, y espera ahí. Al entrar se desarma en sus
- * piezas, cada pieza se vuelve una estela de luz que sube, y el cielo se apaga en el universo donde
- * empieza el prólogo. Es la costura entre la landing clara y el prólogo oscuro: sin ella, el corte
+ * a lo lejos, y espera ahí. Al entrar se disuelve en tres haces de luz que suben trenzados, y el
+ * cielo se apaga en el universo donde empieza el prólogo. Es la costura entre la landing clara y el prólogo oscuro: sin ella, el corte
  * de día a noche era un fundido sin motivo.
  *
  * El paisaje (colina, pasto, juncos, estrellas) sale de funciones con semilla: la escena se ve igual
@@ -353,81 +352,6 @@ export function rayosDelSol(cantidad = 12): RayoDelSol[] {
   }));
 }
 
-export interface Dispersion {
-  readonly dx: number;
-  readonly dy: number;
-  readonly giro: number;
-}
-
-/** How far the fan opens to each side, in degrees from straight up. */
-export const ABANICO_ABRE = 80;
-
-/** A piece as the fan sees it: where it is and how big (half its longest side), on screen. */
-export interface PiezaSuelta extends Punto {
-  readonly radio: number;
-}
-
-/**
- * Where each piece goes when she comes apart: a fan that opens upwards around her face. In screen
- * pixels, scaled to `alcance` (Angie's width): on a phone she fills the width and a fixed jump threw
- * her off the screen.
- *
- * The pieces keep their left-to-right order, each one taking a slice of the fan as wide as it is
- * big, and the big ones go further: pushed straight out from the center, the ones below sank into
- * the grass, the ones at the center shot off at random, and the halves of the shield piled up into
- * one blob. Near and far alternate, so two neighbours also part in depth.
- *
- * `hueco` is the room to each side of the center. On a narrow screen a piece that would not fit
- * comes in from the side and keeps its height: held against the edge it was cut in half, and swung
- * up along its ring the big ones piled up in one column.
- */
-export function abanico(
-  centro: Punto,
-  piezas: readonly PiezaSuelta[],
-  alcance: number,
-  hueco = Infinity,
-): Dispersion[] {
-  const angulos = piezas.map((p) => {
-    const dx = p.x - centro.x;
-    const dy = p.y - centro.y;
-    // A piece on the center has no "outward": it stays in the middle of the fan.
-    return Math.hypot(dx, dy) < 1 ? 0 : Math.atan2(dx, -dy);
-  });
-  // Straight below, left and right meet: the side it sits on decides, not the sign of a rounding.
-  const lado = (i: number): number =>
-    Math.abs(Math.abs(angulos[i]) - Math.PI) < 0.35
-      ? Math.sign(piezas[i].x - centro.x || 1) * Math.PI
-      : angulos[i];
-  const orden = piezas.map((_, i) => i).sort((a, b) => lado(a) - lado(b));
-  // A floor for the slice: a crumb still needs room of its own.
-  const ancho = (i: number): number => Math.max(piezas[i].radio, alcance * 0.08);
-  const todo = orden.reduce((suma, i) => suma + ancho(i), 0);
-  const resultado: Dispersion[] = new Array(piezas.length);
-  const abre = (ABANICO_ABRE * Math.PI) / 180;
-  let recorrido = 0;
-  orden.forEach((i, k) => {
-    const r = azar(k * 977 + 13);
-    const t = todo > 0 ? (recorrido + ancho(i) / 2) / todo : 0.5;
-    recorrido += ancho(i);
-    const angulo = -abre + 2 * abre * t;
-    // Every piece lands on the fan, wherever it started: moved from where they were, two pieces
-    // from different places could end up on top of each other.
-    const lejos = alcance * (k % 2 ? 0.78 : 0.55) + piezas[i].radio * 0.8 + alcance * 0.04 * r();
-    const tope = Math.max(0, hueco - piezas[i].radio);
-    const x = centro.x + entre(Math.sin(angulo) * lejos, -tope, tope);
-    // The edges of the fan lie almost flat: the lift keeps them above where her heart was.
-    const y = centro.y - Math.cos(angulo) * lejos - alcance * 0.08;
-    const hacia = Math.sign(angulo) || 1;
-    resultado[i] = {
-      dx: Math.round(x - piezas[i].x),
-      dy: Math.round(y - piezas[i].y),
-      // Each side spins outwards, like petals opening: random spins read as debris.
-      giro: Math.round(hacia * (20 + r() * 45)),
-    };
-  });
-  return resultado;
-}
-
 export interface Estela {
   /** Hacia dónde apunta la estela, en grados (0 = hacia arriba). */
   readonly angulo: number;
@@ -444,55 +368,165 @@ export function estela(desde: Punto, hasta: Punto): Estela {
   };
 }
 
-/**
- * Her heart: the back of the gem and her face on it share this `data-pieza` and stay together at
- * the center of the fan, smiling, while the rest opens around them.
- */
-const CORAZON = 'corazon';
-
-/** Pieces that move as one, and where they jump, in screen pixels. */
-interface Grupo extends Dispersion {
-  readonly els: readonly SVGGraphicsElement[];
-}
-
-/** What `els` cover together on screen. */
-function cajaDe(els: readonly Element[]): DOMRect {
-  const cajas = els.map((el) => el.getBoundingClientRect());
-  const izq = Math.min(...cajas.map((b) => b.left));
-  const arriba = Math.min(...cajas.map((b) => b.top));
-  return new DOMRect(
-    izq,
-    arriba,
-    Math.max(...cajas.map((b) => b.right)) - izq,
-    Math.max(...cajas.map((b) => b.bottom)) - arriba,
-  );
-}
-
-function centroDe(els: readonly Element[]): Punto {
-  const b = cajaDe(els);
-  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-}
-
-/** The piece `p` hangs from (the arm, for the lamp), if any. */
-function colgadaDe(p: Element): Element | null {
-  return p.parentElement?.closest('[data-pieza]') ?? null;
-}
-
-/**
- * A move on screen in the units of the piece's own drawing: its `translate` lives in its parent's
- * space, which the body's pose scales and turns.
- */
-function enSuDibujo(p: SVGGraphicsElement, x: number, y: number): Punto {
-  const m = (p.parentNode as SVGGraphicsElement | null)?.getScreenCTM?.()?.inverse();
-  return m ? { x: m.a * x + m.c * y, y: m.b * x + m.d * y } : { x, y };
-}
-
-function entre(valor: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, valor));
-}
-
 function n(valor: number): string {
   return valor.toFixed(1);
+}
+
+// ─── La disolución en haces de luz ────────────────────────────────────────────────────────────
+
+/**
+ * How long she takes to turn into light, from closing her eyes to the last flash. The flash keeps
+ * dissolving in the night sky a little after.
+ */
+export const DISOLUCION_MS = 1400;
+
+/**
+ * Where each phase starts, as a fraction of `DISOLUCION_MS`: she closes her eyes and floats up, the
+ * gem resonates, the body dissolves while three ribbons of light are born from her center, only the
+ * ribbons are left, they shoot up into thin trails, and a last flash in the sky.
+ */
+export const FASES_DE_LA_DISOLUCION = {
+  inicio: 0,
+  resonancia: 0.15,
+  disolucion: 0.35,
+  haces: 0.6,
+  ascenso: 0.8,
+  destello: 0.95,
+} as const;
+
+export type FaseDeLaDisolucion = keyof typeof FASES_DE_LA_DISOLUCION;
+
+export function faseDeLaDisolucion(t: number): FaseDeLaDisolucion {
+  let fase: FaseDeLaDisolucion = 'inicio';
+  for (const [nombre, desde] of Object.entries(FASES_DE_LA_DISOLUCION)) {
+    if (t >= desde) fase = nombre as FaseDeLaDisolucion;
+  }
+  return fase;
+}
+
+/** `cubic-bezier(x1, y1, x2, y2)` as CSS reads it: progress for a moment of time, both 0 to 1. */
+export function curvaBezier(x1: number, y1: number, x2: number, y2: number): (t: number) => number {
+  const eje = (a: number, b: number, s: number): number =>
+    3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  return (t) => {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    let bajo = 0;
+    let alto = 1;
+    for (let i = 0; i < 30; i++) {
+      const s = (bajo + alto) / 2;
+      if (eje(x1, x2, s) < t) bajo = s;
+      else alto = s;
+    }
+    return eje(y1, y2, (bajo + alto) / 2);
+  };
+}
+
+/** The ribbons shoot up fast and ease into the sky: the curve of Material's "standard". */
+const ASCENSO = curvaBezier(0.4, 0, 0.2, 1);
+
+const tramo = (v: number, a: number, b: number): number =>
+  Math.min(1, Math.max(0, (v - a) / (b - a)));
+const frena = (v: number): number => 1 - (1 - v) ** 3;
+const suave = (v: number): number => 0.5 - 0.5 * Math.cos(Math.PI * v);
+const mezcla = (a: number, b: number, v: number): number => a + (b - a) * v;
+
+/** Her body in one moment of the dissolution, `t` from 0 to 1. */
+export interface CuerpoQueSeDisuelve {
+  /** How far up she floats, in px. */
+  readonly levita: number;
+  /** How lit the gem's inner edges are, 0 to 1. */
+  readonly aristas: number;
+  /** Opacity of arms and legs. */
+  readonly extremidades: number;
+  /** Opacity of the gem and her face. */
+  readonly cuerpo: number;
+  /** Vertical stretch of the body as it goes. */
+  readonly estira: number;
+  /** Blur of the body, in px. */
+  readonly desenfoque: number;
+  /** How far the lamp's light has gone into her center, 0 to 1: the ribbons take it. */
+  readonly lampara: number;
+}
+
+export function cuerpoQueSeDisuelve(t: number): CuerpoQueSeDisuelve {
+  const F = FASES_DE_LA_DISOLUCION;
+  const resuena = tramo(t, F.resonancia, F.disolucion);
+  const disuelve = tramo(t, F.disolucion, F.haces);
+  return {
+    levita: 6 * frena(tramo(t, F.inicio, F.resonancia)),
+    // It lights up with the resonance and goes out with the body.
+    aristas: Math.min(suave(resuena), 1 - disuelve),
+    // They start to fade in the resonance and are gone early in the dissolution: hands and feet
+    // floating on their own were what this replaced.
+    extremidades: 1 - suave(tramo(t, F.resonancia, F.disolucion + 0.08)),
+    cuerpo: 1 - suave(disuelve),
+    estira: 1 + 0.15 * frena(disuelve),
+    desenfoque: 10 * disuelve ** 1.5,
+    lampara: suave(tramo(t, F.disolucion, F.disolucion + 0.18)),
+  };
+}
+
+/**
+ * The three ribbons in one moment: they share the envelope, and each one has its own turn on the
+ * spiral. Lengths in px from her center upwards.
+ */
+export interface HacesDeLuz {
+  /** From her center to where the ribbons start. */
+  readonly base: number;
+  readonly largo: number;
+  /** How far they swing to each side. */
+  readonly amplitud: number;
+  /** Stroke width of the ribbon's body. */
+  readonly grosor: number;
+  /** The spiral's turn, in radians: it keeps turning as they rise. */
+  readonly giro: number;
+  readonly opacidad: number;
+}
+
+/**
+ * `alcance` is Angie's width; `cielo`, how far above her center the ribbons go (the flash is
+ * there). Born at her center, they grow in the dissolution, rise slowly together, shoot up into
+ * thin trails and are swallowed by the flash, tail last.
+ */
+export function hacesDeLuz(t: number, alcance: number, cielo: number): HacesDeLuz {
+  const F = FASES_DE_LA_DISOLUCION;
+  const nace = frena(tramo(t, F.disolucion, F.haces));
+  const sube = suave(tramo(t, F.haces, F.ascenso));
+  const asciende = ASCENSO(tramo(t, F.ascenso, F.destello));
+  const apaga = tramo(t, F.destello, 1);
+  // On a short screen the sky is close: they still go up, never down.
+  const arriba = Math.max(cielo, alcance * 1.6);
+  const largoJuntos = alcance * (0.9 + 0.25 * sube);
+  const cabeza = mezcla(alcance * 0.35 * sube + largoJuntos, arriba, asciende);
+  const largo = mezcla(largoJuntos, Math.max(largoJuntos, arriba * 0.55), asciende) * nace;
+  const queda = largo * (1 - apaga);
+  return {
+    // While they are being born they grow from her center; after, the tail follows the head.
+    base: (nace < 1 ? 0 : cabeza - largo) + (largo - queda),
+    largo: queda,
+    amplitud: alcance * 0.2 * (1 - 0.75 * asciende),
+    grosor: alcance * 0.045 * (1 - 0.65 * asciende),
+    giro: t * Math.PI * 2.8,
+    opacidad: Math.min(1, nace * 2) * (1 - apaga),
+  };
+}
+
+/**
+ * One ribbon as a `path`, from its tail to its head. `fase` sets it apart from the other two on the
+ * spiral: three phases a third of a turn apart braid them. Together at the tail, they open as they
+ * rise and close again at the head.
+ */
+export function caminoDeHaz(centro: Punto, haces: HacesDeLuz, fase: number, pasos = 28): string {
+  const puntos: string[] = [];
+  for (let i = 0; i <= pasos; i++) {
+    const s = i / pasos;
+    const abre = Math.sin(Math.PI * (0.1 + 0.8 * s));
+    const x = centro.x + haces.amplitud * abre * Math.sin(haces.giro + fase + s * Math.PI * 2.2);
+    const y = centro.y - haces.base - s * haces.largo;
+    puntos.push(`${n(x)} ${n(y)}`);
+  }
+  return `M${puntos.join(' L')}`;
 }
 
 // ─── En pantalla ───────────────────────────────────────────────────────────────────────────────
@@ -517,14 +551,8 @@ const T = {
   pensar: 1000,
   decidir: 220,
   anticipar: 380,
-  /** The seams open before she bursts: without it the pieces were simply elsewhere a frame later. */
-  abrir: 160,
-  dispersar: 900,
-  flotar: 650,
-  cargar: 260,
-  condensar: 200,
+  /** The light of the answer: it is born where the bubble shrank, and rises to the sun. */
   nacer: 340,
-  escalon: 95,
   subir: 1500,
   absorber: 280,
   destello: 800,
@@ -535,6 +563,10 @@ const INCLINA_SENTADA = 0.45;
 
 /** Angie's lights on the hill. The prologue's fusion takes the first two: what collides is them. */
 export const COLORES_DE_LUZ = ['#ff5fa8', '#ffc65c', '#ffffff', '#ff8ac9'];
+/** The three ribbons she turns into: magenta, gold and her pink. */
+const COLORES_DE_HAZ = [COLORES_DE_LUZ[0], COLORES_DE_LUZ[1], COLORES_DE_LUZ[3]];
+/** Each scene's ribbons get their own gradient ids: two hills on a page would share them. */
+let hacesCreados = 0;
 
 /**
  * How long the morning takes to come after Angie lands on the stone: the night lifts and the sun
@@ -571,6 +603,8 @@ export interface AngieDeLaColina {
   sentarse(deUna?: boolean): void;
   /** Sonríe: la cara de quien ya decidió. */
   sonreir?(): void;
+  /** Closes her eyes (`false` opens them): she does it just before turning into light. */
+  cerrarOjos?(si?: boolean): void;
 }
 
 /**
@@ -594,6 +628,10 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
   let musica: Musica | null = null;
   let colina: Musica | null = null;
   let radio: Musica | null = null;
+  /** The dissolution's frame loop and ribbons while it runs, and how to give her body back. */
+  let disolucion = 0;
+  let haces: SVGSVGElement | null = null;
+  let limpiarDisolucion: (() => void) | null = null;
   // Lo que se crea a mano no lleva el atributo de encapsulación de Angular: sin él, el CSS del
   // componente no lo alcanza y la luz quedaba como un span sin estilo.
   const enc = escena.getAttributeNames().find((a) => a.startsWith('_ngcontent'));
@@ -925,173 +963,224 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     );
     if (cerrado) return;
 
-    // Only the pieces of the drawing on screen: seated, the front body is off and its pieces would
-    // measure zero, so their light would be born in the corner of the screen.
-    const visibles = [...angie.querySelectorAll<SVGGraphicsElement>('[data-pieza]')].filter(
-      (p) => p.getBoundingClientRect().width > 0,
-    );
-    // Pieces that share a name move as one (her heart: the gem's back and the face on it). A piece
-    // hanging from another (the lamp in the hand) flies with it: on its own, the arm's springs
-    // kept moving it and it never landed where it was sent.
-    const porNombre = new Map<string, SVGGraphicsElement[]>();
-    const sueltas = visibles.filter((p) => !colgadaDe(p));
-    sueltas.forEach((p, i) => {
-      const nombre = p.dataset['pieza'] || `#${i}`;
-      porNombre.set(nombre, [...(porNombre.get(nombre) ?? []), p]);
-    });
-    const caja = angie.getBoundingClientRect();
-    const origen = escena.getBoundingClientRect();
-    const centro = { x: caja.left + caja.width / 2, y: caja.top + caja.height * 0.55 };
-    const corazon = porNombre.get(CORAZON);
-    const resto = [...porNombre].filter(([k]) => k !== CORAZON).map(([, els]) => els);
-    const margen = 24;
-    const salto = abanico(
-      centro,
-      resto.map((els) => {
-        const b = cajaDe(els);
-        return { ...centroDe(els), radio: Math.max(b.width, b.height) / 2 };
-      }),
-      caja.width,
-      Math.min(centro.x - origen.left, origen.right - centro.x) - margen,
-    );
-    const grupos: Grupo[] = resto.map((els, i) => ({ els, ...salto[i] }));
-    // Her heart stays at the center of the fan, still smiling: it only rises a little.
-    const delCorazon = corazon ? grupos.length : -1;
-    if (corazon) grupos.push({ els: corazon, dx: 0, dy: -Math.round(caja.width * 0.12), giro: -6 });
+    await disolverse();
+  }
 
-    // The pieces that hang from another let go with a little turn, and become light on their own.
-    for (const p of visibles) {
-      const de = colgadaDe(p);
-      const g = de && grupos.find((x) => x.els.some((el) => el === de));
-      if (g) grupos.push({ els: [p], dx: 0, dy: 0, giro: Math.sign(g.giro) * 25 });
-    }
-
-    const total = T.abrir + T.dispersar + T.flotar;
-    for (const g of grupos) {
-      const c = centroDe(g.els);
-      // Last guard against the edge: the whole piece stays on screen, not only its center. On a
-      // wide monitor she is big and the top of the fan grazed the top of the window.
-      const b = cajaDe(g.els);
-      const mx = Math.min(margen + b.width / 2, origen.width / 2);
-      const my = Math.min(margen + b.height / 2, origen.height / 2);
-      const dx = entre(c.x + g.dx, origen.left + mx, origen.right - mx) - c.x;
-      const dy = entre(c.y + g.dy, origen.top + my, origen.bottom - my) - c.y;
-      const quieta = g.dx === 0 && g.dy === 0;
-      for (const p of g.els) {
-        // Opens at the seams, flies out and stays adrift: that still moment is where one looks.
-        const a = quieta ? { x: 0, y: 0 } : enSuDibujo(p, dx, dy);
-        const deriva = quieta ? a : enSuDibujo(p, dx * 1.08, dy * 1.08 - 10);
-        const giro = g.giro;
-        animar(
-          p,
-          [
-            { translate: '0px 0px', rotate: '0deg', easing: 'ease-out' },
-            {
-              translate: `${n(a.x * 0.05)}px ${n(a.y * 0.05)}px`,
-              rotate: `${n(giro * 0.04)}deg`,
-              offset: T.abrir / total,
-              easing: 'cubic-bezier(0.2, 0.75, 0.3, 1)',
-            },
-            {
-              translate: `${n(a.x)}px ${n(a.y)}px`,
-              rotate: `${giro}deg`,
-              offset: (T.abrir + T.dispersar) / total,
-              easing: 'ease-in-out',
-            },
-            { translate: `${n(deriva.x)}px ${n(deriva.y)}px`, rotate: `${n(giro * 1.15)}deg` },
-          ],
-          { duration: total },
-        );
+  /**
+   * She turns into light without coming apart: eyes closed, she floats up, her gem resonates, the
+   * body dissolves while three ribbons of light are born from her center and braid upwards, and
+   * they go into the night sky as a last flash. Frame by frame from one clock
+   * (`cuerpoQueSeDisuelve`, `hacesDeLuz`): one source of time for body and light, so the ribbons
+   * are born exactly where the body goes.
+   */
+  async function disolverse(): Promise<void> {
+    if (!angie || !luces) return;
+    const mascota = angie.querySelector<HTMLElement>('app-mascota-viva') ?? angie;
+    const extremidades = [...angie.querySelectorAll<SVGElement>('.mv__extremidad')];
+    const aristas = angie.querySelector<SVGElement>('.mv__aristas');
+    const lampara = angie.querySelector<SVGGraphicsElement>('.mv__lampara');
+    const halo = angie.querySelector<SVGElement>('.mv__halo');
+    const sombra = angie.querySelector<SVGElement>('.mv__sombra');
+    const sol = escena.querySelector<HTMLElement>('.ini__sol');
+    const tocados = [mascota, ...extremidades, aristas, lampara, halo, sombra].filter(
+      (el) => el !== null,
+    );
+    limpiarDisolucion = (): void => {
+      cuerpo?.cerrarOjos?.(false);
+      for (const el of tocados) {
+        for (const p of ['opacity', 'transform', 'transform-origin', 'filter', 'translate']) {
+          el.style.removeProperty(p);
+        }
+        el.style.removeProperty('scale');
+        el.style.removeProperty('transition');
       }
-    }
+      haces?.remove();
+    };
+
+    cuerpo?.cerrarOjos?.();
+    // The stretch of the anticipation relaxes while she floats up.
     animar(angie, [{ transform: 'scale(0.94, 1.1)' }, { transform: 'scale(1, 1)' }], {
-      duration: T.abrir + T.dispersar,
+      duration: DISOLUCION_MS * FASES_DE_LA_DISOLUCION.resonancia,
       easing: 'ease-out',
     });
-    await esperar(T.abrir);
-    if (cerrado) return;
-    // The burst marks the cut once the seams have opened: without it, coming apart looked like a
-    // calm unpacking.
-    const cx = centro.x - origen.left;
-    const cy = centro.y - origen.top;
-    onda(escena, cx, cy, 'rgba(255, 255, 255, 0.8)', caja.width * 1.6);
-    chispas(escena, cx, cy, '#ffffff', 12);
-    // The contact shadow is not a piece: left on, it stayed on the grass as a stain once she was
-    // light.
-    const sombra = angie.querySelector('.mv__sombra');
-    if (sombra)
-      animar(sombra, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
-    await esperar(T.dispersar);
-    if (cerrado) return;
-    // La noche empieza a caer mientras las piezas flotan y sigue bajando mientras suben las luces.
+    // The night starts to fall with her: her light is what is left in the sky.
     escena.classList.add('ini--noche');
-    await esperar(T.flotar);
-    if (cerrado) return;
+    halo?.style.setProperty('transition', 'none');
 
-    // Las luces van al sol: la luz de la escena sale de ahí y vuelve ahí.
-    const sol = escena.querySelector<HTMLElement>('.ini__sol');
-    const cajaSol = sol?.getBoundingClientRect();
-    const destino = cajaSol
-      ? {
-          x: cajaSol.left + cajaSol.width / 2 - origen.left,
-          y: cajaSol.top + cajaSol.height / 2 - origen.top,
-        }
-      : { x: escena.clientWidth / 2, y: -escena.clientHeight * 0.08 };
-    // From the edges of the fan inwards, and the face last: she goes out smiling. A piece hanging
-    // from another (the lamp in the hand) leaves no later than it, or it vanishes inside it.
-    const afuera = (g: Grupo): number => Math.abs(Math.atan2(g.dx, -g.dy));
-    const turnos = grupos.map((_, i) => i).sort((a, b) => afuera(grupos[b]) - afuera(grupos[a]));
-    if (corazon) turnos.push(turnos.splice(turnos.indexOf(delCorazon), 1)[0]);
-    const turnoDe = new Map(turnos.map((g, k) => [g, k]));
-    const grupoDe = new Map(grupos.flatMap((g, i) => g.els.map((el) => [el as Element, i])));
-    const subidas = grupos.map((g, i) => {
-      const de = colgadaDe(g.els[0]);
-      const padre = de ? grupoDe.get(de) : undefined;
-      const turno = Math.min(turnoDe.get(i)!, padre === undefined ? Infinity : turnoDe.get(padre)!);
-      const c = centroDe(g.els);
-      const desde = { x: c.x - origen.left, y: c.y - origen.top };
-      const retraso = turno * T.escalon;
-      const color = COLORES_DE_LUZ[turno % COLORES_DE_LUZ.length];
-      // La pieza se carga de luz y se condensa en un punto, y de ese punto nace la luz. Antes se
-      // apagaba y al lado aparecía una estela ya hecha: se leían como dos cosas distintas.
-      const brillo = `brightness(1.9) drop-shadow(0 0 30px ${color})`;
-      for (const p of g.els)
-        animar(
-          p,
-          [
-            { opacity: 1, scale: '1', filter: 'brightness(1)', easing: 'ease-out' },
-            {
-              opacity: 1,
-              scale: '1.12',
-              filter: brillo,
-              offset: T.cargar / (T.cargar + T.condensar),
-              easing: 'ease-in',
-            },
-            { opacity: 0, scale: '0.08', filter: brillo },
-          ],
-          { duration: T.cargar + T.condensar, delay: retraso, fill: 'both' },
-        );
-      return subirLuz(desde, destino, color, retraso + T.cargar).then(() => {
-        // Cada luz que llega lo hace latir: se ve que la recibe.
-        if (sol && !cerrado)
-          animar(sol, [{ scale: '1' }, { scale: '1.14' }, { scale: '1' }], {
-            duration: T.absorber,
-            easing: 'ease-out',
-            fill: 'none',
-          });
-      });
+    const caja = mascota.getBoundingClientRect();
+    const origen = escena.getBoundingClientRect();
+    const centro = {
+      x: caja.left + caja.width / 2 - origen.left,
+      y: caja.top + caja.height * 0.55 - origen.top,
+    };
+    const alcance = caja.width;
+    // Up to near the top of the sky, where the flash goes.
+    const cielo = centro.y - origen.height * 0.07;
+    // The lamp's light goes into her center, where the ribbons are born. As a light of the scene
+    // and not the lamp itself: the lamp hangs behind the gem, and moved there it went out of sight.
+    const b = lampara?.getBoundingClientRect();
+    const deLaLampara = b && {
+      x: b.left + b.width / 2 - origen.left,
+      y: b.top + b.height * 0.35 - origen.top,
+    };
+    let absorbida = false;
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = (nombre: string): SVGElement => document.createElementNS(ns, nombre);
+    haces = svg('svg') as SVGSVGElement;
+    haces.setAttribute('aria-hidden', 'true');
+    haces.setAttribute('width', String(origen.width));
+    haces.setAttribute('height', String(origen.height));
+    haces.style.cssText =
+      'position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:4';
+    const defs = svg('defs');
+    haces.appendChild(defs);
+    const id = `ini-haz-${++hacesCreados}`;
+    // One gradient per color, tail clear and head bright: all ribbons share where they start and
+    // end, so the gradients move together.
+    const gradientes = [...COLORES_DE_HAZ, '#ffffff'].map((color, k) => {
+      const g = svg('linearGradient');
+      g.id = `${id}-${k}`;
+      g.setAttribute('gradientUnits', 'userSpaceOnUse');
+      for (const [offset, opacidad] of [
+        ['0', '0'],
+        ['0.55', '0.85'],
+        ['1', '1'],
+      ]) {
+        const parada = svg('stop');
+        parada.setAttribute('offset', offset);
+        parada.setAttribute('stop-color', color);
+        parada.setAttribute('stop-opacity', opacidad);
+        g.appendChild(parada);
+      }
+      defs.appendChild(g);
+      return g;
     });
-    await Promise.all(subidas);
-    if (cerrado) return;
+    // Each ribbon: a wide soft halo, its colored body and a white core. Strokes and not a blur
+    // filter: a filter would take a layer as big as the screen.
+    const cintas = COLORES_DE_HAZ.map((_, k) => {
+      const trazos = [
+        { gradiente: k, ancho: 3.2, opacidad: 0.3 },
+        { gradiente: k, ancho: 1, opacidad: 1 },
+        { gradiente: COLORES_DE_HAZ.length, ancho: 0.3, opacidad: 0.9 },
+      ].map(({ gradiente, ancho, opacidad }) => {
+        const p = svg('path');
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', `url(#${id}-${gradiente})`);
+        p.setAttribute('stroke-linecap', 'round');
+        p.setAttribute('stroke-linejoin', 'round');
+        p.setAttribute('stroke-opacity', String(opacidad));
+        haces!.appendChild(p);
+        return { p, ancho };
+      });
+      return { trazos, fase: (k * Math.PI * 2) / COLORES_DE_HAZ.length };
+    });
+    luces.appendChild(haces);
 
-    // El negro final del prólogo entra detrás del destello: así no se ve un fundido, se ve la luz.
+    let destello: Promise<void> | null = null;
+    const chispeadas = new Set<number>();
+    await new Promise<void>((listo) => {
+      const empezo = performance.now();
+      const pintar = (ahora: number): void => {
+        if (cerrado) return listo();
+        const t = Math.min(1, (ahora - empezo) / DISOLUCION_MS);
+        const c = cuerpoQueSeDisuelve(t);
+        mascota.style.transformOrigin = '50% 70%';
+        mascota.style.transform = `translateY(${n(-c.levita)}px) scaleY(${c.estira.toFixed(3)})`;
+        mascota.style.opacity = c.cuerpo.toFixed(3);
+        const brilla = c.aristas;
+        mascota.style.filter =
+          brilla > 0.01 || c.desenfoque > 0.05
+            ? `blur(${c.desenfoque.toFixed(2)}px) drop-shadow(0 0 ${n(alcance * 0.02 * brilla)}px #ffc65c) ` +
+              `drop-shadow(0 0 ${n(alcance * 0.05 * brilla)}px #ff5fa8)`
+            : 'none';
+        for (const e of extremidades) e.style.opacity = c.extremidades.toFixed(3);
+        aristas?.style.setProperty('opacity', brilla.toFixed(3));
+        sombra?.style.setProperty('opacity', (1 - c.lampara).toFixed(3));
+        // The lamp flares, its light leaves it, and it goes out.
+        lampara?.style.setProperty('opacity', (1 - suave(tramo(c.lampara, 0.2, 0.6))).toFixed(3));
+        halo?.style.setProperty('opacity', Math.min(1, c.lampara * 3).toFixed(3));
+        if (deLaLampara && !absorbida && t >= FASES_DE_LA_DISOLUCION.disolucion) {
+          absorbida = true;
+          absorber(deLaLampara, centro);
+        }
+
+        const h = hacesDeLuz(t, alcance, cielo);
+        for (const g of gradientes) {
+          for (const [k, v] of [
+            ['x1', centro.x],
+            ['x2', centro.x],
+            ['y1', centro.y - h.base],
+            ['y2', centro.y - h.base - Math.max(h.largo, 1)],
+          ] as const) {
+            g.setAttribute(k, n(v));
+          }
+        }
+        for (const { trazos, fase } of cintas) {
+          const d = caminoDeHaz(centro, h, fase);
+          for (const { p, ancho } of trazos) {
+            p.setAttribute('d', d);
+            p.setAttribute('stroke-width', n(Math.max(0.6, h.grosor * ancho)));
+          }
+        }
+        haces!.style.opacity = h.opacidad.toFixed(3);
+        // Sparkles around the ribbons while they braid: at their heads, twice.
+        for (const [k, cuando] of [0.62, 0.72].entries()) {
+          if (t < cuando || chispeadas.has(k)) continue;
+          chispeadas.add(k);
+          cintas.forEach(({ fase }, i) => {
+            const cabeza = centro.y - h.base - h.largo * 0.9;
+            const x = centro.x + h.amplitud * 0.5 * Math.sin(h.giro + fase + Math.PI * 2);
+            chispas(escena, x, cabeza, COLORES_DE_HAZ[i], 4);
+          });
+        }
+        if (t >= FASES_DE_LA_DISOLUCION.destello && !destello) {
+          destello = destellar({ x: centro.x, y: centro.y - cielo }, sol);
+        }
+        if (t >= 1) return listo();
+        disolucion = requestAnimationFrame(pintar);
+      };
+      disolucion = requestAnimationFrame(pintar);
+    });
+    disolucion = 0;
+    haces?.remove();
+    haces = null;
+    await (destello ?? destellar({ x: centro.x, y: centro.y - cielo }, sol));
+  }
+
+  /** The lamp's light, flying into her center while the body dissolves around it. */
+  function absorber(desde: Punto, hasta: Punto): void {
+    if (!luces) return;
+    const luz = crear('ini__luz ini__luz--mensaje');
+    luz.style.setProperty('--luz', COLORES_DE_LUZ[1]);
+    luz.style.left = `${desde.x}px`;
+    luz.style.top = `${desde.y}px`;
+    luz.appendChild(crear('ini__nucleo'));
+    luces.appendChild(luz);
+    const dx = n(hasta.x - desde.x);
+    const dy = n(hasta.y - desde.y);
+    void animar(
+      luz,
+      [
+        { transform: 'translate(0, 0) scale(0.6)', opacity: 0 },
+        { transform: 'translate(0, 0) scale(1.4)', opacity: 1, offset: 0.25 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.7)`, opacity: 1, offset: 0.85 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.2)`, opacity: 0 },
+      ],
+      { duration: DISOLUCION_MS * 0.2, easing: 'ease-in' },
+    ).then(() => luz.remove());
+  }
+
+  /** The last flash, where the ribbons went: behind it the prologue's black comes in. */
+  function destellar(donde: Punto, sol: HTMLElement | null): Promise<void> {
+    if (cerrado || !luces) return Promise.resolve();
     escena.classList.add('ini--oscuro');
     const destello = crear('ini__destello');
-    destello.style.left = `${destino.x}px`;
-    destello.style.top = `${destino.y}px`;
+    destello.style.left = `${donde.x}px`;
+    destello.style.top = `${donde.y}px`;
     luces.appendChild(destello);
     if (sol) animar(sol, [{ opacity: 1 }, { opacity: 0 }], { duration: T.destello });
-    await animar(
+    return animar(
       destello,
       [
         { opacity: 0, transform: 'translate(-50%, -50%) scale(0.2)' },
@@ -1301,6 +1390,8 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     dispose(): void {
       cerrado = true;
       cancelAnimationFrame(alba);
+      cancelAnimationFrame(disolucion);
+      limpiarDisolucion?.();
       despertarLoops(quietos);
       luzDeLaLlegada?.remove();
       colina?.apagar();

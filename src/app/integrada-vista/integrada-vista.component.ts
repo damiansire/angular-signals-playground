@@ -867,6 +867,7 @@ export class IntegradaVistaComponent {
     const inicio = initInicioAngie(this.host, {
       sentarse: (deUna) => this.angieInicio()?.sentarse(deUna),
       sonreir: () => this.angieInicio()?.sonreir(),
+      cerrarOjos: (si) => this.angieInicio()?.cerrarOjos(si),
     });
     this.inicio = inicio;
     this.destroyRef.onDestroy(() => inicio.dispose());

@@ -5,8 +5,14 @@ import {
   azar,
   caidaDeLaColina,
   caminoDeColina,
-  abanico,
+  caminoDeHaz,
+  cuerpoQueSeDisuelve,
+  curvaBezier,
+  DISOLUCION_MS,
   estela,
+  FASES_DE_LA_DISOLUCION,
+  faseDeLaDisolucion,
+  hacesDeLuz,
   estrellas,
   floresDeLadera,
   initInicioAngie,
@@ -26,8 +32,8 @@ import { RESPIRO_MS } from './toque-de-dialogo';
 
 /**
  * La pantalla de inicio es dibujo, pero lo que la sostiene son cuentas: el paisaje sale con semilla
- * (la misma escena en cada visita), Angie tiene que pisar la cima que el CSS supone, y cada pieza
- * tiene que salir hacia afuera y la luz apuntar al cielo. Eso se prueba como función pura.
+ * (la misma escena en cada visita), Angie tiene que pisar la cima que el CSS supone, volverse luz
+ * sin desarmarse y la luz apuntar al cielo. Eso se prueba como función pura.
  */
 describe('inicio-angie', () => {
   describe('azar con semilla', () => {
@@ -189,79 +195,111 @@ describe('inicio-angie', () => {
     }
   });
 
-  describe('el desarme', () => {
-    const centro = { x: 200, y: 300 };
-    /** Nine pieces around her, as she sits: arms at the sides, legs below, shell above. */
-    const alrededor = Array.from({ length: 9 }, (_, i) => {
-      const a = (i / 9) * Math.PI * 2;
-      return { x: 200 + Math.sin(a) * 60, y: 300 - Math.cos(a) * 60, radio: 18 };
-    });
-    const destinos = (piezas: typeof alrededor, alcance = 300, hueco?: number) =>
-      abanico(centro, piezas, alcance, hueco).map((d, i) => ({
-        x: piezas[i].x + d.dx,
-        y: piezas[i].y + d.dy,
-        giro: d.giro,
-      }));
+  describe('la disolución en haces de luz', () => {
+    const F = FASES_DE_LA_DISOLUCION;
+    const instantes = Array.from({ length: 141 }, (_, i) => i / 140);
 
-    it('cada pieza se queda de su lado', () => {
-      const fin = destinos(alrededor);
-      alrededor.forEach((p, i) => {
-        if (Math.abs(p.x - centro.x) < 5) return;
-        expect(Math.sign(fin[i].x - centro.x), `pieza ${i}`).toBe(Math.sign(p.x - centro.x));
-      });
+    it('dura lo pedido y recorre las seis fases en orden', () => {
+      expect(DISOLUCION_MS).toBe(1400);
+      expect(faseDeLaDisolucion(0.1)).toBe('inicio');
+      expect(faseDeLaDisolucion(0.2)).toBe('resonancia');
+      expect(faseDeLaDisolucion(0.5)).toBe('disolucion');
+      expect(faseDeLaDisolucion(0.7)).toBe('haces');
+      expect(faseDeLaDisolucion(0.9)).toBe('ascenso');
+      expect(faseDeLaDisolucion(0.97)).toBe('destello');
     });
 
-    it('ninguna termina abajo de donde estaba su corazón: las de abajo se hundían en el pasto', () => {
-      for (const [i, d] of destinos(alrededor).entries()) {
-        expect(d.y, `pieza ${i}`).toBeLessThan(centro.y);
+    it('cubic-bezier se lee como en CSS: extremos fijos y el estándar arranca rápido', () => {
+      const curva = curvaBezier(0.4, 0, 0.2, 1);
+      expect(curva(0)).toBe(0);
+      expect(curva(1)).toBe(1);
+      expect(curva(0.5)).toBeGreaterThan(0.7);
+      const recta = curvaBezier(0.25, 0.25, 0.75, 0.75);
+      expect(recta(0.3)).toBeCloseTo(0.3, 3);
+    });
+
+    it('al empezar cierra los ojos y sube 6px, sin perder ninguna parte', () => {
+      const c = cuerpoQueSeDisuelve(F.resonancia);
+      expect(c.levita).toBeCloseTo(6, 5);
+      expect(c.extremidades).toBe(1);
+      expect(c.cuerpo).toBe(1);
+      expect(cuerpoQueSeDisuelve(0).levita).toBe(0);
+    });
+
+    it('en la resonancia brillan las aristas y las extremidades empiezan a irse', () => {
+      const c = cuerpoQueSeDisuelve(F.disolucion);
+      expect(c.aristas).toBeGreaterThan(0.9);
+      expect(c.extremidades).toBeLessThan(1);
+      expect(c.cuerpo).toBe(1);
+    });
+
+    it('manos y pies se van antes que el cuerpo: nunca quedan flotando solos', () => {
+      for (const t of instantes) {
+        const c = cuerpoQueSeDisuelve(t);
+        expect(c.extremidades, `t=${t}`).toBeLessThanOrEqual(c.cuerpo + 1e-9);
       }
     });
 
-    it('las vecinas no se pisan: se abren en abanico y no en un montón', () => {
-      const fin = destinos(alrededor);
-      for (let i = 0; i < fin.length; i++) {
-        for (let j = i + 1; j < fin.length; j++) {
-          const lejos = Math.hypot(fin[i].x - fin[j].x, fin[i].y - fin[j].y);
-          expect(lejos, `piezas ${i} y ${j}`).toBeGreaterThan(18 * 2);
-        }
+    it('el cuerpo se va estirándose hasta 1.15 y desenfocado', () => {
+      const fin = cuerpoQueSeDisuelve(F.haces);
+      expect(fin.cuerpo).toBeCloseTo(0, 5);
+      expect(fin.estira).toBeCloseTo(1.15, 5);
+      expect(fin.desenfoque).toBeGreaterThan(5);
+      expect(cuerpoQueSeDisuelve(F.disolucion).desenfoque).toBe(0);
+    });
+
+    it('los haces no existen antes de la disolución y nacen de su centro', () => {
+      expect(hacesDeLuz(F.disolucion, 300, 900).opacidad).toBe(0);
+      const naciendo = hacesDeLuz(0.45, 300, 900);
+      expect(naciendo.base).toBe(0);
+      expect(naciendo.largo).toBeGreaterThan(0);
+      expect(naciendo.opacidad).toBeGreaterThan(0);
+    });
+
+    it('la luz no salta: de un cuadro al siguiente la cabeza de los haces se mueve poco', () => {
+      let antes = hacesDeLuz(F.disolucion, 300, 900);
+      for (const t of instantes.filter((x) => x > F.disolucion && x <= F.destello)) {
+        const h = hacesDeLuz(t, 300, 900);
+        expect(Math.abs(h.base + h.largo - (antes.base + antes.largo)), `t=${t}`).toBeLessThan(80);
+        antes = h;
       }
     });
 
-    it('una pieza grande se va más lejos que una chica: si no, tapaba a sus vecinas', () => {
-      const lejosDe = (radio: number): number => {
-        const [d] = abanico(centro, [{ x: 260, y: 280, radio }], 300);
-        return Math.hypot(260 + d.dx - centro.x, 280 + d.dy - centro.y);
-      };
-      expect(lejosDe(90)).toBeGreaterThan(lejosDe(15));
+    it('en el ascenso llegan al cielo, más finos y con menos vaivén', () => {
+      const juntos = hacesDeLuz(F.ascenso, 300, 900);
+      const arriba = hacesDeLuz(F.destello, 300, 900);
+      expect(arriba.base + arriba.largo).toBeCloseTo(900, 0);
+      expect(arriba.grosor).toBeLessThan(juntos.grosor * 0.5);
+      expect(arriba.amplitud).toBeLessThan(juntos.amplitud * 0.5);
     });
 
-    it('cada lado gira hacia afuera, como pétalos que se abren', () => {
-      for (const [i, d] of destinos(alrededor).entries()) {
-        if (Math.abs(d.x - centro.x) < 5) continue;
-        expect(Math.sign(d.giro), `pieza ${i}`).toBe(Math.sign(d.x - centro.x));
-      }
+    it('en el destello la cola alcanza a la cabeza y se apagan', () => {
+      const fin = hacesDeLuz(1, 300, 900);
+      expect(fin.largo).toBeCloseTo(0, 5);
+      expect(fin.opacidad).toBe(0);
+      expect(fin.base).toBeCloseTo(900, 0);
     });
 
-    it('el salto escala con Angie: en un celular no la saca de la pantalla', () => {
-      const chica = abanico(centro, [{ x: 300, y: 300, radio: 20 }], 100)[0];
-      const grande = abanico({ x: 400, y: 600 }, [{ x: 600, y: 600, radio: 40 }], 200)[0];
-      expect(grande.dx).toBeCloseTo(chica.dx * 2, -1);
-      expect(grande.dy).toBeCloseTo(chica.dy * 2, -1);
+    it('en una pantalla baja igual suben: nunca van hacia abajo', () => {
+      const h = hacesDeLuz(F.destello, 300, 50);
+      expect(h.base + h.largo).toBeGreaterThan(300);
     });
 
-    it('en una pantalla angosta ninguna se sale por el costado', () => {
-      const hueco = 90;
-      for (const [i, d] of destinos(alrededor, 300, hueco).entries()) {
-        expect(Math.abs(d.x - centro.x) + alrededor[i].radio, `pieza ${i}`).toBeLessThanOrEqual(
-          hueco + 0.5,
-        );
-      }
-    });
-
-    it('una pieza justo en el centro igual tiene adónde ir', () => {
-      const [d] = abanico(centro, [{ ...centro, radio: 20 }], 300);
-      expect(Number.isFinite(d.dx) && Number.isFinite(d.dy)).toBe(true);
-      expect(d.dy).toBeLessThan(0);
+    it('cada haz es una espiral que sube, y los tres se separan por su fase', () => {
+      const h = hacesDeLuz(0.7, 300, 900);
+      const centro = { x: 500, y: 800 };
+      const caminos = [0, 1, 2].map((k) => caminoDeHaz(centro, h, (k * Math.PI * 2) / 3));
+      expect(new Set(caminos).size).toBe(3);
+      const ys = caminos[0]
+        .slice(1)
+        .split(' L')
+        .map((p) => Number(p.split(' ')[1]));
+      for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeLessThan(ys[i - 1]);
+      const xs = caminos[0]
+        .slice(1)
+        .split(' L')
+        .map((p) => Number(p.split(' ')[0]));
+      for (const x of xs) expect(Math.abs(x - centro.x)).toBeLessThanOrEqual(h.amplitud + 0.1);
     });
   });
 
