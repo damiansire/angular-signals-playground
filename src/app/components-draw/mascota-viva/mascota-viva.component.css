@@ -312,3 +312,22 @@
     transition: none;
   }
 }
+
+/* Turning into light: hidden until the hill drives them, frame by frame. */
+.mv__cristal,
+.mv__resplandor,
+.mv__chispas-de-luz {
+  opacity: 0;
+}
+.mv__faceta--0 {
+  fill: #ffffff;
+  fill-opacity: 0.32;
+}
+.mv__faceta--1 {
+  fill: #c8006a;
+  fill-opacity: 0.22;
+}
+.mv__faceta--2 {
+  fill: #ffd6a8;
+  fill-opacity: 0.3;
+}

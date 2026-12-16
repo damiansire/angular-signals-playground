@@ -27,6 +27,7 @@ import {
 import { chispas, palabra } from '../../libs/rastros';
 import { posturaDePaso, type PosturaDePaso } from './caminar';
 import { reposoCon, type Expresion } from './expresiones';
+import { CENTRO_DE_LA_GEMA, CONTORNO_DE_LA_GEMA, facetas } from './gema';
 import { movidaDelTiempo } from './escuchar';
 import { elegirOcurrencia, esperaHastaLaProxima, type Ocurrencia } from './ocurrencias';
 
@@ -144,6 +145,34 @@ export class MascotaVivaComponent {
   protected readonly uid = `mv${++instancias}-`;
   /** Ancha y con las comisuras arriba: la boca abierta y la lengua se recortan con la misma forma. */
   protected readonly sonrisa = 'M490 650Q527 668 564 650C562 674 548 690 527 690S492 674 490 650Z';
+  // What she becomes when she turns into light (the hill drives it): crystal, glow and sparkles.
+  protected readonly facetas = facetas();
+  protected readonly lineasDeFaceta =
+    facetas()
+      .map((f) => f.d.replace(/Z$/, ''))
+      .join('') +
+    CONTORNO_DE_LA_GEMA.map(
+      (p) => `M${CENTRO_DE_LA_GEMA.x} ${CENTRO_DE_LA_GEMA.y}L${p.x} ${p.y}`,
+    ).join('') +
+    `M${CONTORNO_DE_LA_GEMA.map((p) => `${p.x} ${p.y}`).join('L')}Z`;
+  /** Thin rays around her, long and short in turn, from a little above her middle. */
+  protected readonly rayosDeLuz = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2;
+    const largo = i % 2 ? 360 : 500;
+    const abre = 0.035;
+    const x = (b: number, r: number): number => Math.round(565 + Math.sin(b) * r);
+    const y = (b: number, r: number): number => Math.round(500 - Math.cos(b) * r);
+    return `M565 500L${x(a - abre, largo)} ${y(a - abre, largo)}L${x(a + abre, largo)} ${y(a + abre, largo)}Z`;
+  });
+  protected readonly estrella = 'M0 -20Q3 -3 20 0Q3 3 0 20Q-3 3 -20 0Q-3 -3 0 -20Z';
+  protected readonly chispasDeLuz = [
+    { x: 236, y: 250, tam: 1.1, oro: false },
+    { x: 896, y: 290, tam: 0.8, oro: true },
+    { x: 960, y: 610, tam: 0.7, oro: false },
+    { x: 190, y: 660, tam: 0.9, oro: true },
+    { x: 740, y: 150, tam: 0.6, oro: false },
+    { x: 410, y: 170, tam: 0.7, oro: true },
+  ];
 
   private readonly host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly lienzo = viewChild.required<ElementRef<SVGSVGElement>>('lienzo');
