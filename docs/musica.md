@@ -20,16 +20,28 @@ que tiene que cumplir todo lo que suena sigue en [`sonido.md`](./sonido.md).
 
 ## Los momentos
 
-| Momento  | Dónde suena                                          | Emisora por defecto (elegida por Damian, 2026-12-17) |
-| -------- | ---------------------------------------------------- | ---------------------------------------------------- |
-| `colina` | La colina esperando, y el último cuadro (el epílogo) | `colina-a`: el tema de Angie, cajita de música       |
-| `manual` | El manual de a bordo, en el prólogo                  | `manual-b`: lo-fi muy suave                          |
-| `arco1`  | Las hojas de los capítulos 1 a 4                     | `arco1-c`: guitarra acústica y kalimba               |
-| `arco2`  | Las hojas de los capítulos 5 a 8                     | `arco2-c`: piano y cuerdas con pulso de radio        |
-| `arco3`  | Las hojas de los capítulos 9 a 11                    | `arco3-a`: misterio con cuerdas graves y piano       |
-| `salida` | La cinemática final, la huida                        | `salida-a`: orquesta épica pero cálida               |
+Elegidos de oído por Damian el 2026-12-17. La primera emisora es la que suena por defecto; la radio
+pasa por las otras.
 
-Las cinemáticas de cada capítulo y la revelación no llevan música: tienen su propio sonido.
+| Momento      | Dónde suena                                                 | Por defecto                      |
+| ------------ | ----------------------------------------------------------- | -------------------------------- |
+| `colina`     | La colina esperando, y el último cuadro (el epílogo)        | `colina-a`: la cajita de Angie   |
+| `despedida`  | Desde que se toca para entrar hasta que Angie se vuelve luz | `despedida-c`: presentimiento    |
+| `casa`       | Prólogo: las naves vuelven a casa                           | `casa-c`: cielo de regreso       |
+| `anomalia`   | Prólogo: la anomalía las arrastra, con el minijuego         | `anomalia-c`: sin control        |
+| `manual`     | El manual de a bordo                                        | `manual-b`: lo-fi para estudiar  |
+| `caos`       | Prólogo: adentro, esquivando moléculas                      | `caos-b`: tormenta de partículas |
+| `voz`        | Prólogo: la voz que contesta y los reclamos                 | `voz-c`: quién eres              |
+| `armonia`    | Prólogo: Angie les enseña, y el árbol                       | `armonia-a`: el caos es orden    |
+| `arco1`      | Capítulos 1 a 4: su cinemática y su hoja                    | `arco1-c`: guitarra y kalimba    |
+| `arco2`      | Capítulos 5 a 8                                             | `arco2-c`: pulso de radio        |
+| `arco3`      | Capítulos 9 a 11                                            | `arco3-a`: cuerdas del misterio  |
+| `revelacion` | La revelación («Porque entré»)                              | `revelacion-c`: la espera        |
+| `salida`     | La cinemática final, la huida                               | `salida-a`: huida en orquesta    |
+
+Los golpes (momentos `sting-*` en `scripts/musica.json`, una sola toma, sin radio): `titulo` y
+`cierre` de cada cinemática, `luz` cuando Angie se vuelve luz y `final` cuando el caos se vuelve
+orden. Son los primeros 4,5 s de su toma, cortados por `scripts/musica-golpe.mjs`.
 
 ## Cómo se cambia o se suma un tema
 

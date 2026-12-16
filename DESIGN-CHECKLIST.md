@@ -1962,3 +1962,9 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
 - [x] (2026-12-17) Tocar la radio no hace otra cosa: en la cinemática final no pasa la línea (medido
       contra una corrida sin tocar) y en la colina no entra.
 - [x] (2026-12-17) Con el sonido apagado no hay radio en ninguna escena, y al prenderlo vuelve.
+- [x] (2026-12-17) En todo el prólogo (casa, anomalía, manual, caos, voz, lección) la radio va en su
+      HUD, y en la cinemática de cada capítulo en su barra, junto a «Saltar»: una sola radio visible
+      y sin choques a 1440×900 y 375×812 (`tmp/musica/medir-radio.mjs … prologo`).
+- [x] (2026-12-17) Un golpe musical que llega tarde no suena, así que se precargan apenas arranca
+      cualquier música: medido en la despedida, el golpe de la luz entra en su momento y después el
+      tramo de casa del prólogo.
