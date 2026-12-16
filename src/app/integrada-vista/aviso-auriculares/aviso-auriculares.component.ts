@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
 import { SILUETA_DE_NAVE, VOZ_DE_NAVE } from '../../components-draw/tripulacion/nave-del-prologo';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
@@ -32,6 +33,7 @@ import {
   LLAMADO_SOLO_TACTIL,
   LLAMADO_TACTIL,
   LOMA_DEL_PLANETA,
+  NOTA_DE_LA_PREGUNTA,
   NUBES_DEL_PASO,
   RADIO_DE_LA_LUZ,
   RADIO_DEL_PLANETA,
@@ -103,7 +105,7 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
  */
 @Component({
   selector: 'app-aviso-auriculares',
-  imports: [MascotaVivaComponent],
+  imports: [MascotaVivaComponent, NgTemplateOutlet],
   templateUrl: './aviso-auriculares.component.html',
   styleUrl: './aviso-auriculares.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -164,6 +166,9 @@ export class AvisoAuricularesComponent {
   /** Only while it was never answered: asked twice, it would be a form. */
   protected readonly pregunta = experienciaGuardada(almacen()) === null;
   protected readonly experiencias = EXPERIENCIAS;
+  protected readonly nota = NOTA_DE_LA_PREGUNTA;
+  /** The four bars of a level chip: as many lit as the level. */
+  protected readonly barras = [0, 1, 2, 3];
   /** The answer just given, lit for the instant before the test of the headphones takes over. */
   protected readonly elegida = signal<Experiencia | null>(null);
   protected readonly llamado = this.pregunta ? LLAMADO : LLAMADO_SOLO;
@@ -193,7 +198,8 @@ export class AvisoAuricularesComponent {
   protected readonly bollosDeNube = BOLLOS_DE_NUBE;
   protected readonly colaDeLaLuz = Array.from({ length: LARGO_DE_LA_COLA }, (_, i) => i);
 
-  private readonly seguir = viewChild.required<ElementRef<HTMLButtonElement>>('seguir');
+  /** The invitation, a button only when there is no question: then a touch anywhere goes on. */
+  private readonly seguir = viewChild<ElementRef<HTMLButtonElement>>('seguir');
   private readonly angie = viewChild.required(MascotaVivaComponent);
   private readonly aurora = viewChild.required<ElementRef<HTMLElement>>('aurora');
   private readonly cielo = viewChild.required<ElementRef<SVGSVGElement>>('cielo');
@@ -237,7 +243,11 @@ export class AvisoAuricularesComponent {
           (el instanceof HTMLElement || el instanceof SVGElement) && el !== this.host,
       );
       for (const el of this.bajoElAviso) el.style.visibility = 'hidden';
-      if (!this.host.closest('.gone')) this.seguir().nativeElement.focus({ preventScroll: true });
+      // With the question, the focus goes to the group and not to a level: a level with the focus
+      // ring at load looked already chosen, and nudged the answer. Tab goes to the first one.
+      const primerFoco =
+        this.seguir()?.nativeElement ?? this.host.querySelector<HTMLElement>('.aa__pregunta');
+      if (!this.host.closest('.gone')) primerFoco?.focus({ preventScroll: true });
       const alMover = (e: PointerEvent): void => this.encenderEstrellas(e);
       this.host.addEventListener('pointermove', alMover, { passive: true });
       this.destroyRef.onDestroy(() => this.host.removeEventListener('pointermove', alMover));
@@ -391,7 +401,33 @@ export class AvisoAuricularesComponent {
       ?.animate([{ scale: 1 }, { scale: 1.8, offset: 0.2 }, { scale: 1 }], duracion);
   }
 
-  /** Tocar en cualquier lado continúa: buscar un botón era tarea. Menos en el control de sonido. */
+  /**
+   * A touch outside the levels: they hop one after the other and the invitation lights up, so the
+   * touch is answered and says where to go. Without it, a dead touch read as a broken page.
+   */
+  private senalarLosNiveles(): void {
+    if (sinMovimiento()) return;
+    this.host
+      .querySelectorAll<HTMLElement>('.aa__opcion')
+      .forEach((opcion, i) =>
+        opcion.animate(
+          [{ translate: '0 0' }, { translate: '0 -7px', offset: 0.35 }, { translate: '0 0' }],
+          { duration: 420, delay: i * 70, easing: 'cubic-bezier(0.34, 1.6, 0.64, 1)' },
+        ),
+      );
+    this.host.querySelector('.aa__instruccion')?.animate(
+      [
+        { color: '#ffd46a', scale: 1.06 },
+        { color: 'rgba(244, 236, 246, 0.78)', scale: 1 },
+      ],
+      { duration: 700, easing: 'ease-out' },
+    );
+  }
+
+  /**
+   * Tocar en cualquier lado continúa: buscar un botón era tarea. Menos en el control de sonido, y
+   * menos mientras falta elegir el nivel, que es el toque que sigue.
+   */
   protected alTocar(e: MouseEvent): void {
     e.stopPropagation();
     if ((e.target as Element | null)?.closest('.aa__mudo, .aa__de-cero')) return;
@@ -399,7 +435,12 @@ export class AvisoAuricularesComponent {
     const respuesta = (e.target as Element | null)
       ?.closest<HTMLElement>('[data-experiencia]')
       ?.getAttribute('data-experiencia') as Experiencia | null | undefined;
-    if (respuesta && this.pregunta) {
+    if (this.pregunta) {
+      // Required: a touch outside the levels does not go on, it shows where to touch.
+      if (!respuesta) {
+        this.senalarLosNiveles();
+        return;
+      }
       guardarExperiencia(almacen(), respuesta);
       this.elegida.set(respuesta);
     }

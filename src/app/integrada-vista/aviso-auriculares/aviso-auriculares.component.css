@@ -452,7 +452,7 @@
 /* A short phone (375 × 667) has the least room: there the invitation still sat on the hills. */
 @media (max-width: 599px) and (max-height: 720px) {
   :host(.aa--pregunta) .aa__escena {
-    width: min(400px, 70vw, 31vh);
+    width: min(400px, 70vw, 28vh);
   }
 }
 .aa__halo {
@@ -770,6 +770,8 @@
    invitation under them gets smaller, it is now the way to skip. */
 .aa__pregunta {
   margin-top: clamp(0.6rem, 2.2vh, 1.4rem);
+  /* It takes the first focus so that no level looks chosen beforehand; Tab goes to the first one. */
+  outline: none;
   transition: opacity 0.25s ease-in;
 }
 .aa__pregunta-titulo {
@@ -786,7 +788,7 @@
   justify-content: center;
   gap: 0.5rem;
   /* One line on a desktop: three and one left "Soy un experto" alone, as if it were apart. */
-  max-width: 54rem;
+  max-width: 64rem;
 }
 /* On a phone, two by two, each answer in its own two lines: four rows of chips pushed the
    invitation onto the hills. */
@@ -796,8 +798,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: min(100%, 22rem);
   }
-  .aa__opcion {
-    padding: 0.45rem 0.6rem;
+  /* Inside the list: the general `.aa__opcion` rules come later in the file and won. */
+  .aa__opciones .aa__opcion {
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.8rem;
+    line-height: 1.1;
+    text-align: left;
   }
 }
 .aa__opcion {
@@ -832,10 +840,59 @@
   border-color: #ff8ac9;
   background: #e90465;
 }
-/* Doubled class: `.aa__seguir`, declared further down, set the size back. */
-.aa__seguir.aa__seguir--chico {
-  margin-top: clamp(0.4rem, 1.6vh, 1rem);
-  font-size: clamp(0.85rem, min(2.4vw, 2.6vh), 1.05rem);
+/* The instruction under the levels, the same wave and cursor as the old invitation but not a
+   button (the levels are). Doubled class: `.aa__seguir`, declared further down, set its size back. */
+.aa__seguir.aa__instruccion {
+  display: block;
+  margin: clamp(0.5rem, 1.8vh, 1.1rem) 0 0;
+  padding: 0;
+  font-size: clamp(0.9rem, min(2.4vw, 2.6vh), 1.1rem);
+  cursor: default;
+}
+/* Not `.aa__nota`: that is the music notes' class, which starts at opacity 0. */
+.aa__aclaracion {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.75rem, min(1.9vw, 2vh), 0.88rem);
+  color: rgba(244, 236, 246, 0.55);
+}
+
+/* Each level shows its signal bars: the lit ones in Angie's yellow, the rest faint. Hovering, they
+   rise one after the other, as a signal getting stronger. */
+.aa__opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.aa__barras {
+  flex: none;
+  width: 1.15em;
+  height: auto;
+  overflow: visible;
+}
+.aa__barras rect {
+  fill: rgba(255, 248, 236, 0.22);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: fill 0.2s ease-out;
+}
+.aa__barras .aa__barra--llena {
+  fill: #ffd46a;
+}
+.aa__opcion:hover .aa__barra--llena,
+.aa__opcion:focus-visible .aa__barra--llena {
+  animation: aa-sube 0.5s cubic-bezier(0.34, 1.6, 0.64, 1) both;
+  animation-delay: calc(var(--b) * 70ms);
+}
+@keyframes aa-sube {
+  from {
+    scale: 1 0.2;
+  }
+}
+.aa__opcion--elegida .aa__barra--llena {
+  fill: #fff8ec;
 }
 
 /* La invitación es texto, no un botón a la vista: una ola la recorre como si sonara, y el toque
@@ -1058,6 +1115,9 @@
   .aa__destello-estrella,
   .aa__fugaz,
   .aa__cortina,
+  /* Named as specific as their rule: the hover one won over this block. */
+  .aa__opcion:hover .aa__barra--llena,
+  .aa__opcion:focus-visible .aa__barra--llena,
   .aa__calco,
   .aa__halo,
   .aa__onda,

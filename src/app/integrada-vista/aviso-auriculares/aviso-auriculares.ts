@@ -390,20 +390,22 @@ export function destellosDelTiempo(tiempo: number, cantidad: number): number[] {
 }
 
 /**
- * Lo que invita a seguir sin contestar: no es un botón a la vista, es la frase que dice que se toca en
- * cualquier lado. Va después de las respuestas, por eso empieza con "o".
+ * Lo que invita a seguir mientras falta la respuesta: elegir el nivel es el toque que sigue (ADR 0033).
+ * Tocar en otro lado no sigue, así que la frase no puede decir "en cualquier lado".
  */
-export const LLAMADO = 'o haz click en cualquier lado para seguir';
+export const LLAMADO = 'Haz click en tu nivel para continuar';
 /** Lo mismo en una pantalla táctil, donde no hay click ni cursor: se toca. */
-export const LLAMADO_TACTIL = 'o toca en cualquier lado para seguir';
-/** Cuando ya contestó (o no hay pregunta), la invitación es lo único que se pide. */
+export const LLAMADO_TACTIL = 'Toca tu nivel para continuar';
+/** Ya contestada, la invitación es la de siempre: tocar en cualquier lado. */
 export const LLAMADO_SOLO = 'Haz click en cualquier lado para continuar';
 export const LLAMADO_SOLO_TACTIL = 'Toca en cualquier lado para continuar';
+/** Why the question is asked: so that no one answers "expert" to skip something, or is afraid to. */
+export const NOTA_DE_LA_PREGUNTA = 'No cambiará nada, solo es por temas estadísticos';
 
 /**
- * What the player says they know about signals, asked once in the notice. Answering is the same touch
- * that lets the page sound, so the question adds no step; touching anywhere else goes on without an
- * answer. It is kept on this device only: sending it anywhere is a decision of its own (see
+ * What the player says they know about signals, asked once in the notice. Answering is the touch that
+ * lets the page sound and goes on: it is required, and it changes nothing in the game. It is kept on
+ * this device; sending it anywhere is a decision of its own (see
  * `docs/adr/0033-el-aviso-pregunta-cuanto-se-sabe-de-signals.md`).
  */
 export const EXPERIENCIAS = [

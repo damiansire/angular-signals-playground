@@ -522,59 +522,87 @@
        no carga un renglón vacío que lo descentra. -->
   <div class="aa__pie">
     <div class="aa__eleccion">
-      <!-- Asked once. Answering is the same touch that lets the page sound and goes on: the question
-         adds no step, and touching anywhere else still goes on without an answer. -->
+      <!-- Asked once and required (ADR 0033): choosing a level is the touch that lets the page sound
+           and goes on. Without the question, the invitation is the old one, to touch anywhere. -->
       @if (pregunta) {
-        <div class="aa__pregunta" role="group" aria-labelledby="aa-pregunta">
+        <div
+          tabindex="-1"
+          class="aa__pregunta"
+          role="group"
+          aria-labelledby="aa-pregunta"
+          aria-describedby="aa-nota"
+        >
           <p id="aa-pregunta" class="aa__pregunta-titulo">¿Qué tanto sabes de signals?</p>
           <div class="aa__opciones">
-            @for (x of experiencias; track x.id) {
+            @for (x of experiencias; track x.id; let nivel = $index) {
               <button
                 type="button"
                 class="aa__opcion"
                 [attr.data-experiencia]="x.id"
                 [class.aa__opcion--elegida]="elegida() === x.id"
               >
-                {{ x.texto }}
+                <!-- The level as signal bars: "your level" is seen before it is read. -->
+                <svg class="aa__barras" viewBox="0 0 19 16" aria-hidden="true">
+                  @for (b of barras; track b) {
+                    <rect
+                      [attr.x]="b * 5"
+                      [attr.y]="12 - b * 4"
+                      width="3.4"
+                      [attr.height]="4 + b * 4"
+                      rx="1.2"
+                      [class.aa__barra--llena]="b <= nivel"
+                      [style.--b]="b"
+                    />
+                  }
+                </svg>
+                <span>{{ x.texto }}</span>
               </button>
             }
           </div>
+          <p class="aa__seguir aa__instruccion">
+            <ng-container [ngTemplateOutlet]="invitacion" />
+          </p>
+          <p id="aa-nota" class="aa__aclaracion">{{ nota }}</p>
         </div>
+      } @else {
+        <!-- No es un botón a la vista: es la invitación a tocar donde sea. Sigue siendo un botón para
+             el teclado y el lector, que no tienen "cualquier lado". -->
+        <button #seguir class="aa__seguir" type="button">
+          <ng-container [ngTemplateOutlet]="invitacion" />
+        </button>
       }
-      <!-- No es un botón a la vista: es la invitación a tocar donde sea. Sigue siendo un botón para el
-       teclado y el lector, que no tienen "cualquier lado". -->
-      <!-- Las dos frases están, y el CSS muestra la que corresponde: con mouse se hace click, en
-         una pantalla táctil se toca. Cada una lleva su nombre para el lector. -->
-      <button #seguir class="aa__seguir" [class.aa__seguir--chico]="pregunta" type="button">
-        <span class="sr-only aa__con-mouse">{{ llamado }}</span>
-        <span class="sr-only aa__tactil">{{ llamadoTactil }}</span>
-        <!-- El cursor hace click y la ola sale de ahí: es la causa de que la frase se mueva. -->
-        <span class="aa__raton" aria-hidden="true">
-          <i></i><i></i>
-          <svg viewBox="0 0 24 30">
-            <path d="M3 2V24L8.6 18.8L12.6 27.6L16.8 25.8L12.8 17.2H20.6Z" />
-          </svg>
-        </span>
-        <span class="aa__frase aa__con-mouse" aria-hidden="true">
-          @for (palabra of letras; track $index) {
-            <span class="aa__palabra">
-              @for (l of palabra; track $index) {
-                <span class="aa__letra-ola" [style.--i]="l.i">{{ l.c }}</span>
-              }
-            </span>
-          }
-        </span>
-        <span class="aa__frase aa__tactil" aria-hidden="true">
-          @for (palabra of letrasTactil; track $index) {
-            <span class="aa__palabra">
-              @for (l of palabra; track $index) {
-                <span class="aa__letra-ola" [style.--i]="l.i">{{ l.c }}</span>
-              }
-            </span>
-          }
-        </span>
-      </button>
     </div>
+    <!-- Las dos frases están, y el CSS muestra la que corresponde: con mouse se hace click, en una
+         pantalla táctil se toca. Cada una lleva su nombre para el lector. -->
+    <ng-template #invitacion>
+      <span class="sr-only aa__con-mouse">{{ llamado }}</span>
+      <span class="sr-only aa__tactil">{{ llamadoTactil }}</span>
+      <!-- El cursor hace click y la ola sale de ahí: es la causa de que la frase se mueva. -->
+      <span class="aa__raton" aria-hidden="true">
+        <i></i><i></i>
+        <svg viewBox="0 0 24 30">
+          <path d="M3 2V24L8.6 18.8L12.6 27.6L16.8 25.8L12.8 17.2H20.6Z" />
+        </svg>
+      </span>
+      <span class="aa__frase aa__con-mouse" aria-hidden="true">
+        @for (palabra of letras; track $index) {
+          <span class="aa__palabra">
+            @for (l of palabra; track $index) {
+              <span class="aa__letra-ola" [style.--i]="l.i">{{ l.c }}</span>
+            }
+          </span>
+        }
+      </span>
+      <span class="aa__frase aa__tactil" aria-hidden="true">
+        @for (palabra of letrasTactil; track $index) {
+          <span class="aa__palabra">
+            @for (l of palabra; track $index) {
+              <span class="aa__letra-ola" [style.--i]="l.i">{{ l.c }}</span>
+            }
+          </span>
+        }
+      </span>
+    </ng-template>
     <p class="aa__lado" aria-live="polite">
       @switch (suena()) {
         @case ('izquierda') {
