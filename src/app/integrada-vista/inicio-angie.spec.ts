@@ -6,6 +6,8 @@ import {
   caidaDeLaColina,
   caminoDeColina,
   caminoDeHaz,
+  caminoDeMechon,
+  mechonesDe,
   cuerpoQueSeDisuelve,
   curvaBezier,
   DISOLUCION_MS,
@@ -222,35 +224,94 @@ describe('inicio-angie', () => {
       const c = cuerpoQueSeDisuelve(F.resonancia);
       expect(c.levita).toBeCloseTo(6, 5);
       expect(c.extremidades).toBe(1);
-      expect(c.cuerpo).toBe(1);
+      expect(c.gema).toBe(1);
+      expect(c.cristal).toBe(0);
       expect(cuerpoQueSeDisuelve(0).levita).toBe(0);
     });
 
-    it('en la resonancia brillan las aristas y las extremidades empiezan a irse', () => {
+    it('en la resonancia se vuelve cristal y brilla, con brazos y piernas todavía ahí', () => {
       const c = cuerpoQueSeDisuelve(F.disolucion);
+      expect(c.cristal).toBe(1);
+      expect(c.resplandor).toBe(1);
       expect(c.aristas).toBeGreaterThan(0.9);
+      expect(c.extremidades).toBeGreaterThan(0.8);
       expect(c.extremidades).toBeLessThan(1);
-      expect(c.cuerpo).toBe(1);
+      expect(c.gema).toBe(1);
     });
 
     it('manos y pies se van antes que el cuerpo: nunca quedan flotando solos', () => {
       for (const t of instantes) {
         const c = cuerpoQueSeDisuelve(t);
-        expect(c.extremidades, `t=${t}`).toBeLessThanOrEqual(c.cuerpo + 1e-9);
+        expect(c.extremidades, `t=${t}`).toBeLessThanOrEqual(c.gema + 1e-9);
       }
     });
 
-    it('el cuerpo se va estirándose hasta 1.15 y desenfocado', () => {
+    it('la gema se va estirándose hasta 1.15 y la cara se va última', () => {
       const fin = cuerpoQueSeDisuelve(F.haces);
-      expect(fin.cuerpo).toBeCloseTo(0, 5);
+      expect(fin.gema).toBeCloseTo(0, 5);
       expect(fin.estira).toBeCloseTo(1.15, 5);
-      expect(fin.desenfoque).toBeGreaterThan(5);
-      expect(cuerpoQueSeDisuelve(F.disolucion).desenfoque).toBe(0);
+      for (const t of instantes) {
+        const c = cuerpoQueSeDisuelve(t);
+        expect(c.cara, `t=${t}`).toBeGreaterThanOrEqual(c.gema - 1e-9);
+      }
+      expect(cuerpoQueSeDisuelve(F.haces + 0.02).cara).toBeCloseTo(0, 5);
+    });
+
+    it('los mechones crecen en la disolución y ya no están cuando quedan solo los haces', () => {
+      expect(cuerpoQueSeDisuelve(F.resonancia).mechonesVisibles).toBe(0);
+      expect(cuerpoQueSeDisuelve(0.5).mechonesVisibles).toBeGreaterThan(0.9);
+      expect(cuerpoQueSeDisuelve(0.75).mechonesVisibles).toBe(0);
+    });
+
+    describe('cada mechón', () => {
+      const contorno = [
+        { x: 0, y: -100 },
+        { x: 100, y: 0 },
+        { x: 0, y: 100 },
+        { x: -100, y: 0 },
+      ];
+      const mechones = mechonesDe(contorno, { x: 0, y: 0 }, 12);
+
+      it('nace en el borde de la gema y mira hacia afuera', () => {
+        for (const m of mechones) {
+          expect(Math.abs(m.raiz.x) + Math.abs(m.raiz.y)).toBeCloseTo(100, 5);
+          expect(m.raiz.x * m.afuera.x + m.raiz.y * m.afuera.y).toBeGreaterThan(0);
+        }
+      });
+
+      it('sale igual cada vez: con semilla', () => {
+        expect(mechonesDe(contorno, { x: 0, y: 0 }, 12)).toEqual(mechones);
+      });
+
+      it('envuelve a Angie: unos van delante y otros detrás', () => {
+        expect(mechones.some((m) => m.delante)).toBe(true);
+        expect(mechones.some((m) => !m.delante)).toBe(true);
+      });
+
+      it('no existe antes de su turno y, crecido, es una forma cerrada que sube', () => {
+        const m = { ...mechones[3], retraso: 0.3 };
+        expect(caminoDeMechon(m, 0.2, 0, 0)).toBe('');
+        const d = caminoDeMechon(m, 1, 0, 0);
+        expect(d.endsWith('Z')).toBe(true);
+        const ys = [...d.matchAll(/-?\d+(?:\.\d+)?/g)]
+          .map((x) => Number(x[0]))
+          .filter((_, i) => i % 2);
+        expect(Math.min(...ys)).toBeLessThan(m.raiz.y - m.largo * 0.5);
+      });
+
+      it('al soltarse sube con los demás', () => {
+        const m = mechones[0];
+        const quieto = caminoDeMechon(m, 1, 0, 0);
+        const suelto = caminoDeMechon(m, 1, 1, 0);
+        const alto = (d: string): number => Number(d.slice(1).split(' ')[1].split('Q')[0]);
+        expect(alto(suelto)).toBeLessThan(alto(quieto) - 100);
+      });
     });
 
     it('los haces no existen antes de la disolución y nacen de su centro', () => {
       expect(hacesDeLuz(F.disolucion, 300, 900).opacidad).toBe(0);
-      const naciendo = hacesDeLuz(0.45, 300, 900);
+      expect(hacesDeLuz(0.44, 300, 900).opacidad).toBe(0);
+      const naciendo = hacesDeLuz(0.52, 300, 900);
       expect(naciendo.base).toBe(0);
       expect(naciendo.largo).toBeGreaterThan(0);
       expect(naciendo.opacidad).toBeGreaterThan(0);

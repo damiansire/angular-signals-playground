@@ -1,3 +1,4 @@
+import { CENTRO_DE_LA_GEMA, CONTORNO_DE_LA_GEMA } from '../components-draw/mascota-viva/gema';
 import { emitirImpacto, sinMovimiento } from '../libs/muelle';
 import { chispas, onda } from '../libs/rastros';
 import { sonido, type Voz } from '../libs/sonido';
@@ -433,36 +434,185 @@ const mezcla = (a: number, b: number, v: number): number => a + (b - a) * v;
 export interface CuerpoQueSeDisuelve {
   /** How far up she floats, in px. */
   readonly levita: number;
+  /** How much of the gem has turned to pale crystal, 0 to 1. */
+  readonly cristal: number;
+  /** The glow behind her and the sparkles around, 0 to 1. */
+  readonly resplandor: number;
+  /** Opacity of the thin rays around her: soft, and gone before she dissolves. */
+  readonly rayos: number;
   /** How lit the gem's inner edges are, 0 to 1. */
   readonly aristas: number;
   /** Opacity of arms and legs. */
   readonly extremidades: number;
-  /** Opacity of the gem and her face. */
-  readonly cuerpo: number;
+  /** Opacity of the gem, crystal included. */
+  readonly gema: number;
+  /** Opacity of her face: it goes last, still smiling. */
+  readonly cara: number;
   /** Vertical stretch of the body as it goes. */
   readonly estira: number;
-  /** Blur of the body, in px. */
-  readonly desenfoque: number;
+  /** How far the wisps of light have grown from her edges, 0 to 1. */
+  readonly mechones: number;
+  /** How far the wisps have let go of her and risen, 0 to 1. */
+  readonly sueltan: number;
+  /** Opacity of the wisps. */
+  readonly mechonesVisibles: number;
   /** How far the lamp's light has gone into her center, 0 to 1: the ribbons take it. */
   readonly lampara: number;
 }
 
 export function cuerpoQueSeDisuelve(t: number): CuerpoQueSeDisuelve {
   const F = FASES_DE_LA_DISOLUCION;
-  const resuena = tramo(t, F.resonancia, F.disolucion);
-  const disuelve = tramo(t, F.disolucion, F.haces);
+  const resuena = suave(tramo(t, F.resonancia, F.resonancia + 0.15));
   return {
     levita: 6 * frena(tramo(t, F.inicio, F.resonancia)),
-    // It lights up with the resonance and goes out with the body.
-    aristas: Math.min(suave(resuena), 1 - disuelve),
-    // They start to fade in the resonance and are gone early in the dissolution: hands and feet
-    // floating on their own were what this replaced.
-    extremidades: 1 - suave(tramo(t, F.resonancia, F.disolucion + 0.08)),
-    cuerpo: 1 - suave(disuelve),
-    estira: 1 + 0.15 * frena(disuelve),
-    desenfoque: 10 * disuelve ** 1.5,
+    cristal: resuena,
+    resplandor:
+      suave(tramo(t, F.resonancia, F.resonancia + 0.17)) * (1 - suave(tramo(t, 0.5, 0.72))),
+    rayos: 0.22 * resuena * (1 - suave(tramo(t, F.disolucion, F.disolucion + 0.1))),
+    aristas: resuena * (1 - tramo(t, F.disolucion + 0.03, F.disolucion + 0.17)),
+    // Resonating, arms and legs stay and only soften; they go early in the dissolution, before the
+    // gem: hands and feet floating on their own were what this replaced.
+    extremidades:
+      1 - 0.15 * resuena - 0.85 * suave(tramo(t, F.disolucion + 0.01, F.disolucion + 0.13)),
+    gema: 1 - suave(tramo(t, F.disolucion + 0.02, F.disolucion + 0.2)),
+    cara: 1 - suave(tramo(t, 0.5, F.haces + 0.02)),
+    estira: 1 + 0.15 * frena(tramo(t, F.disolucion + 0.05, F.haces)),
+    mechones: frena(tramo(t, F.disolucion - 0.02, F.disolucion + 0.2)),
+    sueltan: suave(tramo(t, 0.5, 0.72)),
+    mechonesVisibles:
+      suave(tramo(t, F.disolucion - 0.02, F.disolucion + 0.05)) *
+      (1 - suave(tramo(t, F.haces, 0.74))),
     lampara: suave(tramo(t, F.disolucion, F.disolucion + 0.18)),
   };
+}
+
+/**
+ * A wisp of light growing from the gem's edge as she dissolves, like a flame: wide at its root,
+ * curling upwards and thin at its tip. In the drawing's own units.
+ */
+export interface Mechon {
+  readonly raiz: Punto;
+  /** Where its root faces, away from the gem's center (unit length). */
+  readonly afuera: Punto;
+  readonly largo: number;
+  readonly ancho: number;
+  readonly fase: number;
+  /** How much it sweeps to one side as it rises, in radians: the S of a flowing strand. */
+  readonly barre: number;
+  /** In front of her or behind: wisps on both sides wrap her. */
+  readonly delante: boolean;
+  /** 0, 1 or 2: pink, peach or magenta. */
+  readonly tono: number;
+  /** How late in the growth it starts, 0 to ~0.4: not all of them at once. */
+  readonly retraso: number;
+}
+
+/** Where along `contorno` (closed) `f` of its length falls, 0 to 1. */
+function puntoDelContorno(contorno: readonly Punto[], f: number): Punto {
+  const lados = contorno.map((p, i) => {
+    const q = contorno[(i + 1) % contorno.length];
+    return { p, q, largo: Math.hypot(q.x - p.x, q.y - p.y) };
+  });
+  let falta = (((f % 1) + 1) % 1) * lados.reduce((suma, l) => suma + l.largo, 0);
+  for (const { p, q, largo } of lados) {
+    if (falta <= largo) {
+      const v = largo ? falta / largo : 0;
+      return { x: p.x + (q.x - p.x) * v, y: p.y + (q.y - p.y) * v };
+    }
+    falta -= largo;
+  }
+  return contorno[0];
+}
+
+/** The wisps all around the gem's outline, the same every time (seeded). */
+export function mechonesDe(
+  contorno: readonly Punto[],
+  centro: Punto,
+  cantidad = 16,
+  semilla = 7,
+): Mechon[] {
+  const r = azar(semilla);
+  return Array.from({ length: cantidad }, (_, k) => {
+    const raiz = puntoDelContorno(contorno, (k + 0.3 + r() * 0.4) / cantidad);
+    const dx = raiz.x - centro.x;
+    const dy = raiz.y - centro.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const afuera = { x: dx / d, y: dy / d };
+    return {
+      raiz,
+      afuera,
+      largo: 300 + r() * 220,
+      ancho: 46 + r() * 30,
+      fase: r() * Math.PI * 2,
+      barre: (k % 2 ? 1 : -1) * (0.3 + r() * 0.3),
+      // The ones at the sides go in front; below and above they curl up behind her.
+      delante: Math.abs(afuera.x) > 0.35 && k % 2 === 0,
+      tono: k % 3,
+      retraso: r() * 0.4,
+    };
+  });
+}
+
+/** A path through `puntos` that bends softly at each one instead of turning a corner. */
+function caminoSuave(puntos: readonly Punto[]): string {
+  let d = `M${n(puntos[0].x)} ${n(puntos[0].y)}`;
+  for (let i = 1; i < puntos.length - 1; i++) {
+    const p = puntos[i];
+    const q = puntos[i + 1];
+    d += `Q${n(p.x)} ${n(p.y)} ${n((p.x + q.x) / 2)} ${n((p.y + q.y) / 2)}`;
+  }
+  const ultimo = puntos[puntos.length - 1];
+  return `${d}L${n(ultimo.x)} ${n(ultimo.y)}`;
+}
+
+/**
+ * One wisp as a closed `path`: `crece` from 0 to 1 is how far it has grown, `sueltan` how far it has
+ * let go and risen, `tiempo` (s) makes it flow. Empty before its turn to grow.
+ */
+export function caminoDeMechon(m: Mechon, crece: number, sueltan: number, tiempo: number): string {
+  const g = frena(tramo(crece, m.retraso, 1));
+  if (g <= 0) return '';
+  const pasos = 16;
+  const largo = m.largo * g;
+  // Letting go, its root rises and drifts a little toward her middle: they go up together.
+  let x = m.raiz.x - m.afuera.x * 60 * sueltan;
+  let y = m.raiz.y - 260 * sueltan;
+  const eje: Punto[] = [{ x, y }];
+  const normales: Punto[] = [];
+  for (let i = 1; i <= pasos; i++) {
+    const s = i / pasos;
+    // Out from the edge first, then up, like a flame.
+    const sube = Math.min(1, 0.25 + s * 1.2);
+    const ax = m.afuera.x * (1 - sube);
+    const ay = m.afuera.y * (1 - sube) - sube;
+    // An S: it leans to one side and then to the other as it rises, and the S flows with time. A
+    // single lean made hooks that read as horns.
+    const giro = m.barre * Math.sin(Math.PI * 2 * s + tiempo * 2);
+    let dx = ax * Math.cos(giro) - ay * Math.sin(giro);
+    let dy = ax * Math.sin(giro) + ay * Math.cos(giro);
+    const d = Math.hypot(dx, dy) || 1;
+    dx /= d;
+    dy /= d;
+    const ondea = Math.sin(m.fase + tiempo * 5 + s * 4.5) * m.ancho * 1.2 * s;
+    x += dx * (largo / pasos);
+    y += dy * (largo / pasos);
+    eje.push({ x: x - dy * ondea * 0.3, y: y + dx * ondea * 0.3 });
+    normales.push({ x: -dy, y: dx });
+  }
+  normales.unshift(normales[0]);
+  const ancho = (s: number): number =>
+    // Thin where it leaves her, widest a quarter of the way up, a thread at its tip: a rounded root
+    // read as a drop stuck to her edge.
+    m.ancho * (0.55 + 0.45 * g) * (1 - s) ** 1.1 * Math.min(1, 0.12 + s * 3.5);
+  const izquierda = eje.map((p, i) => ({
+    x: p.x + normales[i].x * ancho(i / pasos) * 0.5,
+    y: p.y + normales[i].y * ancho(i / pasos) * 0.5,
+  }));
+  const derecha = eje.map((p, i) => ({
+    x: p.x - normales[i].x * ancho(i / pasos) * 0.5,
+    y: p.y - normales[i].y * ancho(i / pasos) * 0.5,
+  }));
+  return `${caminoSuave([...izquierda, ...derecha.reverse()])}Z`;
 }
 
 /**
@@ -489,7 +639,8 @@ export interface HacesDeLuz {
  */
 export function hacesDeLuz(t: number, alcance: number, cielo: number): HacesDeLuz {
   const F = FASES_DE_LA_DISOLUCION;
-  const nace = frena(tramo(t, F.disolucion, F.haces));
+  // Born from the wisps once they have grown, and only them by the time the body is gone.
+  const nace = frena(tramo(t, 0.5, F.haces + 0.04));
   const sube = suave(tramo(t, F.haces, F.ascenso));
   const asciende = ASCENSO(tramo(t, F.ascenso, F.destello));
   const apaga = tramo(t, F.destello, 1);
@@ -976,10 +1127,34 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     const lampara = angie.querySelector<SVGGraphicsElement>('.mv__lampara');
     const halo = angie.querySelector<SVGElement>('.mv__halo');
     const sombra = angie.querySelector<SVGElement>('.mv__sombra');
+    const de = (clase: string): SVGElement | null => angie.querySelector<SVGElement>(clase);
+    const mechonesDelante = de('.mv__mechones');
+    const mechonesAtras = de('.mv__mechones-atras');
+    const cristal = de('.mv__cristal');
+    const resplandor = de('.mv__resplandor');
+    const rayos = de('.mv__rayos-de-luz');
+    const chispasDeLuz = de('.mv__chispas-de-luz');
+    const gema = de('.mv__gema');
+    const cantos = [...angie.querySelectorAll<SVGElement>('.mv__canto')];
+    const cara = [de('.mv__placa'), de('.mv__rasgos')];
     const sol = escena.querySelector<HTMLElement>('.ini__sol');
-    const tocados = [mascota, ...extremidades, aristas, lampara, halo, sombra].filter(
-      (el) => el !== null,
-    );
+    // Her body stays drawn until the light takes it: the parts fade, not the whole of her.
+    const tocados = [
+      mascota,
+      ...extremidades,
+      aristas,
+      lampara,
+      halo,
+      sombra,
+      cristal,
+      resplandor,
+      chispasDeLuz,
+      gema,
+      ...cara,
+      ...cantos,
+      mechonesDelante,
+      mechonesAtras,
+    ].filter((el) => el !== null);
     limpiarDisolucion = (): void => {
       cuerpo?.cerrarOjos?.(false);
       for (const el of tocados) {
@@ -989,6 +1164,10 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
         el.style.removeProperty('scale');
         el.style.removeProperty('transition');
       }
+      rayos?.removeAttribute('transform');
+      rayos?.style.removeProperty('opacity');
+      mechonesDelante?.replaceChildren();
+      mechonesAtras?.replaceChildren();
       haces?.remove();
     };
 
@@ -1022,6 +1201,59 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
 
     const ns = 'http://www.w3.org/2000/svg';
     const svg = (nombre: string): SVGElement => document.createElementNS(ns, nombre);
+
+    // The wisps live in her own drawing, in front of and behind her, so they follow her body.
+    const idMechon = `ini-mechon-${++hacesCreados}`;
+    const tonosDeMechon = [
+      ['#ff7fc0', '#ffc8e6'],
+      ['#ffb38a', '#ffe8cc'],
+      ['#ff5fa8', '#ffd2ec'],
+    ];
+    if (mechonesDelante) {
+      const defsDeMechon = svg('defs');
+      tonosDeMechon.forEach(([raiz, punta], k) => {
+        // Along the wisp's own box, bottom to top: bright at the root, gone at the tip.
+        const g = svg('linearGradient');
+        g.id = `${idMechon}-${k}`;
+        for (const [x, y, nombre] of [
+          ['0', '1', 'x1'],
+          ['0', '0', 'x2'],
+        ] as const) {
+          g.setAttribute(nombre, x);
+          g.setAttribute(nombre.replace('x', 'y'), y);
+        }
+        for (const [offset, color, opacidad] of [
+          ['0', raiz, '0.35'],
+          ['0.3', raiz, '0.8'],
+          ['0.7', punta, '0.45'],
+          ['1', punta, '0'],
+        ]) {
+          const parada = svg('stop');
+          parada.setAttribute('offset', offset);
+          parada.setAttribute('stop-color', color);
+          parada.setAttribute('stop-opacity', opacidad);
+          g.appendChild(parada);
+        }
+        defsDeMechon.appendChild(g);
+      });
+      mechonesDelante.appendChild(defsDeMechon);
+    }
+    // Each wisp twice: a wide faint one and its body. Layered like that they read as soft light
+    // and not as cut-out shapes, without a blur filter.
+    const mechones = mechonesDe(CONTORNO_DE_LA_GEMA, CENTRO_DE_LA_GEMA).map((m) => {
+      const grupo = m.delante ? mechonesDelante : mechonesAtras;
+      const capas = [
+        { ensancha: 1.9, opacidad: 0.3 },
+        { ensancha: 1, opacidad: 0.85 },
+      ].map(({ ensancha, opacidad }) => {
+        const p = svg('path');
+        p.setAttribute('fill', `url(#${idMechon}-${m.tono})`);
+        p.setAttribute('opacity', String(opacidad));
+        grupo?.appendChild(p);
+        return { p, ensancha };
+      });
+      return { m, capas };
+    });
     haces = svg('svg') as SVGSVGElement;
     haces.setAttribute('aria-hidden', 'true');
     haces.setAttribute('width', String(origen.width));
@@ -1074,6 +1306,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
 
     let destello: Promise<void> | null = null;
     const chispeadas = new Set<number>();
+    const motas = new Set<number>();
     await new Promise<void>((listo) => {
       const empezo = performance.now();
       const pintar = (ahora: number): void => {
@@ -1082,15 +1315,51 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
         const c = cuerpoQueSeDisuelve(t);
         mascota.style.transformOrigin = '50% 70%';
         mascota.style.transform = `translateY(${n(-c.levita)}px) scaleY(${c.estira.toFixed(3)})`;
-        mascota.style.opacity = c.cuerpo.toFixed(3);
-        const brilla = c.aristas;
-        mascota.style.filter =
-          brilla > 0.01 || c.desenfoque > 0.05
-            ? `blur(${c.desenfoque.toFixed(2)}px) drop-shadow(0 0 ${n(alcance * 0.02 * brilla)}px #ffc65c) ` +
-              `drop-shadow(0 0 ${n(alcance * 0.05 * brilla)}px #ff5fa8)`
-            : 'none';
-        for (const e of extremidades) e.style.opacity = c.extremidades.toFixed(3);
-        aristas?.style.setProperty('opacity', brilla.toFixed(3));
+        const opacidad = (el: SVGElement | null, v: number): void =>
+          el?.style.setProperty('opacity', v.toFixed(3));
+        for (const e of extremidades) opacidad(e, c.extremidades);
+        opacidad(aristas, c.aristas);
+        opacidad(cristal, c.cristal);
+        opacidad(resplandor, c.resplandor);
+        // The sparkles twinkle: a slow beat on top of the glow.
+        opacidad(chispasDeLuz, c.resplandor * (0.75 + 0.25 * Math.sin(t * 40)));
+        rayos?.setAttribute('transform', `rotate(${n(t * 40)} 565 500)`);
+        opacidad(rayos, c.rayos);
+        // The plate's dark edges pale with the crystal: dark, they framed the face like a mask.
+        for (const e of cantos) opacidad(e, 1 - 0.75 * c.cristal);
+        opacidad(gema, c.gema);
+        for (const e of cara) opacidad(e, c.cara);
+        const segundos = (ahora - empezo) / 1000;
+        for (const { m, capas } of mechones) {
+          const d = caminoDeMechon(m, c.mechones, c.sueltan, segundos);
+          for (const { p, ensancha } of capas) {
+            p.setAttribute(
+              'd',
+              ensancha === 1 || !d
+                ? d
+                : caminoDeMechon(
+                    { ...m, ancho: m.ancho * ensancha },
+                    c.mechones,
+                    c.sueltan,
+                    segundos,
+                  ),
+            );
+          }
+        }
+        // Pink and gold motes come off her edges as she dissolves, twice.
+        for (const [k, cuando] of [0.4, 0.47].entries()) {
+          if (t < cuando || motas.has(k)) continue;
+          motas.add(k);
+          const ctm = (mechonesDelante as SVGGraphicsElement | null)?.getScreenCTM();
+          if (!ctm) continue;
+          CONTORNO_DE_LA_GEMA.forEach((p, i) => {
+            if ((i + k) % 2) return;
+            const q = new DOMPoint(p.x, p.y).matrixTransform(ctm);
+            chispas(escena, q.x - origen.left, q.y - origen.top, i % 3 ? '#ff8ac9' : '#ffd27a', 3);
+          });
+        }
+        opacidad(mechonesDelante, c.mechonesVisibles);
+        opacidad(mechonesAtras, c.mechonesVisibles);
         sombra?.style.setProperty('opacity', (1 - c.lampara).toFixed(3));
         // The lamp flares, its light leaves it, and it goes out.
         lampara?.style.setProperty('opacity', (1 - suave(tramo(c.lampara, 0.2, 0.6))).toFixed(3));
