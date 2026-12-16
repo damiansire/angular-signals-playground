@@ -778,6 +778,22 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       movimiento reducido (cero animaciones corriendo, medido). Medido a 390×844, 1280×600, 1600×900,
       3396×1355 y 3440×1300; la caída sigue igual (la aurora se va con la noche y al final no queda
       ninguna infinita corriendo). Falta medirlo en Opera Neon con poca memoria de video.
+- [ ] (2026-12-17) En el cielo del aviso vuela la tripulación que Angie espera, en constelaciones
+      (`CONSTELACIONES`): el capitán sobre su cabeza y las naves A y B a los costados, subiendo hacia la
+      derecha como en el prólogo. La exploradora NO está: es Angie, y verla arriba adelantaría la
+      revelación. Cada una es la silueta de su nave (`SILUETA_DE_NAVE`, la misma del prólogo) en pocas
+      estrellas con trazos punteados tenues, y su calco es una estrella del color de su nombre
+      (`VOZ_DE_NAVE`). Por turno, una cada 12 tiempos y la primera a los 2,4 s
+      (`constelacionDelTiempo`), y también cuando el mouse pasa cerca, la constelación se enciende y la
+      nave aparece dibujada en luz unos 3 s. Defectos resueltos: (1) solo con estrellas y líneas no se
+      leía como nave (era un polígono): el dibujo en luz es lo que la nombra, y sin ese turno solo un
+      mouse la encontraba; (2) el cielo crece con el ancho y Angie con el alto, y en una ventana ancha y
+      baja el capitán caía sobre la vincha y la lamparita (−12 px a 1920×800): ningún lugar fijo sirve,
+      así que se mide (`hacerLugarAlCapitan`, con `ResizeObserver`) y, si no entra sobre
+      `AIRE_SOBRE_ANGIE`, se achica desde su borde de arriba. Medir el aire mínimo durante un compás
+      (Angie salta), contra cada forma de ella: ≥ 10 px en 375×667, 390×844, 1024×768, 1280×600,
+      1366×640, 1440×600, 1600×900, 1920×700, 1920×800, 2560×1080, 3396×1355 y 3440×1300; ninguna toca la
+      ficha de sonido ni se sale por arriba. En un celular se ve solo el capitán, entero.
 - [ ] La colina tiene su música (`musica-de-la-colina.ts`): melancólica, en re menor como la
       despedida, una vuelta de cuatro acordes que termina suspendida y vuelve a empezar. Cada vuelta
       se agenda en el reloj del audio pegada a la anterior (un timer atrasado no abre huecos), y al
