@@ -712,7 +712,8 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       medio con los auriculares puestos (L y R) y lentes de sol, accesorios proyectados en su
       propio dibujo (`mvDetras`, `mvCara`, `mvDelante` en `app-mascota-viva`) para que la sigan en
       cada golpe; las cejas asoman por arriba del marco. No hay botón a la vista: la invitación es
-      texto ("Hacé click en cualquier lado para continuar") con un cursor que hace click y una ola
+      texto ("Haz click en cualquier lado para continuar"; con la pregunta de experiencia, "o haz click…
+      para seguir", ver abajo) con un cursor que hace click y una ola
       que sale de ese click, separada del título con aire (pegados se leían como un renglón
       partido); sigue siendo un `<button>` para teclado y lector, sin anillo de foco (el foco llega solo
       al cargar y lo volvía botón). Arriba a la derecha, el control de sonido: apagado, las copas
@@ -755,7 +756,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       centrado de verdad: el renglón del lado que suena comparte lugar con la invitación (grid
       apilado) en vez de sumar un renglón vacío abajo. Colores: un velo de noche oscurece bordes y
       alba (el rosado de abajo competía con Angie), el título es crema con un solo acento rosa en
-      "auriculares" y "volumen", y la invitación va en crema suave con la ola en amarillo; el foco
+      "sonido" y "auriculares", y la invitación va en crema suave con la ola en amarillo; el foco
       de teclado es una línea rosa debajo, no un fondo de pastilla que la volvía botón.
 - [ ] El cielo del aviso tiene planos, no solo puntos: lomas en silueta abajo (la de lejos con el
       filo rosa del alba, debajo del velo), las estrellas más grandes brillan en cruz y cada 11 s
@@ -809,6 +810,20 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       (Angie salta), contra cada forma de ella: ≥ 10 px en 375×667, 390×844, 1024×768, 1280×600,
       1366×640, 1440×600, 1600×900, 1920×700, 1920×800, 2560×1080, 3396×1355 y 3440×1300; ninguna toca la
       ficha de sonido ni se sale por arriba. En un celular se ve solo el capitán, entero.
+- [ ] (2026-12-17) El aviso dice por qué hace falta el toque ("Oye… Mira que esta página tendrá
+      sonido…" chico arriba, "Busca tus auriculares" grande) y pregunta una sola vez "¿Qué tanto sabes
+      de signals?" con cuatro fichas (ADR 0033): contestar es el mismo toque que deja sonar, y la
+      invitación de abajo, más chica, es para seguir sin contestar. Con la pregunta, Angie se achica
+      (`aa--pregunta`). Defectos resueltos: (1) en tres y una, "Soy un experto" quedaba sola como si
+      fuera aparte: en el escritorio van en un renglón, en un celular de a dos; (2) cuatro renglones de
+      fichas en un celular empujaban la invitación sobre las lomas: Angie a 31vh en un celular bajo;
+      (3) `.aa__seguir`, declarada más abajo, le devolvía el tamaño a la invitación chica; (4)
+      "Izquierda…" caía en el medio de las fichas que se desvanecían: va arriba, en el lugar de la
+      pregunta, que se va en el acto. Medir en 360×640, 375×667, 390×844, 1024×768, 1280×600,
+      1600×900 y 3396×1355: nada afuera de la pantalla y la invitación arriba de la cresta de las
+      lomas; el capitán sigue con aire sobre Angie. Probar con input real: click en una ficha y Enter
+      sobre otra guardan y arrancan la prueba; click afuera sigue sin guardar; al volver no pregunta y
+      la invitación vuelve a ser la entera.
 - [ ] La colina tiene su música (`musica-de-la-colina.ts`): melancólica, en re menor como la
       despedida, una vuelta de cuatro acordes que termina suspendida y vuelve a empezar. Cada vuelta
       se agenda en el reloj del audio pegada a la anterior (un timer atrasado no abre huecos), y al
