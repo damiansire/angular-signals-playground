@@ -1,0 +1,165 @@
+{
+  "nota": "Los efectos grabados del juego (ADR 0035): de qué sonido CC0 sale cada uno, cuánto dura el recorte y su volumen. Las fuentes están en tmp/efectos/plano (fuera de git); de dónde se bajaron: docs/efectos.md.",
+  "efectos": {
+    "tiron": {
+      "fuente": "k-sci-fi-sounds--lowFrequency_explosion_000",
+      "dura": 1,
+      "volumen": 0.5,
+      "opciones": [
+        "k-sci-fi-sounds--lowFrequency_explosion_000",
+        "k-sci-fi-sounds--lowFrequency_explosion_001",
+        "k-sci-fi-sounds--impactMetal_001"
+      ]
+    },
+    "vuelta": {
+      "fuente": "cc0-s1801",
+      "dura": 1,
+      "volumen": 0.35,
+      "opciones": [
+        "cc0-s1801",
+        "cc0-bsbs1800",
+        "cc0-s1796"
+      ]
+    },
+    "pop": {
+      "fuente": "k-interface-sounds--drop_002",
+      "dura": 0.35,
+      "volumen": 0.35,
+      "opciones": [
+        "k-interface-sounds--drop_002",
+        "k-interface-sounds--drop_004",
+        "k-interface-sounds--maximize_006"
+      ]
+    },
+    "disparo": {
+      "fuente": "k-digital-audio--laser5",
+      "dura": 0.4,
+      "volumen": 0.25,
+      "opciones": [
+        "k-digital-audio--laser5",
+        "k-digital-audio--laser7",
+        "k-digital-audio--laser6"
+      ]
+    },
+    "pff": {
+      "fuente": "cc0-bsbs0138",
+      "dura": 0.45,
+      "volumen": 0.25,
+      "opciones": [
+        "cc0-bsbs0044",
+        "cc0-bsbs1169",
+        "cc0-bsbs0138"
+      ]
+    },
+    "salto": {
+      "fuente": "cc0-teleport",
+      "dura": 1.6,
+      "volumen": 0.45,
+      "opciones": [
+        "cc0-teleport",
+        "cc0-chargestart",
+        "cc0-s1801"
+      ]
+    },
+    "bala": {
+      "fuente": "cc0-bsbs1799",
+      "dura": 1,
+      "volumen": 0.35,
+      "opciones": [
+        "cc0-bsbs1799",
+        "cc0-bsbs1802",
+        "cc0-bsbs1797"
+      ]
+    },
+    "choque": {
+      "fuente": "k-sci-fi-sounds--explosionCrunch_001",
+      "dura": 1.2,
+      "volumen": 0.5,
+      "opciones": [
+        "k-sci-fi-sounds--explosionCrunch_001",
+        "k-sci-fi-sounds--explosionCrunch_000",
+        "k-sci-fi-sounds--explosionCrunch_003"
+      ]
+    },
+    "toque": {
+      "fuente": "k-interface-sounds--switch_001",
+      "dura": 0.2,
+      "volumen": 0.25,
+      "opciones": [
+        "k-interface-sounds--switch_001",
+        "k-interface-sounds--click_001",
+        "k-interface-sounds--tick_004"
+      ]
+    },
+    "beat": {
+      "fuente": "k-impact-sounds--impactPlank_medium_004",
+      "dura": 0.45,
+      "volumen": 0.35,
+      "opciones": [
+        "k-impact-sounds--impactPlank_medium_004",
+        "cc0-bsbs1840",
+        "cc0-s1022"
+      ]
+    },
+    "transmision": {
+      "fuente": "k-digital-audio--powerUp12",
+      "dura": 0.8,
+      "volumen": 0.25,
+      "opciones": [
+        "k-digital-audio--powerUp12",
+        "cc0-s1310",
+        "k-digital-audio--powerUp10"
+      ]
+    },
+    "aplasta": {
+      "fuente": "cc0-bsbs2280",
+      "dura": 0.45,
+      "volumen": 0.3,
+      "opciones": [
+        "cc0-bsbs2280",
+        "k-digital-audio--phaserDown2",
+        "k-digital-audio--phaserUp5"
+      ]
+    },
+    "salta": {
+      "fuente": "k-digital-audio--phaseJump4",
+      "dura": 0.7,
+      "volumen": 0.3,
+      "opciones": [
+        "k-digital-audio--phaseJump4",
+        "cc0-bsbs2277",
+        "k-digital-audio--phaserUp5"
+      ]
+    },
+    "brillo": {
+      "fuente": "k-interface-sounds--confirmation_004",
+      "dura": 1.3,
+      "volumen": 0.35,
+      "opciones": [
+        "k-interface-sounds--confirmation_004",
+        "k-interface-sounds--glass_004",
+        "k-interface-sounds--question_003"
+      ]
+    },
+    "chispa": {
+      "fuente": "k-digital-audio--powerUp9",
+      "dura": 0.5,
+      "volumen": 0.15,
+      "opciones": [
+        "k-digital-audio--powerUp9",
+        "k-interface-sounds--confirmation_003",
+        "k-interface-sounds--glass_004"
+      ]
+    },
+    "aterriza": {
+      "fuente": "cc0-bsbs1840",
+      "dura": 0.7,
+      "volumen": 0.45,
+      "opciones": [
+        "cc0-bsbs1840",
+        "cc0-bsbs1839",
+        "k-impact-sounds--impactPlank_medium_001"
+      ]
+    }
+  }
+}
