@@ -713,8 +713,9 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       500×900, 800×737, 820×1180, 1280×720, 1440×900 y 1920×1080: nada afuera; los únicos
       cruces son la cola contra el sol y el globo sobre la caja de Angie, igual que la nube.
 
-- [ ] Antes que nada, de noche, el aviso de auriculares (`app-aviso-auriculares`): Angie en el
-      medio con los auriculares puestos (L y R) y lentes de sol, accesorios proyectados en su
+- [ ] Antes que nada, de noche, el aviso de auriculares (`app-aviso-auriculares`): Angie con los
+      auriculares puestos (L y R) y lentes de sol, sin la lamparita (`[conLamparita]="false"`: acá
+      solo baila, la mano en alto queda vacía), accesorios proyectados en su
       propio dibujo (`mvDetras`, `mvCara`, `mvDelante` en `app-mascota-viva`) para que la sigan en
       cada golpe; las cejas asoman por arriba del marco. No hay botón a la vista: la invitación es
       texto ("Haz click en cualquier lado para continuar"; con la pregunta de experiencia, "o haz click…
@@ -773,9 +774,24 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       de lejos en 375×667, 800×737, 1280×600, 1600×610 y 1920×1080: siempre positivo (18 px el más
       justo, en el celular). La invitación va en voseo como el título ("Hacé click", no "Haz
       click"). Angie llega a `min(440px, 76vw, 48vh)`: en una pantalla ancha y baja quedaba chica.
+- [ ] (2026-12-17) En una pantalla apaisada (desde 700 px de ancho y 5:4) el aviso va en dos
+      columnas: a la izquierda Angie con "Busca tus auriculares" debajo, a la derecha la pregunta,
+      con su título grande (casi como el de los auriculares) y las cuatro fichas de dos en dos.
+      Apilado, Angie tenía que achicarse para dejarle lugar a la pregunta, y en un celular acostado
+      (750×342) la pregunta caía sobre las lomas y se salía por arriba. Parado, el celular sigue
+      apilado. Solo con la pregunta (`aa--pregunta`): sin ella, la otra columna era un renglón
+      suelto ("Haz click en cualquier lado…") lejos de todo, y el aviso vuelve a ir apilado. Angie va a `min(460px, 36vw, 48vh)`: con 50vh su caja rozaba "Empezar de cero" a
+      750×342, y con 58vh el título quedaba a 17 px de la cresta a 1280×720. Medido con partida
+      sembrada (fichas de los dos lados) y la pregunta sin responder a 750×342, 844×390, 900×700,
+      1024×768, 1280×600, 1280×720, 1440×900, 1600×610, 1920×1080 y 3440×1355: cero cruces entre
+      Angie, título, pregunta, "Sonido" y "Empezar de cero"; aire hasta la cresta siempre positivo
+      (18 px el más justo, a 750×342); el grupo centrado a lo ancho (desvío 0). La caída sale de
+      donde está Angie (se mide) y llega a la piedra igual.
 - [ ] Mientras espera, Angie ESCUCHA la música de sus auriculares (`escuchar`, pulso de
       `TIEMPO_MS` = 600 ms): cabecea en cada tiempo, se mece cada medio compás con la cabeza
       adelantada, marca el pulso con un pie y después con el otro, y le salen notas de las copas.
+      Baila EN EL LUGAR (2026-12-17): los pies no se corren de lado y el vaivén es de 1,5°; con
+      10 de deslizamiento y 4° de giro iba para todos lados y se veía raro.
       El compás (2,4 s) dura lo mismo que el latido de las ondas. Sin sonido no hay música: deja de
       moverse (`dejarDeEscuchar`) y vuelve su vida propia. La prueba de auriculares también corta
       la música. El primer tiempo llega con el timer, no al montar: si la vista se destruye
