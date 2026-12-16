@@ -8,6 +8,7 @@ import {
   type CuadroDeLaCaida,
   type EscenarioDeLaCaida,
 } from './aviso-auriculares';
+import { tocarEfecto } from '../efectos-grabados';
 
 /**
  * What Angie's fall sounds like (docs/sonido.md, «La caída de Angie»). Everything is synthesized
@@ -291,18 +292,21 @@ export function crearSonidoDeLaCaida(salida: () => SalidaDeAudio | null): Sonido
     const ahora = s.ctx.currentTime + 0.01;
     switch (g.cual) {
       case 'aplasta': {
+        if (tocarEfecto('aplasta', {}, s)) break;
         const o = tono(s, 170, 'sine', ahora, ahora + 0.16);
         o.frequency.exponentialRampToValueAtTime(110, ahora + 0.14);
         o.connect(golpe(s, ahora, 0.01, 0.12, ahora + 0.16)).connect(s.salida);
         break;
       }
       case 'salta': {
+        if (tocarEfecto('salta', {}, s)) break;
         const o = tono(s, D.re4, 'triangle', ahora, ahora + 0.37);
         o.frequency.exponentialRampToValueAtTime(587.33, ahora + 0.33);
         o.connect(golpe(s, ahora, 0.02, 0.05, ahora + 0.37)).connect(s.salida);
         break;
       }
       case 'luz': {
+        if (tocarEfecto('brillo', {}, s)) break;
         [587.33, 880, 1174.66, 1318.51, 1760].forEach((hz, i) =>
           cajita(s, hz, ahora + 0.03 + i * 0.05, 1.1, 0.045),
         );
@@ -316,9 +320,14 @@ export function crearSonidoDeLaCaida(salida: () => SalidaDeAudio | null): Sonido
           .connect(s.salida);
         break;
       }
-      case 'chispa':
-        cajita(s, notaDeChispa(g.i), ahora, 0.45, 0.018, paneoEn(cuadro.estrella.x, e.ancho));
+      case 'chispa': {
+        const paneo = paneoEn(cuadro.estrella.x, e.ancho);
+        // The sparkles climb the same notes as before: the recording is pitched to each one.
+        const tono = Math.sqrt(notaDeChispa(g.i) / notaDeChispa(0));
+        if (!tocarEfecto('chispa', { paneo, tono }, s))
+          cajita(s, notaDeChispa(g.i), ahora, 0.45, 0.018, paneo);
         break;
+      }
       case 'choque':
         chocar(s, ahora);
         break;
@@ -326,13 +335,16 @@ export function crearSonidoDeLaCaida(salida: () => SalidaDeAudio | null): Sonido
   }
 
   function chocar(s: SalidaDeAudio, ahora: number): void {
-    const o = tono(s, 110, 'sine', ahora, ahora + 0.45);
-    o.frequency.exponentialRampToValueAtTime(42, ahora + 0.4);
-    o.connect(golpe(s, ahora, 0.005, 0.22, ahora + 0.45)).connect(s.salida);
-    ruido(s, ahora, ahora + 0.3)
-      .connect(filtro(s, 'lowpass', 1100))
-      .connect(golpe(s, ahora, 0.004, 0.09, ahora + 0.3))
-      .connect(s.salida);
+    // The thud is recorded; the chord that rings after it and the dawn stay the fall's own.
+    if (!tocarEfecto('aterriza', {}, s)) {
+      const o = tono(s, 110, 'sine', ahora, ahora + 0.45);
+      o.frequency.exponentialRampToValueAtTime(42, ahora + 0.4);
+      o.connect(golpe(s, ahora, 0.005, 0.22, ahora + 0.45)).connect(s.salida);
+      ruido(s, ahora, ahora + 0.3)
+        .connect(filtro(s, 'lowpass', 1100))
+        .connect(golpe(s, ahora, 0.004, 0.09, ahora + 0.3))
+        .connect(s.salida);
+    }
     [587.33, 880, 1174.66].forEach((hz, i) => cajita(s, hz, ahora + 0.02 + i * 0.03, 2.6, 0.05));
     soltarVoces(0.15);
     amanecer = empezarElAmanecer(s, ahora);

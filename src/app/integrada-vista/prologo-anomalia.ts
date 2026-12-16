@@ -31,6 +31,7 @@ import { tramosDeFrase } from '../libs/tramos-de-frase';
 import { azar } from '../libs/azar';
 import { el, type Atributos } from '../libs/svg';
 import { tocarGolpeMusical } from './musica-de-fondo';
+import { tocarEfecto } from './efectos-grabados';
 import {
   ALTO,
   ANCHO,
@@ -1283,7 +1284,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     } else fijar(globoHelado, { opacity: 0 });
     if (t >= revienta) {
       unaVez('helado-pop', () => {
-        pip(980, 0.09, 'triangle', 0.08);
+        if (!tocarEfecto('pop')) pip(980, 0.09, 'triangle', 0.08);
         if (b.pos.x > -500) {
           const p = aPantalla({ x: b.pos.x + 30, y: b.pos.y - 110 });
           chispas(raiz, p.x, p.y, '#fffaf2', 9);
@@ -1355,11 +1356,15 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
             const n = flota[op.nave];
             n.m.dx.v -= 260;
             n.m.sq.v = Math.min(n.m.sq.v + 2.5, 6.5);
-            pip(640 + k * 40, 0.12, 'square', 0.035, 320);
+            // Each operator a little higher, as before, so the volley climbs.
+            if (!tocarEfecto('disparo', { tono: 1 + k * 0.06 }))
+              pip(640 + k * 40, 0.12, 'square', 0.035, 320);
           });
         }
         if (t >= desde + op.d + 900)
-          unaVez(`${clave}-pff-${k}`, () => ruido(0.25, 3200, 900, 0.05));
+          unaVez(`${clave}-pff-${k}`, () => {
+            if (!tocarEfecto('pff')) ruido(0.25, 3200, 900, 0.05);
+          });
       });
     }
   }
@@ -1390,19 +1395,32 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
         zumbidoLibre * (t < T.zoom ? cerca * 0.16 : dentro0 * 0.1 * (1 - claro));
       audio.filtro.frequency.value = 110 + cerca * 700;
     }
-    if (t >= M.vuelta.t0 + 300) unaVez('vuelta', () => ruido(0.7, 400, 2600, 0.12));
+    if (t >= M.vuelta.t0 + 300)
+      unaVez('vuelta', () => {
+        if (!tocarEfecto('vuelta')) ruido(0.7, 400, 2600, 0.12);
+      });
     M.tirones.forEach((tt, k) => {
-      if (t >= tt) unaVez(`tiron-${k}`, () => pip(52 - k * 6, 0.8, 'sine', 0.18 + k * 0.04));
+      // Each pull a little deeper and stronger: the anomaly wins ground.
+      if (t >= tt)
+        unaVez(`tiron-${k}`, () => {
+          if (!tocarEfecto('tiron', { volumen: 1 + k * 0.2, tono: 1 - k * 0.08 }))
+            pip(52 - k * 6, 0.8, 'sine', 0.18 + k * 0.04);
+        });
     });
     if (t >= T.zoom) {
       unaVez('salto', () => {
+        if (tocarEfecto('salto')) return;
         ruido(1.1, 220, 4200, 0.28);
         pip(70, 1.4, 'sine', 0.2);
       });
     }
-    if (t >= M.bala.t0 + 200) unaVez('bala', () => ruido(0.9, 300, 3000, 0.14));
+    if (t >= M.bala.t0 + 200)
+      unaVez('bala', () => {
+        if (!tocarEfecto('bala')) ruido(0.9, 300, 3000, 0.14);
+      });
     if (t >= T.choque) {
       unaVez('choque', () => {
+        if (tocarEfecto('choque')) return;
         ruido(0.5, 1800, 160, 0.22);
         pip(58, 0.9, 'sine', 0.26);
       });

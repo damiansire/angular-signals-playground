@@ -39,6 +39,7 @@ import { queHaceElToque } from '../toque-de-dialogo';
 import { etapaDe } from '../viaje';
 import { crearRadio, etiquetaDeRadio } from '../radio/radio';
 import { precargarGolpesMusicales, tocarGolpeMusical } from '../musica-de-fondo';
+import { precargarEfectos, tocarEfecto } from '../efectos-grabados';
 
 export type FinDeCinematica = 'fin' | 'salteada';
 
@@ -281,7 +282,7 @@ export class CinematicaComponent {
     }
     // `hablar` does not cut the previous recording: passing before a voice ended stacked the two.
     sonido().callar();
-    sonido().efecto('toque');
+    if (!tocarEfecto('toque')) sonido().efecto('toque');
     const ahora = this.ahora();
     const proxima = this.eventos.find((e) => e.t > ahora + 30 && this.esLinea(e));
     if (!proxima) {
@@ -350,6 +351,7 @@ export class CinematicaComponent {
     if (!vt) mostrar();
 
     precargarGolpesMusicales();
+    precargarEfectos();
     tocarGolpeMusical('titulo');
     // Las voces del capítulo se piden con el título: la primera línea entra después de la apertura.
     sonido().precargar(
@@ -386,8 +388,11 @@ export class CinematicaComponent {
     const eventos: Evento[] = [];
     const encender = (beat: string): void => {
       this.beats.update((b) => new Set([...b, beat]));
-      if (beat === 'transmision') sonido().efecto('transmision');
-      else if (beat !== 'titulo' && beat !== 'titulo-rincon') sonido().efecto('beat');
+      if (beat === 'transmision') {
+        if (!tocarEfecto('transmision')) sonido().efecto('transmision');
+      } else if (beat !== 'titulo' && beat !== 'titulo-rincon') {
+        if (!tocarEfecto('beat')) sonido().efecto('beat');
+      }
     };
 
     eventos.push({ t: 0, hacer: () => encender('abre') });

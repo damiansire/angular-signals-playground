@@ -3,6 +3,7 @@ import { sonido, type SalidaDeAudio } from '../libs/sonido';
 import { precargarGolpes, precargarGrabada, tocarGolpe, tocarGrabada } from './musica-grabada';
 import type { Musica } from './musica-del-presentimiento';
 import { MUSICA_EMISORAS, MUSICA_GOLPES } from './musica-emisoras';
+import { precargarEfectos } from './efectos-grabados';
 
 /**
  * The recorded background music (docs/musica.md, ADR 0032): one theme per moment of the journey,
@@ -219,7 +220,13 @@ export function musicaDeFondo(salida = () => sonido().salida()): MusicaDeFondo {
       ...musica,
       tocar(momento) {
         precargarGolpesMusicales();
+        precargarEfectos();
         musica.tocar(momento);
+      },
+      precargar(momento) {
+        precargarGolpesMusicales();
+        precargarEfectos();
+        musica.precargar(momento);
       },
     };
   }
