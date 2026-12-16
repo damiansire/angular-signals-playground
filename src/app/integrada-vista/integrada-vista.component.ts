@@ -91,6 +91,7 @@ import {
 import { CinematicaComponent } from './cinematicas/cinematica.component';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
 import { despuesDelAviso, entradaDeLaHistoria } from './retomar';
+import { medirElRecorrido } from './estadisticas-del-recorrido';
 import { AvisoAuricularesComponent } from './aviso-auriculares/aviso-auriculares.component';
 import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from './piedra-de-la-colina';
 import {
@@ -199,6 +200,7 @@ export class IntegradaVistaComponent {
 
   /** The hill shows again under the notice's clouds: at night, still without Angie. */
   protected anochecerLaColina(): void {
+    this.medicion.alPasarElAviso();
     this.inicio?.anochecer();
   }
 
@@ -222,6 +224,7 @@ export class IntegradaVistaComponent {
   });
 
   protected retomarDondeQuedo(): void {
+    this.medicion.alPasarElAviso();
     this.angieEsperando.set(false);
     this.landing?.entrarSinDespedida();
   }
@@ -290,6 +293,7 @@ export class IntegradaVistaComponent {
 
   protected readonly partida = signal<Partida>(PARTIDA_VACIA);
   private readonly almacen = almacenDelNavegador();
+  private readonly medicion = medirElRecorrido(this.host.ownerDocument, this.almacen);
   private cerrarPrologo: (() => void) | null = null;
   /** Atributo de encapsulación que se estampa en lo que las páginas montan a mano (ver `arrancar`). */
   private enc: string | null = null;
@@ -1098,6 +1102,7 @@ export class IntegradaVistaComponent {
   }
 
   private guardar(partida: Partida): void {
+    this.medicion.alGuardar(this.partida(), partida);
     this.partida.set(partida);
     guardarPartida(this.almacen, partida);
   }
