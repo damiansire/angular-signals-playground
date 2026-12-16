@@ -5,13 +5,11 @@ import { LO_QUE_DICE_EL_SOL, LO_QUE_RESPONDE_ANGIE } from './intercambio-del-sol
 import { LO_QUE_DECIDE, LO_QUE_PRESIENTE } from './pensamientos-de-la-colina';
 import {
   HASTA_LA_NOCHE,
-  SOSTENIDO,
-  planDeFase,
-  planDelFondo,
-  tocarPresentimiento,
+  tocarDespedida,
   type FaseDelPresentimiento,
   type Musica,
 } from './musica-del-presentimiento';
+import { tocarGolpeMusical } from './musica-de-fondo';
 import { tocarColina } from './musica-de-la-colina';
 import { VOCES_GRABADAS, type VozGrabada } from './voces-grabadas';
 import { planDeLaRadio, sonidoDeOnda, tocarOnda, tocarRadio } from './ruido-de-radio';
@@ -866,13 +864,11 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     chispas(escena, hasta.x, hasta.y, '#ffc65c', 8);
   };
 
-  /** Lo que suena: el fondo sigue, y cada momento trae su fase y apaga la anterior. */
-  let fase: Musica | null = null;
+  /** The farewell's theme runs on through both thoughts; turning into light is its sting. */
   const sonar = (cual: FaseDelPresentimiento): void => {
-    const salida = sonido().salida();
-    fase?.apagar();
-    fase = salida ? tocarPresentimiento(salida, planDeFase(cual)) : null;
-    if (cual === 'luz') musica?.apagar(HASTA_LA_NOCHE);
+    if (cual !== 'luz') return;
+    tocarGolpeMusical('luz');
+    musica?.apagar(HASTA_LA_NOCHE);
   };
 
   async function despedir(): Promise<void> {
@@ -888,8 +884,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     colina = null;
     if (sinMovimiento() || !angie || !luces) return;
     // El toque abrió el audio: la música acompaña desde los pensamientos hasta que cae la noche.
-    const salida = sonido().salida();
-    if (salida) musica = tocarPresentimiento(salida, planDelFondo(SOSTENIDO));
+    musica = tocarDespedida();
 
     // Primero se ve la idea prenderse (el CSS la enciende con `ini--saliendo`): es la causa, toque
     // donde toque.
@@ -1396,7 +1391,6 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       luzDeLaLlegada?.remove();
       colina?.apagar();
       musica?.apagar();
-      fase?.apagar();
       radio?.apagar(0.2);
       soltarToque?.();
       escena.removeEventListener('pointerdown', alTocar);

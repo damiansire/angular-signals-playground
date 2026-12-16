@@ -38,6 +38,7 @@ import { cargarEscena } from './escenas';
 import { queHaceElToque } from '../toque-de-dialogo';
 import { etapaDe } from '../viaje';
 import { crearRadio, etiquetaDeRadio } from '../radio/radio';
+import { precargarGolpesMusicales, tocarGolpeMusical } from '../musica-de-fondo';
 
 export type FinDeCinematica = 'fin' | 'salteada';
 
@@ -348,7 +349,8 @@ export class CinematicaComponent {
     const vt = this.quieta() ? null : iniciarTransicion(raiz, 'cine-vt-abre', mostrar);
     if (!vt) mostrar();
 
-    sonido().efecto('titulo');
+    precargarGolpesMusicales();
+    tocarGolpeMusical('titulo');
     // Las voces del capítulo se piden con el título: la primera línea entra después de la apertura.
     sonido().precargar(
       this.reloj().flatMap((l) => {
@@ -454,7 +456,7 @@ export class CinematicaComponent {
     this.corriendo = false;
     this.limpiarTimers();
     sonido().callar();
-    sonido().efecto('cierre');
+    tocarGolpeMusical('cierre');
 
     // La sala de proyección puede irse en pleno fundido, y emitir destruida deja un NG0953.
     const avisar = (): void => {

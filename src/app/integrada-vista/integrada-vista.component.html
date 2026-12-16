@@ -532,10 +532,10 @@
             <path d="M16 9.5l5 5M21 9.5l-5 5" />
           </svg>
         </button>
-        <!-- Angie's radio (ADR 0032): the manual's station. Inside the HUD it stays in the full
-             screen, which only paints what lives in the prologue. -->
+        <!-- Angie's radio (ADR 0032): the prologue's and the manual's stations. Inside the HUD it
+             stays in the full screen, which only paints what lives in the prologue. -->
         @if (radio.enLaRadio(); as r) {
-          @if (r.momento === 'manual') {
+          @if (enElPrologo(r.momento)) {
             <span class="prologo__radio">
               <button
                 class="prologo__icono"

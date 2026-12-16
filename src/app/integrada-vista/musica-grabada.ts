@@ -113,3 +113,36 @@ export function tocarGrabada(
     },
   };
 }
+
+/**
+ * A short recorded sting (a cinematic's title, Angie turning into light, the prologue's last chord):
+ * plays once, now. With the sound off or the file not ready it is skipped, never played late
+ * (sonido.md, rule 4: an effect that already passed does not go off afterwards).
+ */
+export function tocarGolpe(salida: SalidaDeAudio | null, ruta: string, volumen: number): void {
+  if (!salida) return;
+  const { ctx } = salida;
+  const pedido = ctx.currentTime;
+  decodificar(ctx, ruta)
+    .then((buffer) => {
+      // A sting that arrives late has lost its moment.
+      if (ctx.currentTime - pedido > MAXIMA_DEMORA_DEL_GOLPE) return;
+      const g = ctx.createGain();
+      g.gain.value = volumen;
+      g.connect(salida.salida);
+      const fuente = ctx.createBufferSource();
+      fuente.buffer = buffer;
+      fuente.connect(g);
+      fuente.start();
+    })
+    .catch(() => undefined);
+}
+
+/** How late a sting may still start, in seconds: the first time it downloads, after that it is instant. */
+const MAXIMA_DEMORA_DEL_GOLPE = 0.6;
+
+/** Fetches the stings a scene will need, so the first one is not late. With no sound it does nothing. */
+export function precargarGolpes(salida: SalidaDeAudio | null, rutas: readonly string[]): void {
+  if (!salida) return;
+  for (const ruta of rutas) decodificar(salida.ctx, ruta).catch(() => undefined);
+}

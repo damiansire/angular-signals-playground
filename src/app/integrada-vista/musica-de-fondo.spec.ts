@@ -3,11 +3,13 @@ import {
   crearMusicaDeFondo,
   emisoraGuardada,
   momentoDelArco,
+  momentoDelPrologo,
   type EmisorasDeMomento,
   type MomentoMusical,
 } from './musica-de-fondo';
 import type { PistaGrabada } from './musica-grabada';
 import { MUSICA_EMISORAS } from './musica-emisoras';
+import { GUION } from './prologo-guion';
 import { ETAPAS_DEL_VIAJE } from './viaje';
 
 function almacen(inicial: Record<string, string> = {}) {
@@ -25,6 +27,13 @@ const momento = (...ids: string[]): EmisorasDeMomento => ({
 });
 const EMISORAS: Record<MomentoMusical, EmisorasDeMomento> = {
   colina: momento('colina-a', 'colina-c'),
+  despedida: momento('despedida-c'),
+  casa: momento('casa-a'),
+  anomalia: momento('anomalia-a'),
+  caos: momento('caos-a'),
+  voz: momento('voz-a'),
+  armonia: momento('armonia-a'),
+  revelacion: momento('revelacion-a'),
   manual: momento('manual-b', 'manual-a', 'manual-c'),
   arco1: momento('arco1-c'),
   arco2: momento('arco2-c'),
@@ -134,6 +143,16 @@ describe('musica de fondo', () => {
     expect(momentos.slice(0, 4).every((m) => m === 'arco1')).toBe(true);
     expect(momentos.slice(4, 8).every((m) => m === 'arco2')).toBe(true);
     expect(momentos.slice(8).every((m) => m === 'arco3')).toBe(true);
+  });
+
+  it('gives every line of the prologue the music of its stretch, in story order', () => {
+    const momentos = GUION.map((l) => momentoDelPrologo(l.id));
+    expect(momentos.filter((m) => m === null)).toEqual([]);
+    expect(momentos[0]).toBe('casa');
+    expect(momentos.at(-1)).toBe('armonia');
+    // The stretches come one after the other and never come back: the music does not jump around.
+    const orden = momentos.filter((m, i) => m !== momentos[i - 1]);
+    expect(orden).toEqual(['casa', 'anomalia', 'caos', 'voz', 'armonia']);
   });
 
   it('every moment of the app has stations whose loop fits inside its file', () => {

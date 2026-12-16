@@ -124,5 +124,168 @@
     "desde": 1,
     "hasta": 48.6766,
     "tempo": 141.05
+  },
+  "casa-a": {
+    "toma": "casa-a.0828ab61de.mp3",
+    "archivo": "casa-a.86271078.mp3",
+    "desde": 1,
+    "hasta": 53.364,
+    "tempo": 109.96
+  },
+  "casa-b": {
+    "toma": "casa-b.27aff5cca1.mp3",
+    "archivo": "casa-b.a18b8b1d.mp3",
+    "desde": 1,
+    "hasta": 66.8825,
+    "tempo": 101.97
+  },
+  "casa-c": {
+    "toma": "casa-c.21308bf43e.mp3",
+    "archivo": "casa-c.dcf77ebf.mp3",
+    "desde": 1,
+    "hasta": 55.8673,
+    "tempo": 104.95
+  },
+  "anomalia-a": {
+    "toma": "anomalia-a.de83408d44.mp3",
+    "archivo": "anomalia-a.a304d59d.mp3",
+    "desde": 1,
+    "hasta": 92.4093,
+    "tempo": 105.04
+  },
+  "anomalia-b": {
+    "toma": "anomalia-b.f4806f3c46.mp3",
+    "archivo": "anomalia-b.297fad76.mp3",
+    "desde": 1,
+    "hasta": 53.3636,
+    "tempo": 109.96
+  },
+  "anomalia-c": {
+    "toma": "anomalia-c.d25a46bed9.mp3",
+    "archivo": "anomalia-c.71e1bd86.mp3",
+    "desde": 1,
+    "hasta": 49,
+    "tempo": 119.96
+  },
+  "caos-a": {
+    "toma": "caos-a.2fbdfb1c11.mp3",
+    "archivo": "caos-a.11121e3f.mp3",
+    "desde": 1,
+    "hasta": 54.3334,
+    "tempo": 144.03
+  },
+  "caos-b": {
+    "toma": "caos-b.40e3592e0e.mp3",
+    "archivo": "caos-b.a9da2ae4.mp3",
+    "desde": 1,
+    "hasta": 48.9996,
+    "tempo": 139.98
+  },
+  "caos-c": {
+    "toma": "caos-c.6f89935142.mp3",
+    "archivo": "caos-c.f8a22ae4.mp3",
+    "desde": 1,
+    "hasta": 52.2,
+    "tempo": 150.06
+  },
+  "voz-a": {
+    "toma": "voz-a.e920de1028.mp3",
+    "archivo": "voz-a.6d507f0e.mp3",
+    "desde": 1,
+    "hasta": 80.9844,
+    "tempo": 72.02
+  },
+  "voz-b": {
+    "toma": "voz-b.70c966c1eb.mp3",
+    "archivo": "voz-b.7ecbbaeb.mp3",
+    "desde": 1,
+    "hasta": 59.1818,
+    "tempo": 65.99
+  },
+  "voz-c": {
+    "toma": "voz-c.d28e30cd92.mp3",
+    "archivo": "voz-c.071ab312.mp3",
+    "desde": 1,
+    "hasta": 78.8111,
+    "tempo": 74
+  },
+  "armonia-a": {
+    "toma": "armonia-a.447903eda6.mp3",
+    "archivo": "armonia-a.216d1f48.mp3",
+    "desde": 1,
+    "hasta": 46.1765,
+    "tempo": 85
+  },
+  "armonia-b": {
+    "toma": "armonia-b.416d10b73d.mp3",
+    "archivo": "armonia-b.2673a51a.mp3",
+    "desde": 1,
+    "hasta": 55.5459,
+    "tempo": 88.01
+  },
+  "armonia-c": {
+    "toma": "armonia-c.b26617c15d.mp3",
+    "archivo": "armonia-c.601d77de.mp3",
+    "desde": 1,
+    "hasta": 73.0247,
+    "tempo": 80
+  },
+  "revelacion-a": {
+    "toma": "revelacion-a.6619cbd9ba.mp3",
+    "archivo": "revelacion-a.e140e2ee.mp3",
+    "desde": 1,
+    "hasta": 59.1817,
+    "tempo": 65.99
+  },
+  "revelacion-b": {
+    "toma": "revelacion-b.01bcf579f9.mp3",
+    "archivo": "revelacion-b.3b6eb9ee.mp3",
+    "desde": 1,
+    "hasta": 80.9998,
+    "tempo": 60.01
+  },
+  "revelacion-c": {
+    "toma": "revelacion-c.461aa866ca.mp3",
+    "archivo": "revelacion-c.ef417711.mp3",
+    "desde": 1,
+    "hasta": 60.0877,
+    "tempo": 64.99
+  },
+  "despedida-a": {
+    "toma": "despedida-a.e0167fd61c.mp3",
+    "archivo": "despedida-a.4a376dee.mp3",
+    "desde": 1,
+    "hasta": 49,
+    "tempo": 60.01
+  },
+  "despedida-b": {
+    "toma": "despedida-b.2faf9323e9.mp3",
+    "archivo": "despedida-b.3de01ad3.mp3",
+    "desde": 1,
+    "hasta": 60.0769,
+    "tempo": 64.99
+  },
+  "despedida-c": {
+    "toma": "despedida-c.4ebcbba1ac.mp3",
+    "archivo": "despedida-c.81435d14.mp3",
+    "desde": 1,
+    "hasta": 57.4597,
+    "tempo": 68
+  },
+  "sting-titulo-a": {
+    "toma": "sting-titulo-a.058d445476.mp3",
+    "archivo": "sting-titulo-a.e04e0c67.mp3"
+  },
+  "sting-cierre-a": {
+    "toma": "sting-cierre-a.2d8621dbc6.mp3",
+    "archivo": "sting-cierre-a.819a25bd.mp3"
+  },
+  "sting-luz-a": {
+    "toma": "sting-luz-a.d63fa3553c.mp3",
+    "archivo": "sting-luz-a.2de14ae9.mp3"
+  },
+  "sting-final-a": {
+    "toma": "sting-final-a.9a1d4d46f5.mp3",
+    "archivo": "sting-final-a.a24d0faa.mp3"
   }
 }

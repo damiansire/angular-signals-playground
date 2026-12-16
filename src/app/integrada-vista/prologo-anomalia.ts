@@ -30,6 +30,7 @@ import {
 import { tramosDeFrase } from '../libs/tramos-de-frase';
 import { azar } from '../libs/azar';
 import { el, type Atributos } from '../libs/svg';
+import { tocarGolpeMusical } from './musica-de-fondo';
 import {
   ALTO,
   ANCHO,
@@ -109,6 +110,11 @@ export interface PrologoOpciones {
    * se retoma al recargar. Los puntos anteriores al arranque no se avisan.
    */
   readonly alPasarPunto?: ((linea: string) => void) | undefined;
+  /**
+   * Announces every line the moment it is said, also the one a resumed prologue starts on: the
+   * background music follows the story by stretches (ADR 0032).
+   */
+  readonly alDecirLinea?: ((linea: string) => void) | undefined;
   /**
    * Keeps the last frame on screen after the prologue ends, without its dialogue or controls, until
    * the returned closer runs. The journey opens its first cinematic over it: hidden at once, the
@@ -1402,9 +1408,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       });
     }
     if (t >= T.orden + 2600) {
-      unaVez('final', () =>
-        [220, 277, 330, 440].forEach((f, i) => luego(() => pip(f, 2.2, 'sine', 0.07), i * 160)),
-      );
+      unaVez('final', () => tocarGolpeMusical('final'));
     }
   }
 
@@ -1424,6 +1428,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       dichas.add(d.id);
       // Also when picking up halfway: the line on screen is said with its face.
       if (d.quien === 'mascota') opts.alCambiarCara?.(caraDeAngie(d.id));
+      opts.alDecirLinea?.(d.id);
       if (retomando && d.t0 < t) continue;
       sonido().hablar(
         d.quien,

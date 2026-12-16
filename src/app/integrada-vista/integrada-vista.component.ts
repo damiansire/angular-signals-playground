@@ -63,7 +63,12 @@ import { VueloDeLaNave } from '../signals/level-0-introduction/manual/vuelo-de-l
 import { vigilarEstampado } from './estampado-tardio';
 import { apagarLaTele, encenderLaTele } from './tele-del-manual';
 import { tocarManual } from './musica-del-manual';
-import { momentoDelArco, musicaDeFondo } from './musica-de-fondo';
+import {
+  momentoDelArco,
+  momentoDelPrologo,
+  musicaDeFondo,
+  type MomentoMusical,
+} from './musica-de-fondo';
 import { avisoVisto, crearRadio, etiquetaDeRadio, marcarAvisoVisto } from './radio/radio';
 import type { Musica } from './musica-del-presentimiento';
 import { sonido } from '../libs/sonido';
@@ -115,6 +120,15 @@ const CONFIRMACION_DE_BORRADO_MS = 4000;
 /** How long the radio hint waits after the manual's music starts, and how long it stays, in ms. */
 const ESPERA_AVISO_DE_RADIO_MS = 1800;
 const AVISO_DE_RADIO_MS = 7000;
+/** The music that plays while the prologue is on screen: its radio lives in the prologue's HUD. */
+const MOMENTOS_DEL_PROLOGO: ReadonlySet<MomentoMusical> = new Set([
+  'casa',
+  'anomalia',
+  'manual',
+  'caos',
+  'voz',
+  'armonia',
+]);
 
 /**
  * Qué libro muestra la hoja: su nombre, cómo se cierra y desde qué número cuenta sus leyes. Una
@@ -347,6 +361,9 @@ export class IntegradaVistaComponent {
       this.avisoDeRadio.set(false);
     });
   });
+  protected enElPrologo(momento: MomentoMusical): boolean {
+    return MOMENTOS_DEL_PROLOGO.has(momento);
+  }
   protected cambiarEmisora(): void {
     if (this.avisoDeRadio()) marcarAvisoVisto(this.almacen);
     this.avisoDeRadio.set(false);
@@ -808,6 +825,10 @@ export class IntegradaVistaComponent {
           fondoDelViaje: true,
           desde: (isDevMode() ? PROLOGO_PEDIDO : null) ?? historia?.desde ?? null,
           alPasarPunto: historia?.alPasarPunto,
+          alDecirLinea: (linea) => {
+            const momento = momentoDelPrologo(linea);
+            if (momento) musicaDeFondo().tocar(momento);
+          },
         });
       },
       (error: unknown) => {
@@ -962,10 +983,15 @@ export class IntegradaVistaComponent {
    * revelación antes del final.
    */
   private async verEntera(capitulo: number): Promise<void> {
-    // Each cinematic brings its own sound; the escape is the one that runs on the music, because the
-    // whole crew is finally pushing the same way.
-    if (capitulo === CAPITULO_FINAL) musicaDeFondo().tocar('salida');
-    else musicaDeFondo().callar();
+    // A chapter's cinematic already plays its arc's theme, so the music runs on into its sheet; the
+    // revelation and the escape have their own.
+    musicaDeFondo().tocar(
+      capitulo === CAPITULO_FINAL
+        ? 'salida'
+        : capitulo === CAPITULO_REVELACION
+          ? 'revelacion'
+          : momentoDelArco(etapaDe(capitulo)?.arco ?? 'I'),
+    );
     await this.abrirCinematica(capitulo);
     if (this.cinematica()?.capitulo !== capitulo) return;
     await new Promise<void>((listo) => (this.alCerrarCinematica = listo));

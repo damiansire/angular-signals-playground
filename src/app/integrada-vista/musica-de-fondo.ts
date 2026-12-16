@@ -1,8 +1,8 @@
 import { signal, type Signal } from '@angular/core';
 import { sonido, type SalidaDeAudio } from '../libs/sonido';
-import { precargarGrabada, tocarGrabada } from './musica-grabada';
+import { precargarGolpes, precargarGrabada, tocarGolpe, tocarGrabada } from './musica-grabada';
 import type { Musica } from './musica-del-presentimiento';
-import { MUSICA_EMISORAS } from './musica-emisoras';
+import { MUSICA_EMISORAS, MUSICA_GOLPES } from './musica-emisoras';
 
 /**
  * The recorded background music (docs/musica.md, ADR 0032): one theme per moment of the journey,
@@ -10,7 +10,20 @@ import { MUSICA_EMISORAS } from './musica-emisoras';
  * the others are the candidates that almost made it. Only one moment sounds at a time: asking for
  * another crossfades, so going from one scene to the next is never a cut.
  */
-export type MomentoMusical = 'colina' | 'manual' | 'arco1' | 'arco2' | 'arco3' | 'salida';
+export type MomentoMusical =
+  | 'colina'
+  | 'despedida'
+  | 'casa'
+  | 'anomalia'
+  | 'manual'
+  | 'caos'
+  | 'voz'
+  | 'armonia'
+  | 'arco1'
+  | 'arco2'
+  | 'arco3'
+  | 'revelacion'
+  | 'salida';
 
 export interface Emisora {
   readonly id: string;
@@ -59,6 +72,30 @@ export function guardarEmisora(almacen: Almacen, momento: MomentoMusical, i: num
   } catch {
     // Without storage the choice lasts as long as the tab, which is still something.
   }
+}
+
+/**
+ * The prologue's stretches, by the prefix of the line being said: the flight home, the anomaly
+ * pulling them in (with the minigame), the chaos inside, the voice that answers and Angie's lesson.
+ * The manual has its own music while it is open.
+ */
+const TRAMOS_DEL_PROLOGO: readonly (readonly [string, MomentoMusical])[] = [
+  ['casa-', 'casa'],
+  ['linea-', 'casa'],
+  ['anom-', 'anomalia'],
+  ['expl-', 'anomalia'],
+  ['dentro-', 'caos'],
+  ['voz-', 'voz'],
+  ['react-', 'voz'],
+  ['reclamo-', 'voz'],
+  ['orden-', 'armonia'],
+  ['leccion-', 'armonia'],
+  ['frase-', 'armonia'],
+];
+
+/** The music of the prologue line `id`, or `null` for a line outside the known stretches. */
+export function momentoDelPrologo(id: string): MomentoMusical | null {
+  return TRAMOS_DEL_PROLOGO.find(([prefijo]) => id.startsWith(prefijo))?.[1] ?? null;
 }
 
 /** Each arc of the journey has its theme: I learns to read, II hears the old band, III the truth. */
@@ -174,6 +211,36 @@ let unica: MusicaDeFondo | null = null;
  * time: every scene plays through the same output.
  */
 export function musicaDeFondo(salida = () => sonido().salida()): MusicaDeFondo {
-  unica ??= crearMusicaDeFondo(salida, MUSICA_EMISORAS, almacenDelNavegador());
+  if (!unica) {
+    const musica = crearMusicaDeFondo(salida, MUSICA_EMISORAS, almacenDelNavegador());
+    // Whenever music is asked for, the stings get fetched too: one that has to download first
+    // arrives after its moment and is skipped.
+    unica = {
+      ...musica,
+      tocar(momento) {
+        precargarGolpesMusicales();
+        musica.tocar(momento);
+      },
+    };
+  }
   return unica;
+}
+
+/**
+ * The recorded stings that replaced the synthesized ones: a cinematic's title and its close, Angie
+ * turning into light on the hill, and the prologue's last chord when chaos becomes order.
+ */
+export type GolpeMusical = 'titulo' | 'cierre' | 'luz' | 'final';
+
+export function tocarGolpeMusical(cual: GolpeMusical): void {
+  const { ruta, volumen } = MUSICA_GOLPES[cual];
+  tocarGolpe(sonido().salida(), ruta, volumen);
+}
+
+/** So the first sting of a scene is not late: they are small and download once. */
+export function precargarGolpesMusicales(): void {
+  precargarGolpes(
+    sonido().salida(),
+    Object.values(MUSICA_GOLPES).map((g) => g.ruta),
+  );
 }
