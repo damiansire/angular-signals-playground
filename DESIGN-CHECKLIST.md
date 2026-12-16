@@ -509,7 +509,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       átomo-sol pisaba "Signals" a 1024 px; en vertical va a la esquina, más chico, y el texto baja.
 - [ ] Debajo de la pantalla de inicio no vive nada: `.tusi` tiene un solo hijo, el overlay. Antes
       de entrar, Tab pasaba por cinco botones tapados de la construcción de Tusi, que se borró
-      (2026-12-15). Contar los tabulables: saltar, Entrar y los dos interruptores, nada más.
+      (2026-12-15). Contar los tabulables: saltar, Entrar y los dos interruptores, nada más; con la música sonando, también la radio (2026-12-17).
 - [ ] (2026-12-15) Lo que la colina deja al irse es el prólogo, no una portada vieja. Defecto
       resuelto: el gatillo de la construcción de Tusi no se llamaba nunca, así que su canvas, su
       contador («1 de 8 líneas»), el título, «Esta página es scrolleable» y su HUD asomaban un
@@ -1911,3 +1911,27 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
       arrancaba siempre con el sonido prendido y, al seguir, escribía ese estado: quien lo había
       apagado lo encontraba prendido en la visita siguiente. Probado con recarga real: apagado sigue
       apagado (`signals-sonido` en `0`) antes y después de seguir. Con spec.
+
+## La radio y la música grabada (ADR 0032)
+
+- [x] (2026-12-17) La radio vive en la barra de cada escena, al lado del sonido: fichas de la colina,
+      HUD del prólogo (manual), barra oscura de la hoja del viaje y barra de arriba de la cinemática
+      final y del último cuadro. Defecto resuelto: fija abajo a la izquierda (z 90) tapaba
+      «← Anterior» de la hoja (22-27 px a 1440, 1024 y 375; a 375 el toque caía en la radio), la
+      pista de Angie a 750×342, «Haz click…» de la colina a 375 y, con su aviso, el «más abajo ↓» del
+      manual a 375. Medido con `tmp/musica/medir-radio.mjs`: una sola radio visible por escena y
+      ningún choque con un vecino que se vea, en la colina, el manual, la página 1 y 2 de la hoja, la
+      cinemática final y el último cuadro, a 1440×900, 375×812 y 750×342.
+- [x] (2026-12-17) Una sola radio a la vista: en el último cuadro suena el tema de la colina, pero la
+      ficha de la colina no se muestra (`!enElFin()`); va la de la cinemática.
+- [x] (2026-12-17) Con el prólogo en pantalla completa la radio se ve y se toca: vive adentro del HUD,
+      que está adentro de `document.fullscreenElement`.
+- [x] (2026-12-17) El aviso «Haz click / Toca la radio…» espera a que se vea la hoja del manual, dice
+      «Haz click» con mouse y «Toca» con touch, no cambia de texto mientras se desvanece y se gasta
+      solo si estuvo en pantalla con la pestaña visible hasta el final, o si se tocó la radio. En el
+      celular se parte en dos renglones en vez de salirse de la pantalla.
+- [x] (2026-12-17) Cambiar de emisora se anuncia: el `aria-label` y el `title` dicen qué suena
+      («Suena 2 de 3: Huida synthwave») y una región `aria-live` lo lee al cambiar.
+- [x] (2026-12-17) Tocar la radio no hace otra cosa: en la cinemática final no pasa la línea (medido
+      contra una corrida sin tocar) y en la colina no entra.
+- [x] (2026-12-17) Con el sonido apagado no hay radio en ninguna escena, y al prenderlo vuelve.

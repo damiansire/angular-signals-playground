@@ -9,9 +9,11 @@ La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
 
 ## Reglas para toda la app
 
-1. **Todo se sintetiza, salvo las voces grabadas.** Sin archivos ni red (`libs/sonido.ts`). La
-   excepción son las voces de Gemini (prólogo, cinemáticas, hojas del viaje y colina), que se bajan como mp3 ([`voces.md`](./voces.md),
-   [ADR 0022](./adr/0022-el-prologo-habla-con-voces-grabadas.md)); sin ellas, la línea habla con blips.
+1. **Todo se sintetiza, salvo las voces y la música de fondo.** Sin archivos ni red (`libs/sonido.ts`). Las
+   excepciones son las voces de Gemini (prólogo, cinemáticas, hojas del viaje y colina), que se bajan como mp3 ([`voces.md`](./voces.md),
+   [ADR 0022](./adr/0022-el-prologo-habla-con-voces-grabadas.md)); sin ellas, la línea habla con blips. Y la música de fondo,
+   grabada con Lyria ([`musica.md`](./musica.md), [ADR 0032](./adr/0032-la-musica-de-fondo-es-grabada.md)); sin ella, la escena
+   queda en silencio.
 2. **Nada depende de que suene.** Sin Web Audio, con el sonido apagado o si el audio se rompe, todo
    sigue igual y en silencio.
 3. **Un solo interruptor.** Apagar el sonido en cualquier botón lo apaga en todos, y la preferencia
@@ -30,17 +32,20 @@ La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
 
 ## Por momento
 
-| Momento                     | Qué suena                                                                                | Requisitos                                                                                                          | Dónde                                        |
-| --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| La colina, esperando        | Bucle de 16 s en re menor, cuatro acordes y una cajita que baja                          | Melancólica; más baja que la despedida; Angie la escucha en sus auriculares al compás                               | `musica-de-la-colina.ts`                     |
-| La lamparita                | Radio: estática, chasquidos y el silbido del dial                                        | Va antes de hablar, para que el comienzo respire; cuando se apaga, la voz llega limpia                              | `ruido-de-radio.ts`                          |
-| Las ondas del sol           | Un tono que cae por anillo                                                               | Con interferencia tiembla; sintonizada, sale limpia y más suave, debajo de la voz                                   | `ruido-de-radio.ts`                          |
-| La despedida de Angie       | Fondo en re, un acorde por pensamiento y la cajita                                       | Una fase por pensamiento, sin horario (los pasa quien mira); al volverse luz queda sin resolver                     | `musica-del-presentimiento.ts`               |
-| El prólogo                  | Zumbido de la anomalía que tira de la nave, tirones, salto, choque, voces y acorde final | El zumbido crece al acercarse la anomalía; cada golpe suena una sola vez                                            | `prologo-anomalia.ts`                        |
-| El manual de a bordo        | Música para estudiar (2026-11-11)                                                        | Ver abajo                                                                                                           | `musica-del-manual.ts`                       |
-| Las voces grabadas          | La voz de Gemini de cada personaje (2026-11-12, español neutro)                          | Reemplaza a los blips donde hay grabación; si no llegó o no entra en la ventana, blips; la línea dura lo que su voz | `libs/sonido.ts`, `voces-grabadas.ts`        |
-| Las voces de los personajes | Blips con un timbre por personaje                                                        | Se distingue quién habla sin leer; la misma frase suena siempre igual; nunca sigue hablando cuando el texto se fue  | `libs/sonido.ts` (`PERFILES`, `planDeBlips`) |
-| Las cinemáticas             | Toque, título, beats, transmisión y cierre                                               | El título en la menor, como la intro                                                                                | `cinematica.component.ts`, `libs/sonido.ts`  |
+| Momento                     | Qué suena                                                                                | Requisitos                                                                                                          | Dónde                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| La colina, esperando        | El tema de Angie, grabado: canción de cuna en re menor con cajita de música              | Melancólica; Angie la escucha en sus auriculares; vuelve en el último cuadro                                        | `musica-de-la-colina.ts`, `musica-de-fondo.ts` |
+| La lamparita                | Radio: estática, chasquidos y el silbido del dial                                        | Va antes de hablar, para que el comienzo respire; cuando se apaga, la voz llega limpia                              | `ruido-de-radio.ts`                            |
+| Las ondas del sol           | Un tono que cae por anillo                                                               | Con interferencia tiembla; sintonizada, sale limpia y más suave, debajo de la voz                                   | `ruido-de-radio.ts`                            |
+| La despedida de Angie       | Fondo en re, un acorde por pensamiento y la cajita                                       | Una fase por pensamiento, sin horario (los pasa quien mira); al volverse luz queda sin resolver                     | `musica-del-presentimiento.ts`                 |
+| El prólogo                  | Zumbido de la anomalía que tira de la nave, tirones, salto, choque, voces y acorde final | El zumbido crece al acercarse la anomalía; cada golpe suena una sola vez                                            | `prologo-anomalia.ts`                          |
+| El manual de a bordo        | Música para estudiar (2026-11-11), grabada desde el 2026-12-17                           | Ver abajo                                                                                                           | `musica-del-manual.ts`                         |
+| Las hojas del viaje         | Un tema grabado por arco (2026-12-17): I, II y III                                       | Debajo de las voces; sigue de una hoja a la otra del mismo arco; se va con un fundido al entrar en una cinemática   | `musica-de-fondo.ts`                           |
+| La salida                   | Un tema grabado épico y cálido debajo de la cinemática final (2026-12-17)                | La única cinemática con música; al quedar el último cuadro, vuelve el tema de Angie                                 | `musica-de-fondo.ts`                           |
+| La radio                    | Cambia la emisora del momento (2026-12-17)                                               | Ver abajo                                                                                                           | `radio/radio.ts`                               |
+| Las voces grabadas          | La voz de Gemini de cada personaje (2026-11-12, español neutro)                          | Reemplaza a los blips donde hay grabación; si no llegó o no entra en la ventana, blips; la línea dura lo que su voz | `libs/sonido.ts`, `voces-grabadas.ts`          |
+| Las voces de los personajes | Blips con un timbre por personaje                                                        | Se distingue quién habla sin leer; la misma frase suena siempre igual; nunca sigue hablando cuando el texto se fue  | `libs/sonido.ts` (`PERFILES`, `planDeBlips`)   |
+| Las cinemáticas             | Toque, título, beats, transmisión y cierre                                               | El título en la menor, como la intro                                                                                | `cinematica.component.ts`, `libs/sonido.ts`    |
 
 ## El manual de a bordo
 
@@ -51,15 +56,30 @@ cansador"; tiene que haber otra música, "compatible con el estudio".
       al cerrarlo.
 - [x] Suena una música propia mientras el manual está abierto, en el prólogo. Se apaga con un
       fundido al dejar la hoja. (Suelto, desde la bitácora, ya no se abre: se retiró con ADR 0021.)
-- [x] Es música para estudiar: lenta y pareja (acordes de 6 s), sin percusión ni golpes, sin una
-      melodía que se pegue.
+- [x] Es música para estudiar, sin una melodía que se pegue: desde el 2026-12-17, un lo-fi muy suave
+      grabado (`manual-b`), elegido de oído por Damian.
 - [x] Cambia de ánimo sin cambiar de mundo: fa mayor, vecina del re menor del resto.
-- [x] No cansa al repetirse: las notas sueltas cambian en cada vuelta (a veces no hay ninguna).
-- [x] Más baja que la música de la colina, en cada voz.
+- [x] Más baja que la música de la colina.
 - [ ] **A revisar de oído:** que se pueda leer un rato largo sin que moleste, y que el paso del
       zumbido a la música (y de vuelta) se sienta natural.
 - [x] Es solo del manual de a bordo (decidido con Damian el 2026-11-11): las hojas de las etapas
       del viaje y el árbol de Signal Space no la llevan.
+
+## La banda sonora grabada y la radio
+
+Pedido de Damian (2026-12-17): que Claude se haga cargo de la música, como la que hizo con Lyria para
+otro proyecto. Eligió de oído un tema por momento, y propuso que el resto quede en una radio dentro de
+la partida, para que quien juega cambie la música de ese momento y se le explique la primera vez.
+
+- [x] Un tema por momento: colina (y el epílogo), manual, un tema por arco del viaje y la salida.
+- [x] Bucles sin costura, en frases enteras de cuatro compases, masterizados parejos y debajo de las
+      voces.
+- [x] La radio pasa a la emisora siguiente del momento con un fundido y la recuerda por momento; la
+      primera emisora es la que eligió Damian.
+- [x] La primera vez que suena el manual, un globo junto a la radio dice para qué es, y no vuelve.
+- [x] Con el sonido apagado la radio no se ve y no se baja ninguna música.
+- [ ] **A revisar de oído:** el volumen de cada momento contra las voces, y que no se note la vuelta
+      de cada bucle (la de `colina-a` es la más difícil: piano libre, sin pulso marcado).
 
 ## Los pensamientos de la colina
 
