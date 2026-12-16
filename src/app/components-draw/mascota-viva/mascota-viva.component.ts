@@ -129,6 +129,11 @@ export class MascotaVivaComponent {
    * ella es la escena (la pantalla de inicio); en una card o en el mapa competiría con el contenido.
    */
   readonly vidaPropia = input(false);
+  /**
+   * That she turns her face to the pointer even without a life of her own, also while she listens to
+   * music: with sunglasses on, eyes that follow it are not seen.
+   */
+  readonly caraAlPuntero = input(false);
 
   protected readonly uid = `mv${++instancias}-`;
   /** Ancha y con las comisuras arriba: la boca abierta y la lengua se recortan con la misma forma. */
@@ -197,6 +202,9 @@ export class MascotaVivaComponent {
   private pisada: PosturaDePaso = QUIETA;
   /** Hacia dónde camina: la cara y los ojos van para ese lado. */
   private rumbo: 1 | -1 = 1;
+  /** Where the music puts her face and body on this beat, and how much the pointer turns them. */
+  private baile = { cara: 0, giro: 0 };
+  private haciaElPuntero = { cara: 0, giro: 0 };
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -308,11 +316,15 @@ export class MascotaVivaComponent {
       this.m[parte as keyof typeof impulsos].v += impulso;
     }
     this.m.aplastar.v = Math.min(this.m.aplastar.v, 6.5);
+    this.baile = { cara: destinos.cara ?? 0, giro: destinos.giro ?? 0 };
+    if (this.caraAlPuntero()) this.volverseAlPuntero();
     this.despertar();
   }
 
   /** Se le cortó la música: vuelve a su reposo. */
   dejarDeEscuchar(): void {
+    this.baile = { cara: 0, giro: 0 };
+    this.haciaElPuntero = { cara: 0, giro: 0 };
     this.calmar();
     this.despertar();
   }
@@ -537,13 +549,24 @@ export class MascotaVivaComponent {
     const r = this.rectVisible();
     if (!r) return;
     this.mirarHacia(e.clientX, e.clientY, r);
+    const lado = limitar((e.clientX - (r.left + r.width / 2)) / (r.width * 1.5), -1, 1);
     // Con vida propia no gira solo los ojos: la cara y el cuerpo se vuelven hacia quien la mira.
     if (this.vidaPropia()) {
-      const lado = limitar((e.clientX - (r.left + r.width / 2)) / (r.width * 1.5), -1, 1);
       this.m.cara.destino = lado * 14;
       this.m.giro.destino = lado * 2;
+    } else if (this.caraAlPuntero()) {
+      // Her face moves more than with a life of her own: behind the sunglasses, it is all that says
+      // she is looking.
+      this.haciaElPuntero = { cara: lado * 30, giro: lado * 3 };
+      this.volverseAlPuntero();
     }
     this.despertar();
+  }
+
+  /** Dancing, the music still leads: the pointer only adds to where the beat put her. */
+  private volverseAlPuntero(): void {
+    this.m.cara.destino = this.baile.cara + this.haciaElPuntero.cara;
+    this.m.giro.destino = this.baile.giro + this.haciaElPuntero.giro;
   }
 
   /** Con límite: los ojos miran hacia ahí sin salirse de la cara. */
