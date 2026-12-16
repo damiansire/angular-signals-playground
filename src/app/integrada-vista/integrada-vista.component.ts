@@ -843,6 +843,7 @@ export class IntegradaVistaComponent {
     this.destroyRef.onDestroy(() => this.cortarRespiro());
     this.destroyRef.onDestroy(() => this.callarMusicaDelManual());
     this.destroyRef.onDestroy(() => musicaDeFondo().callar(0.4));
+    this.destroyRef.onDestroy(() => this.medicion.detener());
     this.destroyRef.onDestroy(() => {
       // La línea que estaba sonando es de esta pantalla: no sigue hablando en la práctica.
       sonido().callar();
@@ -876,6 +877,7 @@ export class IntegradaVistaComponent {
         .find((a) => a.startsWith('_ngcontent')) ?? null;
     const subCounts = this.subComponents.map((subs) => subs.length);
     this.partida.set(cargarPartida(this.almacen, subCounts));
+    this.medicion.alCargar(this.partida());
     // La molécula ya no existe (ADR 0019): un link `?nivel=` lleva a la misma pantalla, en la hoja
     // del viaje. Se guarda como el lugar del viaje, y el aviso sigue directo ahí (ADR 0015).
     const link = this.initialFromUrl();
@@ -1090,6 +1092,13 @@ export class IntegradaVistaComponent {
       this.mostrarEnLaBarra(lugar);
     });
     this.manualSuelto.set(false);
+  }
+
+  /** Angie's hint opened on a page of the journey (ADR 0035); the manual's pages are not counted. */
+  protected alAbrirPista(): void {
+    const concepto = this.libro().concepto;
+    const pagina = this.pagina();
+    if (concepto !== undefined && pagina !== null) this.medicion.alAbrirPista({ concepto, pagina });
   }
 
   private alEstablecer(concepto: number, sub: number): void {
