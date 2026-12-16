@@ -1,0 +1,161 @@
+{
+  "nota": "Prompts de la música grabada del juego (Lyria). Cada tema es un bucle de fondo: sin intro, sin final, con la misma energía de punta a punta. Cómo se usa: docs/musica.md.",
+  "modelo": "lyria-3.5",
+  "costoPorCancion": 0.08,
+  "claves": ["GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_4", "GEMINI_API_KEY"],
+  "momentos": {
+    "colina": {
+      "volumen": 0.32,
+      "emisoras": ["colina-a", "colina-c", "colina-b"]
+    },
+    "manual": {
+      "volumen": 0.22,
+      "emisoras": ["manual-b", "manual-a", "manual-c"]
+    },
+    "arco1": {
+      "volumen": 0.25,
+      "emisoras": ["arco1-c", "arco1-a", "arco1-b"]
+    },
+    "arco2": {
+      "volumen": 0.25,
+      "emisoras": ["arco2-c", "arco2-a", "arco2-b"]
+    },
+    "arco3": {
+      "volumen": 0.25,
+      "emisoras": ["arco3-a", "arco3-b", "arco3-c"]
+    },
+    "salida": {
+      "volumen": 0.3,
+      "emisoras": ["salida-a", "salida-b", "salida-c"]
+    }
+  },
+  "comun": "Strictly 100% instrumental video game background music (BGM) for a gentle, story-driven indie RPG set in a cosmic world made of light and signals, where a small glowing gem girl waits on a hill under a bright sun. NO vocals, NO singing, NO humming, NO choir, NO vocal chops, NO spoken words, NO lyrics. Loop-friendly: no long intro, no big ending, no fade-out; keep the same energy from start to end, phrases in clean 4-bar units, and finish on the last beat of a bar so it can loop back to the start. Mix: it plays quietly while the player reads and under spoken dialogue, so keep 1 kHz to 3.5 kHz open and soft, no harsh highs, no sudden hits, no risers. Target length about 100 seconds.",
+  "temas": [
+    {
+      "id": "colina-a",
+      "momento": "colina",
+      "idea": "El tema de Angie: canción de cuna melancólica con cajita de música",
+      "bpm": 72,
+      "prompt": "Mood: Angie's theme, a melancholic, tender lullaby about waiting alone for a very long time for friends who are about to arrive. 72 BPM, D minor, 4/4. A delicate music box plays a simple, memorable descending melody over warm felt piano chords (Dm add9, Bbmaj7, Gm7, A sus4) and a soft, airy analog pad; a distant solo cello answers the melody now and then. No drums. Bittersweet and calm, like looking at the sun from a quiet hill at dusk."
+    },
+    {
+      "id": "colina-b",
+      "momento": "colina",
+      "idea": "Lo que Angie escucha en sus auriculares: lo-fi suave",
+      "bpm": 80,
+      "prompt": "Mood: what a lonely girl listens to on her headphones while she waits on a hill: soft, melancholic lo-fi chillhop. 80 BPM, D minor, 4/4. Warm Rhodes electric piano chords (Dm9, Bbmaj7, Gm9, A7sus4), a music box playing a short wistful melody, round mellow bass, and a very soft, dusty boom-bap beat with gentle brushed snare kept low in the mix. No vinyl crackle, no noise. Relaxed head-nodding groove, dreamy and a little sad."
+    },
+    {
+      "id": "colina-c",
+      "momento": "colina",
+      "idea": "Orquesta chica estilo película animada japonesa",
+      "bpm": 70,
+      "prompt": "Mood: a bittersweet, hand-painted animated film score about longing and quiet hope. 70 BPM, D minor, 4/4. Flowing harp arpeggios and soft felt piano carry a gentle, singable melody on a wooden flute; warm chamber strings hold long chords underneath; a celesta sparkles lightly at the end of each phrase. No percussion. Nostalgic, warm and a little sad, like the last light of the afternoon."
+    },
+    {
+      "id": "manual-a",
+      "momento": "manual",
+      "idea": "Música para estudiar, ambiente con piano",
+      "bpm": 66,
+      "prompt": "Mood: calm music to read and study to, inside a small spaceship cabin floating in a strange, beautiful place. 66 BPM, F major, 4/4. Slow felt piano chords that change every bar (Fmaj7, Am7, Bbmaj9, C6), a warm, slowly breathing analog pad, and sparse, gentle celesta notes that never form a catchy melody. No drums, no percussion, no hits. Even and steady, focused and comfortable, unobtrusive."
+    },
+    {
+      "id": "manual-b",
+      "momento": "manual",
+      "idea": "Lo-fi muy suave para estudiar",
+      "bpm": 72,
+      "prompt": "Mood: soft lo-fi study beats for concentrating while reading a ship's manual. 72 BPM, F major, 4/4. Mellow Rhodes chords (Fmaj9, Am9, Bbmaj7, C7sus4), a round soft bass, and a very quiet, gentle beat with a soft kick and brushed snare kept far back in the mix. A kalimba adds a few scattered notes, never a hook. No vinyl crackle, no noise. Cozy, focused and steady."
+    },
+    {
+      "id": "arco1-a",
+      "momento": "arco1",
+      "idea": "Aprender a leer: cajita de juguetes, pizzicato y celesta",
+      "bpm": 92,
+      "prompt": "Mood: curious, gentle discovery while learning the rules of a new world, solving small puzzles. 92 BPM, F major moving to D minor, 4/4. Light pizzicato strings and a celesta play a playful, inquisitive motif; a soft marimba keeps a gentle pulse; warm clarinet answers in a lower register; a soft pad holds the harmony. No drum kit, only a very soft shaker. Whimsical and warm, like a cozy toy workshop among the stars."
+    },
+    {
+      "id": "arco1-b",
+      "momento": "arco1",
+      "idea": "Aprender a leer: sintetizadores cósmicos suaves",
+      "bpm": 96,
+      "prompt": "Mood: wonder and curiosity floating through a world of glowing signals and light, learning how it works. 96 BPM, D dorian, 4/4. Soft, bubbly analog synth arpeggios ripple gently, a warm round synth bass moves slowly, glassy bell tones sketch a hopeful motif, and a wide airy pad shimmers behind. A very soft, muted electronic pulse keeps time, no loud drums. Calm, luminous and intriguing."
+    },
+    {
+      "id": "arco1-c",
+      "momento": "arco1",
+      "idea": "Aprender a leer: guitarra acústica y kalimba",
+      "bpm": 88,
+      "prompt": "Mood: warm, friendly curiosity, the comfort of a patient teacher showing you something new. 88 BPM, F major, 4/4. Fingerpicked nylon acoustic guitar with a gentle repeating pattern, a kalimba playing a light curious melody, soft upright bass, and a warm string pad. Very light hand percussion (soft shaker and finger snaps far back). Cozy, inviting and easy to listen to for a long time."
+    },
+    {
+      "id": "arco2-a",
+      "momento": "arco2",
+      "idea": "La banda vieja: aventura con nostalgia de alguien lejos",
+      "bpm": 84,
+      "prompt": "Mood: a small adventure crossing a strange world toward the edge where an old radio band can be heard, longing for a friend who is far away. 84 BPM, D minor, 4/4. Nylon guitar and felt piano play a wistful travelling melody, warm strings rise and fall gently, a soft frame drum and light shaker give a steady walking pulse, and a distant music box echoes the melody. Hopeful but homesick."
+    },
+    {
+      "id": "arco2-b",
+      "momento": "arco2",
+      "idea": "La banda vieja: sintes retro de estación espacial y radio",
+      "bpm": 88,
+      "prompt": "Mood: building a radio relay to talk with a lost friend; searching the airwaves in space. 88 BPM, D minor, 4/4. Warm vintage polysynth pads, a gently sequenced analog arpeggio, a soft round bass, and a filtered, slightly detuned lead synth playing a yearning melody like a far-away transmission. A soft, muted electronic beat far back in the mix. Retro-futuristic, nostalgic and determined."
+    },
+    {
+      "id": "arco3-a",
+      "momento": "arco3",
+      "idea": "La verdad: misterio con cuerdas graves y piano",
+      "bpm": 76,
+      "prompt": "Mood: mystery and a truth about to be revealed; a storm gathering, a quiet tension that keeps the player thinking. 76 BPM, D minor, 4/4. A low string ostinato (cellos and violas) pulses softly, a felt piano plays a sparse, questioning motif, a warm dark pad swells slowly, and a music box plays a fragile fragment of a lullaby now and then. No drums, only a very soft low pulse. Suspenseful but not tiring, introspective, emotional."
+    },
+    {
+      "id": "arco3-b",
+      "momento": "arco3",
+      "idea": "La verdad: ambiente oscuro con latido suave",
+      "bpm": 72,
+      "prompt": "Mood: an electrical storm in a world of signals, and the slow realization that a friend was there all along. 72 BPM, D minor, 4/4. Deep evolving synth pads, a soft heartbeat-like low pulse, distant shimmering textures, and a slightly detuned music box quietly repeating a lullaby fragment. A soft analog bass moves under it. No loud drums. Mysterious, tense and tender at the same time."
+    },
+    {
+      "id": "manual-c",
+      "momento": "manual",
+      "idea": "Para estudiar: arpa y cuerdas lejanas",
+      "bpm": 64,
+      "prompt": "Mood: quiet, warm concentration in a small spaceship cabin, reading a manual by soft light. 64 BPM, F major, 4/4. A gentle harp plays slow broken chords (Fmaj7, Dm9, Bbmaj7, C6sus2), distant warm strings hold soft long notes, and a felt piano adds a few low notes between phrases, never a catchy tune. No drums, no percussion. Still, cozy and steady, easy to ignore while thinking."
+    },
+    {
+      "id": "arco2-c",
+      "momento": "arco2",
+      "idea": "La banda vieja: piano y cuerdas con pulso de radio",
+      "bpm": 86,
+      "prompt": "Mood: travelling toward a faint radio signal from a friend who is far away; hope and homesickness together. 86 BPM, D minor, 4/4. A felt piano plays a gentle, longing melody, warm strings swell softly beneath, a soft muted synth pulse ticks like a distant radio beacon on every beat, and a music box answers the piano now and then. Very light brushed percussion far back. Tender, determined, a little bittersweet."
+    },
+    {
+      "id": "arco3-c",
+      "momento": "arco3",
+      "idea": "La verdad: tormenta suave con piano y celesta",
+      "bpm": 80,
+      "prompt": "Mood: a gentle storm of signals; the slow, emotional discovery of who the kind guide really is. 80 BPM, D minor, 4/4. Rolling low piano octaves and soft timpani-like low pulses build quiet tension, high tremolo strings shimmer very softly, and a celesta plays a slow, fragile lullaby motif above it all. No drum kit, no hits. Mysterious, emotional and steady, never tiring."
+    },
+    {
+      "id": "salida-a",
+      "momento": "salida",
+      "idea": "La salida: escape épico pero cálido, orquesta",
+      "bpm": 120,
+      "prompt": "Mood: the final escape from a chaotic world, everyone working together, the friend who waited so long finally able to help. 120 BPM, D minor rising to F major, 4/4. Driving low strings ostinato, bold warm brass, soaring violins, a music box motif woven into the orchestra, and steady cinematic toms and soft snare. Heroic, hopeful and moving, not aggressive; leaves space for short spoken lines."
+    },
+    {
+      "id": "salida-b",
+      "momento": "salida",
+      "idea": "La salida: synthwave luminoso con orquesta",
+      "bpm": 124,
+      "prompt": "Mood: racing out of a storm of signals toward home, together at last. 124 BPM, D minor, 4/4. Pulsing analog synth bass and arpeggios, a punchy but warm electronic drum groove, lush synth pads, and a triumphant string section carrying a bright, hopeful melody. Energetic, luminous and emotional, not harsh; leaves space for short spoken lines."
+    },
+    {
+      "id": "salida-c",
+      "momento": "salida",
+      "idea": "La salida: aventura de RPG japonés, cuerdas y piano rápido",
+      "bpm": 132,
+      "prompt": "Mood: the climactic escape in a heartfelt Japanese RPG, solving the last puzzle against the clock. 132 BPM, D minor, 4/4. Fast piano arpeggios, urgent pizzicato and spiccato strings, a warm horn melody, light energetic percussion with tambourine and soft drum kit, and a glockenspiel echoing the melody. Urgent but warm and hopeful; leaves space for short spoken lines."
+    }
+  ]
+}
