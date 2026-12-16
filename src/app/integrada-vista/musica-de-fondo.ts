@@ -1,6 +1,6 @@
 import { signal, type Signal } from '@angular/core';
 import { sonido, type SalidaDeAudio } from '../libs/sonido';
-import { tocarGrabada } from './musica-grabada';
+import { precargarGrabada, tocarGrabada } from './musica-grabada';
 import type { Musica } from './musica-del-presentimiento';
 import { MUSICA_EMISORAS } from './musica-emisoras';
 
@@ -81,6 +81,8 @@ export interface MusicaDeFondo {
   soltar(momento: MomentoMusical, sale?: number): void;
   /** Fades out whatever plays. */
   callar(sale?: number): void;
+  /** Downloads the station a moment would play, so it can come in on cue. */
+  precargar(momento: MomentoMusical): void;
   /** Goes to the next station of the moment playing, remembers it, and crossfades to it. */
   cambiarEmisora(): void;
   /** What the radio shows: `null` while no music plays. */
@@ -89,6 +91,11 @@ export interface MusicaDeFondo {
 
 /** Crossfade between two moments, in seconds: long enough to feel like the same world. */
 const ENTRE_MOMENTOS = 1.5;
+/**
+ * How long a moment's music takes to come in, in seconds. What sounds before it (the end of Angie's
+ * fall) leaves over this same time, so the two cross without a gap.
+ */
+export const ENTRA_UN_MOMENTO = 2;
 /** Changing station by hand: quicker, it answers a touch. */
 const ENTRE_EMISORAS = 0.8;
 
@@ -97,15 +104,23 @@ export function crearMusicaDeFondo(
   emisoras: Readonly<Record<MomentoMusical, EmisorasDeMomento>>,
   almacen: Almacen,
   tocar: typeof tocarGrabada = tocarGrabada,
+  precargar: typeof precargarGrabada = precargarGrabada,
 ): MusicaDeFondo {
   const enLaRadio = signal<EnLaRadio | null>(null);
   let actual: { momento: MomentoMusical; musica: Musica } | null = null;
 
-  const poner = (momento: MomentoMusical, entra: number, sale: number): void => {
-    const { volumen, emisoras: lista } = emisoras[momento];
-    if (!lista.length) return;
+  const elegida = (momento: MomentoMusical): { indice: number; e: Emisora } | null => {
+    const lista = emisoras[momento].emisoras;
     const indice = emisoraGuardada(almacen, momento, lista.length);
     const e = lista[indice];
+    return e ? { indice, e } : null;
+  };
+
+  const poner = (momento: MomentoMusical, entra: number, sale: number): void => {
+    const { volumen, emisoras: lista } = emisoras[momento];
+    const cual = elegida(momento);
+    if (!cual) return;
+    const { indice, e } = cual;
     actual?.musica.apagar(sale);
     actual = {
       momento,
@@ -124,12 +139,16 @@ export function crearMusicaDeFondo(
     enLaRadio: enLaRadio.asReadonly(),
     tocar(momento) {
       if (actual?.momento === momento) return;
-      poner(momento, 2, ENTRE_MOMENTOS);
+      poner(momento, ENTRA_UN_MOMENTO, ENTRE_MOMENTOS);
     },
     soltar(momento, sale) {
       if (actual?.momento === momento) callar(sale);
     },
     callar,
+    precargar(momento) {
+      const cual = elegida(momento);
+      if (cual) precargar(salida, cual.e.ruta);
+    },
     cambiarEmisora() {
       if (!actual) return;
       const { momento } = actual;

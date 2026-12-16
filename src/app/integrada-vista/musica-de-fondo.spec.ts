@@ -113,6 +113,22 @@ describe('musica de fondo', () => {
     expect(g.sonando).toEqual([]);
   });
 
+  it('downloads ahead the station a moment would play, without playing it', () => {
+    const g = grabadora();
+    const pedidas: string[] = [];
+    const guardado = almacen({ [CLAVE_EMISORAS]: JSON.stringify({ colina: 1 }) });
+    const musica = crearMusicaDeFondo(
+      () => null,
+      EMISORAS,
+      guardado,
+      g.tocar,
+      (_s, ruta) => pedidas.push(ruta),
+    );
+    musica.precargar('colina');
+    expect(pedidas).toEqual(['musica/colina-c.mp3']);
+    expect(g.sonando).toEqual([]);
+  });
+
   it('gives every stage of the journey the theme of its arc', () => {
     const momentos = ETAPAS_DEL_VIAJE.map((e) => momentoDelArco(e.arco));
     expect(momentos.slice(0, 4).every((m) => m === 'arco1')).toBe(true);

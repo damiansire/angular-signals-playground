@@ -42,6 +42,15 @@ function decodificar(ctx: BaseAudioContext, ruta: string): Promise<AudioBuffer> 
 }
 
 /**
+ * Downloads and decodes a loop ahead of time, so it can start the moment it is asked for. With the
+ * sound off there is no output and nothing is downloaded; a failure is left for `tocarGrabada`.
+ */
+export function precargarGrabada(salida: () => SalidaDeAudio | null, ruta: string): void {
+  const s = salida();
+  if (s) decodificar(s.ctx, ruta).catch(() => undefined);
+}
+
+/**
  * Plays the loop until it is switched off, fading in over `entra` seconds. With the sound off it
  * waits and downloads nothing; once the sound comes on, the music starts there. If the file never
  * arrives, the scene stays silent and nothing throws.
