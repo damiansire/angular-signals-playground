@@ -1064,6 +1064,62 @@
   color: #ffd46a;
 }
 
+/* On a wide screen, two columns: Angie with her headphones line under her, the question on the
+   other side. Stacked, she had to shrink to leave room for the question; beside it she keeps her
+   size. An upright phone keeps the stack: side by side, both would be too narrow. A phone on its
+   side gets the columns: stacked, the question fell under the hills. Only with the question:
+   without it the other column was one lone line, far from everything. */
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  :host(.aa--pregunta) .aa__centro {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      'escena pie'
+      'titulo pie';
+    align-content: center;
+    justify-content: center;
+    column-gap: clamp(2rem, 5vw, 6rem);
+    row-gap: 0;
+  }
+  :host(.aa--pregunta) .aa__escena {
+    grid-area: escena;
+    justify-self: center;
+    width: min(460px, 36vw, 48vh);
+    margin: -6% 0 -2%;
+  }
+  :host(.aa--pregunta) .aa__titulo {
+    grid-area: titulo;
+  }
+  :host(.aa--pregunta) .aa__pie {
+    grid-area: pie;
+    align-self: center;
+    justify-items: start;
+    text-align: left;
+  }
+  :host(.aa--pregunta) .aa__eleccion {
+    align-items: flex-start;
+  }
+  /* The question is the whole column: it reads as big as the headphones line, not as a caption. */
+  :host(.aa--pregunta) .aa__pregunta {
+    margin-top: 0;
+  }
+  :host(.aa--pregunta) .aa__pregunta-titulo {
+    margin-bottom: clamp(0.8rem, 2.4vh, 1.4rem);
+    font-weight: 900;
+    font-size: clamp(1.5rem, min(3.4vw, 4.6vh), 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-shadow:
+      0 4px 0 rgba(10, 12, 34, 0.7),
+      0 12px 30px rgba(10, 12, 34, 0.55);
+  }
+  /* Two by two: four in a row did not fit beside her, and three and one left the last one alone. */
+  :host(.aa--pregunta) .aa__opciones {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
 /* Con mouse se hace click; en una pantalla táctil no hay cursor: se toca. La frase cambia, y el
    cursor deja lugar a un punto que late con los mismos anillos, en el mismo instante. */
 .aa__tactil {
