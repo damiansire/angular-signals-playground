@@ -35,6 +35,7 @@ La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
 | Momento                     | Qué suena                                                                                | Requisitos                                                                                                          | Dónde                                          |
 | --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | La colina, esperando        | El tema de Angie, grabado: canción de cuna en re menor con cajita de música              | Melancólica; Angie la escucha en sus auriculares; vuelve en el último cuadro                                        | `musica-de-la-colina.ts`, `musica-de-fondo.ts` |
+| La caída de Angie           | Salto, paso a estrella, vuelo, nubes, choque y amanecer, sintetizados (2026-12-17)       | Ver abajo                                                                                                           | `aviso-auriculares/sonido-de-la-caida.ts`      |
 | La lamparita                | Radio: estática, chasquidos y el silbido del dial                                        | Va antes de hablar, para que el comienzo respire; cuando se apaga, la voz llega limpia                              | `ruido-de-radio.ts`                            |
 | Las ondas del sol           | Un tono que cae por anillo                                                               | Con interferencia tiembla; sintonizada, sale limpia y más suave, debajo de la voz                                   | `ruido-de-radio.ts`                            |
 | La despedida de Angie       | Fondo en re, un acorde por pensamiento y la cajita                                       | Una fase por pensamiento, sin horario (los pasa quien mira); al volverse luz queda sin resolver                     | `musica-del-presentimiento.ts`                 |
@@ -80,6 +81,28 @@ la partida, para que quien juega cambie la música de ese momento y se le expliq
 - [x] Con el sonido apagado la radio no se ve y no se baja ninguna música.
 - [ ] **A revisar de oído:** el volumen de cada momento contra las voces, y que no se note la vuelta
       de cada bucle (la de `colina-a` es la más difícil: piano libre, sin pulso marcado).
+
+## La caída de Angie
+
+Pedido de Damian (2026-12-17): después del toque en el aviso de auriculares, el tramo en que la
+estrella se mete entre las nubes y viaja al planeta no tenía ningún sonido. Eligió de oído una
+maqueta tramo por tramo, todo sintetizado.
+
+- [x] Cada tramo suena: el salto (un «bup» al aplastarse y un tono que sube), el paso a estrella
+      (arpegio de cajita, el timbre de la prueba, y un brillo), el vuelo (quinta abierta re-la y el
+      silbido de la estrella que sube y cae con ella, con chispitas), las nubes (un soplo por nube,
+      del lado por donde se va), el choque (golpe grave y campana re-la-re) y el amanecer (acorde
+      re-mi-la que crece con el sol, y tres notas de cajita).
+- [x] Sincronizado con el reloj de la caída, no con el del audio: cada golpe suena una sola vez
+      cuando el reloj pasa por su momento, y lo que dura sigue al cuadro que se dibuja. Si un cuadro
+      tarda, el sonido espera con el dibujo.
+- [x] En las notas que comparten la prueba (re mayor) y la colina (re menor): re, mi, sol y la.
+- [x] Empalma con el tema de la colina: la música se baja al empezar la caída, y el acorde del
+      amanecer se va en el mismo tiempo en que ella entra (`ENTRA_UN_MOMENTO`).
+- [x] Con el sonido apagado no suena nada ni se baja la música; con movimiento reducido no hay
+      caída, y tampoco su sonido.
+- [ ] **A revisar de oído:** el volumen de cada tramo contra la prueba y contra el tema de la
+      colina, y el viento de las nubes, que quedó sutil como en la maqueta.
 
 ## Los pensamientos de la colina
 
