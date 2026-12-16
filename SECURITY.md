@@ -10,7 +10,10 @@ in your browser, and the only thing it persists is a cart demo's quantities in
 the same pixel how far players get in the journey, split by the level of
 signals experience they picked in the opening notice (the milestone, that level
 and a range of minutes; nothing that tells one player from another, see ADR
-0034). That keeps
+0034). The same events say which journey pages are reached and solved, which
+hints are opened, how many minutes the tab stays visible and whether a saved
+game is picked up; nothing new is stored in the browser, and a single visit is
+followed only through GoatCounter's own server-side session (ADR 0035). That keeps
 the realistic attack surface small, and worth being
 explicit about rather than implying more than there is.
 
