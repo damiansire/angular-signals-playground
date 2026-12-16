@@ -444,6 +444,17 @@
   aspect-ratio: 1;
   margin: -6% 0 -2%;
 }
+/* With the question there are three more lines to fit: Angie gives up some size, or the invitation
+   fell on the hills. */
+:host(.aa--pregunta) .aa__escena {
+  width: min(400px, 70vw, 37vh);
+}
+/* A short phone (375 × 667) has the least room: there the invitation still sat on the hills. */
+@media (max-width: 599px) and (max-height: 720px) {
+  :host(.aa--pregunta) .aa__escena {
+    width: min(400px, 70vw, 31vh);
+  }
+}
 .aa__halo {
   position: absolute;
   inset: 4%;
@@ -726,6 +737,15 @@
     0 4px 0 rgba(10, 12, 34, 0.7),
     0 12px 30px rgba(10, 12, 34, 0.55);
 }
+/* The lead-in is smaller: it explains; what to do is the big line. */
+.aa__antes {
+  display: block;
+  margin-bottom: 0.2em;
+  font-size: 0.55em;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: rgba(244, 236, 246, 0.86);
+}
 /* Un solo acento, el rosa de Angie, en lo que hay que hacer. */
 .aa__clave {
   font-style: normal;
@@ -739,6 +759,83 @@
 }
 .aa__pie > * {
   grid-area: 1 / 1;
+}
+.aa__eleccion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The question: answers as chips, like the sound chip, so they read as things to touch; the
+   invitation under them gets smaller, it is now the way to skip. */
+.aa__pregunta {
+  margin-top: clamp(0.6rem, 2.2vh, 1.4rem);
+  transition: opacity 0.25s ease-in;
+}
+.aa__pregunta-titulo {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-weight: 800;
+  font-size: clamp(0.95rem, min(2.6vw, 2.8vh), 1.2rem);
+  color: #ffd46a;
+  text-shadow: 0 3px 0 rgba(10, 12, 34, 0.7);
+}
+.aa__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  /* One line on a desktop: three and one left "Soy un experto" alone, as if it were apart. */
+  max-width: 54rem;
+}
+/* On a phone, two by two, each answer in its own two lines: four rows of chips pushed the
+   invitation onto the hills. */
+@media (max-width: 599px) {
+  .aa__opciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 22rem);
+  }
+  .aa__opcion {
+    padding: 0.45rem 0.6rem;
+  }
+}
+.aa__opcion {
+  padding: 0.5rem 1rem;
+  border: 2px solid rgba(255, 248, 236, 0.3);
+  border-radius: 999px;
+  background: rgba(18, 23, 50, 0.78);
+  color: #fff8ec;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-weight: 800;
+  font-size: clamp(0.85rem, min(2.2vw, 2.4vh), 1rem);
+  line-height: 1.15;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease-out,
+    translate 0.2s ease-out,
+    background 0.2s ease-out,
+    scale 0.15s ease-out;
+}
+.aa__opcion:hover {
+  border-color: #ffd46a;
+  translate: 0 -2px;
+}
+.aa__opcion:active {
+  scale: 0.95;
+}
+.aa__opcion:focus-visible {
+  outline: 3px solid #fff8ec;
+  outline-offset: 3px;
+}
+.aa__opcion--elegida {
+  border-color: #ff8ac9;
+  background: #e90465;
+}
+/* Doubled class: `.aa__seguir`, declared further down, set the size back. */
+.aa__seguir.aa__seguir--chico {
+  margin-top: clamp(0.4rem, 1.6vh, 1rem);
+  font-size: clamp(0.85rem, min(2.4vw, 2.6vh), 1.05rem);
 }
 
 /* La invitación es texto, no un botón a la vista: una ola la recorre como si sonara, y el toque
@@ -885,6 +982,13 @@
 }
 
 /* En la prueba la invitación ya hizo lo suyo: se aparta para que se mire a Angie. */
+/* The question's line goes at once: "Izquierda…" takes its place. The chips fade, so the chosen one
+   is still seen lit. */
+:host(.aa--probando) .aa__pregunta-titulo {
+  visibility: hidden;
+}
+:host(.aa--probando) .aa__pregunta,
+:host(.aa--cayendo) .aa__pregunta,
 :host(.aa--probando) .aa__seguir,
 :host(.aa--probando) .aa__mudo,
 :host(.aa--cayendo) .aa__seguir,
@@ -893,8 +997,10 @@
   opacity: 0;
   pointer-events: none;
 }
+/* At the top of the block, where the question was: in the middle it fell over the fading chips. */
 .aa__lado {
-  margin: 0;
+  align-self: start;
+  margin: clamp(0.6rem, 2.2vh, 1.4rem) 0 0;
   font-family: var(--font-display, system-ui, sans-serif);
   font-weight: 800;
   font-size: clamp(0.95rem, 2.6vh, 1.15rem);

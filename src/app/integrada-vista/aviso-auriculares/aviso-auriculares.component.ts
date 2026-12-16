@@ -25,7 +25,10 @@ import {
   CHOQUE_MS,
   LA_COLINA_APARECE_MS,
   LARGO_DE_LA_COLA,
+  EXPERIENCIAS,
   LLAMADO,
+  LLAMADO_SOLO,
+  LLAMADO_SOLO_TACTIL,
   LLAMADO_TACTIL,
   LOMA_DEL_PLANETA,
   NUBES_DEL_PASO,
@@ -41,6 +44,9 @@ import {
   dibujoDelPlaneta,
   estrellasDelAlba,
   estrellasQueSeEncienden,
+  experienciaGuardada,
+  guardarExperiencia,
+  type Experiencia,
   letrasDelLlamado,
   planDeLaPrueba,
   tocarPrueba,
@@ -106,6 +112,7 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
     '[class.aa--probando]': "momento() === 'probando'",
     '[class.aa--cayendo]': "momento() === 'cayendo'",
     '[class.aa--mudo]': '!conSonido()',
+    '[class.aa--pregunta]': 'pregunta',
     '[class.aa--izquierda]': "suena() === 'izquierda'",
     '[class.aa--derecha]': "suena() === 'derecha'",
     '[class.aa--ambos]': "suena() === 'ambos'",
@@ -152,10 +159,15 @@ export class AvisoAuricularesComponent {
   protected readonly radioDeLaLuz = RADIO_DE_LA_LUZ;
   /** Las más grandes, lejos de la franja de arriba: en un celular una cruz caía sobre el sonido. */
   protected readonly destellos = this.estrellas.filter((e) => e.r >= 3 && e.y >= 110);
-  protected readonly llamado = LLAMADO;
-  protected readonly llamadoTactil = LLAMADO_TACTIL;
-  protected readonly letras = letrasDelLlamado(LLAMADO);
-  protected readonly letrasTactil = letrasDelLlamado(LLAMADO_TACTIL);
+  /** Only while it was never answered: asked twice, it would be a form. */
+  protected readonly pregunta = experienciaGuardada(almacen()) === null;
+  protected readonly experiencias = EXPERIENCIAS;
+  /** The answer just given, lit for the instant before the test of the headphones takes over. */
+  protected readonly elegida = signal<Experiencia | null>(null);
+  protected readonly llamado = this.pregunta ? LLAMADO : LLAMADO_SOLO;
+  protected readonly llamadoTactil = this.pregunta ? LLAMADO_TACTIL : LLAMADO_SOLO_TACTIL;
+  protected readonly letras = letrasDelLlamado(this.llamado);
+  protected readonly letrasTactil = letrasDelLlamado(this.llamadoTactil);
   protected readonly cortinas = CORTINAS_DE_LA_AURORA;
   protected readonly constelaciones = CONSTELACIONES;
   /** Each ship's own colour, the one its name has in the dialogue box. */
@@ -380,6 +392,13 @@ export class AvisoAuricularesComponent {
     e.stopPropagation();
     if ((e.target as Element | null)?.closest('.aa__mudo, .aa__de-cero')) return;
     if (this.momento() !== 'esperando') return;
+    const respuesta = (e.target as Element | null)
+      ?.closest<HTMLElement>('[data-experiencia]')
+      ?.getAttribute('data-experiencia') as Experiencia | null | undefined;
+    if (respuesta && this.pregunta) {
+      guardarExperiencia(almacen(), respuesta);
+      this.elegida.set(respuesta);
+    }
     if (this.retoma()) this.seguirDondeQuedo();
     else if (this.conSonido()) this.probar();
     else this.sinSonido();
@@ -642,6 +661,15 @@ interface PiezasDeLaCaida {
   readonly luz: SVGGElement;
   readonly brillo: SVGElement;
   readonly estallido: SVGCircleElement;
+}
+
+/** With storage blocked, even reading the `localStorage` property throws. */
+function almacen(): Storage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
 }
 
 const px = (v: number): string => v.toFixed(1);

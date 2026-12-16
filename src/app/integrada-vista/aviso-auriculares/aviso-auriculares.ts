@@ -389,10 +389,54 @@ export function destellosDelTiempo(tiempo: number, cantidad: number): number[] {
   return Array.from({ length: cuantos }, (_, k) => (desde + k * paso) % cantidad);
 }
 
-/** Lo que invita a seguir: no es un botón a la vista, es la frase que dice que se toca en cualquier lado. */
-export const LLAMADO = 'Haz click en cualquier lado para continuar';
+/**
+ * Lo que invita a seguir sin contestar: no es un botón a la vista, es la frase que dice que se toca en
+ * cualquier lado. Va después de las respuestas, por eso empieza con "o".
+ */
+export const LLAMADO = 'o haz click en cualquier lado para seguir';
 /** Lo mismo en una pantalla táctil, donde no hay click ni cursor: se toca. */
-export const LLAMADO_TACTIL = 'Toca en cualquier lado para continuar';
+export const LLAMADO_TACTIL = 'o toca en cualquier lado para seguir';
+/** Cuando ya contestó (o no hay pregunta), la invitación es lo único que se pide. */
+export const LLAMADO_SOLO = 'Haz click en cualquier lado para continuar';
+export const LLAMADO_SOLO_TACTIL = 'Toca en cualquier lado para continuar';
+
+/**
+ * What the player says they know about signals, asked once in the notice. Answering is the same touch
+ * that lets the page sound, so the question adds no step; touching anywhere else goes on without an
+ * answer. It is kept on this device only: sending it anywhere is a decision of its own (see
+ * `docs/adr/0033-el-aviso-pregunta-cuanto-se-sabe-de-signals.md`).
+ */
+export const EXPERIENCIAS = [
+  { id: 'nada', texto: 'No sé qué son' },
+  { id: 'oido', texto: 'Los he escuchado nombrar' },
+  { id: 'uso', texto: 'Los uso pero no los entiendo' },
+  { id: 'experto', texto: 'Soy un experto' },
+] as const;
+export type Experiencia = (typeof EXPERIENCIAS)[number]['id'];
+
+export const CLAVE_EXPERIENCIA = 'signals-experiencia';
+
+/** The stored answer, or `null` if it was never given (or storage is blocked, or it is not one of ours). */
+export function experienciaGuardada(almacen: Pick<Storage, 'getItem'> | null): Experiencia | null {
+  try {
+    const valor = almacen?.getItem(CLAVE_EXPERIENCIA);
+    return EXPERIENCIAS.find((e) => e.id === valor)?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps the answer. With storage blocked it is lost, and the notice asks again next time: no harm. */
+export function guardarExperiencia(
+  almacen: Pick<Storage, 'setItem'> | null,
+  experiencia: Experiencia,
+): void {
+  try {
+    almacen?.setItem(CLAVE_EXPERIENCIA, experiencia);
+  } catch {
+    // Blocked storage: nothing to keep it in.
+  }
+}
 
 export interface LetraDelLlamado {
   readonly c: string;

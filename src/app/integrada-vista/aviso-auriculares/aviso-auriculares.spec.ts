@@ -1,7 +1,11 @@
 import {
   ALCANCE_DEL_PUNTERO,
   BASE_DE_LA_PIEDRA,
+  CLAVE_EXPERIENCIA,
   CONSTELACIONES,
+  EXPERIENCIAS,
+  experienciaGuardada,
+  guardarExperiencia,
   ESPERA_DE_LA_CONSTELACION_MS,
   TIEMPOS_ENTRE_CONSTELACIONES,
   constelacionDeNave,
@@ -199,6 +203,56 @@ describe('aviso de auriculares', () => {
       expect(destellosDelTiempo(1, 6)).not.toEqual(destellosDelTiempo(2, 6));
       expect(destellosDelTiempo(0, 0)).toEqual([]);
       expect(destellosDelTiempo(0, 2)).toEqual([0, 1]);
+    });
+  });
+
+  describe('la pregunta de experiencia', () => {
+    const almacen = (): Storage => {
+      const datos = new Map<string, string>();
+      return {
+        getItem: (k: string) => datos.get(k) ?? null,
+        setItem: (k: string, v: string) => void datos.set(k, v),
+      } as Storage;
+    };
+
+    it('son cuatro respuestas, de no saber nada a experto, con ids distintos', () => {
+      expect(EXPERIENCIAS.map((e) => e.texto)).toEqual([
+        'No sé qué son',
+        'Los he escuchado nombrar',
+        'Los uso pero no los entiendo',
+        'Soy un experto',
+      ]);
+      expect(new Set(EXPERIENCIAS.map((e) => e.id)).size).toBe(4);
+    });
+
+    it('sin respuesta guardada no hay experiencia: el aviso la pregunta', () => {
+      expect(experienciaGuardada(almacen())).toBeNull();
+      expect(experienciaGuardada(null)).toBeNull();
+    });
+
+    it('lo que se guarda se vuelve a leer, así no se pregunta dos veces', () => {
+      const a = almacen();
+      guardarExperiencia(a, 'uso');
+      expect(experienciaGuardada(a)).toBe('uso');
+    });
+
+    it('un valor que no es una de las respuestas no cuenta como contestada', () => {
+      const a = almacen();
+      a.setItem(CLAVE_EXPERIENCIA, 'cualquiera');
+      expect(experienciaGuardada(a)).toBeNull();
+    });
+
+    it('con el almacenamiento bloqueado no se rompe: vuelve a preguntar', () => {
+      const bloqueado = {
+        getItem: () => {
+          throw new Error('bloqueado');
+        },
+        setItem: () => {
+          throw new Error('bloqueado');
+        },
+      } as unknown as Storage;
+      expect(() => guardarExperiencia(bloqueado, 'nada')).not.toThrow();
+      expect(experienciaGuardada(bloqueado)).toBeNull();
     });
   });
 
