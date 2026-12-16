@@ -123,7 +123,11 @@ let instancias = 0;
   templateUrl: './mascota-viva.component.html',
   styleUrl: './mascota-viva.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.mv--viva]': 'vidaPropia()', '[attr.data-expresion]': 'expresion()' },
+  host: {
+    '[class.mv--viva]': 'vidaPropia()',
+    '[class.mv--sin-lamparita]': '!conLamparita()',
+    '[attr.data-expresion]': 'expresion()',
+  },
 })
 export class MascotaVivaComponent {
   /**
@@ -136,6 +140,11 @@ export class MascotaVivaComponent {
    * music: with sunglasses on, eyes that follow it are not seen.
    */
   readonly caraAlPuntero = input(false);
+  /**
+   * Her idea in her hand. Where she only dances to the music (the headphones warning) the bulb said
+   * something that was not happening there: the raised hand stays, empty, dancing.
+   */
+  readonly conLamparita = input(true);
   /**
    * What her face and arms say while she talks (`expresiones.ts`). A change travels on her springs
    * and the parts that come or go fade; the first one she is born with, without travel.
