@@ -147,6 +147,80 @@
     scale: 0.45;
   }
 }
+/* The aurora fills the top of the night without competing with Angie: under the veil that darkens the
+   edges, and dimmer between beats than on them. Each curtain sways and stretches on its own slow
+   time, a whole layer moved and never redrawn (the blur is drawn once). */
+.aa__aurora {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 50%;
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 0.6s ease-out;
+}
+.aa__cortina {
+  --ancho: max(112%, 1200px);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  /* At least 1200 px wide: squeezed into a phone, its waves became peaks and the band a dark
+     mountain behind Angie. A narrow screen sees the middle of it. */
+  width: var(--ancho);
+  margin-left: calc(var(--ancho) / -2);
+}
+.aa__cortina svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.aa__cortina--verde {
+  transform-origin: 50% 70%;
+  animation: aa-ondula 17s ease-in-out infinite alternate;
+}
+.aa__cortina--rosa {
+  transform-origin: 50% 85%;
+  opacity: 0.75;
+  animation: aa-ondula 23s ease-in-out -9s infinite alternate-reverse;
+}
+@keyframes aa-ondula {
+  0% {
+    translate: -2.5% 0;
+    scale: 1 0.92;
+  }
+  50% {
+    scale: 1 1.06;
+  }
+  100% {
+    translate: 2.5% 0;
+    scale: 1 0.96;
+  }
+}
+/* Without music there is no beat: the aurora dims and only sways. */
+:host(.aa--mudo) .aa__aurora {
+  opacity: 0.35;
+}
+
+/* The flash of a big star on the beat, and the sparks the pointer leaves: both are animated from the
+   component, one at a time; at rest they are not seen. */
+.aa__pulso-estrella,
+.aa__chispas path {
+  opacity: 0;
+  transform-origin: 0 0;
+}
+.aa__pulso-estrella {
+  fill: #fff3c4;
+}
+.aa__chispas path {
+  fill: #fff8ec;
+}
+.aa__chispas g:nth-child(3n + 2) path {
+  fill: #ffd46a;
+}
+.aa__chispas g:nth-child(3n) path {
+  fill: #ff9fcf;
+}
+
 /* La fugaz cruza en menos de un segundo cada once: si pasara seguido sería un protector de pantalla. */
 .aa__fugaz {
   opacity: 0;
@@ -839,6 +913,7 @@
   .aa__estrella,
   .aa__destello-estrella,
   .aa__fugaz,
+  .aa__cortina,
   .aa__halo,
   .aa__onda,
   .aa__destello,

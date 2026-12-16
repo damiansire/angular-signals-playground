@@ -1,5 +1,9 @@
 import {
+  ALCANCE_DEL_PUNTERO,
   BASE_DE_LA_PIEDRA,
+  ESPERA_DE_LA_CHISPA_MS,
+  destellosDelTiempo,
+  estrellasQueSeEncienden,
   CAJA_DE_LA_PIEDRA,
   CHOQUE_MS,
   LA_COLINA_APARECE_MS,
@@ -71,6 +75,46 @@ describe('aviso de auriculares', () => {
         expect(e.y).toBeGreaterThanOrEqual(0);
         expect(e.y).toBeLessThanOrEqual(600);
       }
+    });
+  });
+
+  describe('el cielo responde', () => {
+    const estrellas = [
+      { x: 100, y: 100, r: 2, retraso: 0 },
+      { x: 180, y: 100, r: 2, retraso: 0 },
+      { x: 900, y: 300, r: 2, retraso: 0 },
+    ];
+
+    it('el puntero enciende las estrellas a su alcance, y solo esas', () => {
+      expect(estrellasQueSeEncienden(estrellas, 140, 100, new Map(), 0)).toEqual([0, 1]);
+      expect(
+        estrellasQueSeEncienden(estrellas, 900, 300 + ALCANCE_DEL_PUNTERO, new Map(), 0),
+      ).toEqual([2]);
+      expect(estrellasQueSeEncienden(estrellas, 600, 600, new Map(), 0)).toEqual([]);
+    });
+
+    it('una estrella que chispeó descansa antes de volver a chispear', () => {
+      const ultima = new Map([[0, 1000]]);
+      expect(estrellasQueSeEncienden(estrellas, 140, 100, ultima, 1000 + 100)).toEqual([1]);
+      expect(
+        estrellasQueSeEncienden(estrellas, 140, 100, ultima, 1000 + ESPERA_DE_LA_CHISPA_MS),
+      ).toEqual([0, 1]);
+    });
+
+    it('destella una estrella por tiempo y tres en el primero del compás, distintas', () => {
+      for (let t = 0; t < 16; t++) {
+        const elegidas = destellosDelTiempo(t, 6);
+        expect(elegidas.length).toBe(t % 4 === 0 ? 3 : 1);
+        expect(new Set(elegidas).size).toBe(elegidas.length);
+        for (const i of elegidas) expect(i).toBeGreaterThanOrEqual(0);
+        for (const i of elegidas) expect(i).toBeLessThan(6);
+      }
+    });
+
+    it('la que destella va cambiando, y sin estrellas grandes no destella ninguna', () => {
+      expect(destellosDelTiempo(1, 6)).not.toEqual(destellosDelTiempo(2, 6));
+      expect(destellosDelTiempo(0, 0)).toEqual([]);
+      expect(destellosDelTiempo(0, 2)).toEqual([0, 1]);
     });
   });
 

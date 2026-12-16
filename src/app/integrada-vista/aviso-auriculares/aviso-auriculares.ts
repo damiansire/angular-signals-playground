@@ -117,6 +117,109 @@ export function estrellasDelAlba(semilla: number, cantidad: number): EstrellaDel
   }));
 }
 
+export interface RayoDeLaCortina {
+  readonly x: number;
+  readonly y: number;
+  readonly ancho: number;
+  readonly alto: number;
+}
+
+export interface CortinaDeLaAurora {
+  /** Its CSS class: each curtain sways at its own pace. */
+  readonly clase: string;
+  readonly arriba: string;
+  /** The lower edge is the brightest, as in a real aurora. */
+  readonly abajo: string;
+  readonly d: string;
+  readonly rayos: readonly RayoDeLaCortina[];
+}
+
+/**
+ * A curtain of aurora in a 1920 × 520 drawing: a band whose lower edge waves, taller in some places
+ * than in others, with rays that go up from that edge. `fase` and `alto` keep the two curtains from
+ * being copies of each other.
+ */
+function cortina(
+  semilla: number,
+  clase: string,
+  arriba: string,
+  abajo: string,
+  borde: number,
+  alto: number,
+  fase: number,
+): CortinaDeLaAurora {
+  const r = azar(semilla);
+  const pie = (x: number): number =>
+    borde + 46 * Math.sin(x / 260 + fase) + 22 * Math.sin(x / 97 + 2 * fase);
+  const techo = (x: number): number => pie(x) - alto * (0.7 + 0.3 * Math.sin(x / 330 - fase));
+  const xs = Array.from({ length: 35 }, (_, i) => -40 + i * 60);
+  const n = (v: number): string => v.toFixed(0);
+  const d =
+    `M${xs.map((x) => `${n(x)} ${n(pie(x))}`).join('L')}` +
+    `L${[...xs]
+      .reverse()
+      .map((x) => `${n(x)} ${n(techo(x))}`)
+      .join('L')}Z`;
+  const rayos = Array.from({ length: 44 }, () => {
+    const x = r() * 1920;
+    const largo = 0.5 + r() * 0.7;
+    const y = pie(x) - (pie(x) - techo(x)) * largo;
+    return {
+      x: Math.round(x),
+      y: Math.round(y),
+      ancho: Math.round(3 + r() * 9),
+      alto: Math.round(pie(x) - y),
+    };
+  });
+  return { clase, arriba, abajo, d, rayos };
+}
+
+/** The aurora of the notice: a green curtain high up and a pink one lower, crossing it. */
+export const CORTINAS_DE_LA_AURORA: readonly CortinaDeLaAurora[] = [
+  cortina(21, 'aa__cortina--verde', '#8a6bff', '#5af0cf', 230, 170, 0.4),
+  cortina(34, 'aa__cortina--rosa', '#7b55e6', '#ff7ac0', 330, 130, 2.3),
+];
+
+/** How close to the pointer a star has to be to light up, in units of the 1920 × 1080 drawing. */
+export const ALCANCE_DEL_PUNTERO = 110;
+/** A star that already lit up waits this long: sweeping back and forth over it was a strobe. */
+export const ESPERA_DE_LA_CHISPA_MS = 1400;
+
+/**
+ * The stars the pointer lights up as it passes: the ones within reach that are not still resting from
+ * their last spark. Without a touch to start the music, it is the only thing the sky answers to.
+ */
+export function estrellasQueSeEncienden(
+  estrellas: readonly EstrellaDelAlba[],
+  x: number,
+  y: number,
+  ultimaChispa: ReadonlyMap<number, number>,
+  ahora: number,
+): number[] {
+  const elegidas: number[] = [];
+  estrellas.forEach((e, i) => {
+    if (Math.hypot(e.x - x, e.y - y) > ALCANCE_DEL_PUNTERO) return;
+    const ultima = ultimaChispa.get(i);
+    if (ultima !== undefined && ahora - ultima < ESPERA_DE_LA_CHISPA_MS) return;
+    elegidas.push(i);
+  });
+  return elegidas;
+}
+
+/**
+ * Which of the big stars flash on the `tiempo`-th beat of Angie's music: one per beat, going round,
+ * and on the first beat of the bar three spread over the sky, so the bar is felt in the sky as it is
+ * in her body.
+ */
+export function destellosDelTiempo(tiempo: number, cantidad: number): number[] {
+  if (cantidad <= 0) return [];
+  const primero = tiempo % 4 === 0;
+  const desde = (tiempo * 2) % cantidad;
+  const cuantos = Math.min(primero ? 3 : 1, cantidad);
+  const paso = Math.max(1, Math.floor(cantidad / cuantos));
+  return Array.from({ length: cuantos }, (_, k) => (desde + k * paso) % cantidad);
+}
+
 /** Lo que invita a seguir: no es un botón a la vista, es la frase que dice que se toca en cualquier lado. */
 export const LLAMADO = 'Haz click en cualquier lado para continuar';
 /** Lo mismo en una pantalla táctil, donde no hay click ni cursor: se toca. */

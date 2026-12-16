@@ -151,7 +151,37 @@
   <div class="aa__atmosfera"></div>
 </div>
 <div class="aa__cielo" aria-hidden="true">
-  <svg class="aa__estrellas" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMin slice">
+  <!-- The music Angie hears, seen in the sky: two curtains of aurora that sway slowly and get brighter
+       on every beat. Without it, the bright colour was all in a small island in the middle and most
+       of the screen was flat night. Blurred once: what moves is the whole curtain, never its drawing. -->
+  <div #aurora class="aa__aurora">
+    @for (c of cortinas; track c.clase) {
+      <div class="aa__cortina" [class]="c.clase">
+        <svg viewBox="0 0 1920 520" preserveAspectRatio="none">
+          <defs>
+            <linearGradient [attr.id]="'aa-cortina-' + c.clase" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" [attr.stop-color]="c.arriba" stop-opacity="0" />
+              <stop offset="0.6" [attr.stop-color]="c.arriba" stop-opacity="0.12" />
+              <stop offset="1" [attr.stop-color]="c.abajo" stop-opacity="1" />
+            </linearGradient>
+            <filter [attr.id]="'aa-difusa-' + c.clase" x="-10%" y="-30%" width="120%" height="160%">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
+          <g [attr.filter]="'url(#aa-difusa-' + c.clase + ')'">
+            <path [attr.d]="c.d" [attr.fill]="'url(#aa-cortina-' + c.clase + ')'" />
+            <!-- The rays of the curtain: what makes it an aurora and not a coloured cloud. -->
+            <g [attr.fill]="'url(#aa-cortina-' + c.clase + ')'" opacity="0.75">
+              @for (r of c.rayos; track $index) {
+                <rect [attr.x]="r.x" [attr.y]="r.y" [attr.width]="r.ancho" [attr.height]="r.alto" />
+              }
+            </g>
+          </g>
+        </svg>
+      </div>
+    }
+  </div>
+  <svg #cielo class="aa__estrellas" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMin slice">
     @for (e of estrellas; track $index) {
       <circle
         class="aa__estrella"
@@ -170,8 +200,21 @@
           [style.animation-delay.s]="-e.retraso"
           d="M0-1Q.1-.1 1 0Q.1 .1 0 1Q-.1 .1-1 0Q-.1-.1 0-1Z"
         />
+        <!-- On the beat of her music it flashes (`latirElCielo`). -->
+        <path
+          class="aa__pulso-estrella"
+          d="M0-1.6Q.12-.12 1.6 0Q.12 .12 0 1.6Q-.12 .12-1.6 0Q-.12-.12 0-1.6Z"
+        />
       </g>
     }
+    <!-- The sparks the pointer leaves on the stars it passes over: a few, reused. -->
+    <g class="aa__chispas">
+      @for (c of chispas; track $index) {
+        <g>
+          <path d="M0-1Q.1-.1 1 0Q.1 .1 0 1Q-.1 .1-1 0Q-.1-.1 0-1Z" />
+        </g>
+      }
+    </g>
     <defs>
       <linearGradient id="aa-estela" x1="1" y1="0" x2="0" y2="0">
         <stop offset="0" stop-color="#fff8ec" />
@@ -259,6 +302,7 @@
       #angie
       class="aa__angie"
       [vidaPropia]="momento() === 'esperando' && !conSonido()"
+      [caraAlPuntero]="momento() === 'esperando'"
     >
       <!-- La vincha pasa por detrás de la cabeza y apoya en la punta de arriba. -->
       <svg:g mvDetras>

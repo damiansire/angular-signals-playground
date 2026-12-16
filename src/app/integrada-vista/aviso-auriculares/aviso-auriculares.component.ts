@@ -19,6 +19,7 @@ import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from '../piedra-de-la-colina
 import {
   BASE_DE_LA_PIEDRA,
   CAJA_DE_LA_PIEDRA,
+  CORTINAS_DE_LA_AURORA,
   CHOQUE_MS,
   LA_COLINA_APARECE_MS,
   LARGO_DE_LA_COLA,
@@ -32,8 +33,10 @@ import {
   cuadroDeLaCaida,
   cuandoSeAbre,
   cuandoSuena,
+  destellosDelTiempo,
   dibujoDelPlaneta,
   estrellasDelAlba,
+  estrellasQueSeEncienden,
   letrasDelLlamado,
   planDeLaPrueba,
   tocarPrueba,
@@ -60,6 +63,9 @@ const BOLLOS_DE_NUBE = [
   [-50, 22, 40],
   [56, 24, 40],
 ] as const;
+
+/** How many sparks the pointer can have in the sky at once: they are reused, oldest first. */
+const CHISPAS = 10;
 
 /** For how many frames the notice's loops are stilled again after the fall starts. */
 const CUADROS_QUE_SE_AQUIETA = 12;
@@ -140,6 +146,8 @@ export class AvisoAuricularesComponent {
   protected readonly llamadoTactil = LLAMADO_TACTIL;
   protected readonly letras = letrasDelLlamado(LLAMADO);
   protected readonly letrasTactil = letrasDelLlamado(LLAMADO_TACTIL);
+  protected readonly cortinas = CORTINAS_DE_LA_AURORA;
+  protected readonly chispas = Array.from({ length: CHISPAS }, (_, i) => i);
   protected readonly lenteIzquierdo = LENTE_IZQUIERDO;
   protected readonly lenteDerecho = LENTE_DERECHO;
 
@@ -157,6 +165,11 @@ export class AvisoAuricularesComponent {
 
   private readonly seguir = viewChild.required<ElementRef<HTMLButtonElement>>('seguir');
   private readonly angie = viewChild.required(MascotaVivaComponent);
+  private readonly aurora = viewChild.required<ElementRef<HTMLElement>>('aurora');
+  private readonly cielo = viewChild.required<ElementRef<SVGSVGElement>>('cielo');
+  /** When each star last sparked under the pointer. */
+  private readonly ultimaChispa = new Map<number, number>();
+  private chispaSiguiente = 0;
   private readonly host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly temporizadores = new Set<ReturnType<typeof setTimeout>>();
   private cuadro = 0;
@@ -168,8 +181,10 @@ export class AvisoAuricularesComponent {
   /** Lo que el aviso tapa entero mientras espera y mientras Angie cae: no se dibuja. */
   private bajoElAviso: (HTMLElement | SVGElement)[] = [];
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       this.temporizadores.forEach(clearTimeout);
       cancelAnimationFrame(this.cuadro);
       this.soltarLaColina();
@@ -189,6 +204,9 @@ export class AvisoAuricularesComponent {
       );
       for (const el of this.bajoElAviso) el.style.visibility = 'hidden';
       if (!this.host.closest('.gone')) this.seguir().nativeElement.focus({ preventScroll: true });
+      const alMover = (e: PointerEvent): void => this.encenderEstrellas(e);
+      this.host.addEventListener('pointermove', alMover, { passive: true });
+      this.destroyRef.onDestroy(() => this.host.removeEventListener('pointermove', alMover));
       // El primer tiempo llega con el timer y no al montar: si la vista se va enseguida, no queda
       // un cuadro pedido al motor.
       this.luego(TIEMPO_MS, () => this.marcarTiempo(0));
@@ -201,8 +219,68 @@ export class AvisoAuricularesComponent {
    */
   private marcarTiempo(tiempo: number): void {
     if (this.momento() !== 'esperando') return;
-    if (this.conSonido()) this.angie().escuchar(tiempo);
+    if (this.conSonido()) {
+      this.angie().escuchar(tiempo);
+      this.latirElCielo(tiempo);
+    }
     this.luego(TIEMPO_MS, () => this.marcarTiempo(this.conSonido() ? tiempo + 1 : 0));
+  }
+
+  /**
+   * The sky beats with her music: the aurora gets brighter on every beat, more on the first of the
+   * bar, and one of the big stars flashes (three on the first). Finite animations, one per beat: the
+   * night stays still between them, and with no music there is no beat.
+   */
+  private latirElCielo(tiempo: number): void {
+    if (sinMovimiento()) return;
+    const primero = tiempo % 4 === 0;
+    this.aurora().nativeElement.animate([{ opacity: primero ? 1 : 0.9 }, { opacity: 0.72 }], {
+      duration: TIEMPO_MS,
+      easing: 'ease-out',
+    });
+    const pulsos = this.host.querySelectorAll<SVGPathElement>('.aa__pulso-estrella');
+    for (const i of destellosDelTiempo(tiempo, pulsos.length)) {
+      pulsos[i]?.animate(
+        [
+          { opacity: 0, scale: 0.4 },
+          { opacity: 1, scale: 1, offset: 0.2 },
+          { opacity: 0, scale: 0.7 },
+        ],
+        { duration: 700, easing: 'ease-out' },
+      );
+    }
+  }
+
+  /**
+   * The stars the pointer passes over spark. It is a mouse thing: a finger does not hover, it touches,
+   * and a touch here goes on.
+   */
+  private encenderEstrellas(e: PointerEvent): void {
+    if (e.pointerType !== 'mouse' || this.momento() !== 'esperando' || sinMovimiento()) return;
+    const cielo = this.cielo().nativeElement;
+    const pantalla = cielo.getScreenCTM();
+    if (!pantalla) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(pantalla.inverse());
+    const ahora = performance.now();
+    const grupos = cielo.querySelectorAll<SVGGElement>('.aa__chispas > g');
+    for (const i of estrellasQueSeEncienden(this.estrellas, p.x, p.y, this.ultimaChispa, ahora)) {
+      this.ultimaChispa.set(i, ahora);
+      const estrella = this.estrellas[i];
+      const grupo = grupos[this.chispaSiguiente++ % grupos.length];
+      if (!estrella || !grupo) continue;
+      grupo.setAttribute(
+        'transform',
+        `translate(${estrella.x} ${estrella.y}) scale(${(6 + estrella.r * 4).toFixed(1)})`,
+      );
+      grupo.firstElementChild?.animate(
+        [
+          { opacity: 0, scale: 0.2, rotate: '0deg' },
+          { opacity: 1, scale: 1, rotate: '30deg', offset: 0.25 },
+          { opacity: 0, scale: 0.5, rotate: '90deg' },
+        ],
+        { duration: 900, easing: 'ease-out' },
+      );
+    }
   }
 
   /** Tocar en cualquier lado continúa: buscar un botón era tarea. Menos en el control de sonido. */
