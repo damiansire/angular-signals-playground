@@ -81,7 +81,7 @@
         >
           <span class="cine__retrato" aria-hidden="true">
             @if (l.quien === 'mascota') {
-              <app-mascota-viva />
+              <app-mascota-viva [expresion]="caraDe(l.id)" />
             } @else {
               <svg viewBox="-78 -64 166 116">
                 <use [attr.href]="simboloDe(l.quien)" x="-150" y="-70" width="245" height="135" />

@@ -15,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
+import { caraDeAngie } from '../caras-de-angie';
 import { NgComponentOutlet } from '@angular/common';
 
 import { palabrasDeLinea, type PalabraDeLinea } from '../../libs/guion';
@@ -241,6 +242,8 @@ export class CinematicaComponent {
   }
 
   /** El retrato de quien habla: su nave, con su paleta. */
+  protected readonly caraDe = caraDeAngie;
+
   protected simboloDe(quien: Hablante): string {
     if (quien === 'cap') return '#cine-nave-cap';
     if (quien === 'naveB') return '#cine-nave-b';

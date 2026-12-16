@@ -25,6 +25,7 @@ import { Location, NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { MascotaVivaComponent } from '../components-draw/mascota-viva/mascota-viva.component';
+import type { Expresion } from '../components-draw/mascota-viva/expresiones';
 import {
   LUZ_DE,
   NAVE_DEL_VIAJE,
@@ -248,6 +249,7 @@ export class IntegradaVistaComponent {
   protected readonly angieEsperando = signal(true);
   /** Angie del prólogo: tiene vida propia solo mientras está en escena y la escena corre. */
   protected readonly angiePrologo = signal(false);
+  protected readonly caraEnElPrologo = signal<Expresion>('neutral');
 
   /** El paisaje de la pantalla de inicio. Con semilla: la misma mañana en cada visita. */
   protected readonly paisaje = {
@@ -797,6 +799,7 @@ export class IntegradaVistaComponent {
           arbol: async (pagina, alTapar) =>
             void (await this.leerManual([pagina], SIGNAL_SPACE, 0, null, alTapar)),
           alCambiarMascota: (viva) => this.angiePrologo.set(viva),
+          alCambiarCara: (cara) => this.caraEnElPrologo.set(cara),
           // The journey always follows, and the landing underneath stopped being part of the story.
           fondoDelViaje: true,
           desde: (isDevMode() ? PROLOGO_PEDIDO : null) ?? historia?.desde ?? null,

@@ -15,6 +15,8 @@ import { ARBOL_DE_SIGNAL_SPACE } from './arbol-de-signal-space';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
 import { COLORES_DE_LUZ } from './inicio-angie';
 import { VOCES_GRABADAS } from './voces-grabadas';
+import { caraDeAngie } from './caras-de-angie';
+import type { Expresion } from '../components-draw/mascota-viva/expresiones';
 import {
   GUION,
   PRESUPUESTO,
@@ -94,6 +96,8 @@ export interface PrologoOpciones {
    * así no se balancea ni saluda mientras nadie la ve.
    */
   readonly alCambiarMascota?: (viva: boolean) => void;
+  /** Each time Angie starts a line: the face she says it with (`caras-de-angie.ts`). */
+  readonly alCambiarCara?: (cara: Expresion) => void;
   /**
    * El id de la línea donde arrancar: el punto donde quedó la partida, o en desarrollo
    * `?prologo=<id>` para revisar una escena sin mirar los minutos de antes. Lo decide quien monta:
@@ -1418,6 +1422,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     for (const d of activas) {
       if (dichas.has(d.id)) continue;
       dichas.add(d.id);
+      // Also when picking up halfway: the line on screen is said with its face.
+      if (d.quien === 'mascota') opts.alCambiarCara?.(caraDeAngie(d.id));
       if (retomando && d.t0 < t) continue;
       sonido().hablar(
         d.quien,
