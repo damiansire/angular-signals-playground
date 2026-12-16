@@ -1,9 +1,9 @@
 /**
- * Cómo se mueve la mascota con música en los auriculares: no baila para nadie, la sigue para ella.
- * Cabecea en cada tiempo, se mece de un lado al otro cada medio compás con la cabeza adelantada al
- * cuerpo, marca el pulso con un pie y después con el otro, y en el primer tiempo del compás se le
- * levantan las cejas. Cada tiempo mueve destinos y suma impulsos: lo demás lo hacen sus muelles,
- * así un toque en el medio se suma en vez de cortar la movida.
+ * How the mascot moves with music in her headphones: she does not dance for anyone, she follows it
+ * for herself, in place. She nods on each beat, sways a little every half bar with her head ahead
+ * of her body, taps the beat with one foot and then the other, and on the first beat of the bar her
+ * brows go up. Each beat moves targets and adds impulses: her springs do the rest, so a touch in the
+ * middle adds up instead of cutting the move.
  */
 
 /** Los muelles de la mascota que se mueven con la música. */
@@ -39,11 +39,12 @@ export function movidaDelTiempo(tiempo: number): Movida {
   // El pie que marca cambia en cada tiempo.
   const pie = tiempo % 2 === 0 ? 1 : -1;
   return {
+    // Dancing in place: her feet stay where they are. Sliding side to side and leaning 4° she went
+    // everywhere, and it looked odd; the beat is in the nod, the foot and the hand.
     destinos: {
-      giro: 4 * lado,
-      torcer: -1.5 * lado,
-      x: 10 * lado,
-      cara: 8 * lado,
+      giro: 1.5 * lado,
+      torcer: -0.6 * lado,
+      cara: 5 * lado,
       // La mano libre acompaña el vaivén; la de la idea la sostiene, y la idea se hamaca sola.
       brazoR: lado === 1 ? -22 : 4,
     },

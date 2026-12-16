@@ -9,8 +9,15 @@ describe('la mascota escuchando música', () => {
   it('el vaivén es parejo: los dos lados llegan igual de lejos', () => {
     const ida = movidaDelTiempo(0).destinos;
     const vuelta = movidaDelTiempo(2).destinos;
-    for (const parte of ['giro', 'torcer', 'x', 'cara'] as const) {
+    for (const parte of ['giro', 'torcer', 'cara'] as const) {
       expect(vuelta[parte]).toBe(-(ida[parte] ?? 0));
+    }
+  });
+
+  it('baila en el lugar: los pies no se corren de lado', () => {
+    for (let t = 0; t < TIEMPOS; t++) {
+      expect(movidaDelTiempo(t).destinos.x ?? 0).toBe(0);
+      expect(Math.abs(movidaDelTiempo(t).destinos.giro ?? 0)).toBeLessThanOrEqual(2);
     }
   });
 
