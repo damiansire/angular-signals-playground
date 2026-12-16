@@ -22,9 +22,14 @@ export function rutaContable(url: string): string {
   return url.split(/[?#]/)[0] || '/';
 }
 
+/** Only the published site counts: the dev server, previews, forks and bots would skew it. */
+export function seCuenta(visita: Pick<Visita, 'host' | 'automatizado'>): boolean {
+  return visita.host === HOST_PUBLICADO && !visita.automatizado;
+}
+
 /** El píxel a pedir para esta visita, o `null` si no se cuenta (dev server, preview, bots). */
 export function urlDeConteo(visita: Visita): string | null {
-  if (visita.host !== HOST_PUBLICADO || visita.automatizado) return null;
+  if (!seCuenta(visita)) return null;
   const params = new URLSearchParams({ p: rutaContable(visita.url) });
   if (visita.referente) params.set('r', visita.referente);
   return `${CONTADOR}?${params}`;
