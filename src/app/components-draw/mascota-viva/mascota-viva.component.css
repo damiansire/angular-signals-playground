@@ -258,3 +258,9 @@
   transform-box: fill-box;
   transform-origin: center;
 }
+/* Her heart (the back of the gem, the face plate and the features on it) is three elements that move
+   as one: same pivot, the plate's center, or turning would slide the eyes off the plate. */
+[data-pieza='corazon'] {
+  transform-box: view-box;
+  transform-origin: 555px 615px;
+}
