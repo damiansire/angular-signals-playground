@@ -207,6 +207,46 @@
         />
       </g>
     }
+    <!-- The crew Angie waits for, as constellations: the ships of the prologue before anyone has met
+         them. Their lines are faint; passing the pointer over a ship brings them out. -->
+    @for (c of constelaciones; track c.nave) {
+      <g class="aa__constelacion">
+        <!-- The ship itself, drawn in light: it shows for a moment when the constellation lights up. -->
+        <g class="aa__dibujo" [attr.transform]="c.transform" [attr.stroke]="colorDeNave[c.nave]">
+          <path [attr.d]="silueta.casco" vector-effect="non-scaling-stroke" />
+          <path [attr.d]="silueta.aletaDeAbajo" vector-effect="non-scaling-stroke" />
+          <path [attr.d]="silueta.aletaDeArriba" vector-effect="non-scaling-stroke" />
+          <ellipse
+            [attr.cx]="silueta.cabina.cx"
+            [attr.cy]="silueta.cabina.cy"
+            [attr.rx]="silueta.cabina.rx"
+            [attr.ry]="silueta.cabina.ry"
+            vector-effect="non-scaling-stroke"
+          />
+          <path d="M-6 -30Q-9 -46 -8 -62" vector-effect="non-scaling-stroke" />
+          <path
+            class="aa__llama"
+            d="M-66 -8C-90 -10 -112 -4 -126 0C-112 4 -90 10 -66 8"
+            vector-effect="non-scaling-stroke"
+          />
+        </g>
+        <path class="aa__trazos" [attr.d]="c.trazos" />
+        @for (e of c.estrellas; track $index) {
+          <circle [attr.cx]="e.x" [attr.cy]="e.y" [attr.r]="e.r" />
+        }
+        @for (e of c.estela; track $index) {
+          <circle class="aa__estela" [attr.cx]="e.x" [attr.cy]="e.y" [attr.r]="e.r" />
+        }
+        <g [attr.transform]="'translate(' + c.calco.x + ' ' + c.calco.y + ') scale(9)'">
+          <path
+            class="aa__calco"
+            [attr.fill]="colorDeNave[c.nave]"
+            [style.animation-delay.s]="-c.nave * 1.3"
+            d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z"
+          />
+        </g>
+      </g>
+    }
     <!-- The sparks the pointer leaves on the stars it passes over: a few, reused. -->
     <g class="aa__chispas">
       @for (c of chispas; track $index) {

@@ -1,6 +1,12 @@
 import {
   ALCANCE_DEL_PUNTERO,
   BASE_DE_LA_PIEDRA,
+  CONSTELACIONES,
+  ESPERA_DE_LA_CONSTELACION_MS,
+  TIEMPOS_ENTRE_CONSTELACIONES,
+  constelacionDeNave,
+  constelacionDelTiempo,
+  constelacionesQueSeEncienden,
   ESPERA_DE_LA_CHISPA_MS,
   destellosDelTiempo,
   estrellasQueSeEncienden,
@@ -109,6 +115,84 @@ describe('aviso de auriculares', () => {
         for (const i of elegidas) expect(i).toBeGreaterThanOrEqual(0);
         for (const i of elegidas) expect(i).toBeLessThan(6);
       }
+    });
+
+    it('las constelaciones son las tres naves de la tripulación, sin la exploradora', () => {
+      expect(CONSTELACIONES.map((c) => c.nave)).toEqual([0, 1, 2]);
+    });
+
+    it('cada constelación queda entera en el cielo de arriba y no se cruza con otra', () => {
+      const cajas = CONSTELACIONES.map((c) => {
+        const xs = [...c.estrellas, ...c.estela].map((e) => e.x);
+        const ys = [...c.estrellas, ...c.estela].map((e) => e.y);
+        return {
+          x0: Math.min(...xs),
+          x1: Math.max(...xs),
+          y0: Math.min(...ys),
+          y1: Math.max(...ys),
+        };
+      });
+      for (const k of cajas) {
+        expect(k.x0).toBeGreaterThan(0);
+        expect(k.x1).toBeLessThan(1920);
+        expect(k.y0).toBeGreaterThan(0);
+        // Above Angie's head and the aurora's brightest edge: the top of the sky.
+        expect(k.y1).toBeLessThan(330);
+      }
+      cajas.forEach((a, i) =>
+        cajas.slice(i + 1).forEach((b) => {
+          const separadas = a.x1 < b.x0 || b.x1 < a.x0 || a.y1 < b.y0 || b.y1 < a.y0;
+          expect(separadas).toBe(true);
+        }),
+      );
+    });
+
+    it('cada trazo une dos estrellas de su constelación', () => {
+      for (const c of CONSTELACIONES) {
+        const hay = new Set(c.estrellas.map((e) => `${e.x} ${e.y}`));
+        const extremos = c.trazos.match(/-?[\d.]+ -?[\d.]+/g) ?? [];
+        expect(extremos.length).toBeGreaterThan(0);
+        for (const p of extremos) expect(hay.has(p)).toBe(true);
+      }
+    });
+
+    it('de frente al puntero una nave se ve de punta a punta; girada, la nariz sube', () => {
+      const derecha = constelacionDeNave(0, 500, 300, 1, 0);
+      const subiendo = constelacionDeNave(0, 500, 300, 1, -10);
+      const nariz = (c: typeof derecha) => c.estrellas[0];
+      expect(nariz(derecha).x).toBeGreaterThan(500);
+      expect(nariz(subiendo).y).toBeLessThan(nariz(derecha).y);
+    });
+
+    it('el puntero enciende la constelación que tiene cerca, y después la deja descansar', () => {
+      const [capitan] = CONSTELACIONES;
+      expect(
+        constelacionesQueSeEncienden(CONSTELACIONES, capitan.x, capitan.y, new Map(), 0),
+      ).toEqual([0]);
+      const recien = new Map([[0, 0]]);
+      expect(
+        constelacionesQueSeEncienden(CONSTELACIONES, capitan.x, capitan.y, recien, 100),
+      ).toEqual([]);
+      expect(
+        constelacionesQueSeEncienden(
+          CONSTELACIONES,
+          capitan.x,
+          capitan.y,
+          recien,
+          ESPERA_DE_LA_CONSTELACION_MS,
+        ),
+      ).toEqual([0]);
+      expect(constelacionesQueSeEncienden(CONSTELACIONES, 960, 900, new Map(), 0)).toEqual([]);
+    });
+
+    it('cada tanto una constelación muestra su nave sola, por turno y la primera enseguida', () => {
+      const turnos: (number | null)[] = [];
+      for (let t = 0; t < 4 + 3 * TIEMPOS_ENTRE_CONSTELACIONES + 1; t++) {
+        turnos.push(constelacionDelTiempo(t, 3));
+      }
+      expect(turnos.filter((n) => n !== null)).toEqual([0, 1, 2, 0]);
+      expect(turnos.indexOf(0)).toBe(4);
+      expect(constelacionDelTiempo(4, 0)).toBeNull();
     });
 
     it('la que destella va cambiando, y sin estrellas grandes no destella ninguna', () => {

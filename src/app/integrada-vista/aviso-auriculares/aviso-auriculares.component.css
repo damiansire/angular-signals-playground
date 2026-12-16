@@ -201,6 +201,44 @@
   opacity: 0.35;
 }
 
+/* The crew as constellations: stars a little brighter than the rest of the sky and dotted lines that
+   barely show, so the ship is found more than shown. The sticker, in each ship's colour, twinkles on
+   its own time. */
+.aa__trazos {
+  fill: none;
+  stroke: #fff8ec;
+  stroke-opacity: 0.3;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 3 6;
+}
+/* The ship in light, only while its constellation is lit (the component fades it in and out). */
+.aa__dibujo {
+  opacity: 0;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aa__dibujo .aa__llama {
+  stroke: #ffd46a;
+}
+.aa__constelacion {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.aa__constelacion circle {
+  fill: #fff8ec;
+  opacity: 0.9;
+}
+.aa__constelacion .aa__estela {
+  opacity: 0.45;
+}
+.aa__calco {
+  transform-origin: 0 0;
+  animation: aa-titila 4s ease-in-out infinite;
+}
+
 /* The flash of a big star on the beat, and the sparks the pointer leaves: both are animated from the
    component, one at a time; at rest they are not seen. */
 .aa__pulso-estrella,
@@ -914,6 +952,7 @@
   .aa__destello-estrella,
   .aa__fugaz,
   .aa__cortina,
+  .aa__calco,
   .aa__halo,
   .aa__onda,
   .aa__destello,

@@ -180,6 +180,113 @@ export const CORTINAS_DE_LA_AURORA: readonly CortinaDeLaAurora[] = [
   cortina(34, 'aa__cortina--rosa', '#7b55e6', '#ff7ac0', 330, 130, 2.3),
 ];
 
+/**
+ * The silhouette of a crew ship as stars, nose toward +x, in the units of `dibujarNave`: nose, cabin,
+ * back with the antenna, top fin, tail, bottom fin and belly. Few stars, as in a real constellation:
+ * enough to recognise the ship in the prologue, not a drawing made of dots.
+ */
+const PUNTOS_DE_NAVE: readonly (readonly [number, number])[] = [
+  [66, 4],
+  [46, -26],
+  [20, -36],
+  [-8, -31],
+  [-64, -58],
+  [-58, -14],
+  [-58, 16],
+  [-66, 52],
+  [-24, 27],
+  [30, 26],
+  [-8, -62],
+];
+const TRAZOS_DE_NAVE: readonly (readonly [number, number])[] = [
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 10],
+  [3, 4],
+  [4, 5],
+  [5, 6],
+  [6, 7],
+  [7, 8],
+  [8, 9],
+  [9, 0],
+];
+/** Its sticker (`calco` in `dibujarNave`): the star of the constellation, in the ship's colour. */
+const CALCO_DE_NAVE = [2, 10] as const;
+/** The trail its flame leaves: it is flying, not hanging in the sky. */
+const ESTELA_DE_NAVE: readonly (readonly [number, number, number])[] = [
+  [-94, 0, 2],
+  [-122, 2, 1.4],
+];
+
+export interface PuntoDelCielo {
+  readonly x: number;
+  readonly y: number;
+  readonly r: number;
+}
+
+export interface ConstelacionDeNave {
+  /** Which ship of the crew: 0 the captain, 1 Ship A, 2 Ship B, as in `PALETAS`. */
+  readonly nave: number;
+  /** Its middle, where the pointer lights it up from. */
+  readonly x: number;
+  readonly y: number;
+  readonly estrellas: readonly PuntoDelCielo[];
+  /** The lines between its stars, as one path. */
+  readonly trazos: string;
+  readonly calco: PuntoDelCielo;
+  readonly estela: readonly PuntoDelCielo[];
+  /** Where the ship's drawing goes, over its stars: in the units of `SILUETA_DE_NAVE`. */
+  readonly transform: string;
+}
+
+/** A crew ship as a constellation, at `x`, `y` of the 1920 × 1080 sky, scaled and turned (degrees). */
+export function constelacionDeNave(
+  nave: number,
+  x: number,
+  y: number,
+  escala: number,
+  giro: number,
+): ConstelacionDeNave {
+  const a = (giro * Math.PI) / 180;
+  const ubicar = (px: number, py: number): { x: number; y: number } => ({
+    x: +(x + escala * (px * Math.cos(a) - py * Math.sin(a))).toFixed(1),
+    y: +(y + escala * (px * Math.sin(a) + py * Math.cos(a))).toFixed(1),
+  });
+  const estrellas = PUNTOS_DE_NAVE.map(([px, py], i) => ({
+    ...ubicar(px, py),
+    // The nose and the tip of the antenna shine more: they are what reads first.
+    r: i === 0 || i === 10 ? 2.8 : 2,
+  }));
+  const trazos = TRAZOS_DE_NAVE.map(([de, a2]) => {
+    const p = estrellas[de];
+    const q = estrellas[a2];
+    return `M${p.x} ${p.y}L${q.x} ${q.y}`;
+  }).join('');
+  return {
+    nave,
+    x,
+    y,
+    estrellas,
+    trazos,
+    calco: { ...ubicar(...CALCO_DE_NAVE), r: 3.2 },
+    estela: ESTELA_DE_NAVE.map(([px, py, r]) => ({ ...ubicar(px, py), r })),
+    transform: `translate(${x} ${y}) rotate(${giro}) scale(${escala})`,
+  };
+}
+
+/**
+ * The crew Angie waits for, in the sky of the notice: the captain ahead and Ships A and B behind, flying
+ * up and to the right, as the four of them came home in the prologue. The explorer is not there: she
+ * is Angie, and seeing her ship up there would give it away. The captain flies in the middle of the
+ * sky, the only part a phone sees.
+ */
+export const CONSTELACIONES: readonly ConstelacionDeNave[] = [
+  constelacionDeNave(0, 880, 77, 0.98, -8),
+  constelacionDeNave(1, 520, 205, 1.1, -6),
+  constelacionDeNave(2, 1400, 222, 1.1, -10),
+];
+
 /** How close to the pointer a star has to be to light up, in units of the 1920 × 1080 drawing. */
 export const ALCANCE_DEL_PUNTERO = 110;
 /** A star that already lit up waits this long: sweeping back and forth over it was a strobe. */
@@ -196,14 +303,76 @@ export function estrellasQueSeEncienden(
   ultimaChispa: ReadonlyMap<number, number>,
   ahora: number,
 ): number[] {
-  const elegidas: number[] = [];
-  estrellas.forEach((e, i) => {
-    if (Math.hypot(e.x - x, e.y - y) > ALCANCE_DEL_PUNTERO) return;
-    const ultima = ultimaChispa.get(i);
-    if (ultima !== undefined && ahora - ultima < ESPERA_DE_LA_CHISPA_MS) return;
-    elegidas.push(i);
+  return cercaDelPuntero(
+    estrellas,
+    x,
+    y,
+    ALCANCE_DEL_PUNTERO,
+    ESPERA_DE_LA_CHISPA_MS,
+    ultimaChispa,
+    ahora,
+  );
+}
+
+/** Every how many beats a constellation shows its ship by itself, one after the other. */
+export const TIEMPOS_ENTRE_CONSTELACIONES = 12;
+
+/**
+ * Which constellation shows its ship on the `tiempo`-th beat of the notice, if any: the first one soon,
+ * so it is seen before the touch, and then one every few bars, going round. Without this only a mouse
+ * would ever find the ships.
+ */
+export function constelacionDelTiempo(tiempo: number, cantidad: number): number | null {
+  const desdeLaPrimera = tiempo - 4;
+  if (cantidad <= 0 || desdeLaPrimera < 0) return null;
+  if (desdeLaPrimera % TIEMPOS_ENTRE_CONSTELACIONES !== 0) return null;
+  return (desdeLaPrimera / TIEMPOS_ENTRE_CONSTELACIONES) % cantidad;
+}
+
+/** How close to the pointer a constellation's middle has to be for it to light up. */
+export const ALCANCE_DE_LA_CONSTELACION = 170;
+/** A constellation that lit up waits until its glow is over, and a little more. */
+export const ESPERA_DE_LA_CONSTELACION_MS = 2600;
+
+/**
+ * The constellations the pointer lights up: passing over a ship, its lines come out for a moment and
+ * the ship is seen whole.
+ */
+export function constelacionesQueSeEncienden(
+  constelaciones: readonly ConstelacionDeNave[],
+  x: number,
+  y: number,
+  ultimaVez: ReadonlyMap<number, number>,
+  ahora: number,
+): number[] {
+  return cercaDelPuntero(
+    constelaciones,
+    x,
+    y,
+    ALCANCE_DE_LA_CONSTELACION,
+    ESPERA_DE_LA_CONSTELACION_MS,
+    ultimaVez,
+    ahora,
+  );
+}
+
+function cercaDelPuntero(
+  puntos: readonly { readonly x: number; readonly y: number }[],
+  x: number,
+  y: number,
+  alcance: number,
+  espera: number,
+  ultimaVez: ReadonlyMap<number, number>,
+  ahora: number,
+): number[] {
+  const elegidos: number[] = [];
+  puntos.forEach((p, i) => {
+    if (Math.hypot(p.x - x, p.y - y) > alcance) return;
+    const ultima = ultimaVez.get(i);
+    if (ultima !== undefined && ahora - ultima < espera) return;
+    elegidos.push(i);
   });
-  return elegidas;
+  return elegidos;
 }
 
 /**

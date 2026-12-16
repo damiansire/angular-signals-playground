@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
+import { SILUETA_DE_NAVE, VOZ_DE_NAVE } from '../../components-draw/tripulacion/nave-del-prologo';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
@@ -19,6 +20,7 @@ import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from '../piedra-de-la-colina
 import {
   BASE_DE_LA_PIEDRA,
   CAJA_DE_LA_PIEDRA,
+  CONSTELACIONES,
   CORTINAS_DE_LA_AURORA,
   CHOQUE_MS,
   LA_COLINA_APARECE_MS,
@@ -32,6 +34,8 @@ import {
   TIRON_MS,
   cuadroDeLaCaida,
   cuandoSeAbre,
+  constelacionDelTiempo,
+  constelacionesQueSeEncienden,
   cuandoSuena,
   destellosDelTiempo,
   dibujoDelPlaneta,
@@ -63,6 +67,12 @@ const BOLLOS_DE_NUBE = [
   [-50, 22, 40],
   [56, 24, 40],
 ] as const;
+
+/**
+ * The line in Angie's square that the captain's constellation stays above. Dancing, with the notes
+ * coming out of her headphones, the highest of her reaches 0.054 of it: this leaves ~10 px of air.
+ */
+const AIRE_SOBRE_ANGIE = 0.03;
 
 /** How many sparks the pointer can have in the sky at once: they are reused, oldest first. */
 const CHISPAS = 10;
@@ -147,6 +157,12 @@ export class AvisoAuricularesComponent {
   protected readonly letras = letrasDelLlamado(LLAMADO);
   protected readonly letrasTactil = letrasDelLlamado(LLAMADO_TACTIL);
   protected readonly cortinas = CORTINAS_DE_LA_AURORA;
+  protected readonly constelaciones = CONSTELACIONES;
+  /** Each ship's own colour, the one its name has in the dialogue box. */
+  protected readonly colorDeNave = VOZ_DE_NAVE;
+  protected readonly silueta = SILUETA_DE_NAVE;
+  /** Beats since the notice opened, with or without music: the constellations take turns by it. */
+  private vuelta = 0;
   protected readonly chispas = Array.from({ length: CHISPAS }, (_, i) => i);
   protected readonly lenteIzquierdo = LENTE_IZQUIERDO;
   protected readonly lenteDerecho = LENTE_DERECHO;
@@ -169,6 +185,8 @@ export class AvisoAuricularesComponent {
   private readonly cielo = viewChild.required<ElementRef<SVGSVGElement>>('cielo');
   /** When each star last sparked under the pointer. */
   private readonly ultimaChispa = new Map<number, number>();
+  /** When each constellation last lit up under the pointer. */
+  private readonly ultimaConstelacion = new Map<number, number>();
   private chispaSiguiente = 0;
   private readonly host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly temporizadores = new Set<ReturnType<typeof setTimeout>>();
@@ -207,6 +225,9 @@ export class AvisoAuricularesComponent {
       const alMover = (e: PointerEvent): void => this.encenderEstrellas(e);
       this.host.addEventListener('pointermove', alMover, { passive: true });
       this.destroyRef.onDestroy(() => this.host.removeEventListener('pointermove', alMover));
+      const medida = new ResizeObserver(() => this.hacerLugarAlCapitan());
+      medida.observe(this.host);
+      this.destroyRef.onDestroy(() => medida.disconnect());
       // El primer tiempo llega con el timer y no al montar: si la vista se va enseguida, no queda
       // un cuadro pedido al motor.
       this.luego(TIEMPO_MS, () => this.marcarTiempo(0));
@@ -219,6 +240,8 @@ export class AvisoAuricularesComponent {
    */
   private marcarTiempo(tiempo: number): void {
     if (this.momento() !== 'esperando') return;
+    const turno = constelacionDelTiempo(this.vuelta++, this.constelaciones.length);
+    if (turno !== null) this.encenderConstelacion(turno);
     if (this.conSonido()) {
       this.angie().escuchar(tiempo);
       this.latirElCielo(tiempo);
@@ -262,6 +285,7 @@ export class AvisoAuricularesComponent {
     if (!pantalla) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(pantalla.inverse());
     const ahora = performance.now();
+    this.encenderConstelaciones(p.x, p.y, ahora);
     const grupos = cielo.querySelectorAll<SVGGElement>('.aa__chispas > g');
     for (const i of estrellasQueSeEncienden(this.estrellas, p.x, p.y, this.ultimaChispa, ahora)) {
       this.ultimaChispa.set(i, ahora);
@@ -281,6 +305,74 @@ export class AvisoAuricularesComponent {
         { duration: 900, easing: 'ease-out' },
       );
     }
+  }
+
+  /**
+   * The captain flies over Angie's head, the only part of the sky a phone sees. But the sky grows with
+   * the width and Angie with the height: in a wide, low window the ship fell on her headphones and her
+   * light bulb. No fixed place works for every window, so it is measured: if it does not fit above
+   * her, it shrinks from its top edge until it does.
+   */
+  private hacerLugarAlCapitan(): void {
+    const capitan = this.cielo().nativeElement.querySelector<SVGGElement>('.aa__constelacion');
+    const angie = this.host.querySelector('.aa__escena');
+    if (!capitan || !angie) return;
+    capitan.style.removeProperty('scale');
+    const nave = capitan.getBoundingClientRect();
+    const caja = angie.getBoundingClientRect();
+    // Her headphones and the raised bulb reach this high in her square drawing, dancing included.
+    const cabeza = caja.top + caja.height * AIRE_SOBRE_ANGIE;
+    const alto = nave.bottom - nave.top;
+    if (!alto || nave.bottom <= cabeza) return;
+    capitan.style.scale = String(Math.max(0.5, (cabeza - nave.top) / alto));
+  }
+
+  /** A ship the pointer passes over comes out whole for a moment: its lines and its sticker. */
+  private encenderConstelaciones(x: number, y: number, ahora: number): void {
+    const elegidas = constelacionesQueSeEncienden(
+      this.constelaciones,
+      x,
+      y,
+      this.ultimaConstelacion,
+      ahora,
+    );
+    for (const i of elegidas) this.encenderConstelacion(i, ahora);
+  }
+
+  /** The constellation's lines come out and its ship shows over them, drawn in light, and fades. */
+  private encenderConstelacion(i: number, ahora = performance.now()): void {
+    if (sinMovimiento()) return;
+    this.ultimaConstelacion.set(i, ahora);
+    const grupo = this.cielo().nativeElement.querySelectorAll<SVGGElement>('.aa__constelacion')[i];
+    if (!grupo) return;
+    const duracion = { duration: 3200, easing: 'ease-in-out' };
+    grupo
+      .querySelector('.aa__trazos')
+      ?.animate(
+        [
+          { strokeOpacity: 0.3 },
+          { strokeOpacity: 0.85, offset: 0.2 },
+          { strokeOpacity: 0.85, offset: 0.6 },
+          { strokeOpacity: 0.3 },
+        ],
+        duracion,
+      );
+    grupo
+      .querySelector('.aa__dibujo')
+      ?.animate(
+        [
+          { opacity: 0 },
+          { opacity: 0.75, offset: 0.25 },
+          { opacity: 0.75, offset: 0.6 },
+          { opacity: 0 },
+        ],
+        duracion,
+      );
+    // The path and not its group: the group's own transform puts it in the sky, and a scale on top
+    // of that would grow it from the corner of the sky, not from its middle.
+    grupo
+      .querySelector('.aa__calco')
+      ?.animate([{ scale: 1 }, { scale: 1.8, offset: 0.2 }, { scale: 1 }], duracion);
   }
 
   /** Tocar en cualquier lado continúa: buscar un botón era tarea. Menos en el control de sonido. */
