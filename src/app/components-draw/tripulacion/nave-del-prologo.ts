@@ -34,6 +34,18 @@ export const VOZ_DE_NAVE = ['#f2c27a', '#c9b6ea', '#f2a58e', '#ff8ac9'] as const
 
 export const TINTA = '#2b1b33';
 
+/**
+ * The outline of a crew ship (not the explorer's, which is longer and lower), nose toward +x: hull,
+ * the two fins and the cabin. Exported so a ship drawn some other way (as a constellation, in the
+ * notice's sky) keeps the same shape as in the prologue.
+ */
+export const SILUETA_DE_NAVE = {
+  casco: 'M66 4C60 -22 22 -34 -18 -32C-44 -31-58 -20-58 0C-58 18-46 28-22 28C18 30 60 24 66 4Z',
+  aletaDeAbajo: 'M-26 24C-36 40-50 50-66 52C-60 40-56 30-48 20Z',
+  aletaDeArriba: 'M-26 -28C-34 -44-48 -56-64 -58C-60 -44-56 -32-48 -22Z',
+  cabina: { cx: 24, cy: -17, rx: 26, ry: 18 },
+} as const;
+
 /** Las partes de una nave dibujada que se animan por separado. */
 export interface NaveDibujada {
   readonly pose: SVGGElement;
@@ -133,12 +145,12 @@ export function dibujarNave(
   const aleta = (d: string, fill: string): void => {
     el(rig, 'path', { d, fill, stroke: TINTA, 'stroke-opacity': 0.35, 'stroke-width': 1.5 });
   };
-  aleta('M-26 24C-36 40-50 50-66 52C-60 40-56 30-48 20Z', p.oscuro);
+  aleta(SILUETA_DE_NAVE.aletaDeAbajo, p.oscuro);
   el(rig, 'path', { d: 'M-58 -13L-70 -16L-70 16L-58 13Z', fill: '#4a3d58' });
 
   const forma = exploradora
     ? 'M86 2C72 -16 30 -26 -14 -24C-40 -23-56 -14-58 0C-56 14-40 21-14 21C30 23 74 14 86 2Z'
-    : 'M66 4C60 -22 22 -34 -18 -32C-44 -31-58 -20-58 0C-58 18-46 28-22 28C18 30 60 24 66 4Z';
+    : SILUETA_DE_NAVE.casco;
   el(rig, 'path', {
     d: forma,
     fill: `url(#${prefijo}-casco-${i})`,
@@ -206,7 +218,7 @@ export function dibujarNave(
     });
     el(calco, 'circle', { cx: 0.6, cy: -9.4, r: 1.8, fill: '#ff4d5e' });
   }
-  aleta('M-26 -28C-34 -44-48 -56-64 -58C-60 -44-56 -32-48 -22Z', p.medio);
+  aleta(SILUETA_DE_NAVE.aletaDeArriba, p.medio);
 
   // Antena: sigue al cuerpo con retraso. Su luz titila cuando esa nave habla por radio.
   const antena = el(rig, 'g', { transform: 'translate(-6 -30)' });
@@ -248,9 +260,7 @@ export function dibujarNave(
   }
 
   // La cabina con el piloto: ojos en tres cuartos (el lejano más chico) que miran lo que pasa.
-  const cab = exploradora
-    ? { cx: 30, cy: -14, rx: 28, ry: 13 }
-    : { cx: 24, cy: -17, rx: 26, ry: 18 };
+  const cab = exploradora ? { cx: 30, cy: -14, rx: 28, ry: 13 } : SILUETA_DE_NAVE.cabina;
   const vidrio = exploradora ? `url(#${prefijo}-vidrio-exploradora)` : `url(#${prefijo}-vidrio)`;
   el(rig, 'ellipse', { ...cab, fill: vidrio, stroke: TINTA, 'stroke-width': 2 });
   const ojos = el(rig, 'g');
