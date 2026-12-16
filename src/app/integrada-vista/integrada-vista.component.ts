@@ -62,6 +62,8 @@ import { VueloDeLaNave } from '../signals/level-0-introduction/manual/vuelo-de-l
 import { vigilarEstampado } from './estampado-tardio';
 import { apagarLaTele, encenderLaTele } from './tele-del-manual';
 import { tocarManual } from './musica-del-manual';
+import { momentoDelArco, musicaDeFondo } from './musica-de-fondo';
+import { avisoVisto, crearRadio, etiquetaDeRadio, marcarAvisoVisto } from './radio/radio';
 import type { Musica } from './musica-del-presentimiento';
 import { sonido } from '../libs/sonido';
 import { AYUDA_DE_ANGIE } from '../components-atom/manipulable-system/manipulable-system.component';
@@ -108,6 +110,9 @@ import {
 
 /** Cuánto dura el "¿seguro?" de "Empezar de cero" antes de volver a su estado normal. */
 const CONFIRMACION_DE_BORRADO_MS = 4000;
+/** How long the radio hint waits after the manual's music starts, and how long it stays, in ms. */
+const ESPERA_AVISO_DE_RADIO_MS = 1800;
+const AVISO_DE_RADIO_MS = 7000;
 
 /**
  * Qué libro muestra la hoja: su nombre, cómo se cierra y desde qué número cuenta sus leyes. Una
@@ -167,6 +172,7 @@ const PROLOGO_PEDIDO =
     './angosto.css',
     './viaje-cine.css',
     './viaje-angosto.css',
+    './radio/radio.css',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // En `document`: un botón de la pantalla que se rehace al tocarlo deja el foco en el `body`.
@@ -308,6 +314,39 @@ export class IntegradaVistaComponent {
   protected readonly colinaTapada = computed(
     () => this.cinematica() !== null || this.paginaSuelta() !== null,
   );
+  /** Angie's radio: each bar draws its button and they all change the same music (ADR 0032). */
+  protected readonly radio = crearRadio();
+  protected readonly etiquetaDeRadio = etiquetaDeRadio;
+  /**
+   * The first time the manual's music plays, a bubble under the radio says what it is for. It is
+   * spent only if it was on screen until the end, or if the radio was touched: with the tab hidden it
+   * comes back next time.
+   */
+  protected readonly avisoDeRadio = signal(false);
+  private readonly radioEnElManual = computed(() => this.radio.enLaRadio()?.momento === 'manual');
+  private readonly avisarDeLaRadio = effect((onCleanup) => {
+    if (!this.radioEnElManual() || avisoVisto(this.almacen)) return;
+    let ocultar: ReturnType<typeof setTimeout> | undefined;
+    // The music starts while the ship's screen is still switching on: the bubble waits for the page.
+    const mostrar = setTimeout(() => {
+      this.avisoDeRadio.set(true);
+      ocultar = setTimeout(() => {
+        if (document.visibilityState === 'visible') marcarAvisoVisto(this.almacen);
+        this.avisoDeRadio.set(false);
+      }, AVISO_DE_RADIO_MS);
+    }, ESPERA_AVISO_DE_RADIO_MS);
+    onCleanup(() => {
+      clearTimeout(mostrar);
+      clearTimeout(ocultar);
+      this.avisoDeRadio.set(false);
+    });
+  });
+  protected cambiarEmisora(): void {
+    if (this.avisoDeRadio()) marcarAvisoVisto(this.almacen);
+    this.avisoDeRadio.set(false);
+    this.radio.cambiar();
+  }
+
   private readonly avisarALaColina = effect(() => {
     const tapada = this.colinaTapada();
     untracked(() => this.landing?.setVisible(!tapada));
@@ -775,6 +814,7 @@ export class IntegradaVistaComponent {
   constructor() {
     this.destroyRef.onDestroy(() => this.cortarRespiro());
     this.destroyRef.onDestroy(() => this.callarMusicaDelManual());
+    this.destroyRef.onDestroy(() => musicaDeFondo().callar(0.4));
     this.destroyRef.onDestroy(() => {
       // La línea que estaba sonando es de esta pantalla: no sigue hablando en la práctica.
       sonido().callar();
@@ -914,6 +954,10 @@ export class IntegradaVistaComponent {
    * revelación antes del final.
    */
   private async verEntera(capitulo: number): Promise<void> {
+    // Each cinematic brings its own sound; the escape is the one that runs on the music, because the
+    // whole crew is finally pushing the same way.
+    if (capitulo === CAPITULO_FINAL) musicaDeFondo().tocar('salida');
+    else musicaDeFondo().callar();
     await this.abrirCinematica(capitulo);
     if (this.cinematica()?.capitulo !== capitulo) return;
     await new Promise<void>((listo) => (this.alCerrarCinematica = listo));
@@ -984,6 +1028,8 @@ export class IntegradaVistaComponent {
   private async mostrarElFin(): Promise<void> {
     this.enElFin.set(true);
     this.sacarDeLaBarra();
+    // The epilogue is the hill again, all of them together: Angie's theme comes back.
+    musicaDeFondo().tocar('colina');
     await this.abrirCinematica(CAPITULO_FINAL);
   }
 
@@ -998,6 +1044,8 @@ export class IntegradaVistaComponent {
       ayuda: true,
     };
     const paginas = paginasDeEtapa(capitulo, this.subComponents[concepto] ?? []);
+    // Where the player stays reading and solving there is music (sonido.md, rule 8): one theme per arc.
+    musicaDeFondo().tocar(momentoDelArco(etapaDe(capitulo)?.arco ?? 'I'));
     this.manualSuelto.set(true);
     this.escenarioInerte(true);
     await this.leerManual(paginas, libro, desde, (pagina) => {

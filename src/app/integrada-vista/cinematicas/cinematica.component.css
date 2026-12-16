@@ -778,3 +778,26 @@
     transform: scale(1.6);
   }
 }
+
+/* Angie's radio (ADR 0032), next to "Saltar": only the escape and the last frame play on music. */
+.cine__acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cine__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.cine__radio svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

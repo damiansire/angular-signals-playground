@@ -1,0 +1,86 @@
+/* Angie's radio (ADR 0032): each scene draws it in its own bar, next to the sound switch. */
+
+/* In the prologue's HUD it is one more 44 px icon; the first-time hint hangs under it. */
+.prologo__radio {
+  position: relative;
+  display: grid;
+}
+.prologo__radio-aviso {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.6rem);
+  /* On a phone the radio sits mid-bar: the hint wraps instead of running off the screen. */
+  width: max-content;
+  max-width: min(28rem, calc(100vw - 9rem));
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  color: #fff8ec;
+  background: #22302ae6;
+  border-radius: 0.5rem;
+  padding: 0.35em 0.7em;
+  opacity: 0;
+  translate: 0 -4px;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    translate 0.3s;
+}
+.prologo__radio-aviso--visible {
+  opacity: 1;
+  translate: 0 0;
+}
+/* "Haz click" with a mouse, "Toca" on a touch screen, like the hill's call. */
+.prologo__radio-toque {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .prologo__radio-mouse {
+    display: none;
+  }
+  .prologo__radio-toque {
+    display: inline;
+  }
+}
+
+/* On the journey sheet it sits in the dark top bar, with the same gold as "Practica". */
+.etapa__radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 32px;
+  padding: 0 0.2rem;
+  font:
+    600 12px/1 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.12em;
+  color: #f2c27a;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.etapa__radio svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.etapa__radio:hover {
+  color: #ffd99a;
+}
+.etapa__radio:focus-visible {
+  outline: 2px solid #f2c27a;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prologo__radio-aviso {
+    transition: none;
+  }
+}

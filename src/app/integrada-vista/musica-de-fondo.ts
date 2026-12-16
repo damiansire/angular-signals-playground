@@ -1,0 +1,160 @@
+import { signal, type Signal } from '@angular/core';
+import { sonido, type SalidaDeAudio } from '../libs/sonido';
+import { tocarGrabada } from './musica-grabada';
+import type { Musica } from './musica-del-presentimiento';
+import { MUSICA_EMISORAS } from './musica-emisoras';
+
+/**
+ * The recorded background music (docs/musica.md, ADR 0032): one theme per moment of the journey,
+ * and a radio to change station. The first station of each moment is the one Damian picked by ear;
+ * the others are the candidates that almost made it. Only one moment sounds at a time: asking for
+ * another crossfades, so going from one scene to the next is never a cut.
+ */
+export type MomentoMusical = 'colina' | 'manual' | 'arco1' | 'arco2' | 'arco3' | 'salida';
+
+export interface Emisora {
+  readonly id: string;
+  /** What the station sounds like, for the radio's label. */
+  readonly nombre: string;
+  readonly ruta: string;
+  readonly desde: number;
+  readonly hasta: number;
+}
+
+export interface EmisorasDeMomento {
+  /** Gain on top of the common output: the loops are mastered alike, the scenes are not. */
+  readonly volumen: number;
+  readonly emisoras: readonly Emisora[];
+}
+
+/** The station picked for each moment, kept like the sound preference. */
+export const CLAVE_EMISORAS = 'signals-emisoras';
+
+export type Almacen = Pick<Storage, 'getItem' | 'setItem'> | null;
+
+type Elegidas = Partial<Record<MomentoMusical, number>>;
+
+function leerElegidas(almacen: Almacen): Elegidas {
+  try {
+    const crudo = JSON.parse(almacen?.getItem(CLAVE_EMISORAS) ?? '{}') as unknown;
+    return crudo && typeof crudo === 'object' ? (crudo as Elegidas) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The station a moment plays, `0` (the default) when nothing valid was saved. */
+export function emisoraGuardada(
+  almacen: Almacen,
+  momento: MomentoMusical,
+  cuantas: number,
+): number {
+  const i = leerElegidas(almacen)[momento];
+  return Number.isInteger(i) && i! >= 0 && i! < cuantas ? i! : 0;
+}
+
+export function guardarEmisora(almacen: Almacen, momento: MomentoMusical, i: number): void {
+  try {
+    almacen?.setItem(CLAVE_EMISORAS, JSON.stringify({ ...leerElegidas(almacen), [momento]: i }));
+  } catch {
+    // Without storage the choice lasts as long as the tab, which is still something.
+  }
+}
+
+/** Each arc of the journey has its theme: I learns to read, II hears the old band, III the truth. */
+export function momentoDelArco(arco: 'I' | 'II' | 'III'): MomentoMusical {
+  return arco === 'I' ? 'arco1' : arco === 'II' ? 'arco2' : 'arco3';
+}
+
+export interface EnLaRadio {
+  readonly momento: MomentoMusical;
+  /** Which station of the moment is on, from 0. */
+  readonly indice: number;
+  readonly total: number;
+  readonly nombre: string;
+}
+
+export interface MusicaDeFondo {
+  /** Plays the moment's station. If it is already playing, nothing changes. */
+  tocar(momento: MomentoMusical): void;
+  /** Fades it out, only if that moment is still the one playing: a later scene may own the music. */
+  soltar(momento: MomentoMusical, sale?: number): void;
+  /** Fades out whatever plays. */
+  callar(sale?: number): void;
+  /** Goes to the next station of the moment playing, remembers it, and crossfades to it. */
+  cambiarEmisora(): void;
+  /** What the radio shows: `null` while no music plays. */
+  readonly enLaRadio: Signal<EnLaRadio | null>;
+}
+
+/** Crossfade between two moments, in seconds: long enough to feel like the same world. */
+const ENTRE_MOMENTOS = 1.5;
+/** Changing station by hand: quicker, it answers a touch. */
+const ENTRE_EMISORAS = 0.8;
+
+export function crearMusicaDeFondo(
+  salida: () => SalidaDeAudio | null,
+  emisoras: Readonly<Record<MomentoMusical, EmisorasDeMomento>>,
+  almacen: Almacen,
+  tocar: typeof tocarGrabada = tocarGrabada,
+): MusicaDeFondo {
+  const enLaRadio = signal<EnLaRadio | null>(null);
+  let actual: { momento: MomentoMusical; musica: Musica } | null = null;
+
+  const poner = (momento: MomentoMusical, entra: number, sale: number): void => {
+    const { volumen, emisoras: lista } = emisoras[momento];
+    if (!lista.length) return;
+    const indice = emisoraGuardada(almacen, momento, lista.length);
+    const e = lista[indice];
+    actual?.musica.apagar(sale);
+    actual = {
+      momento,
+      musica: tocar(salida, { ruta: e.ruta, desde: e.desde, hasta: e.hasta, volumen }, entra),
+    };
+    enLaRadio.set({ momento, indice, total: lista.length, nombre: e.nombre });
+  };
+
+  const callar = (sale = ENTRE_MOMENTOS): void => {
+    actual?.musica.apagar(sale);
+    actual = null;
+    enLaRadio.set(null);
+  };
+
+  return {
+    enLaRadio: enLaRadio.asReadonly(),
+    tocar(momento) {
+      if (actual?.momento === momento) return;
+      poner(momento, 2, ENTRE_MOMENTOS);
+    },
+    soltar(momento, sale) {
+      if (actual?.momento === momento) callar(sale);
+    },
+    callar,
+    cambiarEmisora() {
+      if (!actual) return;
+      const { momento } = actual;
+      const total = emisoras[momento].emisoras.length;
+      guardarEmisora(almacen, momento, (emisoraGuardada(almacen, momento, total) + 1) % total);
+      poner(momento, ENTRE_EMISORAS, ENTRE_EMISORAS);
+    },
+  };
+}
+
+function almacenDelNavegador(): Almacen {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+let unica: MusicaDeFondo | null = null;
+
+/**
+ * The app's only background music, over the common sound output. `salida` only counts the first
+ * time: every scene plays through the same output.
+ */
+export function musicaDeFondo(salida = () => sonido().salida()): MusicaDeFondo {
+  unica ??= crearMusicaDeFondo(salida, MUSICA_EMISORAS, almacenDelNavegador());
+  return unica;
+}

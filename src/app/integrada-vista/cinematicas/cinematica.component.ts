@@ -36,6 +36,7 @@ import {
 import { cargarEscena } from './escenas';
 import { queHaceElToque } from '../toque-de-dialogo';
 import { etapaDe } from '../viaje';
+import { crearRadio, etiquetaDeRadio } from '../radio/radio';
 
 export type FinDeCinematica = 'fin' | 'salteada';
 
@@ -105,6 +106,9 @@ interface Evento {
 })
 export class CinematicaComponent {
   readonly cinematica = input.required<Cinematica>();
+  /** Angie's radio, in the top bar: only the escape and the last frame play on music (ADR 0032). */
+  protected readonly radio = crearRadio();
+  protected readonly etiquetaDeRadio = etiquetaDeRadio;
   /** Whether the player established a page of every stage: the ending changes some lines. */
   readonly completo = input(false);
   /**

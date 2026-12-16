@@ -1,0 +1,128 @@
+{
+  "colina-a": {
+    "toma": "colina-a.570ae5da22.mp3",
+    "archivo": "colina-a.a56a85dd.mp3",
+    "desde": 1,
+    "hasta": 66.7346,
+    "tempo": 72.99
+  },
+  "colina-c": {
+    "toma": "colina-c.f1d43c2e6f.mp3",
+    "archivo": "colina-c.27aff8c8.mp3",
+    "desde": 1,
+    "hasta": 54.3333,
+    "tempo": 72.02
+  },
+  "colina-b": {
+    "toma": "colina-b.d03c66f9c8.mp3",
+    "archivo": "colina-b.03e31f18.mp3",
+    "desde": 1,
+    "hasta": 60.0361,
+    "tempo": 81.31
+  },
+  "manual-b": {
+    "toma": "manual-b.bf2f1dd170.mp3",
+    "archivo": "manual-b.05f3cd2e.mp3",
+    "desde": 1,
+    "hasta": 78.8378,
+    "tempo": 74
+  },
+  "manual-a": {
+    "toma": "manual-a.336d0bdfdd.mp3",
+    "archivo": "manual-a.02f028ab.mp3",
+    "desde": 1,
+    "hasta": 59.218,
+    "tempo": 65.99
+  },
+  "manual-c": {
+    "toma": "manual-c.cdfb733f84.mp3",
+    "archivo": "manual-c.2b244606.mp3",
+    "desde": 1,
+    "hasta": 60.0666,
+    "tempo": 64.99
+  },
+  "arco1-c": {
+    "toma": "arco1-c.f66e6de153.mp3",
+    "archivo": "arco1-c.bc935d52.mp3",
+    "desde": 1,
+    "hasta": 54.3331,
+    "tempo": 89.97
+  },
+  "arco1-a": {
+    "toma": "arco1-a.5d38fec94e.mp3",
+    "archivo": "arco1-a.65aa9379.mp3",
+    "desde": 1,
+    "hasta": 83.5803,
+    "tempo": 93.02
+  },
+  "arco1-b": {
+    "toma": "arco1-b.2b1353ee2b.mp3",
+    "archivo": "arco1-b.8ab81cb5.mp3",
+    "desde": 1,
+    "hasta": 57.8262,
+    "tempo": 101.33
+  },
+  "arco2-c": {
+    "toma": "arco2-c.407aa9af78.mp3",
+    "archivo": "arco2-c.1586513a.mp3",
+    "desde": 1,
+    "hasta": 46.1765,
+    "tempo": 85
+  },
+  "arco2-a": {
+    "toma": "arco2-a.1f51962732.mp3",
+    "archivo": "arco2-a.01c1e02d.mp3",
+    "desde": 1,
+    "hasta": 46.5478,
+    "tempo": 84.33
+  },
+  "arco2-b": {
+    "toma": "arco2-b.2f843f576e.mp3",
+    "archivo": "arco2-b.3da01dae.mp3",
+    "desde": 1,
+    "hasta": 54.3394,
+    "tempo": 89.97
+  },
+  "arco3-a": {
+    "toma": "arco3-a.5f10add9f4.mp3",
+    "archivo": "arco3-a.6f9db837.mp3",
+    "desde": 1,
+    "hasta": 52.1771,
+    "tempo": 74.99
+  },
+  "arco3-b": {
+    "toma": "arco3-b.4f73a385ec.mp3",
+    "archivo": "arco3-b.f9fb48f2.mp3",
+    "desde": 1,
+    "hasta": 52.8918,
+    "tempo": 74
+  },
+  "arco3-c": {
+    "toma": "arco3-c.91687d2d7d.mp3",
+    "archivo": "arco3-c.4c7bb74a.mp3",
+    "desde": 1,
+    "hasta": 49,
+    "tempo": 80
+  },
+  "salida-a": {
+    "toma": "salida-a.6224bf3833.mp3",
+    "archivo": "salida-a.87e17b15.mp3",
+    "desde": 1,
+    "hasta": 48.9999,
+    "tempo": 119.96
+  },
+  "salida-b": {
+    "toma": "salida-b.44a3113a91.mp3",
+    "archivo": "salida-b.d43ae445.mp3",
+    "desde": 1,
+    "hasta": 47.0819,
+    "tempo": 124.95
+  },
+  "salida-c": {
+    "toma": "salida-c.9d3eaa0581.mp3",
+    "archivo": "salida-c.5722330a.mp3",
+    "desde": 1,
+    "hasta": 48.6766,
+    "tempo": 141.05
+  }
+}
