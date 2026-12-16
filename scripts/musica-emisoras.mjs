@@ -75,7 +75,7 @@ for (const [momento, { volumen, emisoras }] of Object.entries(plan.momentos)) {
     vigentes.add(hecho.archivo);
     momentos[momento].emisoras.push({
       id,
-      nombre: tema.idea,
+      nombre: tema.nombre ?? tema.idea,
       ruta: `musica/${hecho.archivo}`,
       desde: hecho.desde,
       hasta: hecho.hasta,
