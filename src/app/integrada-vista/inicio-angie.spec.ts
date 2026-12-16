@@ -5,7 +5,7 @@ import {
   azar,
   caidaDeLaColina,
   caminoDeColina,
-  dispersion,
+  abanico,
   estela,
   estrellas,
   floresDeLadera,
@@ -191,38 +191,75 @@ describe('inicio-angie', () => {
 
   describe('el desarme', () => {
     const centro = { x: 200, y: 300 };
+    /** Nine pieces around her, as she sits: arms at the sides, legs below, shell above. */
+    const alrededor = Array.from({ length: 9 }, (_, i) => {
+      const a = (i / 9) * Math.PI * 2;
+      return { x: 200 + Math.sin(a) * 60, y: 300 - Math.cos(a) * 60, radio: 18 };
+    });
+    const destinos = (piezas: typeof alrededor, alcance = 300, hueco?: number) =>
+      abanico(centro, piezas, alcance, hueco).map((d, i) => ({
+        x: piezas[i].x + d.dx,
+        y: piezas[i].y + d.dy,
+        giro: d.giro,
+      }));
 
-    it('cada pieza sale hacia su lado, lejos del centro', () => {
-      const derecha = dispersion(centro, { x: 260, y: 300 }, 0, 300);
-      const izquierda = dispersion(centro, { x: 140, y: 300 }, 1, 300);
-      expect(derecha.dx).toBeGreaterThan(0);
-      expect(izquierda.dx).toBeLessThan(0);
+    it('cada pieza se queda de su lado', () => {
+      const fin = destinos(alrededor);
+      alrededor.forEach((p, i) => {
+        if (Math.abs(p.x - centro.x) < 5) return;
+        expect(Math.sign(fin[i].x - centro.x), `pieza ${i}`).toBe(Math.sign(p.x - centro.x));
+      });
     });
 
-    it('las de los costados también suben: el viaje sigue hacia el cielo', () => {
-      for (let i = 0; i < 12; i++) {
-        const lado = i % 2 ? 1 : -1;
-        const d = dispersion(centro, { x: 200 + lado * 80, y: 300 }, i, 300);
-        expect(d.dy, `pieza ${i}`).toBeLessThan(0);
+    it('ninguna termina abajo de donde estaba su corazón: las de abajo se hundían en el pasto', () => {
+      for (const [i, d] of destinos(alrededor).entries()) {
+        expect(d.y, `pieza ${i}`).toBeLessThan(centro.y);
+      }
+    });
+
+    it('las vecinas no se pisan: se abren en abanico y no en un montón', () => {
+      const fin = destinos(alrededor);
+      for (let i = 0; i < fin.length; i++) {
+        for (let j = i + 1; j < fin.length; j++) {
+          const lejos = Math.hypot(fin[i].x - fin[j].x, fin[i].y - fin[j].y);
+          expect(lejos, `piezas ${i} y ${j}`).toBeGreaterThan(18 * 2);
+        }
+      }
+    });
+
+    it('una pieza grande se va más lejos que una chica: si no, tapaba a sus vecinas', () => {
+      const lejosDe = (radio: number): number => {
+        const [d] = abanico(centro, [{ x: 260, y: 280, radio }], 300);
+        return Math.hypot(260 + d.dx - centro.x, 280 + d.dy - centro.y);
+      };
+      expect(lejosDe(90)).toBeGreaterThan(lejosDe(15));
+    });
+
+    it('cada lado gira hacia afuera, como pétalos que se abren', () => {
+      for (const [i, d] of destinos(alrededor).entries()) {
+        if (Math.abs(d.x - centro.x) < 5) continue;
+        expect(Math.sign(d.giro), `pieza ${i}`).toBe(Math.sign(d.x - centro.x));
       }
     });
 
     it('el salto escala con Angie: en un celular no la saca de la pantalla', () => {
-      const chica = dispersion(centro, { x: 300, y: 300 }, 3, 100);
-      const grande = dispersion(centro, { x: 300, y: 300 }, 3, 400);
-      expect(Math.abs(grande.dx)).toBeCloseTo(Math.abs(chica.dx) * 4, -1);
-      expect(Math.hypot(grande.dx, grande.dy)).toBeLessThan(400 * 0.7);
+      const chica = abanico(centro, [{ x: 300, y: 300, radio: 20 }], 100)[0];
+      const grande = abanico({ x: 400, y: 600 }, [{ x: 600, y: 600, radio: 40 }], 200)[0];
+      expect(grande.dx).toBeCloseTo(chica.dx * 2, -1);
+      expect(grande.dy).toBeCloseTo(chica.dy * 2, -1);
     });
 
-    it('las piezas se separan de verdad: con saltos cortos quedaban pegadas', () => {
-      for (let i = 0; i < 12; i++) {
-        const d = dispersion(centro, { x: 200 + (i % 2 ? 60 : -60), y: 280 }, i, 300);
-        expect(Math.hypot(d.dx, d.dy), `pieza ${i}`).toBeGreaterThanOrEqual(300 * 0.3);
+    it('en una pantalla angosta ninguna se sale por el costado', () => {
+      const hueco = 90;
+      for (const [i, d] of destinos(alrededor, 300, hueco).entries()) {
+        expect(Math.abs(d.x - centro.x) + alrededor[i].radio, `pieza ${i}`).toBeLessThanOrEqual(
+          hueco + 0.5,
+        );
       }
     });
 
     it('una pieza justo en el centro igual tiene adónde ir', () => {
-      const d = dispersion(centro, centro, 5, 300);
+      const [d] = abanico(centro, [{ ...centro, radio: 20 }], 300);
       expect(Number.isFinite(d.dx) && Number.isFinite(d.dy)).toBe(true);
       expect(d.dy).toBeLessThan(0);
     });

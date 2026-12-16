@@ -359,35 +359,73 @@ export interface Dispersion {
   readonly giro: number;
 }
 
+/** How far the fan opens to each side, in degrees from straight up. */
+export const ABANICO_ABRE = 80;
+
+/** A piece as the fan sees it: where it is and how big (half its longest side), on screen. */
+export interface PiezaSuelta extends Punto {
+  readonly radio: number;
+}
+
 /**
- * Para dónde sale despedida cada pieza al desarmarse: lejos del centro de Angie, un poco hacia arriba
- * (el viaje sigue hacia el cielo) y con un giro. En píxeles de pantalla, a escala del `alcance` (el
- * ancho de Angie): en un celular ocupa casi todo el ancho y un salto fijo la sacaba de la pantalla.
+ * Where each piece goes when she comes apart: a fan that opens upwards around her face. In screen
+ * pixels, scaled to `alcance` (Angie's width): on a phone she fills the width and a fixed jump threw
+ * her off the screen.
+ *
+ * The pieces keep their left-to-right order, each one taking a slice of the fan as wide as it is
+ * big, and the big ones go further: pushed straight out from the center, the ones below sank into
+ * the grass, the ones at the center shot off at random, and the halves of the shield piled up into
+ * one blob. Near and far alternate, so two neighbours also part in depth.
+ *
+ * `hueco` is the room to each side of the center. On a narrow screen a piece that would not fit
+ * comes in from the side and keeps its height: held against the edge it was cut in half, and swung
+ * up along its ring the big ones piled up in one column.
  */
-export function dispersion(
+export function abanico(
   centro: Punto,
-  pieza: Punto,
-  indice: number,
+  piezas: readonly PiezaSuelta[],
   alcance: number,
-): Dispersion {
-  const r = azar(indice * 977 + 13);
-  let ax = pieza.x - centro.x;
-  let ay = pieza.y - centro.y;
-  const largo = Math.hypot(ax, ay);
-  // Una pieza justo en el centro no tiene "afuera": se le inventa uno, siempre hacia arriba.
-  if (largo < 1) {
-    ax = r() - 0.5;
-    ay = -1;
-  }
-  const d = Math.hypot(ax, ay);
-  // Bien lejos: el desarme es el momento de la transición y con saltos cortos las piezas quedaban
-  // pegadas, se leía como Angie rota y no como Angie abriéndose.
-  const fuerza = alcance * (0.3 + r() * 0.2);
-  return {
-    dx: Math.round((ax / d) * fuerza),
-    dy: Math.round((ay / d) * fuerza - alcance * (0.08 + r() * 0.08)),
-    giro: Math.round((r() - 0.5) * 160),
-  };
+  hueco = Infinity,
+): Dispersion[] {
+  const angulos = piezas.map((p) => {
+    const dx = p.x - centro.x;
+    const dy = p.y - centro.y;
+    // A piece on the center has no "outward": it stays in the middle of the fan.
+    return Math.hypot(dx, dy) < 1 ? 0 : Math.atan2(dx, -dy);
+  });
+  // Straight below, left and right meet: the side it sits on decides, not the sign of a rounding.
+  const lado = (i: number): number =>
+    Math.abs(Math.abs(angulos[i]) - Math.PI) < 0.35
+      ? Math.sign(piezas[i].x - centro.x || 1) * Math.PI
+      : angulos[i];
+  const orden = piezas.map((_, i) => i).sort((a, b) => lado(a) - lado(b));
+  // A floor for the slice: a crumb still needs room of its own.
+  const ancho = (i: number): number => Math.max(piezas[i].radio, alcance * 0.08);
+  const todo = orden.reduce((suma, i) => suma + ancho(i), 0);
+  const resultado: Dispersion[] = new Array(piezas.length);
+  const abre = (ABANICO_ABRE * Math.PI) / 180;
+  let recorrido = 0;
+  orden.forEach((i, k) => {
+    const r = azar(k * 977 + 13);
+    const t = todo > 0 ? (recorrido + ancho(i) / 2) / todo : 0.5;
+    recorrido += ancho(i);
+    const angulo = -abre + 2 * abre * t;
+    // Every piece lands on the fan, wherever it started: moved from where they were, two pieces
+    // from different places could end up on top of each other.
+    const lejos = alcance * (k % 2 ? 0.78 : 0.55) + piezas[i].radio * 0.8 + alcance * 0.04 * r();
+    const tope = Math.max(0, hueco - piezas[i].radio);
+    const x = centro.x + entre(Math.sin(angulo) * lejos, -tope, tope);
+    // The edges of the fan lie almost flat: the lift keeps them above where her heart was.
+    const y = centro.y - Math.cos(angulo) * lejos - alcance * 0.08;
+    const hacia = Math.sign(angulo) || 1;
+    resultado[i] = {
+      dx: Math.round(x - piezas[i].x),
+      dy: Math.round(y - piezas[i].y),
+      // Each side spins outwards, like petals opening: random spins read as debris.
+      giro: Math.round(hacia * (20 + r() * 45)),
+    };
+  });
+  return resultado;
 }
 
 export interface Estela {
@@ -404,6 +442,49 @@ export function estela(desde: Punto, hasta: Punto): Estela {
     angulo: Math.round((Math.atan2(dx, -dy) * 180) / Math.PI),
     largo: Math.round(Math.hypot(dx, dy)),
   };
+}
+
+/**
+ * Her heart: the back of the gem and her face on it share this `data-pieza` and stay together at
+ * the center of the fan, smiling, while the rest opens around them.
+ */
+const CORAZON = 'corazon';
+
+/** Pieces that move as one, and where they jump, in screen pixels. */
+interface Grupo extends Dispersion {
+  readonly els: readonly SVGGraphicsElement[];
+}
+
+/** What `els` cover together on screen. */
+function cajaDe(els: readonly Element[]): DOMRect {
+  const cajas = els.map((el) => el.getBoundingClientRect());
+  const izq = Math.min(...cajas.map((b) => b.left));
+  const arriba = Math.min(...cajas.map((b) => b.top));
+  return new DOMRect(
+    izq,
+    arriba,
+    Math.max(...cajas.map((b) => b.right)) - izq,
+    Math.max(...cajas.map((b) => b.bottom)) - arriba,
+  );
+}
+
+function centroDe(els: readonly Element[]): Punto {
+  const b = cajaDe(els);
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+}
+
+/** The piece `p` hangs from (the arm, for the lamp), if any. */
+function colgadaDe(p: Element): Element | null {
+  return p.parentElement?.closest('[data-pieza]') ?? null;
+}
+
+/**
+ * A move on screen in the units of the piece's own drawing: its `translate` lives in its parent's
+ * space, which the body's pose scales and turns.
+ */
+function enSuDibujo(p: SVGGraphicsElement, x: number, y: number): Punto {
+  const m = (p.parentNode as SVGGraphicsElement | null)?.getScreenCTM?.()?.inverse();
+  return m ? { x: m.a * x + m.c * y, y: m.b * x + m.d * y } : { x, y };
 }
 
 function entre(valor: number, min: number, max: number): number {
@@ -436,6 +517,8 @@ const T = {
   pensar: 1000,
   decidir: 220,
   anticipar: 380,
+  /** The seams open before she bursts: without it the pieces were simply elsewhere a frame later. */
+  abrir: 160,
   dispersar: 900,
   flotar: 650,
   cargar: 260,
@@ -842,55 +925,102 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     );
     if (cerrado) return;
 
-    // Solo las del dibujo que se ve: sentada, el cuerpo de frente está apagado y sus piezas medirían
-    // cero, así que su luz nacería en la esquina de la pantalla.
-    const piezas = [...angie.querySelectorAll<SVGGraphicsElement>('[data-pieza]')].filter(
+    // Only the pieces of the drawing on screen: seated, the front body is off and its pieces would
+    // measure zero, so their light would be born in the corner of the screen.
+    const visibles = [...angie.querySelectorAll<SVGGraphicsElement>('[data-pieza]')].filter(
       (p) => p.getBoundingClientRect().width > 0,
     );
+    // Pieces that share a name move as one (her heart: the gem's back and the face on it). A piece
+    // hanging from another (the lamp in the hand) flies with it: on its own, the arm's springs
+    // kept moving it and it never landed where it was sent.
+    const porNombre = new Map<string, SVGGraphicsElement[]>();
+    const sueltas = visibles.filter((p) => !colgadaDe(p));
+    sueltas.forEach((p, i) => {
+      const nombre = p.dataset['pieza'] || `#${i}`;
+      porNombre.set(nombre, [...(porNombre.get(nombre) ?? []), p]);
+    });
     const caja = angie.getBoundingClientRect();
     const origen = escena.getBoundingClientRect();
     const centro = { x: caja.left + caja.width / 2, y: caja.top + caja.height * 0.55 };
-    // El estallido marca el corte: sin él, separarse parecía un desarmado tranquilo.
+    const corazon = porNombre.get(CORAZON);
+    const resto = [...porNombre].filter(([k]) => k !== CORAZON).map(([, els]) => els);
+    const margen = 24;
+    const salto = abanico(
+      centro,
+      resto.map((els) => {
+        const b = cajaDe(els);
+        return { ...centroDe(els), radio: Math.max(b.width, b.height) / 2 };
+      }),
+      caja.width,
+      Math.min(centro.x - origen.left, origen.right - centro.x) - margen,
+    );
+    const grupos: Grupo[] = resto.map((els, i) => ({ els, ...salto[i] }));
+    // Her heart stays at the center of the fan, still smiling: it only rises a little.
+    const delCorazon = corazon ? grupos.length : -1;
+    if (corazon) grupos.push({ els: corazon, dx: 0, dy: -Math.round(caja.width * 0.12), giro: -6 });
+
+    // The pieces that hang from another let go with a little turn, and become light on their own.
+    for (const p of visibles) {
+      const de = colgadaDe(p);
+      const g = de && grupos.find((x) => x.els.some((el) => el === de));
+      if (g) grupos.push({ els: [p], dx: 0, dy: 0, giro: Math.sign(g.giro) * 25 });
+    }
+
+    const total = T.abrir + T.dispersar + T.flotar;
+    for (const g of grupos) {
+      const c = centroDe(g.els);
+      // Last guard against the edge: the whole piece stays on screen, not only its center. On a
+      // wide monitor she is big and the top of the fan grazed the top of the window.
+      const b = cajaDe(g.els);
+      const mx = Math.min(margen + b.width / 2, origen.width / 2);
+      const my = Math.min(margen + b.height / 2, origen.height / 2);
+      const dx = entre(c.x + g.dx, origen.left + mx, origen.right - mx) - c.x;
+      const dy = entre(c.y + g.dy, origen.top + my, origen.bottom - my) - c.y;
+      const quieta = g.dx === 0 && g.dy === 0;
+      for (const p of g.els) {
+        // Opens at the seams, flies out and stays adrift: that still moment is where one looks.
+        const a = quieta ? { x: 0, y: 0 } : enSuDibujo(p, dx, dy);
+        const deriva = quieta ? a : enSuDibujo(p, dx * 1.08, dy * 1.08 - 10);
+        const giro = g.giro;
+        animar(
+          p,
+          [
+            { translate: '0px 0px', rotate: '0deg', easing: 'ease-out' },
+            {
+              translate: `${n(a.x * 0.05)}px ${n(a.y * 0.05)}px`,
+              rotate: `${n(giro * 0.04)}deg`,
+              offset: T.abrir / total,
+              easing: 'cubic-bezier(0.2, 0.75, 0.3, 1)',
+            },
+            {
+              translate: `${n(a.x)}px ${n(a.y)}px`,
+              rotate: `${giro}deg`,
+              offset: (T.abrir + T.dispersar) / total,
+              easing: 'ease-in-out',
+            },
+            { translate: `${n(deriva.x)}px ${n(deriva.y)}px`, rotate: `${n(giro * 1.15)}deg` },
+          ],
+          { duration: total },
+        );
+      }
+    }
+    animar(angie, [{ transform: 'scale(0.94, 1.1)' }, { transform: 'scale(1, 1)' }], {
+      duration: T.abrir + T.dispersar,
+      easing: 'ease-out',
+    });
+    await esperar(T.abrir);
+    if (cerrado) return;
+    // The burst marks the cut once the seams have opened: without it, coming apart looked like a
+    // calm unpacking.
     const cx = centro.x - origen.left;
     const cy = centro.y - origen.top;
     onda(escena, cx, cy, 'rgba(255, 255, 255, 0.8)', caja.width * 1.6);
     chispas(escena, cx, cy, '#ffffff', 12);
-    // La sombra de contacto no es una pieza: sin apagarla, quedaba en el pasto como una mancha
-    // cuando ella ya era luz.
+    // The contact shadow is not a piece: left on, it stayed on the grass as a stain once she was
+    // light.
     const sombra = angie.querySelector('.mv__sombra');
     if (sombra)
       animar(sombra, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
-    // Cada pieza se mueve en las unidades de su dibujo (1080 de lado), no en píxeles de pantalla.
-    const escala = 1080 / Math.max(caja.width, 1);
-    const margen = 24;
-    piezas.forEach((p, i) => {
-      const b = p.getBoundingClientRect();
-      const desde = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
-      const d = dispersion(centro, desde, i, caja.width);
-      // En un celular Angie ocupa casi todo el ancho: el salto se recorta contra el borde.
-      const dx = entre(desde.x + d.dx, origen.left + margen, origen.right - margen) - desde.x;
-      const dy = entre(desde.y + d.dy, origen.top + margen, origen.bottom - margen) - desde.y;
-      const t = (x: number, y: number): string => `${x * escala}px ${y * escala}px`;
-      // Sale disparada, frena y queda suspendida a la deriva: ese momento quieto es donde se mira.
-      animar(
-        p,
-        [
-          { translate: '0 0', rotate: '0deg', easing: 'cubic-bezier(0.15, 0.9, 0.3, 1)' },
-          {
-            translate: t(dx, dy),
-            rotate: `${d.giro}deg`,
-            offset: T.dispersar / (T.dispersar + T.flotar),
-            easing: 'ease-in-out',
-          },
-          { translate: t(dx * 1.08, dy * 1.08 - 10), rotate: `${d.giro * 1.15}deg` },
-        ],
-        { duration: T.dispersar + T.flotar },
-      );
-    });
-    animar(angie, [{ transform: 'scale(0.94, 1.1)' }, { transform: 'scale(1, 1)' }], {
-      duration: T.dispersar,
-      easing: 'ease-out',
-    });
     await esperar(T.dispersar);
     if (cerrado) return;
     // La noche empieza a caer mientras las piezas flotan y sigue bajando mientras suben las luces.
@@ -907,29 +1037,40 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
           y: cajaSol.top + cajaSol.height / 2 - origen.top,
         }
       : { x: escena.clientWidth / 2, y: -escena.clientHeight * 0.08 };
-    const subidas = piezas.map((p, i) => {
-      const b = p.getBoundingClientRect();
-      const desde = { x: b.left + b.width / 2 - origen.left, y: b.top + b.height / 2 - origen.top };
-      const retraso = i * T.escalon;
-      const color = COLORES_DE_LUZ[i % COLORES_DE_LUZ.length];
+    // From the edges of the fan inwards, and the face last: she goes out smiling. A piece hanging
+    // from another (the lamp in the hand) leaves no later than it, or it vanishes inside it.
+    const afuera = (g: Grupo): number => Math.abs(Math.atan2(g.dx, -g.dy));
+    const turnos = grupos.map((_, i) => i).sort((a, b) => afuera(grupos[b]) - afuera(grupos[a]));
+    if (corazon) turnos.push(turnos.splice(turnos.indexOf(delCorazon), 1)[0]);
+    const turnoDe = new Map(turnos.map((g, k) => [g, k]));
+    const grupoDe = new Map(grupos.flatMap((g, i) => g.els.map((el) => [el as Element, i])));
+    const subidas = grupos.map((g, i) => {
+      const de = colgadaDe(g.els[0]);
+      const padre = de ? grupoDe.get(de) : undefined;
+      const turno = Math.min(turnoDe.get(i)!, padre === undefined ? Infinity : turnoDe.get(padre)!);
+      const c = centroDe(g.els);
+      const desde = { x: c.x - origen.left, y: c.y - origen.top };
+      const retraso = turno * T.escalon;
+      const color = COLORES_DE_LUZ[turno % COLORES_DE_LUZ.length];
       // La pieza se carga de luz y se condensa en un punto, y de ese punto nace la luz. Antes se
       // apagaba y al lado aparecía una estela ya hecha: se leían como dos cosas distintas.
       const brillo = `brightness(1.9) drop-shadow(0 0 30px ${color})`;
-      animar(
-        p,
-        [
-          { opacity: 1, scale: '1', filter: 'brightness(1)', easing: 'ease-out' },
-          {
-            opacity: 1,
-            scale: '1.12',
-            filter: brillo,
-            offset: T.cargar / (T.cargar + T.condensar),
-            easing: 'ease-in',
-          },
-          { opacity: 0, scale: '0.08', filter: brillo },
-        ],
-        { duration: T.cargar + T.condensar, delay: retraso, fill: 'both' },
-      );
+      for (const p of g.els)
+        animar(
+          p,
+          [
+            { opacity: 1, scale: '1', filter: 'brightness(1)', easing: 'ease-out' },
+            {
+              opacity: 1,
+              scale: '1.12',
+              filter: brillo,
+              offset: T.cargar / (T.cargar + T.condensar),
+              easing: 'ease-in',
+            },
+            { opacity: 0, scale: '0.08', filter: brillo },
+          ],
+          { duration: T.cargar + T.condensar, delay: retraso, fill: 'both' },
+        );
       return subirLuz(desde, destino, color, retraso + T.cargar).then(() => {
         // Cada luz que llega lo hace latir: se ve que la recibe.
         if (sol && !cerrado)
