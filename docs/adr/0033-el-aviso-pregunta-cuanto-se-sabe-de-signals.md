@@ -39,3 +39,10 @@ instrucciones que se contradicen, y una pantalla aparte sumaba un paso antes de 
   renglón en el escritorio y de a dos en un celular, sin tocar las lomas.
 - Todo lo que pasa el aviso con un click en cualquier lado (las capturas de `docs/preview` y
   `docs/tarjeta-social`, los tests) tiene que llegar con la respuesta guardada.
+
+## Reemplazado en parte
+
+[0037](./0037-el-aviso-ofrece-los-auriculares.md) (2026-12-18) cambia el punto 1 y la primera
+consecuencia: el toque que deja sonar es ponerse los auriculares que ofrece Angie, y la pregunta llega
+después, en su propio paso. Lo demás sigue: obligatoria, una sola vez, el foco en el grupo y sin
+cambiar nada del juego.
