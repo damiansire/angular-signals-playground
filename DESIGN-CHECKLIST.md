@@ -1170,24 +1170,37 @@ Del minijuego de operadores (2026-11-08):
       dispara, el velo y la hoja se apartan (`prologo--disparo`): tapado, el único aviso del acierto
       pasaba detrás de la hoja.
 - [ ] La hoja dice qué hacer: qué es cada nombre del código (`v`, `c === 'combustible'`), qué tiene que
-      salir y la meta de la lectura. Sin esto el hueco era adivinar. Qué tocar lo dice la flecha
-      "toca aquí" sobre el operador: la frase "Tocá el operador marcado" repetía lo mismo.
+      salir y la meta de la lectura. Sin esto el hueco era adivinar. Una sola instrucción de qué
+      tocar: el panel dice "toca uno para cambiarlo" y el código dice qué falla (2026-12-18). Con
+      "toca aquí" en el código y "toca uno para usarlo" en el panel no se sabía cuál de los dos era.
 - [ ] Los huecos se arreglan con `map`, `tap` y `filter`, uno por nave: los tres más simples, con
       un encargo que se dice en una frase (duplicar la velocidad, verla en el panel, sacar el agua).
       Con `scan` y `throttleTime` el primerizo no tenía de dónde sacar qué hacían.
-- [ ] Un óvalo trazado a mano marca EL operador, y una flecha con "tocá acá" lo señala hasta que se
-      elige algo. Los dos se miden contra el token real del código (`afterRenderEffect` y un
-      `ResizeObserver`), no contra una posición fija: el nombre cambia de ancho con cada operador.
-      La flecha se apaga al elegir por cualquiera de los dos caminos: elegir desde el panel el mismo
-      operador del arranque no mueve la perilla, y con solo mirar la posición quedaba prendida.
+- [ ] Un óvalo trazado a mano marca EL operador, y una flecha con "este falla" lo señala mientras
+      el operador puesto es uno que acaba de fallar (`falla()`, de la corrida y no de la posición).
+      Los dos se miden contra el token real del código (`afterRenderEffect` y un `ResizeObserver`),
+      no contra una posición fija: el nombre cambia de ancho con cada operador. Cambiarlo la apaga
+      (corrida nueva, sin correr); probar otro equivocado la vuelve a prender. Elegir desde el panel
+      el mismo operador no cambia nada, y la flecha sigue: sigue fallando.
 - [ ] El óvalo se vuelve a trazar con WAAPI en cada operador nuevo. Recrearlo con un `@for` de un
       elemento daba el warning NG0956 en cada cambio.
 - [ ] Al costado van los tres operadores con su dibujo animado y qué hace cada uno en una frase;
       tocar uno lo pone en el hueco (`fijar` del átomo, la misma corrida que la perilla). Es la
       excepción escrita a "el desafío no enumera opciones": el prólogo es antes de aprender nada,
-      y elegir entre tres nombres sin saber qué hacen era adivinar. El puesto dice "en el código".
-- [ ] "tocá acá" va en un naranja más oscuro que el trazo (#b93d0c): el del óvalo daba 4.2:1 sobre
+      y elegir entre tres nombres sin saber qué hacen era adivinar. El puesto dice "en uso", y
+      "falla" en rojo si ya corrió y falló: "en el código" sonaba a confirmación, no a avería.
+- [ ] "este falla" va en un naranja más oscuro que el trazo (#b93d0c): el del óvalo daba 4.2:1 sobre
       el papel del código.
+- [ ] (2026-12-18) Cada hoja abre ya corrida una vez con el código roto (`[arrancaCorrido]` del
+      átomo): las lecturas muestran la falla real (entra 10 y al motor 10; panel 10 y motor 0;
+      agua 1). Arrancando en 0, "agua 0" junto a la meta "agua 0" parecía ganado antes de tocar
+      nada. La ayuda de la otra nave sale solo con corridas de quien juega: con la corrida de
+      arranque, a 390 px empujaba los operadores fuera de la hoja.
+- [ ] (2026-12-18) Cada dibujo de operador muestra a la vez lo que entra y lo que sale: `map`
+      10 → 20, `tap` 10 → 10 bajo el ojo, `filter` con combustible, combustible y agua antes de la
+      barrera y solo combustible después. Una sola ficha viajando por el caño se leía como un
+      contador de usos ("te quedan 10 `tap`"). Se mueve lo que el operador hace (engranaje, ojo,
+      el agua que choca) y la salida late de 72 % a 100 %: más bajo parecía apagada.
 - [ ] Con movimiento reducido la hoja aparece igual, sobre la escena quieta (ADR 0013), con sus
       dibujos quietos en el momento que los explica. El acierto no dispara: el nombre aparece y se
       apaga al lado de la nave.
@@ -1200,6 +1213,10 @@ Del minijuego de operadores (2026-11-08):
 - [ ] El desafío va con `[banco]="true"`: la barra es un banco de prueba (lecturas, meta y acción
       en su franja) y la acción es el botón principal, oscuro, con un triángulo de "probar" y al
       final del renglón. El botón de contorno fino se leía como texto y no se sabía cómo confirmar.
+      Pero oscuro solo cuando probar es el paso que sigue (código cambiado y sin correr): con el
+      código que acaba de fallar va de contorno (`[accionDestacada]`, anillo por dentro y no borde,
+      que lo hacía 4 px más alto y la hoja scrolleaba a 1280×640). Negro desde el arranque se
+      robaba la mirada como si apretar otra vez fuera la jugada.
 - [ ] La hoja va en dos columnas desde 760 px (código y banco | operadores) y en una por debajo,
       con los operadores en fila. Baja y ancha (`max-height: 720px`), la instrucción y la leyenda
       comparten renglón: con la ayuda abierta, a 1280×640 la hoja scrolleaba 39 px por dentro. El
