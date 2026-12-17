@@ -1,4 +1,4 @@
-// The game's recorded sound effects (ADR 0035, docs/efectos.md): cuts each effect of
+// The game's recorded sound effects (ADR 0036, docs/efectos.md): cuts each effect of
 // scripts/efectos.json from its CC0 source into public/efectos/ and rewrites the index the app reads
 // (src/app/integrada-vista/efectos-grabados-indice.ts).
 //
@@ -32,9 +32,70 @@ function pico(fuente, filtro) {
   return Number(/max_volume: (-?[\d.]+) dB/.exec(r.stderr)?.[1] ?? 0);
 }
 
+/**
+ * A sustained effect (the anomaly's hum, the radio's static, the wind) plays as a loop: `dura`
+ * seconds from a quarter into the source, with the second that follows them faded over their start,
+ * so the jump back lands on sound that was already flowing there.
+ */
+function cortarBucle(origen, dura, destino) {
+  const total = Number(
+    /Duration: (\d+):(\d+):([\d.]+)/
+      .exec(spawnSync(FFMPEG, ['-i', origen], { encoding: 'utf8' }).stderr)
+      .slice(1)
+      .reduce((a, x, i) => a + x * [3600, 60, 1][i], 0),
+  );
+  const cruce = 1;
+  // A short source loops whole: the loop never asks for more sound than there is.
+  dura = Math.min(dura, total - cruce);
+  const desde = Math.max(0, Math.min(total * 0.25, total - dura - cruce));
+  const filtro =
+    `[0:a]atrim=${desde}:${desde + dura},asetpts=PTS-STARTPTS,afade=t=in:d=${cruce}:curve=qsin[cuerpo];` +
+    `[1:a]atrim=${desde + dura}:${desde + dura + cruce},asetpts=PTS-STARTPTS,afade=t=out:d=${cruce}:curve=qsin[cola];` +
+    '[cuerpo][cola]amix=inputs=2:duration=first:normalize=0[bucle]';
+  const tmp = destino.replace(/\.mp3$/, '.wav');
+  execFileSync(FFMPEG, [
+    '-nostdin',
+    '-v',
+    'error',
+    '-y',
+    '-i',
+    origen,
+    // The same source twice: one input split in two waits on itself and ends after a few ms.
+    '-i',
+    origen,
+    '-filter_complex',
+    filtro,
+    '-map',
+    '[bucle]',
+    '-ac',
+    '1',
+    '-ar',
+    '44100',
+    tmp,
+  ]);
+  const ganancia = -3 - pico(tmp, 'anull');
+  execFileSync(FFMPEG, [
+    '-nostdin',
+    '-v',
+    'error',
+    '-y',
+    '-i',
+    tmp,
+    '-af',
+    `volume=${ganancia.toFixed(2)}dB`,
+    '-c:a',
+    'libmp3lame',
+    '-b:a',
+    '128k',
+    destino,
+  ]);
+  rmSync(tmp);
+  console.log(`${destino.split(/[\\/]/).pop()}: loop of ${dura} s`);
+}
+
 const indice = {};
 const vigentes = new Set();
-for (const [cual, { fuente, dura, volumen }] of Object.entries(plan.efectos)) {
+for (const [cual, { fuente, dura, volumen, sostenido }] of Object.entries(plan.efectos)) {
   const origen = join(FUENTES, `${fuente}.wav`);
   if (!existsSync(origen))
     throw new Error(`${cual}: the source ${fuente} is not in tmp/efectos/plano`);
@@ -46,11 +107,15 @@ for (const [cual, { fuente, dura, volumen }] of Object.entries(plan.efectos)) {
     `afade=t=out:st=${Math.max(0, dura - fundido).toFixed(3)}:d=${fundido.toFixed(3)}`,
   ].join(',');
   const hash = createHash('sha256')
-    .update(JSON.stringify({ fuente, dura, bytes: readFileSync(origen).length }))
+    .update(
+      JSON.stringify({ fuente, dura, sostenido, mono: true, bytes: readFileSync(origen).length }),
+    )
     .digest('hex')
     .slice(0, 8);
   const archivo = `${cual}.${hash}.mp3`;
-  if (!existsSync(join(SALIDA, archivo))) {
+  if (sostenido && !existsSync(join(SALIDA, archivo)))
+    cortarBucle(origen, dura, join(SALIDA, archivo));
+  else if (!existsSync(join(SALIDA, archivo))) {
     const ganancia = -3 - pico(origen, filtro);
     execFileSync(FFMPEG, [
       '-nostdin',
@@ -62,7 +127,7 @@ for (const [cual, { fuente, dura, volumen }] of Object.entries(plan.efectos)) {
       '-af',
       `${filtro},volume=${ganancia.toFixed(2)}dB`,
       '-ac',
-      '2',
+      '1',
       '-ar',
       '44100',
       '-c:a',

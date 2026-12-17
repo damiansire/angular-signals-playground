@@ -1,6 +1,17 @@
 {
-  "nota": "Los efectos grabados del juego (ADR 0035): de qué sonido CC0 sale cada uno, cuánto dura el recorte y su volumen. Las fuentes están en tmp/efectos/plano (fuera de git); de dónde se bajaron: docs/efectos.md.",
+  "nota": "Los efectos grabados del juego (ADR 0036): de qué sonido CC0 sale cada uno, cuánto dura el recorte y su volumen. Las fuentes están en tmp/efectos/plano (fuera de git); de dónde se bajaron: docs/efectos.md.",
   "efectos": {
+    "zumbido": {
+      "fuente": "cc0-movingshield_sound",
+      "dura": 8,
+      "volumen": 1,
+      "sostenido": true,
+      "opciones": [
+        "k-sci-fi-sounds--spaceEngineSmall_000",
+        "k-sci-fi-sounds--spaceEngineLow_000",
+        "cc0-movingshield_sound"
+      ]
+    },
     "tiron": {
       "fuente": "k-sci-fi-sounds--lowFrequency_explosion_000",
       "dura": 1,
@@ -15,11 +26,7 @@
       "fuente": "cc0-s1801",
       "dura": 1,
       "volumen": 0.35,
-      "opciones": [
-        "cc0-s1801",
-        "cc0-bsbs1800",
-        "cc0-s1796"
-      ]
+      "opciones": ["cc0-s1801", "cc0-bsbs1800", "cc0-s1796"]
     },
     "pop": {
       "fuente": "k-interface-sounds--drop_002",
@@ -35,50 +42,67 @@
       "fuente": "k-digital-audio--laser5",
       "dura": 0.4,
       "volumen": 0.25,
-      "opciones": [
-        "k-digital-audio--laser5",
-        "k-digital-audio--laser7",
-        "k-digital-audio--laser6"
-      ]
+      "opciones": ["k-digital-audio--laser5", "k-digital-audio--laser7", "k-digital-audio--laser6"]
     },
     "pff": {
       "fuente": "cc0-bsbs0138",
       "dura": 0.45,
       "volumen": 0.25,
-      "opciones": [
-        "cc0-bsbs0044",
-        "cc0-bsbs1169",
-        "cc0-bsbs0138"
-      ]
+      "opciones": ["cc0-bsbs0044", "cc0-bsbs1169", "cc0-bsbs0138"]
     },
     "salto": {
       "fuente": "cc0-teleport",
       "dura": 1.6,
       "volumen": 0.45,
-      "opciones": [
-        "cc0-teleport",
-        "cc0-chargestart",
-        "cc0-s1801"
-      ]
+      "opciones": ["cc0-teleport", "cc0-chargestart", "cc0-s1801"]
     },
     "bala": {
       "fuente": "cc0-bsbs1799",
       "dura": 1,
       "volumen": 0.35,
-      "opciones": [
-        "cc0-bsbs1799",
-        "cc0-bsbs1802",
-        "cc0-bsbs1797"
-      ]
+      "opciones": ["cc0-bsbs1799", "cc0-bsbs1802", "cc0-bsbs1797"]
     },
     "choque": {
-      "fuente": "k-sci-fi-sounds--explosionCrunch_001",
+      "fuente": "k-sci-fi-sounds--explosionCrunch_003",
       "dura": 1.2,
       "volumen": 0.5,
       "opciones": [
         "k-sci-fi-sounds--explosionCrunch_001",
         "k-sci-fi-sounds--explosionCrunch_000",
         "k-sci-fi-sounds--explosionCrunch_003"
+      ]
+    },
+    "estatica": {
+      "fuente": "cc0-bsbs0310",
+      "dura": 8,
+      "volumen": 0.25,
+      "sostenido": true,
+      "opciones": ["cc0-bsbs0310", "cc0-bsbs0311", "cc0-bsbs0313"]
+    },
+    "chasquido": {
+      "fuente": "k-interface-sounds--scroll_002",
+      "dura": 0.3,
+      "volumen": 0.15,
+      "opciones": [
+        "k-interface-sounds--scroll_002",
+        "k-interface-sounds--scroll_003",
+        "k-interface-sounds--switch_004"
+      ]
+    },
+    "dial": {
+      "fuente": "cc0-bsbs2622",
+      "dura": 2,
+      "volumen": 0.12,
+      "opciones": ["cc0-bsbs2622", "cc0-bsbs2617", "cc0-bsbs2619"]
+    },
+    "onda": {
+      "fuente": "k-interface-sounds--minimize_009",
+      "dura": 0.9,
+      "volumen": 0.25,
+      "opciones": [
+        "k-interface-sounds--minimize_009",
+        "k-interface-sounds--minimize_006",
+        "k-interface-sounds--minimize_008"
       ]
     },
     "toque": {
@@ -95,41 +119,25 @@
       "fuente": "k-impact-sounds--impactPlank_medium_004",
       "dura": 0.45,
       "volumen": 0.35,
-      "opciones": [
-        "k-impact-sounds--impactPlank_medium_004",
-        "cc0-bsbs1840",
-        "cc0-s1022"
-      ]
+      "opciones": ["k-impact-sounds--impactPlank_medium_004", "cc0-bsbs1840", "cc0-s1022"]
     },
     "transmision": {
       "fuente": "k-digital-audio--powerUp12",
       "dura": 0.8,
       "volumen": 0.25,
-      "opciones": [
-        "k-digital-audio--powerUp12",
-        "cc0-s1310",
-        "k-digital-audio--powerUp10"
-      ]
+      "opciones": ["k-digital-audio--powerUp12", "cc0-s1310", "k-digital-audio--powerUp10"]
     },
     "aplasta": {
       "fuente": "cc0-bsbs2280",
       "dura": 0.45,
       "volumen": 0.3,
-      "opciones": [
-        "cc0-bsbs2280",
-        "k-digital-audio--phaserDown2",
-        "k-digital-audio--phaserUp5"
-      ]
+      "opciones": ["cc0-bsbs2280", "k-digital-audio--phaserDown2", "k-digital-audio--phaserUp5"]
     },
     "salta": {
-      "fuente": "k-digital-audio--phaseJump4",
+      "fuente": "k-digital-audio--phaserUp5",
       "dura": 0.7,
       "volumen": 0.3,
-      "opciones": [
-        "k-digital-audio--phaseJump4",
-        "cc0-bsbs2277",
-        "k-digital-audio--phaserUp5"
-      ]
+      "opciones": ["k-digital-audio--phaseJump4", "cc0-bsbs2277", "k-digital-audio--phaserUp5"]
     },
     "brillo": {
       "fuente": "k-interface-sounds--confirmation_004",
@@ -142,7 +150,7 @@
       ]
     },
     "chispa": {
-      "fuente": "k-digital-audio--powerUp9",
+      "fuente": "k-interface-sounds--confirmation_003",
       "dura": 0.5,
       "volumen": 0.15,
       "opciones": [
@@ -151,15 +159,18 @@
         "k-interface-sounds--glass_004"
       ]
     },
+    "viento": {
+      "fuente": "cc0-bsbs0595",
+      "dura": 10,
+      "volumen": 1,
+      "sostenido": true,
+      "opciones": ["cc0-bsbs0595"]
+    },
     "aterriza": {
-      "fuente": "cc0-bsbs1840",
+      "fuente": "cc0-bsbs1839",
       "dura": 0.7,
       "volumen": 0.45,
-      "opciones": [
-        "cc0-bsbs1840",
-        "cc0-bsbs1839",
-        "k-impact-sounds--impactPlank_medium_001"
-      ]
+      "opciones": ["cc0-bsbs1840", "cc0-bsbs1839", "k-impact-sounds--impactPlank_medium_001"]
     }
   }
 }
