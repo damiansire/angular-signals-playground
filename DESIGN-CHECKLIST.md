@@ -684,6 +684,8 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       keyframe, `ini-radio-mensaje`, para que vuelvan a arrancar), y no suenan con `ini--piensa`.
       Medido con `animationstart` y un click real: 4 anillos, el pensamiento después del cuarto,
       ninguno mientras piensa, 4 con el mensaje, ninguno con la respuesta.
+      Y la radio entera baja a un cuarto mientras piensa (`radio.bajar`): medido en 3396×1355 con
+      Edge headless y click real, baja en el mismo cuadro en que entra `ini--piensa`.
 - [ ] (2026-11-09) Los cuatro globos se escriben de a una letra, como los diálogos de un RPG
       (`TECLA_MS`, que es también `--tecla` en el CSS y lo que espera cada globo antes del toque,
       `loQueTardaEnEscribirse`). El globo entra entero y las letras lo llenan: no cambia de tamaño

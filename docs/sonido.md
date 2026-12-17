@@ -121,8 +121,9 @@ hable, el pip en loop de fondo se calle para que no la opaque».
 - [x] Dos rachas de cuatro anillos, cada uno con su tono: una al prender la radio, antes de que
       Angie piense (`T.sintonizar` cubre los cuatro), y otra con el mensaje del sol. Nunca en bucle.
 - [x] Mientras Angie piensa o contesta, ningún anillo suena.
-- [ ] **A revisar de oído:** la estática de la radio sigue debajo del primer pensamiento de Angie,
-      como antes; si la tapa, se baja ahí también.
+- [x] (2026-12-18, «bajala») La radio entera (estática, chasquidos y dial) baja a un cuarto
+      (`RADIO_DEBAJO_DE_LA_VOZ`) en 0,4 s cuando Angie empieza a pensar, y se apaga con la voz del sol.
+- [ ] **A revisar de oído:** si a un cuarto todavía se nota demasiado, o si ya no se oye.
 
 ## Los pensamientos de la colina
 
