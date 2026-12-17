@@ -21,10 +21,11 @@ export interface Movida {
 export const TIEMPOS = 4;
 
 /**
- * Un tiempo, a 100 por minuto: el compás entero (2,4 s) dura lo mismo que el latido de las ondas de
- * los auriculares, así lo que se ve y lo que ella oye van juntos.
+ * Un tiempo, a 75 por minuto: el compás entero (3,2 s) dura lo mismo que el latido de las ondas de
+ * los auriculares, así lo que se ve y lo que ella oye van juntos. A 100 por minuto (600 ms) se veía
+ * demasiado rápida (Damian, 2026-12-17).
  */
-export const TIEMPO_MS = 600;
+export const TIEMPO_MS = 800;
 
 /** El primero del compás pesa más: es el que se siente en el cuerpo. */
 const CABECEO = 1.5;
