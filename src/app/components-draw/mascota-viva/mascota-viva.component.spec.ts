@@ -30,6 +30,57 @@ describe('MascotaVivaComponent', () => {
     expect(a.filter((id) => b.includes(id))).toEqual([]);
   });
 
+  it('neutral es la sonrisa chica, parada o sentada, con o sin vida propia: la pose no cambia la cara', () => {
+    const fixture = montar();
+    const raiz: HTMLElement = fixture.nativeElement;
+    const se = (parte: string): string => getComputedStyle(raiz.querySelector(parte)!).display;
+    const cara = (): string[] => [se('.mv__boca-neutral'), se('.mv__sonrisa'), se('.mv__rubor')];
+    const parada = cara();
+    fixture.componentInstance.sentarse(true);
+    fixture.componentRef.setInput('vidaPropia', true);
+    fixture.detectChanges();
+    expect(raiz.classList).toContain('mv--pensativa');
+    expect(cara()).toEqual(parada);
+    expect(parada[0]).not.toBe('none');
+    expect(parada[1]).toBe('none');
+  });
+
+  it('la escena le pone cara por encima de la de la línea, y un rato por encima de las dos', () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = montar();
+      const raiz: HTMLElement = fixture.nativeElement;
+      const mascota = fixture.componentInstance;
+      fixture.componentRef.setInput('expresion', 'guia');
+      fixture.detectChanges();
+      expect(raiz.dataset['expresion']).toBe('guia');
+      mascota.expresar('silencio');
+      fixture.detectChanges();
+      expect(raiz.dataset['expresion']).toBe('silencio');
+      mascota.expresarUnRato('nostalgia', 500);
+      fixture.detectChanges();
+      expect(raiz.dataset['expresion']).toBe('nostalgia');
+      vi.advanceTimersByTime(600);
+      fixture.detectChanges();
+      expect(raiz.dataset['expresion']).toBe('silencio');
+      mascota.expresar(null);
+      fixture.detectChanges();
+      expect(raiz.dataset['expresion']).toBe('guia');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('guía abre la sonrisa y tapa la chica', () => {
+    const fixture = montar();
+    fixture.componentInstance.expresar('guia');
+    fixture.detectChanges();
+    const raiz: HTMLElement = fixture.nativeElement;
+    const se = (parte: string): string => getComputedStyle(raiz.querySelector(parte)!).display;
+    expect(se('.mv__sonrisa')).not.toBe('none');
+    expect(se('.mv__boca-neutral')).toBe('none');
+  });
+
   it('saludar y saltar se pueden pedir apenas montada', () => {
     const mascota = montar().componentInstance;
     expect(() => {

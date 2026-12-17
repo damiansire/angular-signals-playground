@@ -450,8 +450,9 @@
               d="M458.75,560.73l14.57-2.79c6.58-1.26,11.08-8.07,10.05-15.21h0c-1.03-7.14-7.21-11.9-13.79-10.64l-14.57,2.79c-6.58,1.26-11.08,8.07-10.05,15.21h0c1.03,7.14,7.21,11.9,13.79,10.64Z"
             />
           </g>
-          <!-- Con vida propia, sonrﾃｭe y se sonroja: la boquita en "o" sola es asombro, y esperando
-               se leﾃｭa seria. La sonrisa estﾃ｡ en el mismo grupo, asﾃｭ el muelle de la boca la abre. -->
+          <!-- Her face says only what her expression says (expresiones.ts), never her posture or her
+               own life: the bare "o" those left read as a fright. The mouths share a group so the
+               mouth spring opens them all. -->
           <g class="mv__rubor" fill="#ff6fa3" opacity=".45">
             <ellipse cx="448" cy="652" rx="24" ry="12" />
             <ellipse cx="612" cy="670" rx="22" ry="11" />
@@ -476,23 +477,14 @@
                   [attr.clip-path]="'url(#' + uid + 'boca)'"
                 />
               </g>
+              <!-- Neutral: a small closed smile, calm attention. The open one is for guiding. -->
               <path
-                class="mv__boca-pena"
+                class="mv__boca-neutral"
                 fill="none"
                 stroke="#940054"
                 stroke-width="7"
                 stroke-linecap="round"
-                d="M511 671Q526 665 541 671"
-                transform="rotate(6.72 526.58 666.57)"
-              />
-              <rect
-                class="mv__boca-o"
-                fill="#940054"
-                x="513.92"
-                y="647.17"
-                width="25.32"
-                height="38.81"
-                rx="12.66"
+                d="M510 666Q527 680 544 666"
                 transform="rotate(6.72 526.58 666.57)"
               />
             </g>
@@ -540,7 +532,10 @@
           <path d="M290 590Q340 800 498 806" />
           <path d="M826 640Q780 826 604 814" />
         </g>
-        <g transform="translate(550 772) scale(.64) translate(-184 -357)">
+        <g
+          class="mv__abrazo-lampara"
+          transform="translate(550 772) scale(.64) translate(-184 -357)"
+        >
           <circle [attr.fill]="'url(#' + uid + 'halo)'" cx="184" cy="330" r="150" />
           <path
             [attr.fill]="'url(#' + uid + 'foco)'"

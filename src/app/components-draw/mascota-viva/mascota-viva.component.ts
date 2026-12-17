@@ -4,9 +4,11 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -82,19 +84,23 @@ const COLGADA_ALARGA = -0.22;
 type Postura = 'parada' | 'caminando' | 'sentada';
 
 /**
- * Adónde vuelve cada parte cuando no hace nada. Parada, de frente. Caminando, mira hacia donde va
- * (de costado y mirando al público se leía como un cangrejo). Sentada mira a lo lejos, un poco hacia
- * arriba y echada apenas hacia atrás: es lo que la hace pensativa sin
- * que tenga que hacer nada. La cara es melancólica, ni preocupada ni triste: párpados apenas
- * caídos y una sonrisa chica cerrada. La ceja levantada y la boca en "o" se leían como susto, y
- * las cejas muy inclinadas, como pena.
+ * Where each part goes back to when she does nothing. Standing, facing front. Walking, she looks
+ * where she goes (sideways while looking at the audience read as a crab). Seated, she looks far away,
+ * a little up and leaning back. A posture moves her body and her gaze, never her face: the face is
+ * her expression's alone (`expresiones.ts`), so the same one can be worn in any posture.
  */
 const REPOSO: Record<Postura, Readonly<Record<string, number>>> = {
   parada: {},
   caminando: { cara: 12, mirarX: 12, mirarY: 1 },
   // Thoughtful, she looks at the sun: the sky they are going to arrive from.
-  sentada: { mirarX: 13, mirarY: -10, cara: 10, giro: 3, pena: 1 },
+  sentada: { mirarX: 13, mirarY: -10, cara: 10, giro: 3 },
 };
+
+/** The moments a scene can give a face to, besides her gestures: she looks at you, she is touched. */
+export type MomentoDeLaCara = Ocurrencia | 'mirarte' | 'tocada';
+
+/** How long a face given to a moment lasts when the moment has no length of its own. */
+const UN_RATO_MS = 1600;
 
 /** Lo del reposo caminando que apunta hacia donde va: hacia la izquierda va en espejo. */
 const LADEADOS = new Set(['cara', 'mirarX']);
@@ -126,7 +132,7 @@ let instancias = 0;
   host: {
     '[class.mv--viva]': 'vidaPropia()',
     '[class.mv--sin-lamparita]': '!conLamparita()',
-    '[attr.data-expresion]': 'expresion()',
+    '[attr.data-expresion]': 'cara()',
   },
 })
 export class MascotaVivaComponent {
@@ -150,6 +156,20 @@ export class MascotaVivaComponent {
    * and the parts that come or go fade; the first one she is born with, without travel.
    */
   readonly expresion = input<Expresion>('neutral');
+
+  /** The face her scene sets her in on its own (`expresar`): it wins over the line's. */
+  private readonly caraDeLaEscena = signal<Expresion | null>(null);
+  /** A face for a moment (`expresarUnRato`, or a gesture's), over everything else until it ends. */
+  private readonly caraDeUnRato = signal<Expresion | null>(null);
+  private finDelRato: ReturnType<typeof setTimeout> | null = null;
+  /** The faces her scene gives her gestures and moments (`darCaras`). */
+  private carasDeMomentos: Partial<Record<MomentoDeLaCara, Expresion>> = {};
+  /** The face she wears now, the one her springs and her drawing follow. */
+  protected readonly cara = computed(
+    () => this.caraDeUnRato() ?? this.caraDeLaEscena() ?? this.expresion(),
+  );
+  /** The face her springs last rested on: a face asked again changes nothing. */
+  private caraAplicada: Expresion | null = null;
 
   protected readonly uid = `mv${++instancias}-`;
   /** Ancha y con las comisuras arriba: la boca abierta y la lengua se recortan con la misma forma. */
@@ -262,6 +282,7 @@ export class MascotaVivaComponent {
     this.destroyRef.onDestroy(() => {
       this.temporizadores.forEach(clearTimeout);
       this.temporizadores.clear();
+      if (this.finDelRato !== null) clearTimeout(this.finDelRato);
       this.pasosDelGesto.forEach(clearTimeout);
       this.pasosDelGesto.clear();
     });
@@ -271,12 +292,61 @@ export class MascotaVivaComponent {
       untracked(() => (viva ? this.programarOcurrencia(PRIMERA_OCURRENCIA_MS) : this.aquietarse()));
     });
     effect(() => {
-      this.expresion();
-      untracked(() => this.cambiarExpresion());
+      const cara = this.cara();
+      untracked(() => this.cambiarExpresion(cara));
     });
   }
 
-  private cambiarExpresion(): void {
+  /**
+   * Sets the face her scene keeps her in, whatever the line's (`null` gives the line's back). The
+   * scene and not her posture decides it: the same face is worn sitting, standing or holding
+   * something. A face for a moment ends with it.
+   */
+  expresar(cara: Expresion | null): void {
+    this.terminarElRato();
+    this.caraDeLaEscena.set(cara);
+    this.aplicarCara();
+  }
+
+  /** A face for a moment, over the scene's, back to it after `ms`. */
+  expresarUnRato(cara: Expresion, ms = UN_RATO_MS): void {
+    if (this.finDelRato !== null) clearTimeout(this.finDelRato);
+    this.finDelRato = setTimeout(() => this.terminarElRato(), ms);
+    if (this.caraDeUnRato() === cara) return;
+    this.caraDeUnRato.set(cara);
+    // Now and not when the effect runs: the gesture that follows sets its springs on top of this
+    // face's rest, and a later rest would wipe them.
+    this.aplicarCara();
+  }
+
+  /**
+   * Gives a face to her gestures and to the moments she looks at you or is touched, while she has a
+   * life of her own. What is not named keeps the scene's face.
+   */
+  darCaras(caras: Partial<Record<MomentoDeLaCara, Expresion>>): void {
+    this.carasDeMomentos = caras;
+  }
+
+  private terminarElRato(): void {
+    if (this.finDelRato !== null) clearTimeout(this.finDelRato);
+    this.finDelRato = null;
+    this.caraDeUnRato.set(null);
+    this.aplicarCara();
+  }
+
+  /** Her face in a moment the scene named, if it named one. */
+  private alMomento(momento: MomentoDeLaCara, ms = UN_RATO_MS): void {
+    const cara = this.carasDeMomentos[momento];
+    if (cara) this.expresarUnRato(cara, ms);
+  }
+
+  private aplicarCara(): void {
+    this.cambiarExpresion(this.cara());
+  }
+
+  private cambiarExpresion(cara: Expresion): void {
+    if (cara === this.caraAplicada) return;
+    this.caraAplicada = cara;
     this.calmar();
     if (!this.nacida || sinMovimiento()) {
       this.muelles.forEach(asentar);
@@ -561,6 +631,7 @@ export class MascotaVivaComponent {
     // Se le pasa sola: el contador baja con el tiempo.
     this.paciencia = Math.max(0, this.paciencia - (ahora - this.ultimoToque) / 900) + 1;
     this.ultimoToque = ahora;
+    if (this.vidaPropia()) this.alMomento('tocada');
 
     const zona =
       lx < -220 && ly < -420 ? 'foco' : ly < -500 ? 'arriba' : ly > -150 ? 'pies' : 'panza';
@@ -639,6 +710,8 @@ export class MascotaVivaComponent {
     if (this.postura === 'caminando') return;
     const r = this.rectVisible();
     if (!r) return;
+    // The face first: looking at you sets her gaze on top of that face's rest.
+    if (this.vidaPropia()) this.alMomento('mirarte');
     this.mirarHacia(e.clientX, e.clientY, r);
     const lado = limitar((e.clientX - (r.left + r.width / 2)) / (r.width * 1.5), -1, 1);
     // Con vida propia no gira solo los ojos: la cara y el cuerpo se vuelven hacia quien la mira.
@@ -715,7 +788,10 @@ export class MascotaVivaComponent {
         ? 'saludo'
         : elegirOcurrencia(this.ocurrencia, Math.random(), sentada);
     this.ocurrencia = o;
+    // The face first: the gesture sets its springs on top of that face's rest.
+    this.alMomento(o);
     const dura = this.gestos[o]();
+    this.alMomento(o, dura);
     this.programarOcurrencia(dura + esperaHastaLaProxima(Math.random()));
   }
 
@@ -827,7 +903,7 @@ export class MascotaVivaComponent {
    * decide la postura, no un gesto).
    */
   private calmar(): void {
-    const reposo = reposoCon(REPOSO[this.postura], this.expresion());
+    const reposo = reposoCon(REPOSO[this.postura], this.cara());
     const caminando = this.postura === 'caminando';
     for (const [nombre, k] of Object.entries(this.m)) {
       if (k === this.m.y || k === this.m.sentar) continue;

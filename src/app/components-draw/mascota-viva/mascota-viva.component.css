@@ -27,17 +27,12 @@
   fill: rgba(60, 22, 50, 0.22);
 }
 
-/* Pensativa (sentada de frente): la sonrisa abierta pasa a una boca casi recta, apenas caída en las
-   puntas: melancólica. Chica y curvada hacia arriba se leía como una sonrisa, y la "o" de antes,
-   preocupada. */
-.mv__boca-pena,
+/* With her eyelids low (nostalgia) the top shine is covered: it moves down to the edge of the eye. */
 .mv__brillo-pena,
-:host(.mv--pensativa) .mv__brillo,
-:host(.mv--viva.mv--pensativa) .mv__sonrisa {
+:host([data-expresion='nostalgia']) .mv__brillo {
   display: none;
 }
-:host(.mv--pensativa) .mv__brillo-pena,
-:host(.mv--viva.mv--pensativa) .mv__boca-pena {
+:host([data-expresion='nostalgia']) .mv__brillo-pena {
   display: inline;
 }
 
@@ -194,26 +189,16 @@
   }
 }
 
+/* The mouth and the blush follow her expression alone, never her posture or her own life. The open
+   smile is for guiding; worried, she does not blush. */
 .mv__sonrisa,
-.mv__rubor {
+:host([data-expresion='no_intervenir']) .mv__rubor {
   display: none;
 }
-:host(.mv--viva) .mv__sonrisa,
-:host(.mv--viva) .mv__rubor {
+:host([data-expresion='guia']) .mv__sonrisa {
   display: inline;
 }
-:host(.mv--viva) .mv__boca-o {
-  display: none;
-}
-/* Sonriendo, la sonrisa gana sobre la boca de la postura: la "o" sin vida propia y la boca chica
-   pensativa con ella. */
-:host(.mv--sonrie) .mv__sonrisa,
-:host(.mv--sonrie) .mv__rubor,
-:host(.mv--viva.mv--pensativa.mv--sonrie) .mv__sonrisa {
-  display: inline;
-}
-:host(.mv--sonrie) .mv__boca-o,
-:host(.mv--viva.mv--pensativa.mv--sonrie) .mv__boca-pena {
+:host([data-expresion='guia']) .mv__boca-neutral {
   display: none;
 }
 
@@ -275,7 +260,7 @@
 .mv__halo {
   opacity: 0;
 }
-:host(:is([data-expresion='silencio'], .mv--ojos-cerrados)) .mv__ojos-abiertos,
+:host([data-expresion='silencio']) .mv__ojos-abiertos,
 :host(
     :is([data-expresion='nostalgia'], [data-expresion='silencio'], [data-expresion='no_intervenir'])
   )
@@ -283,20 +268,18 @@
 :host([data-expresion='silencio']) .mv__brazo {
   opacity: 0;
 }
-:host(:is([data-expresion='silencio'], .mv--ojos-cerrados)) .mv__ojos-cerrados,
+:host([data-expresion='silencio']) .mv__ojos-cerrados,
 :host(:is([data-expresion='nostalgia'], [data-expresion='silencio'])) .mv__boca-chica,
 :host([data-expresion='no_intervenir']) .mv__boca-triste,
 :host([data-expresion='silencio']) .mv__abrazo,
 :host([data-expresion='guia']) .mv__halo {
   opacity: 1;
 }
-/* Guiding, she smiles like when she has decided, and the lamp shines faster. */
-:host([data-expresion='guia']) :is(.mv__sonrisa, .mv__rubor) {
-  display: inline;
+/* In silence her arms are hidden in the hug: their loops (the lamp's rays, the sway) wait unseen. */
+:host([data-expresion='silencio']) .mv__brazo * {
+  animation-play-state: paused;
 }
-:host([data-expresion='guia']) :is(.mv__boca-o, .mv__boca-pena) {
-  display: none;
-}
+/* Guiding, the lamp shines faster. */
 :host([data-expresion='guia']) .mv__rayos {
   animation-duration: 1.1s;
 }
@@ -332,6 +315,6 @@
   fill-opacity: 0.3;
 }
 /* Without her idea the hand stays up, empty or with what she is given to hold: only the bulb goes. */
-:host(.mv--sin-lamparita) .mv__lamparita {
+:host(.mv--sin-lamparita) :is(.mv__lamparita, .mv__abrazo-lampara) {
   display: none;
 }
