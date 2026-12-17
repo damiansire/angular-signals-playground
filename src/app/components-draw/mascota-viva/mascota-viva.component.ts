@@ -338,13 +338,17 @@ export class MascotaVivaComponent {
 
   /**
    * She lifts what she has in her hand toward whoever looks, eyebrows up: an offer. What hangs from
-   * her fist swings with the lift.
+   * her fist swings with the lift, and her face and eyes go to it for a moment: looking straight ahead,
+   * she read as a doll with something stuck in her hand.
    */
   ofrecer(): void {
     if (sinMovimiento() || this.cayendo || this.agarre) return;
     this.m.brazoL.v += 260;
     this.m.foco.v -= 320;
     this.m.cejas.v -= 160;
+    this.m.cara.v -= 260;
+    this.m.mirarX.v -= 340;
+    this.m.giro.v -= 60;
     this.m.aplastar.v = Math.min(this.m.aplastar.v + 1.6, 6.5);
     this.despertar();
   }
