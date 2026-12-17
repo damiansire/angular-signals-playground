@@ -8,11 +8,12 @@ import {
   type CuadroDeLaCaida,
   type EscenarioDeLaCaida,
 } from './aviso-auriculares';
-import { tocarEfecto } from '../efectos-grabados';
+import { bufferDeEfecto, tocarEfecto, volumenDeEfecto } from '../efectos-grabados';
 
 /**
- * What Angie's fall sounds like (docs/sonido.md, «La caída de Angie»). Everything is synthesized
- * and hangs from the fall's own clock, not from the audio clock: that clock holds back on a heavy
+ * What Angie's fall sounds like (docs/sonido.md, «La caída de Angie»). The hits and the wind are
+ * recorded CC0 effects (ADR 0036), with the synthesized ones as fallback, and everything hangs from
+ * the fall's own clock, not from the audio clock: that clock holds back on a heavy
  * frame, and a sound scheduled ahead would run on without the picture. So the hits sound once,
  * when the clock goes past them, and what lasts (the space, the star's whistle, the wind of the
  * clouds) is read from the frame being drawn, like the drawing.
@@ -417,21 +418,65 @@ export function crearSonidoDeLaCaida(salida: () => SalidaDeAudio | null): Sonido
       gain.gain.value = 0;
       const paneo = typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
       const f = ctx.createBufferSource();
-      f.buffer = ruidoBlanco(ctx);
+      // The recorded wind (ADR 0036) when it is ready; the filter and the pan still follow each cloud.
+      const viento = bufferDeEfecto('viento', ctx);
+      f.buffer = viento ?? ruidoBlanco(ctx);
       f.loop = true;
-      f.connect(banda)
+      const base = ctx.createGain();
+      base.gain.value = viento ? volumenDeEfecto('viento') : 1;
+      f.connect(base);
+      base
+        .connect(banda)
         .connect(gain)
         .connect(paneo ?? s.salida);
       paneo?.connect(s.salida);
       fuentes.push(f);
-      return { banda, gain, paneo };
+      return {
+        banda,
+        gain,
+        paneo,
+        base,
+        fuente: f as AudioBufferSourceNode | null,
+        grabado: viento !== null,
+      };
     });
 
     for (const f of fuentes) f.start(ahora);
     return { fondo, silbido, silba, paneoDelSilbido, nubes, fuentes };
   }
 
+  /**
+   * The fall starts with the very tap that opens the audio, so the recorded wind is rarely ready
+   * then: once it is, each cloud's noise is swapped for it, behind the same filter, gain and pan.
+   */
+  function grabarElViento(v: Voces, ahora: number): void {
+    const nube = v.nubes.find((n) => !n.grabado);
+    if (!nube) return;
+    const ctx = nube.base.context;
+    const viento = bufferDeEfecto('viento', ctx);
+    if (!viento) return;
+    v.nubes.forEach((n) => {
+      if (n.grabado) return;
+      const f = ctx.createBufferSource();
+      f.buffer = viento;
+      f.loop = true;
+      n.base.gain.setValueAtTime(volumenDeEfecto('viento'), ahora);
+      // A real wind is mostly low: through each cloud's narrow band it came out louder or softer by
+      // the band, not by the cloud. A wide band lets the cloud's own volume and pan decide.
+      n.banda.Q.setValueAtTime(0.25, ahora);
+      f.connect(n.base);
+      // All clouds from the same point of the loop: a recorded wind rises and falls, and clouds out of
+      // step made a far cloud's gust louder than the near one, and the wind blew from the wrong side.
+      f.start(ahora);
+      n.fuente?.stop(ahora);
+      n.fuente = f;
+      n.grabado = true;
+      sueltas.add(f);
+    });
+  }
+
   function seguir(v: Voces, m: MezclaDeLaCaida, ahora: number): void {
+    grabarElViento(v, ahora);
     v.fondo.gain.setTargetAtTime(m.fondo, ahora, SIGUE_AL_CUADRO);
     v.silbido.frequency.setTargetAtTime(m.silbido.hz, ahora, SIGUE_AL_CUADRO);
     v.silba.gain.setTargetAtTime(m.silbido.volumen, ahora, SIGUE_AL_CUADRO);
@@ -456,6 +501,7 @@ export function crearSonidoDeLaCaida(salida: () => SalidaDeAudio | null): Sonido
         g.gain.setTargetAtTime(0, ahora, sale / 4);
       }
       for (const f of v.fuentes) f.stop(ahora + sale + 0.05);
+      for (const n of v.nubes) n.fuente?.stop(ahora + sale + 0.05);
     });
   }
 
@@ -509,6 +555,10 @@ interface Voces {
     readonly banda: BiquadFilterNode;
     readonly gain: GainNode;
     readonly paneo: StereoPannerNode | null;
+    /** Between the source and the filter: where the recorded wind comes in. */
+    readonly base: GainNode;
+    fuente: AudioBufferSourceNode | null;
+    grabado: boolean;
   }[];
   readonly fuentes: readonly AudioScheduledSourceNode[];
 }

@@ -1,5 +1,6 @@
 import type { SalidaDeAudio } from '../libs/sonido';
 import type { Musica } from './musica-del-presentimiento';
+import { bufferDeEfecto, tocarEfecto, volumenDeEfecto } from './efectos-grabados';
 
 /**
  * La radio que se cruza apenas se toca la lamparita: estática, chasquidos sueltos y el silbido de
@@ -85,6 +86,8 @@ export function sonidoDeOnda(limpia: boolean): SonidoDeOnda {
 
 /** Un anillo que sale del sol. Sin audio, no suena y no tira. */
 export function tocarOnda(salida: SalidaDeAudio, onda: SonidoDeOnda): void {
+  // The recorded fall of a tone (ADR 0036): softer when the signal is clean, as before.
+  if (tocarEfecto('onda', { volumen: onda.volumen / 0.035 }, salida)) return;
   const { ctx } = salida;
   try {
     const inicio = ctx.currentTime + 0.01;
@@ -140,22 +143,27 @@ export function tocarRadio(salida: SalidaDeAudio, plan: readonly GolpeDeRadio[])
     maestro.gain.linearRampToValueAtTime(1, cero + 0.5);
     maestro.connect(salida.salida);
     const blanco = ruido(ctx);
+    // The recorded static, crackles and dial (ADR 0036) when they are ready; otherwise the noise.
+    const estatica = bufferDeEfecto('estatica', ctx);
+    const chasquido = bufferDeEfecto('chasquido', ctx);
+    const dial = bufferDeEfecto('dial', ctx);
+    const nivelDeEstatica = estatica ? volumenDeEfecto('estatica') : ESTATICA;
 
     // La estática: ruido en la banda de una radio de onda corta, que respira irregular.
     const fondo = ctx.createBufferSource();
-    fondo.buffer = blanco;
+    fondo.buffer = estatica ?? blanco;
     fondo.loop = true;
     const banda = ctx.createBiquadFilter();
     banda.type = 'bandpass';
     banda.frequency.value = 1800;
-    banda.Q.value = 0.7;
+    banda.Q.value = estatica ? 0.2 : 0.7;
     const nivel = ctx.createGain();
-    nivel.gain.value = ESTATICA;
+    nivel.gain.value = nivelDeEstatica;
     // Un vaivén lento del volumen: la señal entra y se va, como en una radio de verdad.
     const vaiven = ctx.createOscillator();
     vaiven.frequency.value = 0.7;
     const hondo = ctx.createGain();
-    hondo.gain.value = ESTATICA * 0.45;
+    hondo.gain.value = nivelDeEstatica * 0.45;
     vaiven.connect(hondo).connect(nivel.gain);
     fondo.connect(banda).connect(nivel).connect(maestro);
     fondo.start(cero);
@@ -176,10 +184,31 @@ export function tocarRadio(salida: SalidaDeAudio, plan: readonly GolpeDeRadio[])
         env.gain.linearRampToValueAtTime(g.volumen, inicio + 0.003);
         env.gain.exponentialRampToValueAtTime(0.0001, inicio + corto);
         const s = ctx.createBufferSource();
-        s.buffer = blanco;
-        s.connect(env).connect(agudos);
-        // Cada chasquido lee otro tramo del mismo ruido: si no, todos sonarían iguales.
-        s.start(inicio, (g.t * 0.37) % 0.9, corto + 0.01);
+        if (chasquido) {
+          // The recorded click, as loud as the plan says, each a little different in pitch.
+          env.gain.cancelScheduledValues(inicio);
+          env.gain.setValueAtTime((g.volumen / 0.12) * volumenDeEfecto('chasquido'), inicio);
+          s.buffer = chasquido;
+          s.playbackRate.value = 0.85 + ((g.t * 7.3) % 1) * 0.3;
+          s.connect(env).connect(maestro);
+          s.start(inicio);
+        } else {
+          s.buffer = blanco;
+          s.connect(env).connect(agudos);
+          // Cada chasquido lee otro tramo del mismo ruido: si no, todos sonarían iguales.
+          s.start(inicio, (g.t * 0.37) % 0.9, corto + 0.01);
+        }
+        fuentes.push(s);
+      } else if (dial) {
+        // The recorded dial sweep, played up or down the band the way the plan turns it.
+        env.gain.linearRampToValueAtTime(volumenDeEfecto('dial'), inicio + g.dura * 0.3);
+        env.gain.linearRampToValueAtTime(0, inicio + g.dura);
+        const s = ctx.createBufferSource();
+        s.buffer = dial;
+        s.playbackRate.value = g.hasta > g.desde ? 1.1 : 0.9;
+        s.connect(env).connect(maestro);
+        s.start(inicio);
+        s.stop(inicio + g.dura + 0.05);
         fuentes.push(s);
       } else {
         env.gain.linearRampToValueAtTime(g.volumen, inicio + g.dura * 0.3);

@@ -31,7 +31,7 @@ import { tramosDeFrase } from '../libs/tramos-de-frase';
 import { azar } from '../libs/azar';
 import { el, type Atributos } from '../libs/svg';
 import { tocarGolpeMusical } from './musica-de-fondo';
-import { tocarEfecto } from './efectos-grabados';
+import { bufferDeEfecto, tocarEfecto, volumenDeEfecto } from './efectos-grabados';
 import {
   ALTO,
   ANCHO,
@@ -982,9 +982,12 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
 
   interface RedDeAudio {
     readonly master: GainNode;
-    readonly zumbido: OscillatorNode;
+    zumbido: AudioScheduledSourceNode;
+    readonly nivel: GainNode;
     readonly zumbidoGain: GainNode;
     readonly filtro: BiquadFilterNode;
+    /** The hum is the recorded one: its filter opens wider. */
+    grabado: boolean;
   }
   let red: RedDeAudio | null = null;
   /** Lo que ya sonó o se dijo una sola vez, por id de línea o por hito. */
@@ -1006,17 +1009,31 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     const master = ac.createGain();
     master.gain.value = 0.5;
     master.connect(salida.salida);
-    const zumbido = ac.createOscillator();
-    zumbido.type = 'sawtooth';
-    zumbido.frequency.value = 46;
+    // The recorded hum when it is ready (ADR 0036); otherwise the old sawtooth, never silence.
+    const grabado = bufferDeEfecto('zumbido', ac);
+    let zumbido: AudioScheduledSourceNode;
+    if (grabado) {
+      const f = ac.createBufferSource();
+      f.buffer = grabado;
+      f.loop = true;
+      zumbido = f;
+    } else {
+      const o = ac.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = 46;
+      zumbido = o;
+    }
     const filtro = ac.createBiquadFilter();
     filtro.type = 'lowpass';
     filtro.frequency.value = 120;
     const zumbidoGain = ac.createGain();
     zumbidoGain.gain.value = 0;
-    zumbido.connect(filtro).connect(zumbidoGain).connect(master);
+    // Made after the hum's own gain: the order of the net is what the tests read.
+    const nivel = ac.createGain();
+    nivel.gain.value = grabado ? volumenDeEfecto('zumbido') : 1;
+    zumbido.connect(nivel).connect(filtro).connect(zumbidoGain).connect(master);
     zumbido.start();
-    red = { master, zumbido, zumbidoGain, filtro };
+    red = { master, zumbido, nivel, zumbidoGain, filtro, grabado: grabado !== null };
     return red;
   }
 
@@ -1380,8 +1397,34 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   const metaDelZumbido = (): number => (manual === 'leyendo' ? 0 : 1);
 
   /** Lo que el reloj dice que suena, cuándo: dialogo, zumbido, salto, choque y el acorde final. */
+  /**
+   * The recording is usually still downloading when the prologue opens its audio: as soon as it is
+   * ready, it takes the sawtooth's place, through the same filter and gain, so nothing jumps.
+   */
+  function grabarElZumbido(audio: RedDeAudio): void {
+    if (audio.grabado) return;
+    const ac = audio.master.context;
+    const buffer = bufferDeEfecto('zumbido', ac);
+    if (!buffer) return;
+    try {
+      const f = ac.createBufferSource();
+      f.buffer = buffer;
+      f.loop = true;
+      audio.nivel.gain.value = volumenDeEfecto('zumbido');
+      f.connect(audio.nivel);
+      f.start();
+      audio.zumbido.stop();
+      audio.zumbido.disconnect();
+      audio.zumbido = f;
+      audio.grabado = true;
+    } catch {
+      // The sawtooth goes on: the hum never goes silent.
+    }
+  }
+
   function pintarAudio(t: number, claro: number): void {
     const audio = abrirAudio();
+    if (audio) grabarElZumbido(audio);
     if (audio) {
       const ahora = audio.master.context.currentTime;
       const paso = zumbidoEn === null ? 1 : (ahora - zumbidoEn) / FUNDIDO_DEL_ZUMBIDO;
@@ -1393,7 +1436,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       const dentro0 = t > T.zoom && t < T.orden ? 0.5 : 0;
       audio.zumbidoGain.gain.value =
         zumbidoLibre * (t < T.zoom ? cerca * 0.16 : dentro0 * 0.1 * (1 - claro));
-      audio.filtro.frequency.value = 110 + cerca * 700;
+      // The recording has its own body: the filter only opens it up as the anomaly gets close.
+      audio.filtro.frequency.value = audio.grabado ? 500 + cerca * 7000 : 110 + cerca * 700;
     }
     if (t >= M.vuelta.t0 + 300)
       unaVez('vuelta', () => {

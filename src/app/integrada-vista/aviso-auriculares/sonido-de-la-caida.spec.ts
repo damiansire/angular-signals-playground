@@ -18,6 +18,7 @@ import {
   paneoEn,
   type GolpeDeLaCaida,
 } from './sonido-de-la-caida';
+import { CLAVE_EFECTOS_DE_PRUEBA } from '../efectos-grabados';
 
 const ancha: EscenarioDeLaCaida = {
   ancho: 1920,
@@ -181,6 +182,24 @@ describe('el sonido de la caída de Angie', () => {
 });
 
 describe('la caída renderizada sin conexión, con el Web Audio de verdad', () => {
+  // The render measures the fall's synthesized hits: the recorded ones (ADR 0036) are louder and pan
+  // with the star, and would drown the clouds it listens for. Pointing them at a file that does not
+  // exist leaves each hit on its fallback; the recorded wind still comes in.
+  beforeAll(() => {
+    const ninguno = 'efectos/no-existe.mp3';
+    localStorage.setItem(
+      CLAVE_EFECTOS_DE_PRUEBA,
+      JSON.stringify({
+        aplasta: ninguno,
+        salta: ninguno,
+        brillo: ninguno,
+        chispa: ninguno,
+        aterriza: ninguno,
+      }),
+    );
+  });
+  afterAll(() => localStorage.removeItem(CLAVE_EFECTOS_DE_PRUEBA));
+
   const MUESTRAS = 16000;
 
   /**
