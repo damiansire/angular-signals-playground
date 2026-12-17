@@ -78,6 +78,9 @@ try {
   });
   // Con la pregunta de experiencia sin contestar, el aviso solo sigue tocando un nivel (ADR 0033):
   // contestada de antemano, el click de abajo lo pasa como siempre.
+  // Without the Page domain on, the script below is not run in the new document: the question
+  // stayed unanswered and the click did not go on.
+  await cdp('Page.enable');
   await cdp('Page.addScriptToEvaluateOnNewDocument', {
     source: "localStorage.setItem('signals-experiencia', 'uso')",
   });
@@ -88,8 +91,9 @@ try {
   for (const type of ['mousePressed', 'mouseReleased']) {
     await cdp('Input.dispatchMouseEvent', { type, x: 600, y: 560, button: 'left', clickCount: 1 });
   }
-  // El título entra de a una letra y la bajada termina de llegar recién pasados los 10 s.
-  await dormir(13000);
+  // El título entra de a una letra y la bajada termina de llegar recién pasados los 10 s. Con la
+  // prueba de auriculares y la caída antes, contra el servidor de desarrollo 13 s no alcanzaban.
+  await dormir(15000);
   await cdp('Runtime.evaluate', {
     expression: `document.head.appendChild(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} }))`,
   });
