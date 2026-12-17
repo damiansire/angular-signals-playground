@@ -5,6 +5,8 @@ un guion, una escena o un comentario lo contradice, se corrige el otro, o se dis
 
 - [Recorrido](./recorrido.md): la historia de la colina al epílogo, etapa por etapa, con los 40
   desafíos ubicados.
+- [La cinemática del lore](./lore-inicial.md): por qué la tripulación vive en el espacio, con las
+  líneas del narrador y su puesta.
 - [Pendientes](./pendientes.md): lo que falta cerrar, cada punto con su propuesta.
 - [ADR 0003](../adr/0003-historia-continua-angie-es-la-exploradora.md): la decisión de pasar de
   niveles a una historia continua.
@@ -14,7 +16,10 @@ está decidido.
 
 ## La historia en un párrafo
 
-Cuatro naves vuelven a casa por el espacio Zone.js. Una anomalía arrastra a tres hacia Signal Space;
+Al principio, la IA necesitaba a los programadores, y ellos le enseñaron el mundo; después dejó de
+necesitarlos y se quedó con la Tierra. Los programadores huyeron al espacio Zone.js y viven en una
+flota que busca un planeta al que llamar hogar ([lore](./lore-inicial.md), 2026-12-18). Cuatro naves
+de esa flota vuelven a casa, a la flota, después de otro planeta que no sirvió. Una anomalía arrastra a tres hacia Signal Space;
 la cuarta, la exploradora, queda afuera. Adentro no sirve ningún operador de RxJS, y una voz les dice
 que lo que ven como caos es armonía. La voz toma cuerpo: es Angie, y les enseña las reglas del mundo.
 La tripulación aprende e intenta comunicarse con la exploradora. Al final descubre que Angie _es_ la
@@ -28,10 +33,10 @@ el framework por partes.
 
 Es el universo entero, y tiene dos lugares:
 
-| Lugar               | Qué es                          | Cómo funciona                                                                                                                                                                                               |
-| ------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Espacio Zone.js** | Casa: de donde vienen las naves | Zone.js revisa todo el árbol después de cada evento, y ahí funcionan los operadores de RxJS. RxJS son las herramientas, no el lugar                                                                         |
-| **Signal Space**    | El mundo de Angie               | Sigue reglas: nadie revisa todo, quien lee avisa. Con ojos de Zone.js se ve como caos (moléculas, partículas que casi los matan); desde el ángulo correcto es armonía (la colina, los dos círculos de Tusi) |
+| Lugar               | Qué es                                     | Cómo funciona                                                                                                                                                                                               |
+| ------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Espacio Zone.js** | El refugio: ahí vive la flota, que es casa | Zone.js revisa todo el árbol después de cada evento, y ahí funcionan los operadores de RxJS. RxJS son las herramientas, no el lugar                                                                         |
+| **Signal Space**    | El mundo de Angie                          | Sigue reglas: nadie revisa todo, quien lee avisa. Con ojos de Zone.js se ve como caos (moléculas, partículas que casi los matan); desde el ángulo correcto es armonía (la colina, los dos círculos de Tusi) |
 
 El sol de la colina es la anomalía vista desde Signal Space (H5, 2026-11-22). Desde la armonía, el
 caos brilla como un sol. Por eso de ahí llega la voz del capitán, y por eso ahí van las luces de
@@ -133,7 +138,8 @@ Con el lore nuevo, varias líneas del guion actual se leen distinto la segunda v
 | Nombre               | Qué es                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------- |
 | SignalVerso          | El universo entero. Es el título de la colina: "Las aventuras de Angie por el SignalVerso"        |
-| Espacio Zone.js      | Casa                                                                                              |
+| Espacio Zone.js      | El refugio de los programadores desde que la IA se quedó con la Tierra                            |
+| La flota             | Casa: las naves donde viven los programadores, y adonde vuelven las cuatro al empezar el prólogo  |
 | Signal Space         | El mundo de Angie                                                                                 |
 | El manual de a bordo | El libro de la nave: cómo funciona su pantalla en casa                                            |
 | La voz               | Angie antes de tomar cuerpo: `voz` en el guion, sin nombre ni caja                                |

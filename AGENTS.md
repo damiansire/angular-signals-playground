@@ -103,12 +103,13 @@ Para leer un tramo de la vista integrada toque por toque (la skill general `guio
 `~/.claude/skills`):
 
 1. **Textos:** `node scripts/guion.mjs [--desde X] [--hasta Y] [--salida ruta.md]`. Tramos, en orden
-   de juego: `colina`, `prologo`, `1` … `11`, `revelacion`, `final`. Saca de los datos quién dice
+   de juego: `colina`, `lore`, `prologo`, `1` … `11`, `revelacion`, `final`. Saca de los datos quién dice
    qué (prólogo, cinemáticas, líneas del viaje), qué líneas no tienen voz grabada, dónde se frena el
    prólogo para el minijuego, el manual y el árbol, la tarjeta de cada página y el código roto y
    sano de cada desafío de perilla, con la tabla «Qué aprendes en cada paso».
 2. **Coreografía**, leyendo el código: la colina y el aviso en `inicio-angie.ts` y
-   `aviso-auriculares/`; el prólogo en `prologo-anomalia.ts` (el motor), `prologo-escena.ts` (las
+   `aviso-auriculares/`; la cinemática del lore en `lore-inicial/` (`lore-escena.ts` dice dónde está
+   cada cosa en cada instante); el prólogo en `prologo-anomalia.ts` (el motor), `prologo-escena.ts` (las
    paradas) y `operadores-del-prologo.ts`; el manual y el árbol en `manual-de-a-bordo.ts` y
    `signals/level-0-introduction/`; el viaje en `viaje.ts`, `cinematicas/escenas/escena-NN` y cada
    página en `signals/level-N-*/sub-levels/` (demo + `closingSystem`); quién habla con qué voz en

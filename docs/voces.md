@@ -22,6 +22,7 @@ Los grupos y de dónde sale su texto (no se copia a mano):
 | `cine`    | `src/app/integrada-vista/cinematicas/cinematicas-datos.ts` | el `id` de la línea                  |
 | `viaje`   | `src/app/integrada-vista/guion-del-viaje.ts`               | `idDeLineaDelViaje(pagina, momento)` |
 | `colina`  | `src/app/integrada-vista/pensamientos-de-la-colina.ts`     | el `id` de la línea                  |
+| `lore`    | `src/app/integrada-vista/lore-inicial/lore-guion.ts`       | el `id` de la línea                  |
 
 Un grupo puede sumarle un estilo a todas sus líneas (`grupos` en `voces.json`): las cinemáticas y el
 viaje dicen en inglés las palabras de programación, y los pensamientos de la colina se dicen para
@@ -90,6 +91,12 @@ colina mientras suena la radio.
 | Nave B      | `naveB`          | `es-419-assistant-9`  |
 | Exploradora | `nave4`          | `es-419-csagent-7`    |
 | Angie       | `voz`, `mascota` | `es-419-commercial-6` |
+| Narrador    | `narrador`       | sin elegir            |
+
+El narrador del lore (2026-12-18) todavía no tiene voz: sus líneas quedan mudas. Para dársela, se
+elige de oído una voz que no sea la de Angie (no tiene que sonar a ella: quemaría el twist), se suma
+`narrador` a `hablantes`, `personajes` y a las voces del acento en `voces.json`, y se generan con
+`--go`. Son nueve líneas.
 
 La lista de voces de un idioma (no gasta cupo):
 `GET https://generativelanguage.googleapis.com/v1beta/voices?language_code=es-419&page_size=200`

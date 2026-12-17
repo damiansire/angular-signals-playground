@@ -18,7 +18,8 @@ sub-nivel, contando el sub-nivel desde 1.
 - **La primera interacción llega antes de los 60 segundos** (J8, 2026-11-22), medidos con el reloj
   del guion, como el prólogo. Hoy no se cumple: hay que pasar el aviso (6 s), la caída de Angie hecha luz
   hasta que amanece (6,9 s), la colina (20 s) y 29,4 s del prólogo antes del primer desafío, el
-  minijuego de operadores: unos 62 s.
+  minijuego de operadores: unos 62 s. La cinemática del lore (2026-12-18) suma 35,8 s más al
+  empezar de cero, y por eso se puede saltear.
   El prólogo entero son 67 líneas y 4 min 21 s de reloj, sin contar el minijuego, el manual ni el
   árbol.
 - **Siguen las reglas del guion** (`REGLAS_GUION` en `cinematica-guion.ts`): ocho palabras por línea
@@ -33,6 +34,7 @@ sub-nivel, contando el sub-nivel desde 1.
 | Etapa                    | Qué pasa                                                                                                                                                   | Desafíos       |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | La colina                | Una radio desde el sol: piensa "Así que… Ellos ya están aquí…", el sol dice "Esto es demasiado caótico.", contesta y decide "Así que… La hora ha llegado…" | —              |
+| El lore                  | Un narrador: la IA se queda con la Tierra y los programadores viven en una flota. Una sola cámara del cursor a la Tierra y al planeta muerto; corta a `casa-volver` | —              |
 | Volver a casa            | Las cuatro naves y sus deseos. La exploradora, ya con los colores de Angie, los apura                                                                      | —              |
 | La anomalía              | Los atrae, y "¡Activen todos los operadores!" abre el minijuego. Funciona, pero el tirón es más rápido. La exploradora queda afuera                        | 3 nuevos       |
 | El manual de a bordo     | "¡Rápido, el manual de a bordo!": cinco páginas en la cabina                                                                                               | 0/1 a 0/5      |
@@ -72,12 +74,26 @@ Está hecho (2026-11-08). El texto vive una sola vez, en
 del sol suena con los blips del capitán y su globo tiene el borde cortado de las transmisiones; el
 de Angie es un globo de diálogo, no una nube.
 
+### La cinemática del lore
+
+Va entre la colina y el prólogo, solo al empezar de cero, y se puede saltear. Un narrador de afuera,
+sin la voz de Angie, cuenta en nueve líneas por qué la tripulación vive en el espacio: la IA
+necesitaba a los programadores, ellos le enseñaron el mundo generando miles de skills (las de
+[angular.dev/ai/agent-skills](https://angular.dev/ai/agent-skills), como guiño), dejó de
+necesitarlos, se quedó con la Tierra, y ellos viven en una flota buscando un planeta al que llamar
+hogar. Termina frente a un planeta muerto, con las cuatro naves dándose vuelta hacia casa
+exactamente donde abre el prólogo. Las líneas, la puesta y lo que falta (las voces del narrador)
+están en [lore-inicial](./lore-inicial.md).
+
+Está hecha (2026-12-18), en `src/app/integrada-vista/lore-inicial/`.
+
 ### Volver a casa
 
 Es el acto 0 del prólogo, sin cambios de fondo: las cuatro naves, los deseos (`casa-volver`,
 `casa-familia`, `casa-helado`), las papas fritas que nadie deja terminar (`casa-unas`), la exploradora que los apura
 (`casa-apuren`) y "Siempre tan aguafiestas." (`linea-msxheigk`). La exploradora ya lleva los colores
-de Angie.
+de Angie. Casa es la flota: desde el 2026-12-18 lo que se ve a lo lejos es la flota con sus
+ventanas ámbar, no un planeta con anillo.
 
 ### La anomalía y el minijuego de operadores
 

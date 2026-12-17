@@ -1931,6 +1931,44 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
       nacen así. Era naranja y verde agua, y Angie salía de un choque que no tenía sus colores.
       Mirar `?prologo=voz-supongo` y `?prologo=reclamo-loco`.
 
+## La cinemática del lore (`lore-inicial/`, 2026-12-18)
+
+Una película con narrador entre la colina y el prólogo ([lore-inicial](./docs/historia/lore-inicial.md)).
+Es un motor como el del prólogo (rAF y un solo reloj), no una cinemática de capítulo: la cámara viaja
+del cursor a la Tierra y eso no se hace cambiando clases.
+
+- [ ] Corta al prólogo sin costura: el último cuadro es el primero del prólogo. Las naves terminan en
+      las posiciones que el prólogo calcula (`posicionesDelPrologo`, con test) y el cielo, las piedras,
+      las sombras de adelante y la flota lejana salen de `espacio-de-afuera.ts`, el mismo módulo que
+      dibuja el prólogo. Se oculta recién cuando el prólogo ya está pintado debajo.
+- [ ] El alejamiento no pone escalas de miles en un `transform`: cada dibujo anidado (cuarto,
+      edificio, planeta) recibe su propia matriz calculada en JS, y el que queda de menos de unos
+      píxeles se oculta.
+- [ ] Movimiento reducido o pausa de la vida de fondo: un cuadro quieto por línea, sin viaje, y el
+      último es el del prólogo. Pestaña oculta: se congela y calla.
+- [ ] Saltable siempre («Saltar», con el foco al abrir, o Escape). Se queda con las flechas, AvPág,
+      Inicio/Fin, la rueda y el arrastre mientras está en pantalla; el espacio sobre «Saltar» es del
+      botón.
+- [ ] Al terminar devuelve el `inert` de lo de atrás a como estaba, no a `false`: el prólogo que
+      sigue duerme a sus hermanos, y soltar todo despertaba al recorrido debajo del prólogo.
+- [ ] (2026-12-18) El arca se leía como un submarino: un casco largo con ojos de buey. Resuelto con
+      alas solares, un anillo de hábitat, una antena parabólica y luces de navegación.
+- [ ] (2026-12-18) Las luces que llegan a las ventanas del arca eran rayas largas cruzando todo y se
+      leían como lluvia: ahora son trazos cortos que aterrizan cada uno en su ventana.
+- [ ] (2026-12-18) Los planetas de paso (lava, hielo) volvían a entrar en el último cuadro al
+      girar la cámara hacia casa, y el prólogo no los tiene: se apagan al darse vuelta las naves.
+- [ ] (2026-12-18) Al pasar del edificio a la Tierra, la fachada se veía como un rectángulo oscuro
+      sobre el planeta: el edificio se desvanece antes (de 740 a 320 px de ancho) y las ciudades
+      entran a la vez.
+- [ ] (2026-12-18) El primer cuadro tenía el cursor apagado (parpadeaba): ahora queda fijo mientras
+      el destello de la colina se encoge hasta ser él, y mientras la mano escribe.
+- [ ] (2026-12-18) Frenadas frente al planeta muerto, las naves seguían con la llama a fondo: en
+      reposo la llama se achica.
+- [ ] (2026-12-18) El reflejo del vidrio de la ventana, a ×10, eran dos bandas diagonales sobre el
+      cuarto: más fino y casi transparente.
+- [ ] Revisado a 1600×900, 3440×1440 (la pantalla de Damian) y 390×844: el narrador se lee sobre
+      todo el recorrido (sombra abajo) y en vertical la cámara se acerca hasta ×1,5.
+
 ## La práctica (`/practica/carrito`)
 
 - [ ] (2026-11-11) La práctica pasa en el mundo de las cinemáticas: papel crema, barra arriba,

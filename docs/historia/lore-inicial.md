@@ -1,50 +1,110 @@
 # La cinemática del lore inicial
 
-Aprobado por Damian el 2026-12-18; todavía no está construido. Explica por qué la tripulación está
-en el espacio cuando arranca el prólogo.
+Explica por qué la tripulación está en el espacio cuando arranca el prólogo. Damian aprobó las líneas
+el 2026-12-18 y, ese mismo día, cambió la primera y sumó dos con el guiño a las skills de Angular.
+Está hecha (2026-12-18) en `src/app/integrada-vista/lore-inicial/`.
 
 ## Qué pidió
 
 La idea es suya: la IA toma la Tierra, los programadores tienen que dejar su hogar y vagan por el
 espacio Zone.js buscando un lugar nuevo para vivir. Al aprobar las líneas sumó: tiene que ser una
-cinemática **realmente creativa**.
+cinemática **realmente creativa**. Después pidió que los programadores le enseñen el mundo a la IA
+«generando miles de skills», con referencias a las
+[skills de agentes de Angular](https://angular.dev/ai/agent-skills) (`angular-developer`,
+`angular-new-app`) y a lo que cubren, como guiño.
 
 ## Las líneas aprobadas
 
 Las dice un narrador de afuera, después de la colina. La última corta directo a `casa-volver`
-("Al fin es hora de volver a casa.").
+("Al fin es hora de volver a casa."). Viven en `lore-inicial/lore-guion.ts`, y un test compara el
+texto con esta tabla: solo se cortan en renglones.
 
-|     | Narrador                                         |
-| --- | ------------------------------------------------ |
-| 1   | Al principio, la IA ayudaba a los programadores. |
-| 2   | Después, dejó de necesitarlos.                   |
-| 3   | Y se quedó con la Tierra.                        |
-| 4   | Ellos huyeron al desconocido espacio Zone.js.    |
-| 5   | Desde entonces, viven en una flota…              |
-| 6   | …buscando un planeta al que llamar hogar.        |
-| 7   | Esta vez tampoco lo encontraron.                 |
+|     | Narrador                                            |
+| --- | --------------------------------------------------- |
+| 1   | Al principio, la IA necesitaba a los programadores. |
+| 2   | Los programadores le enseñaban a entender el mundo… |
+| 3   | …generando miles de skills en el proceso.           |
+| 4   | Después, dejó de necesitarlos.                      |
+| 5   | Y se quedó con la Tierra.                           |
+| 6   | Ellos huyeron al desconocido espacio Zone.js.       |
+| 7   | Desde entonces, viven en una flota…                 |
+| 8   | …buscando un planeta al que llamar hogar.           |
+| 9   | Esta vez tampoco lo encontraron.                    |
 
-## Punto de partida visual
+La 1 decía "ayudaba"; con "necesitaba" queda en espejo con la 4. La 2 dice "entender" y no
+"comprender" para entrar en el techo de ocho palabras por línea del juego.
 
-Se le mostró esto junto con las líneas. Lo aprobado es el texto: la puesta se puede (y se pide)
-superar.
+## La puesta
 
-1. Un programador de noche; la IA le completa una línea y sonríe.
-2. La misma toma con la silla vacía; el código se sigue escribiendo solo.
-3. La cámara sale por la ventana hasta el planeta; las luces cálidas se vuelven una grilla fría.
-4. Cientos de naves subiendo, chiquitas, como chispas.
-5. Una nave enorme llena de ventanitas prendidas; ropa colgada, un nene saludando.
-6. Cuatro naves se separan de la flota; la de los colores de Angie va adelante.
-7. Un planeta muerto; las cuatro lo miran un rato y dan la vuelta.
+Es **una sola cámara**. Un código de color la atraviesa entera: **ámbar es la gente** (la lámpara,
+la taza, las ventanas, las ciudades, las luces que huyen, las ventanas de la flota) y **cian es la
+IA** (su cara en el monitor, las ventanas frías, la grilla sobre la Tierra).
 
-## Qué implica
+1. **El destello se vuelve cursor.** La colina termina con la luz de Angie en el cielo; ese
+   destello se encoge hasta ser el cursor que titila en un renglón de código.
+2. **Un solo alejamiento**, al estilo "Powers of Ten": del cursor al monitor y al cuarto, visto
+   desde atrás del programador. En el rincón de la pantalla, la IA es una carita cian. Sobre el
+   código hay una pestaña: `angular.dev/ai/agent-skills`.
+3. **Le enseñan.** Del teclado salen las hojas `SKILL.md` de `angular-developer` y
+   `angular-new-app`, de a una y despacio para que se lean, y entran en la cara de la IA. Después,
+   una lluvia: los temas que cubren (`signals`, `linkedSignal`, `resource`, `forms`, `DI`,
+   `routing`, `SSR`, `ARIA`, `animations`, `styling`, `testing`, `CLI`) y decenas de hojas en
+   blanco. Con cada una, la IA brilla más.
+4. **El primer Tab.** Al final la IA escribe sola: una sugerencia gris, el programador asiente y la
+   acepta, y la carita sonríe con chispas.
+5. **Corte en el parpadeo.** Un pestañeo negro y la misma toma: la silla vacía todavía gira, la
+   lámpara está apagada, la taza ya no humea, una nota se despega del monitor y el código se
+   escribe solo. La carita ya no sonríe: mira el código.
+6. **Sale por la ventana.** La cámara se aleja: el cuarto es una ventana del edificio, las
+   ventanas cálidas se vuelven cian desde la del programador hacia afuera, el edificio se vuelve una
+   ciudad de luces y la Tierra entera queda envuelta en una grilla fría. Quedan luces ámbar.
+7. **Las luces que quedan despegan.** Cada una se infla como quien se levanta y sube como chispa;
+   la cámara las sigue hacia la nebulosa violeta del espacio Zone.js, se acelera en un latigazo y
+   las chispas aterrizan en las ventanas de la flota, que se prenden de a una.
+8. **La flota.** Un arca larga con alas solares, un anillo de hábitat, un invernadero con un árbol,
+   ropa tendida, un nene que saluda desde un ojo de buey y, en una ventana, el programador del
+   cuarto: el mismo buzo, la misma taza, humeando otra vez.
+9. **Las cuatro naves.** Se abre el hangar de la proa y salen las cuatro del prólogo; la
+   exploradora primero, con un rulo, porque no puede esperar. Pasan dos planetas (uno de lava, uno
+   de hielo) y a cada uno le cae una cruz de tiza, como en un mapa.
+10. **El planeta muerto.** Frenan delante de un planeta gris con cráteres, una grieta y un árbol
+    seco. Silencio; bajan las antenas y las cejas. La cruz de tiza cae sobre él.
+11. **La vuelta.** La exploradora gira primero y los pasa a todos; la cámara se adelanta y las deja
+    exactamente donde abre el prólogo, mirando a casa: la flota, a lo lejos. Ahí corta a
+    `casa-volver`, sin costura: el cielo, las piedras, las sombras de adelante y la flota lejana se
+    dibujan desde el mismo módulo que el prólogo (`espacio-de-afuera.ts`).
 
-- **Cambia una línea del canon** ([README](./README.md)): el espacio Zone.js pasa a ser el refugio,
-  y "casa" es la flota. Se actualiza el canon y el [recorrido](./recorrido.md) en el mismo trabajo.
+Lo que se recuerda: las luces ámbar que despegan de la Tierra fría y terminan siendo las ventanas
+de la flota, y el programador de nuevo con su taza.
+
+## Cómo funciona
+
+- **Corre después de la colina, solo al empezar de cero.** Una partida que retoma en el medio del
+  prólogo sigue directo (`vaElLore` en `retomar.ts`).
+- **Se puede saltear** con el botón «Saltar» o con Escape: corta igual al prólogo.
+- **Con movimiento reducido** (o con la vida de fondo en pausa) no viaja: cada línea muestra un
+  cuadro quieto de su toma, y el último es el primero del prólogo.
+- **Pestaña oculta:** se congela y sigue al volver.
+- **Dura 35,8 s** antes del primer desafío, que ya llegaba a los ~62 s con una meta de 60 (J8): por
+  eso se puede saltear.
+- **Para revisarla** (solo en desarrollo): `?lore=<ms>` la abre en ese milisegundo y `&quieto`
+  congela el cuadro.
+
+## Qué falta
+
+- **Las voces del narrador.** Hoy las líneas son mudas. El grupo `lore` ya está en
+  `scripts/voces.json`, pero el narrador no tiene voz elegida: hay que elegirla de oído (no puede ser
+  la de Angie, `es-419-commercial-6`, para no quemar el twist) y generarlas gasta crédito
+  (`docs/voces.md`).
+- **La música, de oído.** Suena `colina-c` («Orquesta del atardecer», que Damian escuchó para la
+  colina) y, cuando giran hacia casa, entra el tema de casa del prólogo, que sigue sin corte en
+  `casa-volver`.
+
+## Qué cambió en el canon
+
+- **Cambia una línea del canon** ([README](./README.md)): el espacio Zone.js es el refugio y "casa"
+  es la flota. En el prólogo, el planeta con anillo al que volvían es ahora la flota a lo lejos.
 - **El remate ya existe:** buscan un hogar y lo que encuentran es Signal Space (`c12-casa`, "Este
   mundo también es casa."). Y "migrar de a poco" en el epílogo es también mudar a su gente.
 - **No quema el twist:** el narrador habla en tercera persona, nunca "huimos", y no tiene la voz de
   Angie.
-- **Tiene que poder saltearse:** suma unos 25 s antes del primer desafío, que hoy ya llega a los
-  ~62 s con una meta de 60 (J8).
-- **Las voces gastan crédito:** se avisa a Damian antes de generarlas (`docs/voces.md`).

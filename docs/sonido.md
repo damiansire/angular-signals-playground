@@ -40,6 +40,7 @@ La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
 | La lamparita                | Radio: estática, chasquidos y el silbido del dial, grabados (2026-12-17)                                                 | Va antes de hablar, para que el comienzo respire; cuando se apaga, la voz llega limpia                              | `ruido-de-radio.ts`                              |
 | Las ondas del sol           | Un tono grabado que cae por anillo (2026-12-17)                                                                          | Dos rachas de cuatro, sin bucle: ver abajo                                                                          | `ruido-de-radio.ts`                              |
 | La despedida de Angie       | Un tema grabado (2026-12-17): tranquilo, con algo que se viene; y un golpe al volverse luz                               | Sigue igual a través de los dos pensamientos (los pasa quien mira); al volverse luz, el golpe sube y el tema se va  | `musica-del-presentimiento.ts`                   |
+| La cinemática del lore      | `colina-c` grabado; al girar hacia casa, el tema de casa. Los golpes, grabados                                           | Ver abajo                                                                                                           | `lore-inicial/lore-inicial.ts`                   |
 | El prólogo                  | Un tema grabado por tramo y, encima, el zumbido, tirones, vuelta, pop, disparos, salto, bala y choque, grabados          | El zumbido crece al acercarse la anomalía; el acorde final es un golpe musical; cada golpe suena una sola vez       | `prologo-anomalia.ts`, `musica-de-fondo.ts`      |
 | El manual de a bordo        | Música para estudiar (2026-11-11), grabada desde el 2026-12-17                                                           | Ver abajo                                                                                                           | `musica-del-manual.ts`                           |
 | Las hojas del viaje         | Un tema grabado por arco (2026-12-17): I, II y III                                                                       | Debajo de las voces; empieza en la cinemática del capítulo y sigue de una hoja a la otra del mismo arco             | `musica-de-fondo.ts`                             |
@@ -135,6 +136,26 @@ ya están aquí".
 - [x] Sin la grabación quedan callados, como antes: nada de blips en un pensamiento.
 - [ ] **Quedan sin voz a propósito:** el "¡Ahhhh!" de toda la tripulación en el prólogo
       (`anom-grito`, blips) y la práctica del carrito, que no tiene sonido.
+
+## La cinemática del lore
+
+Pedido de Damian (2026-12-18): una cinemática del lore «realmente creativa» entre la colina y el
+prólogo ([lore-inicial](./historia/lore-inicial.md)).
+
+- [x] Debajo suena `colina-c` («Orquesta del atardecer»): agridulce, en re menor como la colina y el
+      prólogo, y ya grabada, así que no gasta crédito. Entra con un fundido mientras se va la de la
+      despedida.
+- [x] Cuando las cuatro giran hacia casa entra el tema de casa (`casa`) con el cruce de siempre, y
+      sigue sin corte en `casa-volver`: el prólogo pide el mismo momento y no lo reinicia. Saltear la
+      cinemática hace lo mismo.
+- [x] Cada golpe suena una vez, cuando el reloj lo cruza, y uno que ya pasó (retomar, saltar) no
+      suena tarde.
+- [x] Pestaña oculta: se congela y calla; vuelve al volver.
+- [ ] **El narrador habla mudo** hasta que se elija su voz y se generen (gasta crédito,
+      [`voces.md`](./voces.md)). Usa `decirGrabada`, sin blips: un narrador en blips sonaría a otro
+      personaje.
+- [ ] **A revisar de oído:** si `colina-c` es la música del lore o hace falta una propia, y el
+      volumen de los golpes contra la música.
 
 ## Para la revisión
 
