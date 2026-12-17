@@ -9,11 +9,12 @@ La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
 
 ## Reglas para toda la app
 
-1. **Todo se sintetiza, salvo las voces y la música de fondo.** Sin archivos ni red (`libs/sonido.ts`). Las
+1. **Lo grabado manda: voces, música de fondo y efectos; lo sintetizado queda de respaldo.** Sin archivos ni red (`libs/sonido.ts`). Las
    excepciones son las voces de Gemini (prólogo, cinemáticas, hojas del viaje y colina), que se bajan como mp3 ([`voces.md`](./voces.md),
    [ADR 0022](./adr/0022-el-prologo-habla-con-voces-grabadas.md)); sin ellas, la línea habla con blips. Y la música de fondo,
    grabada con Lyria ([`musica.md`](./musica.md), [ADR 0032](./adr/0032-la-musica-de-fondo-es-grabada.md)); sin ella, la escena
-   queda en silencio.
+   queda en silencio. Y los efectos, grabaciones CC0 ([`efectos.md`](./efectos.md),
+   [ADR 0036](./adr/0036-los-efectos-de-sonido-son-grabados-cc0.md)); si la grabación no está lista, suena el sintetizado de antes.
 2. **Nada depende de que suene.** Sin Web Audio, con el sonido apagado o si el audio se rompe, todo
    sigue igual y en silencio.
 3. **Un solo interruptor.** Apagar el sonido en cualquier botón lo apaga en todos, y la preferencia
@@ -32,21 +33,21 @@ La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
 
 ## Por momento
 
-| Momento                     | Qué suena                                                                                                   | Requisitos                                                                                                          | Dónde                                          |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| La colina, esperando        | El tema de Angie, grabado: canción de cuna en re menor con cajita de música                                 | Melancólica; Angie la escucha en sus auriculares; vuelve en el último cuadro                                        | `musica-de-la-colina.ts`, `musica-de-fondo.ts` |
-| La caída de Angie           | Salto, paso a estrella, vuelo, nubes, choque y amanecer, sintetizados (2026-12-17)                          | Ver abajo                                                                                                           | `aviso-auriculares/sonido-de-la-caida.ts`      |
-| La lamparita                | Radio: estática, chasquidos y el silbido del dial                                                           | Va antes de hablar, para que el comienzo respire; cuando se apaga, la voz llega limpia                              | `ruido-de-radio.ts`                            |
-| Las ondas del sol           | Un tono que cae por anillo                                                                                  | Con interferencia tiembla; sintonizada, sale limpia y más suave, debajo de la voz                                   | `ruido-de-radio.ts`                            |
-| La despedida de Angie       | Un tema grabado (2026-12-17): tranquilo, con algo que se viene; y un golpe al volverse luz                  | Sigue igual a través de los dos pensamientos (los pasa quien mira); al volverse luz, el golpe sube y el tema se va  | `musica-del-presentimiento.ts`                 |
-| El prólogo                  | Un tema grabado por tramo (2026-12-17) y, encima, el zumbido de la anomalía, tirones, salto, choque y voces | Casa, anomalía, caos, voz y lección; el acorde final es un golpe grabado; cada golpe suena una sola vez             | `prologo-anomalia.ts`, `musica-de-fondo.ts`    |
-| El manual de a bordo        | Música para estudiar (2026-11-11), grabada desde el 2026-12-17                                              | Ver abajo                                                                                                           | `musica-del-manual.ts`                         |
-| Las hojas del viaje         | Un tema grabado por arco (2026-12-17): I, II y III                                                          | Debajo de las voces; empieza en la cinemática del capítulo y sigue de una hoja a la otra del mismo arco             | `musica-de-fondo.ts`                           |
-| La revelación y la salida   | Un tema grabado para cada una (2026-12-17)                                                                  | La revelación sale del tema de Angie; al quedar el último cuadro, vuelve el tema de la colina                       | `musica-de-fondo.ts`                           |
-| La radio                    | Cambia la emisora del momento (2026-12-17)                                                                  | Ver abajo                                                                                                           | `radio/radio.ts`                               |
-| Las voces grabadas          | La voz de Gemini de cada personaje (2026-11-12, español neutro)                                             | Reemplaza a los blips donde hay grabación; si no llegó o no entra en la ventana, blips; la línea dura lo que su voz | `libs/sonido.ts`, `voces-grabadas.ts`          |
-| Las voces de los personajes | Blips con un timbre por personaje                                                                           | Se distingue quién habla sin leer; la misma frase suena siempre igual; nunca sigue hablando cuando el texto se fue  | `libs/sonido.ts` (`PERFILES`, `planDeBlips`)   |
-| Las cinemáticas             | El tema de su arco, toque, título, beats, transmisión y cierre                                              | El título y el cierre son golpes grabados (2026-12-17); toque, beats y transmisión, sintetizados                    | `cinematica.component.ts`, `libs/sonido.ts`    |
+| Momento                     | Qué suena                                                                                                                | Requisitos                                                                                                          | Dónde                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| La colina, esperando        | El tema de Angie, grabado: canción de cuna en re menor con cajita de música                                              | Melancólica; Angie la escucha en sus auriculares; vuelve en el último cuadro                                        | `musica-de-la-colina.ts`, `musica-de-fondo.ts`   |
+| La caída de Angie           | Aplasta, salto, estrella, chispas, viento de las nubes y choque, grabados (2026-12-17); amanecer y silbido, sintetizados | Ver abajo                                                                                                           | `aviso-auriculares/sonido-de-la-caida.ts`        |
+| La lamparita                | Radio: estática, chasquidos y el silbido del dial, grabados (2026-12-17)                                                 | Va antes de hablar, para que el comienzo respire; cuando se apaga, la voz llega limpia                              | `ruido-de-radio.ts`                              |
+| Las ondas del sol           | Un tono grabado que cae por anillo (2026-12-17)                                                                          | Sintonizada, sale más suave, debajo de la voz                                                                       | `ruido-de-radio.ts`                              |
+| La despedida de Angie       | Un tema grabado (2026-12-17): tranquilo, con algo que se viene; y un golpe al volverse luz                               | Sigue igual a través de los dos pensamientos (los pasa quien mira); al volverse luz, el golpe sube y el tema se va  | `musica-del-presentimiento.ts`                   |
+| El prólogo                  | Un tema grabado por tramo y, encima, el zumbido, tirones, vuelta, pop, disparos, salto, bala y choque, grabados          | El zumbido crece al acercarse la anomalía; el acorde final es un golpe musical; cada golpe suena una sola vez       | `prologo-anomalia.ts`, `musica-de-fondo.ts`      |
+| El manual de a bordo        | Música para estudiar (2026-11-11), grabada desde el 2026-12-17                                                           | Ver abajo                                                                                                           | `musica-del-manual.ts`                           |
+| Las hojas del viaje         | Un tema grabado por arco (2026-12-17): I, II y III                                                                       | Debajo de las voces; empieza en la cinemática del capítulo y sigue de una hoja a la otra del mismo arco             | `musica-de-fondo.ts`                             |
+| La revelación y la salida   | Un tema grabado para cada una (2026-12-17)                                                                               | La revelación sale del tema de Angie; al quedar el último cuadro, vuelve el tema de la colina                       | `musica-de-fondo.ts`                             |
+| La radio                    | Cambia la emisora del momento (2026-12-17)                                                                               | Ver abajo                                                                                                           | `radio/radio.ts`                                 |
+| Las voces grabadas          | La voz de Gemini de cada personaje (2026-11-12, español neutro)                                                          | Reemplaza a los blips donde hay grabación; si no llegó o no entra en la ventana, blips; la línea dura lo que su voz | `libs/sonido.ts`, `voces-grabadas.ts`            |
+| Las voces de los personajes | Blips con un timbre por personaje                                                                                        | Se distingue quién habla sin leer; la misma frase suena siempre igual; nunca sigue hablando cuando el texto se fue  | `libs/sonido.ts` (`PERFILES`, `planDeBlips`)     |
+| Las cinemáticas             | El tema de su arco; toque, beats y transmisión grabados; título y cierre, golpes musicales                               | Todo grabado desde el 2026-12-17                                                                                    | `cinematica.component.ts`, `efectos-grabados.ts` |
 
 ## El manual de a bordo
 
@@ -84,8 +85,8 @@ la partida, para que quien juega cambie la música de ese momento y se le expliq
       de cada cinemática, elegidos de oído.
 - [x] (2026-12-17) «Todo lo que teníamos antes que era sintetizado, la música y sonidos, cámbialos»:
       la música y sus golpes (título y cierre de las cinemáticas, volverse luz, el acorde final) son
-      grabados. **Pendiente de Damian:** los efectos (zumbido, tirones, choque, radio del sol, toques):
-      Lyria hace música y no efectos; la propuesta es usar efectos grabados.
+      grabados. Los efectos, también: Lyria hace música y no efectos, así que son grabaciones CC0
+      (Kenney y BigSoundBank), elegidas de oído por Damian dentro de la escena real (ADR 0036).
 - [ ] **A revisar de oído:** el volumen de cada momento contra las voces, y que no se note la vuelta
       de cada bucle (la de `colina-a` es la más difícil: piano libre, sin pulso marcado).
 

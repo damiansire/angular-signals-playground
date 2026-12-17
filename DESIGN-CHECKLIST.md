@@ -2001,3 +2001,8 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
 - [x] (2026-12-17) Un golpe musical que llega tarde no suena, así que se precargan apenas arranca
       cualquier música: medido en la despedida, el golpe de la luz entra en su momento y después el
       tramo de casa del prólogo.
+- [x] (2026-12-17) Los efectos grabados (ADR 0036) suenan en su momento y, si la grabación no está
+      lista, suena el sintetizado: nunca tarde ni mudo. El zumbido del prólogo y el viento de la caída
+      empiezan sintetizados y pasan a la grabación apenas llega (medido: el viento a los 1,7 s de
+      empezar la caída, el zumbido antes de la anomalía). Un archivo roto no se pide en cada cuadro:
+      espera 10 s.
