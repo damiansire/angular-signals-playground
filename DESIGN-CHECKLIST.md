@@ -183,7 +183,7 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       pausa, antes de entrar o fuera de vista, contar `requestAnimationFrame`
       durante un segundo y esperar cero (review de animaciones, 2026-09-24).
       Con el sonido activado, la Angie del aviso de auriculares baila al compás (`escuchar`, un
-      tiempo cada 600 ms) y sus muelles no se asientan nunca: esos cuadros son el baile, no un loop
+      tiempo cada 800 ms) y sus muelles no se asientan nunca: esos cuadros son el baile, no un loop
       vacío. Medir el aviso con el sonido apagado (`signals-sonido=0`): entre gestos, cero
       (verificado el 2026-12-15).
 - [ ] Toda animación infinita sobre algo en opacidad 0 queda pausada. Verificar
@@ -788,11 +788,11 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       (18 px el más justo, a 750×342); el grupo centrado a lo ancho (desvío 0). La caída sale de
       donde está Angie (se mide) y llega a la piedra igual.
 - [ ] Mientras espera, Angie ESCUCHA la música de sus auriculares (`escuchar`, pulso de
-      `TIEMPO_MS` = 600 ms): cabecea en cada tiempo, se mece cada medio compás con la cabeza
+      `TIEMPO_MS` = 800 ms, 75 por minuto; a 100 se veía demasiado rápida): cabecea en cada tiempo, se mece cada medio compás con la cabeza
       adelantada, marca el pulso con un pie y después con el otro, y le salen notas de las copas.
       Baila EN EL LUGAR (2026-12-17): los pies no se corren de lado y el vaivén es de 1,5°; con
       10 de deslizamiento y 4° de giro iba para todos lados y se veía raro.
-      El compás (2,4 s) dura lo mismo que el latido de las ondas. Sin sonido no hay música: deja de
+      El compás (3,2 s) dura lo mismo que el latido de las ondas y la vuelta de las notas (6,4 s). Sin sonido no hay música: deja de
       moverse (`dejarDeEscuchar`) y vuelve su vida propia. La prueba de auriculares también corta
       la música. El primer tiempo llega con el timer, no al montar: si la vista se destruye
       enseguida, no queda un cuadro pedido al motor (lo vigila el contrato de teardown).
@@ -820,7 +820,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       derecha como en el prólogo. La exploradora NO está: es Angie, y verla arriba adelantaría la
       revelación. Cada una es la silueta de su nave (`SILUETA_DE_NAVE`, la misma del prólogo) en pocas
       estrellas con trazos punteados tenues, y su calco es una estrella del color de su nombre
-      (`VOZ_DE_NAVE`). Por turno, una cada 12 tiempos y la primera a los 2,4 s
+      (`VOZ_DE_NAVE`). Por turno, una cada 9 tiempos (7,2 s) y la primera a los ~3 s
       (`constelacionDelTiempo`), y también cuando el mouse pasa cerca, la constelación se enciende y la
       nave aparece dibujada en luz unos 3 s. Defectos resueltos: (1) solo con estrellas y líneas no se
       leía como nave (era un polígono): el dibujo en luz es lo que la nombra, y sin ese turno solo un
@@ -849,7 +849,13 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       1280×600, 1600×900 y 3396×1355: nada afuera de la pantalla y la aclaración arriba de la cresta
       de las lomas. Probar con input real: click en un nivel, y Tab + Enter, guardan y arrancan la
       prueba; click afuera no sigue ni guarda; al volver no pregunta y la invitación vuelve a ser
-      "Haz click en cualquier lado para continuar".
+      "Haz click en cualquier lado para continuar". Los niveles van UNO DEBAJO DEL OTRO, del mismo
+      ancho, cada uno con su color (verde de la aurora, violeta de la tripulación, amarillo y rosa de
+      Angie: `--nivel`) en el borde, un tinte del fondo y las barras; la elegida se pinta entera
+      (Damian, 2026-12-17: en fila o de a dos no se leían como una escala). Defectos resueltos: (6)
+      en vertical, la aclaración bajaba sobre las lomas en un celular parado bajo (Angie a 23vh desde
+      720 px de alto) y en uno acostado (750×342: título y niveles más chicos desde 460 px de alto).
+      Medido también a 750×342 y 844×390: aire sobre la cresta ≥ 4 px en todos.
 - [ ] La colina tiene su música (`musica-de-la-colina.ts`): melancólica, en re menor como la
       despedida, una vuelta de cuatro acordes que termina suspendida y vuelve a empezar. Cada vuelta
       se agenda en el reloj del audio pegada a la anterior (un timer atrasado no abre huecos), y al
