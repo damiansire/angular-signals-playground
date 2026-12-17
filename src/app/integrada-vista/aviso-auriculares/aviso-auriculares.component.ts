@@ -29,6 +29,8 @@ import {
   LARGO_DE_LA_COLA,
   LOMA_DEL_PLANETA,
   NUBES_DEL_PASO,
+  PISTA,
+  PISTA_TACTIL,
   RADIO_DE_LA_LUZ,
   RADIO_DEL_PLANETA,
   TIRON_MS,
@@ -94,11 +96,12 @@ const CUADROS_QUE_SE_AQUIETA = 12;
 const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
 
 /**
- * Before Angie's morning, still at night: she says that sound matters here and lends her headphones to
- * whoever plays. Taking them ("Tomar auriculares", or a touch anywhere) is the gesture the browser asks
- * for before anything may sound, so the whole intro comes with audio. The cups fly to the edges of the
- * screen, the test sounds from one ear to the other, and then Angie turns into light and falls on her
- * little planet: on the hill, at night, where she is herself again and the sun comes up.
+ * Before Angie's morning, still at night: she offers her headphones to whoever plays. Taking them (the
+ * headphones themselves, or a touch anywhere) is the gesture the browser asks for before anything may
+ * sound, so the whole intro comes with audio; "Continuar sin sonido" goes on in silence. The cups fly
+ * to the edges of the screen, the test sounds from one ear to the other, and then Angie turns into
+ * light and falls on her little planet: on the hill, at night, where she is herself again and the sun
+ * comes up.
  */
 @Component({
   selector: 'app-aviso-auriculares',
@@ -157,6 +160,8 @@ export class AvisoAuricularesComponent {
   /** The biggest ones, away from the top strip: on a phone a cross fell on "Empezar de cero". */
   protected readonly destellos = this.estrellas.filter((e) => e.r >= 3 && e.y >= 110);
   protected readonly dicho = DICHO;
+  protected readonly pista = PISTA;
+  protected readonly pistaTactil = PISTA_TACTIL;
   protected readonly renglones = letrasDelDicho(DICHO);
   protected readonly letrasDelPrimero = this.renglones[0].flat().length;
   protected readonly teclaMs = TECLA_MS;
@@ -191,7 +196,7 @@ export class AvisoAuricularesComponent {
   protected readonly bollosDeNube = BOLLOS_DE_NUBE;
   protected readonly colaDeLaLuz = Array.from({ length: LARGO_DE_LA_COLA }, (_, i) => i);
 
-  /** "Tomar auriculares": the first focus, so Enter takes them. A touch anywhere does too. */
+  /** The headphones as a button: the first focus, so Enter takes them. A touch anywhere does too. */
   private readonly tomar = viewChild<ElementRef<HTMLButtonElement>>('tomar');
   private readonly angie = viewChild.required(MascotaVivaComponent);
   private readonly aurora = viewChild.required<ElementRef<HTMLElement>>('aurora');
@@ -236,7 +241,17 @@ export class AvisoAuricularesComponent {
           (el instanceof HTMLElement || el instanceof SVGElement) && el !== this.host,
       );
       for (const el of this.bajoElAviso) el.style.visibility = 'hidden';
-      if (!this.host.closest('.gone')) this.tomar()?.nativeElement.focus({ preventScroll: true });
+      // The focus is there for Enter, but its ring only shows once the keyboard is used: at load it
+      // read as a state left on by mistake.
+      if (!this.host.closest('.gone')) {
+        this.host.classList.add('aa--sin-anillo');
+        this.tomar()?.nativeElement.focus({ preventScroll: true });
+        const alTeclear = (): void => this.host.classList.remove('aa--sin-anillo');
+        this.host.ownerDocument.addEventListener('keydown', alTeclear, { once: true });
+        this.destroyRef.onDestroy(() =>
+          this.host.ownerDocument.removeEventListener('keydown', alTeclear),
+        );
+      }
       const alMover = (e: PointerEvent): void => this.encenderEstrellas(e);
       this.host.addEventListener('pointermove', alMover, { passive: true });
       this.destroyRef.onDestroy(() => this.host.removeEventListener('pointermove', alMover));
@@ -406,12 +421,23 @@ export class AvisoAuricularesComponent {
   }
 
   /**
-   * A touch anywhere takes the headphones: looking for a button was a chore. Not on "Empezar de cero".
+   * A touch anywhere takes the headphones: looking for a button was a chore. Not on "Empezar de cero",
+   * and not on "Continuar sin sonido", which goes on in silence.
    */
   protected alTocar(e: MouseEvent): void {
     e.stopPropagation();
-    if ((e.target as Element | null)?.closest('.aa__de-cero')) return;
-    if (this.momento() === 'esperando') this.tomarAuriculares();
+    const tocado = e.target as Element | null;
+    if (tocado?.closest('.aa__de-cero') || this.momento() !== 'esperando') return;
+    if (tocado?.closest('.aa__sin-sonido')) this.seguirSinSonido();
+    else this.tomarAuriculares();
+  }
+
+  /** She keeps her headphones, switched off, and the story goes on without unlocking anything. */
+  private seguirSinSonido(): void {
+    sonido().alternar(false);
+    this.host.classList.add('aa--mudo');
+    if (this.retoma()) this.seguirDondeQuedo();
+    else this.caer();
   }
 
   /**

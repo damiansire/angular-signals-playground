@@ -330,9 +330,9 @@
       </span>
     }
   </p>
-  <div class="aa__escena" aria-hidden="true">
-    <div class="aa__halo"></div>
-    <div class="aa__piso"></div>
+  <div class="aa__escena">
+    <div class="aa__halo" aria-hidden="true"></div>
+    <div class="aa__piso" aria-hidden="true"></div>
     <app-mascota-viva
       #angie
       class="aa__angie"
@@ -447,20 +447,31 @@
         </g>
       </svg:g>
     </app-mascota-viva>
+    <!-- The headphones in her hand are the button: what is offered is what is touched, without a
+         second drawing of them in a button. Invisible, over them, for the keyboard and the reader; a
+         touch anywhere else takes them too. -->
+    <button
+      #tomar
+      class="aa__tomar"
+      type="button"
+      aria-label="Ponerte los auriculares de Angie y activar el sonido"
+      (pointerenter)="tentar()"
+      (focus)="tentar()"
+    ></button>
   </div>
 
-  <!-- The button and the side that sounds share a place: one goes when the other comes, and the block
+  <!-- The hint and the side that sounds share a place: one goes when the other comes, and the block
        does not carry an empty line that throws it off centre. -->
   <div class="aa__pie">
-    <!-- A touch anywhere also takes them; the button says what the touch does. -->
-    <button #tomar class="aa__tomar" type="button" (pointerenter)="tentar()" (focus)="tentar()">
-      <svg class="aa__tomar-icono" viewBox="0 0 32 28" aria-hidden="true">
-        <path d="M5 18V14a11 11 0 0122 0v4" fill="none" stroke="currentColor" stroke-width="3.2" />
-        <rect x="2" y="15" width="7.5" height="11" rx="3.4" />
-        <rect x="22.5" y="15" width="7.5" height="11" rx="3.4" />
-      </svg>
-      <span>Tomar auriculares</span>
-    </button>
+    <div class="aa__eleccion">
+      <!-- What the touch does, said plainly: it is not a scene step, it turns the sound on. -->
+      <p class="aa__pista" aria-hidden="true">
+        <span class="aa__con-mouse">{{ pista }}</span>
+        <span class="aa__tactil">{{ pistaTactil }}</span>
+      </p>
+      <!-- The way out, small and quiet: she keeps her headphones. -->
+      <button class="aa__sin-sonido" type="button">Continuar sin sonido</button>
+    </div>
     <p class="aa__lado" aria-live="polite">
       @switch (suena()) {
         @case ('izquierda') {

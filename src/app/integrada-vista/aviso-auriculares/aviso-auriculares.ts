@@ -392,13 +392,14 @@ export function destellosDelTiempo(tiempo: number, cantidad: number): number[] {
 }
 
 /**
- * What Angie says in her bubble while she holds out her headphones (Damian, 2026-12-18): why the touch
- * is needed, and then the offer. No voice: before the touch nothing may sound.
+ * What Angie says in her bubble while she holds out her headphones (Damian, 2026-12-18): short and in
+ * her voice, the reason and then the offer. No voice: before the touch nothing may sound.
  */
-export const DICHO = [
-  'Ey, el sonido es una parte importante de la experiencia…',
-  'Te presto mis auriculares.',
-] as const;
+export const DICHO = ['Esto se escucha.', '¿Te presto mis auriculares?'] as const;
+
+/** Under her: what touching them does, said plainly. With a mouse it is a click; on a touch screen, a touch. */
+export const PISTA = 'Haz click en ellos para activar el sonido';
+export const PISTA_TACTIL = 'Tócalos para activar el sonido';
 
 /**
  * What the player said they knew about signals, when the notice asked it (ADR 0033, until 2026-12-18;

@@ -384,6 +384,13 @@
   width: var(--lado);
   aspect-ratio: 1;
   margin: calc(var(--lado) * -0.1) 0 calc(var(--lado) * -0.02);
+  /* Her body's middle is right of her square's middle (the headphones stick out left): moved back so
+     that the bubble's tail, her head and the hint share one axis. */
+  --escena-x: calc(var(--lado) * -0.045);
+}
+/* Its pieces and not the scene itself: the fall drives the scene's own `translate`. */
+.aa__escena > * {
+  translate: var(--escena-x) 0;
 }
 .aa__halo {
   position: absolute;
@@ -404,14 +411,16 @@
   }
 }
 /* Un charco de luz bajo sus pies: sin piso, flotaba en la noche. */
+/* Her floor: a cool contact shadow under her feet, the night's temperature. A warm ochre pool under
+   her read as a stain she floated over. */
 .aa__piso {
   position: absolute;
-  left: 22%;
-  right: 18%;
-  top: 80%;
-  height: 11%;
+  left: 34%;
+  right: 22%;
+  top: 83%;
+  height: 6%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 212, 106, 0.32), rgba(255, 212, 106, 0));
+  background: radial-gradient(closest-side, rgba(6, 8, 26, 0.55), rgba(6, 8, 26, 0));
 }
 /* A touch on her is a touch anywhere: it takes the headphones, it does not poke her. */
 .aa__angie {
@@ -439,7 +448,7 @@
 /* What is lent shines: a soft glow that breathes with her offer, brighter while the pointer or the
    focus is on "Tomar auriculares", and sparkles that come out one after the other. */
 .aa__brillo-mano {
-  opacity: 0.45;
+  opacity: 0.25;
   transform-box: fill-box;
   transform-origin: 50% 50%;
   transition:
@@ -447,7 +456,7 @@
     scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 :host(:has(.aa__tomar:hover, .aa__tomar:focus-visible)) .aa__brillo-mano {
-  opacity: 1;
+  opacity: 0.75;
   scale: 1.15;
 }
 .aa__chispas-mano path {
@@ -474,6 +483,14 @@
   opacity: 0;
   transform-box: fill-box;
   transform-origin: 50% 50%;
+}
+
+/* Without sound she keeps them, switched off: cups without colour, and no more music leaking. */
+:host(.aa--mudo) .aa__copa {
+  filter: saturate(0.2) brightness(0.75);
+}
+:host(.aa--mudo) :is(.aa__nota, .aa__chispas-mano, .aa__brillo-mano) {
+  visibility: hidden;
 }
 
 /* Taken: they leave her hand in the same frame the cups start flying from it, and do not come back. */
@@ -633,41 +650,39 @@
   }
 }
 
-/* ─── What she says, and the button ──────────────────────────────────────────────────────────── */
+/* ─── What she says, the hint and the way out ────────────────────────────────────────────────── */
 
-/* The same dialogue bubble as on the hill (`.ini__dice`): cream, with a tail down to her head and an
-   ink border, here the night's plum. It is written one letter at a time like the hill's: the bubble
-   comes in whole and the text fills it, so it does not change size while it is written. `--tecla`,
-   `--pausa` and `--n1` come from the component (`TECLA_MS`, the breath between the lines and the
-   first line's letters), which holds the headphones out when the second line starts. */
+/* Her dialogue bubble, in her voice. Not pure white with a hard border: on the night that weighed like
+   something stuck on top. A warm lilac cream, a soft night shadow, and no outline. The reason in a
+   regular weight, the offer bolder in a deep pink that does not vibrate on the cream: a contrast of
+   weight, not only of colour. Narrow, so it does not crush her from above. It is written one letter at
+   a time like the hill's: the bubble comes in whole and the text fills it, so it does not change size.
+   `--tecla`, `--pausa` and `--n1` come from the component, which holds the headphones out when the
+   second line starts. */
 .aa__dicho {
   --entra: 200ms;
-  --tinta: #3b2350;
+  --papel: #f4ebf3;
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.2em;
+  gap: 0.12em;
   width: max-content;
-  max-width: min(30em, 92vw);
-  /* Room for its tail, which hangs below the box. */
-  margin: 0 0 1.15em;
-  padding: 0.6em 1.25em 0.65em;
-  border: 3px solid var(--tinta);
-  border-radius: 1.1em;
-  background: #fffdf6;
-  box-shadow:
-    0 5px 0 rgba(10, 12, 34, 0.55),
-    0 14px 34px rgba(10, 12, 34, 0.5);
-  color: #2b1b33;
+  max-width: min(20em, 88vw);
+  margin: 0 0 1.05em;
+  padding: 0.55em 1.15em 0.6em;
+  border-radius: 1em;
+  background: var(--papel);
+  box-shadow: 0 12px 34px rgba(8, 10, 30, 0.5);
+  color: #4a3a5c;
   font-family: var(--font-display, system-ui, sans-serif);
-  font-weight: 800;
-  font-size: clamp(1rem, min(3.4vw, 3.1vh), 2.15rem);
-  line-height: 1.18;
+  font-weight: 600;
+  font-size: clamp(1rem, min(3.6vw, 3.1vh), 1.9rem);
+  line-height: 1.2;
   text-align: center;
   /* If a line does not fit, it breaks evenly: one word alone below read as a leftover. */
   text-wrap: balance;
-  transform-origin: 45% 100%;
+  transform-origin: 50% 100%;
   animation: aa-dicho-entra 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
 @keyframes aa-dicho-entra {
@@ -676,31 +691,21 @@
     scale: 0.6;
   }
 }
-/* The tail goes down to her head, which is a little left of the middle of her square. */
-.aa__dicho::before,
+/* The tail goes down to the top of her head, which the scene puts on the axis of the column. */
 .aa__dicho::after {
   content: '';
   position: absolute;
-  left: 44%;
+  left: 50%;
   top: 100%;
-  clip-path: polygon(0 0, 100% 0, 30% 100%);
+  width: 1em;
+  height: 0.8em;
+  margin: -1px 0 0 -0.5em;
+  background: var(--papel);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-.aa__dicho::before {
-  width: 1.1em;
-  height: 0.95em;
-  margin-top: -1px;
-  background: var(--tinta);
-}
-.aa__dicho::after {
-  left: calc(44% + 3px);
-  width: calc(1.1em - 7px);
-  height: calc(0.95em - 5px);
-  margin-top: -3px;
-  background: #fffdf6;
-}
-/* The offer, in her pink: it is what she is doing. */
 .aa__renglon + .aa__renglon {
-  color: #c8005d;
+  font-weight: 800;
+  color: #a3125f;
 }
 .aa__palabra-dicha {
   display: inline-block;
@@ -720,83 +725,116 @@
   }
 }
 
+/* The headphones are the button: an invisible round target over them in her hand, which swings a
+   little inside it. Hovered or focused, the headphones shine and she holds them out (`tentar`). The
+   focus shows as a ring of the scene's gold around them, and only once the keyboard is used: at load
+   (`aa--sin-anillo`) it read as a state left on by mistake. */
+/* Where the cups hang in her square, with room for their swing (measured: x -4–28 %, y 51–74 %). */
+.aa__tomar {
+  position: absolute;
+  left: -10%;
+  top: 42%;
+  width: 44%;
+  height: 40%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.aa__tomar:focus-visible {
+  outline: 2px dashed rgba(255, 212, 106, 0.85);
+  outline-offset: 4px;
+}
+:host(.aa--sin-anillo) .aa__tomar:focus-visible {
+  outline: none;
+}
+
 .aa__pie {
   display: grid;
   justify-items: center;
   align-items: center;
-  margin-top: clamp(0.6rem, 2.4vh, 1.5rem);
+  margin-top: clamp(0.4rem, 1.8vh, 1.2rem);
 }
 .aa__pie > * {
   grid-area: 1 / 1;
 }
+.aa__eleccion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.5rem, 1.8vh, 1.1rem);
+}
 
-/* "Tomar auriculares": the one thing to do, in her pink and with a hard tinted shadow like the
-   titles. It pops in with the second line, "Te presto mis auriculares": that is when there is
-   something to take. A touch anywhere takes them too. */
-.aa__tomar {
+/* What touching them does, plainly and in the scene's light cream: the one instruction, not a
+   button. */
+.aa__pista {
+  margin: 0;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-weight: 700;
+  font-size: clamp(0.95rem, min(2.8vw, 2.6vh), 1.45rem);
+  line-height: 1.2;
+  color: #f4ebf3;
+  text-shadow: 0 2px 10px rgba(8, 10, 30, 0.7);
+}
+
+/* The way out: a quiet text link with a muted speaker, lighter than the hint and away from it. Not a
+   default link: no blue, an underline that only shows on hover or focus. */
+.aa__sin-sonido {
   display: inline-flex;
   align-items: center;
-  gap: 0.55em;
-  padding: 0.62em 1.45em 0.66em 1.2em;
+  gap: 0.4em;
+  padding: 0.3em 0.6em;
   border: 0;
-  border-radius: 999px;
-  background: linear-gradient(#ff5fa8, #e0076f);
-  box-shadow:
-    0 5px 0 #8a0047,
-    0 12px 30px rgba(255, 63, 166, 0.35);
-  color: #fff8ec;
+  border-radius: 0.4em;
+  background: none;
+  color: rgba(244, 235, 243, 0.55);
   font-family: var(--font-display, system-ui, sans-serif);
-  font-weight: 900;
-  font-size: clamp(1.05rem, min(3.2vw, 3.4vh), 2.1rem);
-  line-height: 1;
-  text-shadow: 0 2px 0 rgba(120, 0, 60, 0.45);
+  font-weight: 600;
+  font-size: clamp(0.8rem, min(2.1vw, 2vh), 1.05rem);
+  letter-spacing: 0.02em;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.25em;
   cursor: pointer;
-  animation: aa-tomar-entra 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
-  animation-delay: calc(200ms + var(--n1) * var(--tecla) + var(--pausa));
   transition:
-    translate 0.15s ease-out,
-    box-shadow 0.15s ease-out,
+    color 0.2s ease-out,
+    text-decoration-color 0.2s ease-out,
     opacity 0.2s ease-in;
 }
-@keyframes aa-tomar-entra {
-  from {
-    opacity: 0;
-    scale: 0.6;
-  }
+.aa__sin-sonido:hover,
+.aa__sin-sonido:focus-visible {
+  color: rgba(244, 235, 243, 0.9);
+  text-decoration-color: currentColor;
 }
-.aa__tomar:hover {
-  translate: 0 -2px;
-  box-shadow:
-    0 7px 0 #8a0047,
-    0 16px 36px rgba(255, 63, 166, 0.45);
-}
-.aa__tomar:active {
-  translate: 0 4px;
-  box-shadow:
-    0 1px 0 #8a0047,
-    0 8px 20px rgba(255, 63, 166, 0.3);
-}
-.aa__tomar:focus-visible,
+.aa__sin-sonido:focus-visible,
 .aa__de-cero:focus-visible {
-  outline: 3px solid #fff8ec;
-  outline-offset: 4px;
-}
-.aa__tomar-icono {
-  width: 1.15em;
-  height: auto;
-  fill: currentColor;
+  outline: 2px solid rgba(244, 235, 243, 0.8);
+  outline-offset: 3px;
 }
 
-/* In the test the button did its part: it steps aside for the side that sounds. The bubble stays,
-   and goes with the fall, which fades it frame by frame (`pintarLaCaida`). */
-:host(.aa--probando) .aa__tomar,
-:host(.aa--cayendo) .aa__tomar,
+/* With a mouse it is a click; on a touch screen there is no cursor, it is a touch. */
+.aa__tactil {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .aa__con-mouse {
+    display: none;
+  }
+  .aa__tactil {
+    display: inline;
+  }
+}
+
+/* In the test the hint and the way out did their part: they step aside for the side that sounds.
+   The bubble stays, and goes with the fall, which fades it frame by frame (`pintarLaCaida`). */
+:host(.aa--probando) .aa__eleccion,
+:host(.aa--cayendo) .aa__eleccion,
 :host(.aa--cayendo) .aa__de-cero {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease-in;
 }
-/* In the place of the button, which goes at once. */
+/* In the place of the hint, which goes at once. */
 .aa__lado {
   margin: 0;
   font-family: var(--font-display, system-ui, sans-serif);
@@ -805,22 +843,20 @@
   color: #ffd46a;
 }
 
-/* A phone on its side: the bubble's lines and the button under her went down onto the hills. After
+/* A phone on its side: the bubble's lines and the hint under her went down onto the hills. After
    the general rules, which would win otherwise. */
 @media (max-height: 460px) {
   .aa__escena {
-    --lado: min(620px, 76vw, 32vh);
+    --lado: min(620px, 76vw, 34vh);
   }
   .aa__dicho {
     margin-bottom: 0.95em;
     padding: 0.4em 1em 0.45em;
     font-size: clamp(0.8rem, 4.2vh, 1.1rem);
   }
-  .aa__pie {
-    margin-top: 0.3rem;
-  }
-  .aa__tomar {
-    font-size: clamp(0.9rem, 4.8vh, 1.2rem);
+  .aa__eleccion {
+    flex-direction: row;
+    gap: 0.8rem;
   }
 }
 
@@ -840,7 +876,6 @@
     animation: none;
   }
   .aa__dicho,
-  .aa__tomar,
   .aa__tecla {
     animation: none;
     opacity: 1;
