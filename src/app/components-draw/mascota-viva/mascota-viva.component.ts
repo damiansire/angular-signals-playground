@@ -336,6 +336,19 @@ export class MascotaVivaComponent {
     this.despertar();
   }
 
+  /**
+   * She lifts what she has in her hand toward whoever looks, eyebrows up: an offer. What hangs from
+   * her fist swings with the lift.
+   */
+  ofrecer(): void {
+    if (sinMovimiento() || this.cayendo || this.agarre) return;
+    this.m.brazoL.v += 260;
+    this.m.foco.v -= 320;
+    this.m.cejas.v -= 160;
+    this.m.aplastar.v = Math.min(this.m.aplastar.v + 1.6, 6.5);
+    this.despertar();
+  }
+
   /** Un saltito: el aviso de que pasó algo que vale la pena mirar. */
   saltar(fuerza = 1): void {
     if (sinMovimiento() || this.cayendo || this.agarre) return;
