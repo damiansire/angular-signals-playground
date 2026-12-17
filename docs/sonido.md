@@ -38,7 +38,7 @@ La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
 | La colina, esperando        | El tema de Angie, grabado: canción de cuna en re menor con cajita de música                                              | Melancólica; Angie la escucha en sus auriculares; vuelve en el último cuadro                                        | `musica-de-la-colina.ts`, `musica-de-fondo.ts`   |
 | La caída de Angie           | Aplasta, salto, estrella, chispas, viento de las nubes y choque, grabados (2026-12-17); amanecer y silbido, sintetizados | Ver abajo                                                                                                           | `aviso-auriculares/sonido-de-la-caida.ts`        |
 | La lamparita                | Radio: estática, chasquidos y el silbido del dial, grabados (2026-12-17)                                                 | Va antes de hablar, para que el comienzo respire; cuando se apaga, la voz llega limpia                              | `ruido-de-radio.ts`                              |
-| Las ondas del sol           | Un tono grabado que cae por anillo (2026-12-17)                                                                          | Sintonizada, sale más suave, debajo de la voz                                                                       | `ruido-de-radio.ts`                              |
+| Las ondas del sol           | Un tono grabado que cae por anillo (2026-12-17)                                                                          | Dos rachas de cuatro, sin bucle: ver abajo                                                                          | `ruido-de-radio.ts`                              |
 | La despedida de Angie       | Un tema grabado (2026-12-17): tranquilo, con algo que se viene; y un golpe al volverse luz                               | Sigue igual a través de los dos pensamientos (los pasa quien mira); al volverse luz, el golpe sube y el tema se va  | `musica-del-presentimiento.ts`                   |
 | El prólogo                  | Un tema grabado por tramo y, encima, el zumbido, tirones, vuelta, pop, disparos, salto, bala y choque, grabados          | El zumbido crece al acercarse la anomalía; el acorde final es un golpe musical; cada golpe suena una sola vez       | `prologo-anomalia.ts`, `musica-de-fondo.ts`      |
 | El manual de a bordo        | Música para estudiar (2026-11-11), grabada desde el 2026-12-17                                                           | Ver abajo                                                                                                           | `musica-del-manual.ts`                           |
@@ -111,6 +111,18 @@ maqueta tramo por tramo, todo sintetizado.
       caída, y tampoco su sonido.
 - [ ] **A revisar de oído:** el volumen de cada tramo contra la prueba y contra el tema de la
       colina, y el viento de las nubes, que quedó sutil como en la maqueta.
+
+## Las ondas del sol
+
+Pedido de Damian (2026-12-18): las ondas, con su sonido, un poco al comienzo; después habla Angie, y
+cuando llega el mensaje de ellos vuelven, como una transmisión. «Lo importante es que cuando Angie
+hable, el pip en loop de fondo se calle para que no la opaque».
+
+- [x] Dos rachas de cuatro anillos, cada uno con su tono: una al prender la radio, antes de que
+      Angie piense (`T.sintonizar` cubre los cuatro), y otra con el mensaje del sol. Nunca en bucle.
+- [x] Mientras Angie piensa o contesta, ningún anillo suena.
+- [ ] **A revisar de oído:** la estática de la radio sigue debajo del primer pensamiento de Angie,
+      como antes; si la tapa, se baja ahí también.
 
 ## Los pensamientos de la colina
 

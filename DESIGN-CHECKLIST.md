@@ -120,8 +120,8 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       que tapa en `.tusi__overlay` (la colina: lamparita, sonido, pausa, "Entrar") va `inert`, y se
       suelta recién cuando la cámara llega a la colina. Defecto resuelto (2026-11-11): Tab salía de
       la invitación a la lamparita y a las fichas de la colina, invisibles detrás del aviso. Tabular
-      con teclas reales: con el aviso el ciclo es invitación, "Sin sonido", skip-link y "Empezar de
-      cero" (si hay partida); en la colina vuelve a la lamparita.
+      con teclas reales: con el aviso el ciclo es "Tomar auriculares", skip-link y "Empezar de cero"
+      (si hay partida); en la colina vuelve a la lamparita.
 
 - [ ] (2026-11-13) El skip-link se ve cuando toma el foco, también sobre la hoja del viaje y sobre
       una cinemática. Defecto resuelto: iba en `z-index: 50`, debajo de la hoja (70) y de la
@@ -673,12 +673,17 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
 - [ ] (2026-11-09) El toque prende una radio, no un diálogo: estática, chasquidos y silbidos de
       dial (`ruido-de-radio.ts`, plan con semilla) y anillos punteados que salen del sol y
       tiemblan (`ini--radio`). Recién a los `T.sintonizar` entra el primer pensamiento. Con la voz
-      del sol la estática se apaga y los anillos quedan enteros y quietos; cuando Angie contesta, se
+      del sol la estática se apaga y los anillos salen enteros y sin temblor; cuando Angie contesta, se
       desvanecen. Los anillos van DEBAJO del globo del sol: encima, uno le cruzaba la frase.
       (2026-11-10) Cada anillo SUENA al salir (`sonidoDeOnda`, `tocarOnda`): un tono que cae, con
       temblor mientras hay interferencia y limpio y más suave con la voz del sol; con la respuesta
-      de Angie, ya no. Va pegado al anillo (`animationstart`/`animationiteration` del `ini-radio`,
+      de Angie, ya no. Va pegado al anillo (`animationstart` del `ini-radio`,
       no un reloj aparte), así no se desfasa. Defecto resuelto (Damian): las ondas salían mudas.
+      (2026-12-18) Defecto resuelto (Damian): los anillos iban en bucle y su pip tapaba a Angie.
+      Ahora salen en dos rachas de cuatro, al prender la radio y con la voz del sol (otro nombre de
+      keyframe, `ini-radio-mensaje`, para que vuelvan a arrancar), y no suenan con `ini--piensa`.
+      Medido con `animationstart` y un click real: 4 anillos, el pensamiento después del cuarto,
+      ninguno mientras piensa, 4 con el mensaje, ninguno con la respuesta.
 - [ ] (2026-11-09) Los cuatro globos se escriben de a una letra, como los diálogos de un RPG
       (`TECLA_MS`, que es también `--tecla` en el CSS y lo que espera cada globo antes del toque,
       `loQueTardaEnEscribirse`). El globo entra entero y las letras lo llenan: no cambia de tamaño
@@ -713,33 +718,39 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       cruces son la cola contra el sol y el globo sobre la caja de Angie, igual que la nube.
 
 - [ ] Antes que nada, de noche, el aviso de auriculares (`app-aviso-auriculares`, ADR 0037): Angie
-      le OFRECE sus auriculares a quien juega (2026-12-18; reemplaza a Angie con los auriculares
-      puestos y lentes de sol). Los sostiene en alto por la vincha en la mano de la lamparita, sin
-      la lamparita (`[conLamparita]="false"`, y los auriculares en `mvEnLaMano`, dentro del grupo que
-      pivota en el puño): se mecen con el brazo y cada 6,4 s los vuelve a alzar (`ofrecer`). Dice
-      "Oye… aquí todo suena" chico y "¿Te pones mis auriculares?" grande, con "suena" y "auriculares"
-      en rosa. No hay botón grande a la vista: la invitación es texto ("Haz click para ponértelos";
-      "Toca para ponértelos" en una pantalla táctil) con un cursor que hace click y una ola, y debajo,
-      chico y aparte, el botón "Sin sonido" (reemplaza a la ficha de sonido de arriba a la derecha).
-      Tocar en cualquier lado, también sobre Angie (`pointer-events: none` en ella: un toque no la
-      empuja), es ponérselos: prende el sonido y lo desbloquea DENTRO del toque, las dos copas vuelan
-      de su mano a los bordes de la pantalla en arco y creciendo (`ponerseLosAuriculares`, medidas
-      desde donde están en la mano, que se mece) y quedan un poco pasadas del borde, a media altura:
-      la pantalla es la cabeza de quien juega. La prueba suena de un oído al otro (`planDeLaPrueba`):
-      la copa que suena golpea y suelta ondas hacia el medio, Angie se vuelca hacia ese lado
-      (`inclinarse`) y en el acorde salta; al terminar, las copas salen por los bordes. Su mano queda
-      vacía para siempre (`aa--dados`). Defecto resuelto: (1) al irse las copas, la clase que
-      escondía los auriculares de la mano se iba con ellas y Angie los volvía a tener durante la
-      pregunta. "Sin sonido" sigue callado y ella se queda con los auriculares apagados (copas sin
-      color, sin notas). Con movimiento reducido no hay vuelo: suena la prueba y sigue. Tamaño: Angie
-      llega a `min(620px, 76vw, 44vh)` (con 440 de tope, en 3440×1355 era una isla chica en el medio
-      de la noche; con 48vh, "Sin sonido" quedaba sobre la cresta a 1024×768) y desde 460 px de alto
-      a 36vh, con la invitación y "Sin sonido" en un renglón (750×342 y 844×390 caían sobre las
-      lomas, y el capitán rozaba a Angie). Medido contra todos los vecinos (Angie, auriculares,
-      título, invitación, "Sin sonido", "Empezar de cero", capitán) a 360×640, 375×667, 390×844,
-      412×915, 750×342, 844×390, 1024×768, 1280×600, 1280×720, 1600×610, 1920×1080 y 3440×1355: cero
-      cruces y aire sobre la cresta ≥ 8 px (360×640 el más justo). Verificado con un click real
-      (CDP) que el `AudioContext` queda `running` y su reloj avanza.
+      le PRESTA sus auriculares a quien juega (2026-12-18; reemplaza a Angie con los auriculares
+      puestos y lentes de sol). Los sostiene en alto por la vincha en la mano de la lamparita, sin la
+      lamparita (`[conLamparita]="false"`, y los auriculares en `mvEnLaMano`, dentro del grupo que
+      pivota en el puño): se mecen con el brazo, con un brillo que respira y destellos que salen de a
+      uno. Arriba, en el mismo globo de diálogo de la colina (crema, borde de tinta, pico hacia su
+      cabeza) y escrito de a una letra (`TECLA_MS`), dice "Ey, el sonido es una parte importante de la
+      experiencia…" y, tras una pausa, en su rosa, "Te presto mis auriculares." (texto de Damian): con
+      ese renglón los alza (`ofrecer`) y entra el botón "Tomar auriculares" (rosa, sombra dura
+      tintada). El globo es el nombre del diálogo y no tiene voz: antes del toque no puede sonar
+      nada. Pasar el puntero o el foco por el botón: ella los acerca y brillan más (`tentar`, `:has`),
+      con un respiro de 1,2 s para que no sea un tic; cada 6,4 s los vuelve a alzar. NO hay "Sin
+      sonido" ni ficha de sonido (Damian, 2026-12-18): el sonido se apaga después en la colina.
+      El botón, o tocar en cualquier lado (también sobre Angie: `pointer-events: none` en ella), toma
+      los auriculares: prende el sonido y lo desbloquea DENTRO del toque, ella sonríe, las dos copas
+      vuelan de su mano a los bordes de la pantalla en arco y creciendo (`ponerseLosAuriculares`,
+      medidas desde donde están en la mano, que se mece), aterrizan con un anillo de luz y quedan un
+      poco pasadas del borde, a media altura: la pantalla es la cabeza de quien juega. La prueba suena
+      de un oído al otro (`planDeLaPrueba`): la copa que suena golpea y suelta ondas hacia el medio,
+      Angie se vuelca hacia ese lado (`inclinarse`) y en el acorde salta; al terminar, las copas salen
+      por los bordes y sigue la caída. Su mano queda vacía para siempre (`aa--dados`). El globo sigue
+      a la vista durante la prueba y se va con la caída, que pinta su opacidad cuadro a cuadro: si
+      se escondía con una clase, la caída lo volvía a mostrar; y su entrada y la del botón van con
+      `fill: backwards`, o la animación terminada le ganaba al estilo de la caída. Con movimiento
+      reducido no hay vuelo y el globo ya está escrito: suena la prueba y sigue. Defectos resueltos:
+      (1) al irse las copas, la clase que escondía los auriculares de la mano se iba con ellas y
+      Angie los volvía a tener; (2) el margen negativo de arriba de Angie iba en %, que es del ancho
+      del bloque: a 3396 px la subía 200 px debajo del globo. Va en su propio lado (`--lado`). Tamaño:
+      Angie llega a `min(620px, 76vw, 40vh)` (con 440 de tope, en 3440×1355 era una isla chica en el
+      medio de la noche) y desde 460 px de alto a 36vh. Medir contra todos los vecinos (globo, Angie,
+      copas, botón, "Empezar de cero", capitán) a 360×640, 375×667, 390×844, 412×915, 750×342,
+      844×390, 1024×768, 1280×600, 1280×720, 1663×875, 1920×1080 y 3396×1355: cero cruces y el botón
+      arriba de la cresta. Verificar con un click real (CDP) que el `AudioContext` queda `running` y su
+      reloj avanza.
       Después Angie SE VUELVE LUZ y CAE EN SU PLANETITA (2026-11-23, `cuadroDeLaCaida`; reemplaza
       la cámara que se alejaba desde su ojo, que a Damian le parecía rara): se aplasta sobre los
       pies, salta y estalla en una estrella rosa con cola; la cámara sube detrás de ella, la noche
@@ -770,14 +781,11 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       de la herramienta hace scroll del overlay (`overflow: hidden` igual scrollea): no es un bug,
       repetir con click por coordenada. En el acorde final, golpe y ondas usan otra animación: con
       el mismo nombre, las del lado que ya había sonado no volvían a salir. Va diferido (`@defer`,
-      con un telón liso del mismo color de placeholder). En celular, la invitación va en línea (no
-      flex): en flex el toque quedaba solo a un costado del renglón partido. El bloque va
-      centrado de verdad: el renglón del lado que suena comparte lugar con la invitación (grid
-      apilado) en vez de sumar un renglón vacío abajo. Colores: un velo de noche oscurece bordes y
-      alba (el rosado de abajo competía con Angie), el título es crema con un solo acento rosa en
-      "suena" y "auriculares", y la invitación va en crema suave con la ola en amarillo; el foco
-      de teclado es una línea rosa debajo, no un fondo de pastilla que la volvía botón. La vincha que
-      sostiene es lila clara: la oscura de cuando la tenía puesta se perdía contra la noche.
+      con un telón liso del mismo color de placeholder). El bloque va centrado de verdad: el renglón
+      del lado que suena comparte lugar con el botón (grid apilado) en vez de sumar un renglón vacío
+      abajo. Colores: un velo de noche oscurece bordes y alba (el rosado de abajo competía con Angie);
+      el globo es crema con el segundo renglón en el rosa de ella. La vincha que sostiene es lila
+      clara: la oscura de cuando la tenía puesta se perdía contra la noche.
 - [ ] El cielo del aviso tiene planos, no solo puntos: lomas en silueta abajo (la de lejos con el
       filo rosa del alba, debajo del velo), las estrellas más grandes brillan en cruz y cada 11 s
       cruza una fugaz que termina antes de llegar a Angie. Defectos resueltos: (1) la mitad de abajo
@@ -787,15 +795,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       destellos en la franja de arriba (`y >= 110`). Medir el aire entre la invitación y la cresta
       de lejos en 375×667, 800×737, 1280×600, 1600×610 y 1920×1080: siempre positivo (ver el tamaño
       de Angie en el ítem de arriba).
-- [ ] (2026-12-17) En una pantalla apaisada (desde 700 px de ancho y 5:4) la pregunta de nivel va
-      en dos columnas: Angie a la izquierda y la pregunta a la derecha, con su título grande. Apilada,
-      Angie tenía que achicarse para dejarle lugar, y en un celular acostado (750×342) la pregunta caía
-      sobre las lomas. Parado, el celular sigue apilado. Desde el 2026-12-18 es solo el paso de la
-      pregunta (`aa--preguntando`): el ofrecimiento va siempre apilado, con o sin pregunta pendiente.
-      Medido en el paso de la pregunta a los mismos doce tamaños del ofrecimiento: cero cruces y aire
-      sobre la cresta ≥ 11 px (750×342). La caída sale de donde está Angie (se mide) y llega a la
-      piedra igual.
-- [ ] Mientras espera, Angie OFRECE (2026-12-18; antes ESCUCHABA y bailaba con los auriculares
+- [ ] Mientras espera, Angie PRESTA (2026-12-18; antes ESCUCHABA y bailaba con los auriculares
       puestos): con vida propia, mira alrededor, mira lo que tiene en la mano, saluda, y cada 6,4 s
       (`TIEMPOS_ENTRE_OFRECER` tiempos de `TIEMPO_MS`) alza los auriculares hacia quien mira, con las
       cejas arriba (`ofrecer`), y se mecen colgados del puño. La música sigue en las copas: se escapa
@@ -805,8 +805,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
 - [ ] (2026-12-17) La música de Angie se ve en el cielo del aviso: dos cortinas de aurora
       (`CORTINAS_DE_LA_AURORA`, verde arriba y rosa más abajo) debajo del velo, que se mecen lentas y
       se encienden en cada tiempo (más en el primero del compás), y en cada tiempo destella una de las
-      estrellas grandes (tres en el primero, `destellosDelTiempo`). Elegido "Sin sonido" no hay
-      pulso: la aurora baja a la mitad y solo se mece. Con el mouse, las estrellas por donde pasa el
+      estrellas grandes (tres en el primero, `destellosDelTiempo`). Con el mouse, las estrellas por donde pasa el
       cursor chispean (`estrellasQueSeEncienden`, cada una descansa 1,4 s) y Angie lo sigue con los
       ojos (sin lentes de sol desde el 2026-12-18, se ven). Defectos resueltos: (1) el aviso se leía sobrio: todo el color en una isla chica en el
       medio y la mitad de arriba era noche plana; (2) con el violeta de arriba de la cortina fuerte, el
@@ -836,33 +835,10 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       (Angie salta), contra cada forma de ella: ≥ 10 px en 375×667, 390×844, 1024×768, 1280×600,
       1366×640, 1440×600, 1600×900, 1920×700, 1920×800, 2560×1080, 3396×1355 y 3440×1300; ninguna toca la
       ficha de sonido ni se sale por arriba. En un celular se ve solo el capitán, entero.
-- [ ] (2026-12-17) El aviso pregunta una sola vez "¿Qué tanto sabes de signals?" con cuatro niveles,
-      cada uno con sus barras de señal (ADR 0033). Desde el 2026-12-18 (ADR 0037) la pregunta llega
-      DESPUÉS de los auriculares, en su propio paso y en el lugar del título: ponérselos (o "Sin
-      sonido") es el toque que deja sonar, y elegir el nivel sigue a la colina. Es obligatoria: "Haz
-      click en tu nivel para continuar" y, en cursiva, "No cambiará nada, solo es por temas
-      estadísticos". Tocar afuera no sigue: los niveles saltan uno tras otro (`senalarLosNiveles`).
-      Con la pregunta, Angie se achica (`aa--preguntando`).
-      Defectos resueltos: (1) en tres y uno, "Soy un experto" quedaba sola como si fuera aparte: en
-      el escritorio van en un renglón, en un celular de a dos; (2) en un celular las fichas en tres
-      renglones empujaban todo sobre las lomas (la regla del celular perdía contra la general, que
-      viene después: va como `.aa__opciones .aa__opcion`); (3) "Izquierda…" caía en el medio de las
-      fichas que se desvanecían: va arriba, en el lugar de la pregunta, que se va en el acto; (4) la
-      aclaración no se veía: `.aa__nota` ya era la clase de las notas musicales, que arrancan en
-      opacidad 0 (ahora es `.aa__aclaracion`; antes de nombrar una clase, buscarla en el CSS); (5)
-      con el foco al cargar, el primer nivel tenía el anillo y se leía como elegido, empujando la
-      respuesta: el foco va al grupo (al aparecer la pregunta, también con movimiento reducido, que
-      pasa directo a ella). Medir en 360×640, 375×667, 390×844, 412×915, 1024×768, 1280×600, 1600×900
-      y 3396×1355: nada afuera de la pantalla y la aclaración arriba de la cresta de las lomas. Probar
-      con input real: ponerse los auriculares, y después click en un nivel, y Tab + Enter, guardan y
-      siguen; click afuera no sigue ni guarda; al volver no pregunta y el ofrecimiento sigue directo
-      a la colina. Con partida guardada: los auriculares, la pregunta y la historia donde quedó. Los niveles van UNO DEBAJO DEL OTRO, del mismo
-      ancho, cada uno con su color (verde de la aurora, violeta de la tripulación, amarillo y rosa de
-      Angie: `--nivel`) en el borde, un tinte del fondo y las barras; la elegida se pinta entera
-      (Damian, 2026-12-17: en fila o de a dos no se leían como una escala). Defectos resueltos: (6)
-      en vertical, la aclaración bajaba sobre las lomas en un celular parado bajo (Angie a 23vh desde
-      720 px de alto) y en uno acostado (750×342: título y niveles más chicos desde 460 px de alto).
-      Medido también a 750×342 y 844×390: aire sobre la cresta ≥ 4 px en todos.
+- [ ] (2026-12-17) El aviso preguntaba una sola vez "¿Qué tanto sabes de signals?" con cuatro
+      niveles (ADR 0033). Se quitó el 2026-12-18 (ADR 0037, Damian): tomados los auriculares, la
+      pantalla pasa sola a la colina. Que no vuelva: sin respuesta guardada, ningún nivel en pantalla
+      (con spec). La respuesta de antes solo se lee para los eventos del recorrido.
 - [ ] La colina tiene su música (`musica-de-la-colina.ts`): melancólica, en re menor como la
       despedida, una vuelta de cuatro acordes que termina suspendida y vuelve a empezar. Cada vuelta
       se agenda en el reloj del audio pegada a la anterior (un timer atrasado no abre huecos), y al
@@ -1976,10 +1952,9 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
       tras un click real: contexto `running` y cada entrada en el tiempo del plan.
 - [ ] (2026-11-13) El aviso de auriculares arranca con la preferencia guardada. Defecto resuelto:
       arrancaba siempre con el sonido prendido y, al seguir, escribía ese estado: quien lo había
-      apagado lo encontraba prendido en la visita siguiente. Desde el 2026-12-18 (ADR 0037) la
-      elección es explícita en cada visita: quien lo apagó encuentra el foco en "Sin sonido", y Enter
-      lo deja apagado (`signals-sonido` en `0`); tocar en cualquier lado es ponerse los auriculares y
-      lo prende, porque la invitación lo dice. Con spec.
+      apagado lo encontraba prendido en la visita siguiente. Desde el 2026-12-18 (ADR 0037) el aviso
+      no tiene opción sin sonido: tomar los auriculares lo prende siempre, porque es lo que la
+      pantalla ofrece, y se apaga después en la colina. Con spec.
 
 ## La radio y la música grabada (ADR 0032)
 
