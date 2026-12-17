@@ -296,9 +296,8 @@
     </g>
   }
 </svg>
-<!-- Con partida guardada el aviso sigue directo a la historia: borrarla va acá, en espejo con el
-     sonido, porque la colina que tenía su ficha ya no se ve. La confirmación es corta: a 375 px,
-     la de la colina se montaba sobre el sonido. -->
+<!-- Con partida guardada el aviso sigue directo a la historia: borrarla va acá, porque la colina que
+     tenía su ficha ya no se ve. La confirmación es corta: a 375 px, la de la colina no entraba. -->
 @if (retoma()) {
   <button
     class="aa__de-cero"
@@ -313,26 +312,6 @@
     <span>{{ confirmandoBorrado() ? '¿Borrar todo?' : 'Empezar de cero' }}</span>
   </button>
 }
-<!-- Arriba y aparte, para que tocar en cualquier lado siga siendo "continuar". -->
-<button
-  class="aa__mudo"
-  type="button"
-  [attr.aria-pressed]="!conSonido()"
-  (click)="alternarSonido($event)"
->
-  <svg class="aa__parlante" viewBox="0 0 48 40" aria-hidden="true">
-    <path class="aa__parlante-cuerpo" d="M5 14h9l11-9v30l-11-9H5a2 2 0 01-2-2v-8a2 2 0 012-2z" />
-    <g class="aa__parlante-ondas" fill="none" stroke-linecap="round">
-      <path d="M31 14q5 6 0 12" />
-      <path d="M36 9q10 11 0 22" />
-    </g>
-    <g class="aa__parlante-cruz" fill="none" stroke-linecap="round">
-      <path d="M32 14l11 12" />
-      <path d="M43 14l-11 12" />
-    </g>
-  </svg>
-  <span>{{ conSonido() ? 'Sonido' : 'Sin sonido' }}</span>
-</button>
 
 <div class="aa__centro">
   <div class="aa__escena" aria-hidden="true">
@@ -341,243 +320,201 @@
     <app-mascota-viva
       #angie
       class="aa__angie"
-      [vidaPropia]="momento() === 'esperando' && !conSonido()"
-      [caraAlPuntero]="momento() === 'esperando'"
+      [vidaPropia]="momento() === 'esperando' || momento() === 'preguntando'"
       [conLamparita]="false"
     >
-      <!-- La vincha pasa por detrás de la cabeza y apoya en la punta de arriba. -->
-      <svg:g mvDetras>
+      <!-- Her headphones, held up by the band where the bulb usually is: they hang from her fist and
+           swing with her arm. Taking them is the touch that lets the page sound. -->
+      <svg:g mvEnLaMano class="aa__auriculares-mano">
         <defs>
+          <!-- Lighter than on her head: against the night a dark band was lost. -->
           <linearGradient
             id="aa-banda"
             x1="0"
-            y1="60"
+            y1="440"
             x2="0"
-            y2="440"
+            y2="600"
             gradientUnits="userSpaceOnUse"
           >
-            <stop offset="0" stop-color="#5a4775" />
-            <stop offset="1" stop-color="#2b1b33" />
+            <stop offset="0" stop-color="#a48ad0" />
+            <stop offset="1" stop-color="#5a4280" />
           </linearGradient>
           <linearGradient
             id="aa-copa"
             x1="0"
-            y1="-78"
+            y1="-58"
             x2="0"
-            y2="78"
+            y2="58"
             gradientUnits="userSpaceOnUse"
           >
             <stop offset="0" stop-color="#ff5fa8" />
             <stop offset="1" stop-color="#b0004f" />
           </linearGradient>
-          <!-- El vidrio refleja el alba que viene: oscuro arriba, rosa abajo. -->
-          <linearGradient
-            id="aa-vidrio"
-            x1="0"
-            y1="-36"
-            x2="0"
-            y2="44"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0" stop-color="#1b1030" />
-            <stop offset=".55" stop-color="#3b1650" />
-            <stop offset="1" stop-color="#d4206f" />
-          </linearGradient>
-          <clipPath id="aa-lentes">
-            <path [attr.d]="lenteIzquierdo" />
-            <path [attr.d]="lenteDerecho" />
-          </clipPath>
         </defs>
-        <path
-          d="M276 380C250 40 930 60 912 440"
-          fill="none"
-          stroke="url(#aa-banda)"
-          stroke-width="40"
-          stroke-linecap="round"
-        />
-        <path
-          d="M368 196Q590 60 812 214"
-          fill="none"
-          stroke="#fff"
-          stroke-opacity=".2"
-          stroke-width="9"
-          stroke-linecap="round"
-        />
-      </svg:g>
-
-      <!-- Los lentes siguen a la cara, inclinados como ella; las cejas asoman por arriba. -->
-      <svg:g mvCara class="aa__lentes" transform="translate(533 617) rotate(6.7)">
-        <g fill="none" stroke="#1a0f22" stroke-width="9" stroke-linecap="round">
-          <path d="M-132 -30L-178 -38" />
-          <path d="M132 -30L198 -42" />
-          <path d="M-12 -24Q0 -33 12 -24" />
-        </g>
-        <path
-          [attr.d]="lenteIzquierdo"
-          fill="url(#aa-vidrio)"
-          stroke="#1a0f22"
-          stroke-width="8"
-          stroke-linejoin="round"
-        />
-        <path
-          [attr.d]="lenteDerecho"
-          fill="url(#aa-vidrio)"
-          stroke="#1a0f22"
-          stroke-width="8"
-          stroke-linejoin="round"
-        />
-        <!-- El destello cruza los dos vidrios, recortado a ellos: de vez en cuando, y fuerte en el acorde. -->
-        <g clip-path="url(#aa-lentes)">
-          <g class="aa__destello" fill="#fff">
-            <path d="M-150 -40h26l-44 90h-26z" opacity=".55" />
-            <path d="M-112 -40h10l-44 90h-10z" opacity=".4" />
+        <!-- Bigger than on her head and tilted out from her body: they are what is being offered, and
+             hanging straight, the right cup went behind her. -->
+        <g transform="translate(188 470) rotate(12) scale(1.35) translate(-188 -470)">
+          <path
+            d="M110 596C96 510 140 468 188 468C236 468 278 510 264 596"
+            fill="none"
+            stroke="url(#aa-banda)"
+            stroke-width="26"
+            stroke-linecap="round"
+          />
+          <path
+            d="M128 532Q150 486 188 482"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity=".22"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+          <g transform="translate(108 644) rotate(8)">
+            <g class="aa__copa aa__copa-mano aa__copa-mano--izquierda">
+              <rect x="-37" y="-58" width="74" height="116" rx="34" fill="url(#aa-copa)" />
+              <rect x="22" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
+              <path
+                d="M-22 -32Q-21 -46 -8 -49"
+                fill="none"
+                stroke="#fff"
+                stroke-opacity=".55"
+                stroke-width="7"
+                stroke-linecap="round"
+              />
+              <text class="aa__letra" x="-4" y="16">L</text>
+            </g>
           </g>
-          <g fill="#fff" opacity=".22">
-            <path d="M-118 -30h18l-12 24h-18z" />
-            <path d="M28 -30h18l-12 24h-18z" />
+          <g transform="translate(268 644) rotate(-8)">
+            <g class="aa__copa aa__copa-mano aa__copa-mano--derecha">
+              <rect x="-37" y="-58" width="74" height="116" rx="34" fill="url(#aa-copa)" />
+              <rect x="-42" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
+              <path
+                d="M-18 -32Q-17 -46 -4 -49"
+                fill="none"
+                stroke="#fff"
+                stroke-opacity=".55"
+                stroke-width="7"
+                stroke-linecap="round"
+              />
+              <text class="aa__letra" x="4" y="16">R</text>
+            </g>
           </g>
-        </g>
-      </svg:g>
-
-      <svg:g mvDelante>
-        <!-- Ondas y notas salen del lado que suena: en espera laten suaves. -->
-        <g
-          class="aa__ondas aa__ondas--izquierda"
-          fill="none"
-          stroke="#ffd46a"
-          stroke-linecap="round"
-        >
-          <path class="aa__onda" stroke-width="12" d="M206 360Q186 405 206 450" />
-          <path class="aa__onda" stroke-width="10" d="M176 338Q148 405 176 472" />
-          <path class="aa__onda" stroke-width="8" d="M146 316Q110 405 146 494" />
-        </g>
-        <g class="aa__ondas aa__ondas--derecha" fill="none" stroke="#ffd46a" stroke-linecap="round">
-          <path class="aa__onda" stroke-width="12" d="M988 395Q1008 440 988 485" />
-          <path class="aa__onda" stroke-width="10" d="M1018 373Q1046 440 1018 507" />
-          <path class="aa__onda" stroke-width="8" d="M1048 351Q1084 440 1048 529" />
-        </g>
-
-        <g transform="translate(276 405) rotate(-10)">
-          <g class="aa__copa aa__copa--izquierda">
-            <rect x="-48" y="-76" width="96" height="152" rx="46" fill="url(#aa-copa)" />
-            <rect x="30" y="-60" width="26" height="120" rx="13" fill="#f6dbe9" />
-            <path
-              d="M-30 -42Q-28 -60 -10 -64"
-              fill="none"
-              stroke="#fff"
-              stroke-opacity=".55"
-              stroke-width="9"
-              stroke-linecap="round"
-            />
-            <text class="aa__letra" x="-6" y="22">L</text>
-          </g>
-        </g>
-        <g transform="translate(918 440) rotate(14)">
-          <g class="aa__copa aa__copa--derecha">
-            <rect x="-48" y="-76" width="96" height="152" rx="46" fill="url(#aa-copa)" />
-            <rect x="-56" y="-60" width="26" height="120" rx="13" fill="#f6dbe9" />
-            <path
-              d="M-24 -42Q-22 -60 -4 -64"
-              fill="none"
-              stroke="#fff"
-              stroke-opacity=".55"
-              stroke-width="9"
-              stroke-linecap="round"
-            />
-            <text class="aa__letra" x="6" y="22">R</text>
-          </g>
-        </g>
-
-        <g class="aa__notas aa__notas--izquierda" fill="#ffd46a">
-          <g class="aa__nota">
-            <ellipse cx="222" cy="300" rx="16" ry="12" transform="rotate(-20 222 300)" />
-            <path d="M234 296V246l20 8" fill="none" stroke="#ffd46a" stroke-width="6" />
-          </g>
-          <g class="aa__nota">
-            <ellipse cx="300" cy="284" rx="14" ry="10" transform="rotate(-20 300 284)" />
-            <path d="M310 280V236" fill="none" stroke="#ffd46a" stroke-width="6" />
-          </g>
-        </g>
-        <g class="aa__notas aa__notas--derecha" fill="#ffd46a">
-          <g class="aa__nota">
-            <ellipse cx="900" cy="320" rx="14" ry="10" transform="rotate(-20 900 320)" />
-            <path d="M910 316V272" fill="none" stroke="#ffd46a" stroke-width="6" />
-          </g>
-          <g class="aa__nota">
-            <ellipse cx="972" cy="336" rx="16" ry="12" transform="rotate(-20 972 336)" />
-            <path d="M984 332V282l20 8" fill="none" stroke="#ffd46a" stroke-width="6" />
+          <!-- Her music still plays in them: it leaks out in notes, one per bar, from one cup and then
+             the other. -->
+          <g class="aa__notas" fill="#ffd46a">
+            <g class="aa__nota">
+              <ellipse cx="58" cy="590" rx="14" ry="10" transform="rotate(-20 58 590)" />
+              <path d="M68 586V542l18 7" fill="none" stroke="#ffd46a" stroke-width="6" />
+            </g>
+            <g class="aa__nota">
+              <ellipse cx="318" cy="600" rx="12" ry="9" transform="rotate(-20 318 600)" />
+              <path d="M327 596V556" fill="none" stroke="#ffd46a" stroke-width="6" />
+            </g>
           </g>
         </g>
       </svg:g>
     </app-mascota-viva>
   </div>
 
-  <!-- It says why the touch is needed: from here on the page sounds. -->
+  <!-- It says why the touch is needed: from here on everything sounds. -->
   <h2 id="aa-titulo" class="aa__titulo">
-    <span class="aa__antes"
-      >Oye… Mira que esta página tendrá <em class="aa__clave">sonido</em>…</span
-    >
-    Busca tus <em class="aa__clave">auriculares</em>
+    <span class="aa__antes">Oye… aquí todo <em class="aa__clave">suena</em></span>
+    ¿Te pones mis <em class="aa__clave">auriculares</em>?
   </h2>
   <!-- La invitación y el lado que suena comparten lugar: uno se va cuando llega el otro, y el bloque
        no carga un renglón vacío que lo descentra. -->
   <div class="aa__pie">
-    <div class="aa__eleccion">
-      <!-- Asked once and required (ADR 0033): choosing a level is the touch that lets the page sound
-           and goes on. Without the question, the invitation is the old one, to touch anywhere. -->
-      @if (pregunta) {
-        <div
-          tabindex="-1"
-          class="aa__pregunta"
-          role="group"
-          aria-labelledby="aa-pregunta"
-          aria-describedby="aa-nota"
-        >
-          <p id="aa-pregunta" class="aa__pregunta-titulo">¿Qué tanto sabes de signals?</p>
-          <div class="aa__opciones">
-            @for (x of experiencias; track x.id; let nivel = $index) {
-              <button
-                type="button"
-                class="aa__opcion"
-                [attr.data-experiencia]="x.id"
-                [class.aa__opcion--elegida]="elegida() === x.id"
-              >
-                <!-- The level as signal bars: "your level" is seen before it is read. -->
-                <svg class="aa__barras" viewBox="0 0 19 16" aria-hidden="true">
-                  @for (b of barras; track b) {
-                    <rect
-                      [attr.x]="b * 5"
-                      [attr.y]="12 - b * 4"
-                      width="3.4"
-                      [attr.height]="4 + b * 4"
-                      rx="1.2"
-                      [class.aa__barra--llena]="b <= nivel"
-                      [style.--b]="b"
-                    />
-                  }
-                </svg>
-                <span>{{ x.texto }}</span>
-              </button>
-            }
-          </div>
-          <p class="aa__seguir aa__instruccion">
-            <ng-container [ngTemplateOutlet]="invitacion" />
-          </p>
-          <p id="aa-nota" class="aa__aclaracion">{{ nota }}</p>
+    @if (momento() === 'preguntando') {
+      <!-- Asked once and required (ADR 0033), after the headphones: choosing a level goes on. -->
+      <div
+        tabindex="-1"
+        class="aa__pregunta"
+        role="group"
+        aria-labelledby="aa-pregunta"
+        aria-describedby="aa-nota"
+      >
+        <p id="aa-pregunta" class="aa__pregunta-titulo">¿Qué tanto sabes de signals?</p>
+        <div class="aa__opciones">
+          @for (x of experiencias; track x.id; let nivel = $index) {
+            <button
+              type="button"
+              class="aa__opcion"
+              [attr.data-experiencia]="x.id"
+              [class.aa__opcion--elegida]="elegida() === x.id"
+            >
+              <!-- The level as signal bars: "your level" is seen before it is read. -->
+              <svg class="aa__barras" viewBox="0 0 19 16" aria-hidden="true">
+                @for (b of barras; track b) {
+                  <rect
+                    [attr.x]="b * 5"
+                    [attr.y]="12 - b * 4"
+                    width="3.4"
+                    [attr.height]="4 + b * 4"
+                    rx="1.2"
+                    [class.aa__barra--llena]="b <= nivel"
+                    [style.--b]="b"
+                  />
+                }
+              </svg>
+              <span>{{ x.texto }}</span>
+            </button>
+          }
         </div>
-      } @else {
+        <p class="aa__seguir aa__instruccion">
+          <ng-container
+            [ngTemplateOutlet]="invitacion"
+            [ngTemplateOutletContext]="{
+              mouse: llamado,
+              tactil: llamadoTactil,
+              letras,
+              letrasTactil,
+            }"
+          />
+        </p>
+        <p id="aa-nota" class="aa__aclaracion">{{ nota }}</p>
+      </div>
+    } @else {
+      <div class="aa__eleccion">
         <!-- No es un botón a la vista: es la invitación a tocar donde sea. Sigue siendo un botón para
              el teclado y el lector, que no tienen "cualquier lado". -->
         <button #seguir class="aa__seguir" type="button">
-          <ng-container [ngTemplateOutlet]="invitacion" />
+          <ng-container
+            [ngTemplateOutlet]="invitacion"
+            [ngTemplateOutletContext]="{
+              mouse: ponerlos,
+              tactil: ponerlosTactil,
+              letras: letrasPonerlos,
+              letrasTactil: letrasPonerlosTactil,
+            }"
+          />
         </button>
-      }
-    </div>
+        <!-- The other answer, small and apart: the headphones stay in her hand. -->
+        <button #sinSonido class="aa__sin-sonido" type="button">
+          <svg class="aa__parlante" viewBox="0 0 48 40" aria-hidden="true">
+            <path
+              class="aa__parlante-cuerpo"
+              d="M5 14h9l11-9v30l-11-9H5a2 2 0 01-2-2v-8a2 2 0 012-2z"
+            />
+            <g class="aa__parlante-cruz" fill="none" stroke-linecap="round">
+              <path d="M32 14l11 12" />
+              <path d="M43 14l-11 12" />
+            </g>
+          </svg>
+          <span>Sin sonido</span>
+        </button>
+      </div>
+    }
     <!-- Las dos frases están, y el CSS muestra la que corresponde: con mouse se hace click, en una
          pantalla táctil se toca. Cada una lleva su nombre para el lector. -->
-    <ng-template #invitacion>
-      <span class="sr-only aa__con-mouse">{{ llamado }}</span>
-      <span class="sr-only aa__tactil">{{ llamadoTactil }}</span>
+    <ng-template
+      #invitacion
+      let-mouse="mouse"
+      let-tactil="tactil"
+      let-letras="letras"
+      let-letrasTactil="letrasTactil"
+    >
+      <span class="sr-only aa__con-mouse">{{ mouse }}</span>
+      <span class="sr-only aa__tactil">{{ tactil }}</span>
       <!-- El cursor hace click y la ola sale de ahí: es la causa de que la frase se mueva. -->
       <span class="aa__raton" aria-hidden="true">
         <i></i><i></i>
@@ -618,6 +555,65 @@
       }
     </p>
   </div>
+</div>
+
+<!-- The cups once they are on: each one at its edge of the screen, as if the screen were the head of
+     whoever plays. They fly there from Angie's hand (`ponerseLosAuriculares`) and light up when their
+     side sounds. The right one is the left one in a mirror, except its letter. -->
+<div class="aa__puestos" aria-hidden="true">
+  @for (lado of lados; track lado) {
+    <svg
+      [class]="'aa__puesto aa__puesto--' + lado"
+      [attr.viewBox]="lado === 'derecha' ? '-20 -80 160 160' : '-60 -80 160 160'"
+    >
+      <defs>
+        <linearGradient
+          [attr.id]="'aa-copa-' + lado"
+          x1="0"
+          y1="-58"
+          x2="0"
+          y2="58"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stop-color="#ff5fa8" />
+          <stop offset="1" stop-color="#b0004f" />
+        </linearGradient>
+      </defs>
+      <g
+        [attr.transform]="
+          lado === 'derecha' ? 'translate(40 0) scale(-1 1) translate(-40 0)' : null
+        "
+      >
+        <g class="aa__ondas" fill="none" stroke="#ffd46a" stroke-linecap="round">
+          <path class="aa__onda" stroke-width="7" d="M56 -26Q68 0 56 26" />
+          <path class="aa__onda" stroke-width="6" d="M70 -38Q88 0 70 38" />
+          <path class="aa__onda" stroke-width="5" d="M84 -50Q108 0 84 50" />
+        </g>
+        <g class="aa__copa aa__copa-vuelo">
+          <rect
+            x="-37"
+            y="-58"
+            width="74"
+            height="116"
+            rx="34"
+            [attr.fill]="'url(#aa-copa-' + lado + ')'"
+          />
+          <rect x="22" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
+          <path
+            d="M-22 -32Q-21 -46 -8 -49"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity=".55"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+        </g>
+      </g>
+      <text class="aa__letra" [attr.x]="lado === 'derecha' ? 84 : -4" y="16">
+        {{ lado === 'derecha' ? 'R' : 'L' }}
+      </text>
+    </svg>
+  }
 </div>
 <!-- La luz en que se vuelve Angie y su cola. La luz del choque la dibuja la colina (`aterrizar`). -->
 <svg class="aa__luz" aria-hidden="true">

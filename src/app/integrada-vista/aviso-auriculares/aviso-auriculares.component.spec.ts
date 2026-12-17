@@ -26,7 +26,7 @@ describe('AvisoAuricularesComponent al retomar', () => {
     localStorage.removeItem(CLAVE_EXPERIENCIA);
   });
 
-  async function retomar(): Promise<HTMLElement> {
+  async function retomar(tocar = (host: HTMLElement) => host.click()): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(AvisoAuricularesComponent);
     pantalla.appendChild(fixture.nativeElement);
     fixture.componentRef.setInput('retoma', true);
@@ -37,21 +37,41 @@ describe('AvisoAuricularesComponent al retomar', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
-    host.click();
+    tocar(host);
     await fixture.whenStable();
     return host;
   }
 
-  it('quien había apagado el sonido lo encuentra apagado, y seguir no se lo prende', async () => {
+  it('tocar en cualquier lado se pone los auriculares: prende el sonido y lo desbloquea', async () => {
     vi.spyOn(sonido(), 'activo').mockReturnValue(false);
+    const alternar = vi.spyOn(sonido(), 'alternar').mockReturnValue(true);
+    const desbloquear = vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
+
+    await retomar();
+
+    expect(vi.mocked(alternar).mock.calls).toEqual([[true]]);
+    expect(desbloquear).toHaveBeenCalledOnce();
+  });
+
+  it('"Sin sonido" sigue callado: ni lo prende ni lo desbloquea', async () => {
     const alternar = vi.spyOn(sonido(), 'alternar').mockReturnValue(false);
     const desbloquear = vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
 
-    const host = await retomar();
+    await retomar((host) => host.querySelector<HTMLButtonElement>('.aa__sin-sonido')?.click());
 
-    expect(host.querySelector('.aa__mudo')?.getAttribute('aria-pressed')).toBe('true');
     expect(vi.mocked(alternar).mock.calls).toEqual([[false]]);
     expect(desbloquear).not.toHaveBeenCalled();
+  });
+
+  it('quien había apagado el sonido encuentra el foco en "Sin sonido": Enter lo deja apagado', async () => {
+    vi.spyOn(sonido(), 'activo').mockReturnValue(false);
+    const fixture = TestBed.createComponent(AvisoAuricularesComponent);
+    pantalla.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r));
+    const host = fixture.nativeElement as HTMLElement;
+    expect(document.activeElement).toBe(host.querySelector('.aa__sin-sonido'));
   });
 
   it('sigue a la vista mientras la pantalla se desvanece y se oculta cuando terminó', async () => {
@@ -93,9 +113,23 @@ describe('AvisoAuricularesComponent con la pregunta de experiencia', () => {
     return { host: fixture.nativeElement as HTMLElement, siguio: () => siguio };
   }
 
+  /** The first touch takes the headphones; the question comes after it. */
+  async function ponerseLosAuriculares(host: HTMLElement): Promise<void> {
+    host.click();
+    await hasta(() => host.querySelector('.aa__opcion') !== null);
+  }
+
+  it('la pregunta llega después de los auriculares, no antes', async () => {
+    const { host, siguio } = await abrir();
+    expect(host.querySelector('.aa__opcion')).toBeNull();
+    await ponerseLosAuriculares(host);
+    expect(host.querySelectorAll('.aa__opcion').length).toBe(4);
+    expect(siguio()).toBe(false);
+  });
+
   it('sin respuesta, tocar afuera de los niveles no sigue ni guarda nada', async () => {
     const { host, siguio } = await abrir();
-    expect(host.querySelectorAll('.aa__opcion').length).toBe(4);
+    await ponerseLosAuriculares(host);
     host.click();
     expect(siguio()).toBe(false);
     expect(localStorage.getItem(CLAVE_EXPERIENCIA)).toBeNull();
@@ -103,22 +137,24 @@ describe('AvisoAuricularesComponent con la pregunta de experiencia', () => {
 
   it('elegir un nivel lo guarda y es el toque que sigue', async () => {
     const { host, siguio } = await abrir();
+    await ponerseLosAuriculares(host);
     host.querySelector<HTMLButtonElement>('[data-experiencia="experto"]')?.click();
     expect(localStorage.getItem(CLAVE_EXPERIENCIA)).toBe('experto');
     expect(siguio()).toBe(true);
   });
 
-  it('al cargar, el foco va al grupo y no a un nivel: ninguno parece elegido de antemano', async () => {
+  it('al preguntar, el foco va al grupo y no a un nivel: ninguno parece elegido de antemano', async () => {
     const { host } = await abrir();
-    await new Promise((r) => setTimeout(r));
+    await ponerseLosAuriculares(host);
+    await hasta(() => document.activeElement === host.querySelector('.aa__pregunta'));
     expect(document.activeElement).toBe(host.querySelector('.aa__pregunta'));
   });
 
   it('ya contestada, no pregunta: tocar en cualquier lado sigue', async () => {
     localStorage.setItem(CLAVE_EXPERIENCIA, 'nada');
     const { host, siguio } = await abrir();
-    expect(host.querySelector('.aa__opcion')).toBeNull();
     host.click();
+    expect(host.querySelector('.aa__opcion')).toBeNull();
     expect(siguio()).toBe(true);
   });
 });

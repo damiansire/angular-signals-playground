@@ -392,21 +392,24 @@ export function destellosDelTiempo(tiempo: number, cantidad: number): number[] {
 }
 
 /**
- * Lo que invita a seguir mientras falta la respuesta: elegir el nivel es el toque que sigue (ADR 0033).
- * Tocar en otro lado no sigue, así que la frase no puede decir "en cualquier lado".
+ * What invites to go on once the headphones are on and the level is missing: choosing it is the touch
+ * that goes on (ADR 0033). A touch elsewhere does not, so the line cannot say "anywhere".
  */
 export const LLAMADO = 'Haz click en tu nivel para continuar';
 /** Lo mismo en una pantalla táctil, donde no hay click ni cursor: se toca. */
 export const LLAMADO_TACTIL = 'Toca tu nivel para continuar';
-/** Ya contestada, la invitación es la de siempre: tocar en cualquier lado. */
-export const LLAMADO_SOLO = 'Haz click en cualquier lado para continuar';
-export const LLAMADO_SOLO_TACTIL = 'Toca en cualquier lado para continuar';
+/**
+ * Angie holds out her headphones: the touch that takes them is the gesture the browser asks for before
+ * anything may sound. It works anywhere, so the line names what it does, not where to touch.
+ */
+export const LLAMADO_SOLO = 'Haz click para ponértelos';
+export const LLAMADO_SOLO_TACTIL = 'Toca para ponértelos';
 /** Why the question is asked: so that no one answers "expert" to skip something, or is afraid to. */
 export const NOTA_DE_LA_PREGUNTA = 'No cambiará nada, solo es por temas estadísticos';
 
 /**
- * What the player says they know about signals, asked once in the notice. Answering is the touch that
- * lets the page sound and goes on: it is required, and it changes nothing in the game. It is kept on
+ * What the player says they know about signals, asked once in the notice, after the headphones (ADR
+ * 0037). Answering goes on: it is required, and it changes nothing in the game. It is kept on
  * this device; sending it anywhere is a decision of its own (see
  * `docs/adr/0033-el-aviso-pregunta-cuanto-se-sabe-de-signals.md`).
  */
