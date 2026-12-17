@@ -11,8 +11,11 @@ import {
   cuerpoQueSeDisuelve,
   curvaBezier,
   DISOLUCION_MS,
+  ejeHaciaElSol,
+  ejeRecto,
   estela,
   FASES_DE_LA_DISOLUCION,
+  FIN_DE_LA_DISOLUCION,
   faseDeLaDisolucion,
   hacesDeLuz,
   estrellas,
@@ -26,6 +29,7 @@ import {
   juncos,
   matasDePasto,
   TECLA_MS,
+  VIAJE_AL_SOL_MS,
   vozDeLaColina,
 } from './inicio-angie';
 import { LO_QUE_DICE_EL_SOL, LO_QUE_RESPONDE_ANGIE } from './intercambio-del-sol';
@@ -207,8 +211,15 @@ describe('inicio-angie', () => {
       expect(faseDeLaDisolucion(0.2)).toBe('resonancia');
       expect(faseDeLaDisolucion(0.5)).toBe('disolucion');
       expect(faseDeLaDisolucion(0.7)).toBe('haces');
-      expect(faseDeLaDisolucion(0.9)).toBe('ascenso');
-      expect(faseDeLaDisolucion(0.97)).toBe('destello');
+      expect(faseDeLaDisolucion(0.9)).toBe('viaje');
+      expect(faseDeLaDisolucion(FIN_DE_LA_DISOLUCION)).toBe('llegada');
+    });
+
+    it('el viaje al sol dura lo suyo, después del cuerpo, en el mismo reloj', () => {
+      expect((FIN_DE_LA_DISOLUCION - F.viaje) * DISOLUCION_MS).toBeCloseTo(VIAJE_AL_SOL_MS, 5);
+      expect(VIAJE_AL_SOL_MS).toBeGreaterThanOrEqual(1500);
+      expect(F.llegada).toBeGreaterThan(1);
+      expect(F.llegada).toBeLessThan(FIN_DE_LA_DISOLUCION);
     });
 
     it('cubic-bezier se lee como en CSS: extremos fijos y el estándar arranca rápido', () => {
@@ -317,39 +328,79 @@ describe('inicio-angie', () => {
       expect(naciendo.opacidad).toBeGreaterThan(0);
     });
 
+    // One instant per frame at 60 fps, from closing her eyes until the sun has swallowed them.
+    const viaje = Array.from(
+      { length: Math.ceil((FIN_DE_LA_DISOLUCION * DISOLUCION_MS) / 16) + 1 },
+      (_, i) => Math.min(FIN_DE_LA_DISOLUCION, (i * 16) / DISOLUCION_MS),
+    );
+
     it('la luz no salta: de un cuadro al siguiente la cabeza de los haces se mueve poco', () => {
       let antes = hacesDeLuz(F.disolucion, 300, 900);
-      for (const t of instantes.filter((x) => x > F.disolucion && x <= F.destello)) {
+      for (const t of viaje.filter((x) => x > F.disolucion && x <= F.llegada)) {
         const h = hacesDeLuz(t, 300, 900);
         expect(Math.abs(h.base + h.largo - (antes.base + antes.largo)), `t=${t}`).toBeLessThan(80);
         antes = h;
       }
     });
 
-    it('en el ascenso llegan al cielo, más finos y con menos vaivén', () => {
-      const juntos = hacesDeLuz(F.ascenso, 300, 900);
-      const arriba = hacesDeLuz(F.destello, 300, 900);
-      expect(arriba.base + arriba.largo).toBeCloseTo(900, 0);
-      expect(arriba.grosor).toBeLessThan(juntos.grosor * 0.5);
-      expect(arriba.amplitud).toBeLessThan(juntos.amplitud * 0.5);
+    it('antes de partir siguen trenzándose como antes, sobre ella', () => {
+      const juntos = hacesDeLuz(F.viaje, 300, 900);
+      expect(juntos.base + juntos.largo).toBeCloseTo(300 * 1.5, 0);
+      expect(juntos.vueltas).toBeCloseTo(1.1, 5);
     });
 
-    it('en el destello la cola alcanza a la cabeza y se apagan', () => {
-      const fin = hacesDeLuz(1, 300, 900);
+    it('al llegar la cabeza está en el sol, más fina, con menos vaivén y todavía trenzada', () => {
+      const juntos = hacesDeLuz(F.viaje, 300, 900);
+      const llegan = hacesDeLuz(F.llegada, 300, 900);
+      expect(llegan.base + llegan.largo).toBeCloseTo(900, 0);
+      expect(llegan.grosor).toBeLessThan(juntos.grosor * 0.5);
+      expect(llegan.amplitud).toBeLessThan(juntos.amplitud * 0.5);
+      expect(llegan.amplitud).toBeGreaterThan(0);
+      expect(llegan.opacidad).toBe(1);
+    });
+
+    it('antes de salir se juntan en un manojo, y en el viaje se estiran con la velocidad', () => {
+      const juntos = hacesDeLuz(F.viaje, 300, 900);
+      const manojo = hacesDeLuz(F.viaje + 0.35, 300, 900);
+      expect(manojo.largo).toBeLessThan(juntos.largo * 0.75);
+      const enCamino = hacesDeLuz((F.viaje + 0.15 + F.llegada) / 2, 300, 900);
+      expect(enCamino.largo).toBeGreaterThan(manojo.largo);
+      expect(enCamino.vueltas).toBeGreaterThanOrEqual(1.1);
+    });
+
+    it('la cola nunca vuelve hacia ella, aunque se estiren', () => {
+      let cola = hacesDeLuz(F.haces + 0.05, 300, 900).base;
+      for (const t of viaje.filter((x) => x > F.haces + 0.05)) {
+        const h = hacesDeLuz(t, 300, 900);
+        expect(h.base, `t=${t}`).toBeGreaterThanOrEqual(cola - 1e-6);
+        cola = h.base;
+      }
+    });
+
+    it('el sol se los traga: la cola entra última y se apagan', () => {
+      const fin = hacesDeLuz(FIN_DE_LA_DISOLUCION, 300, 900);
       expect(fin.largo).toBeCloseTo(0, 5);
       expect(fin.opacidad).toBe(0);
       expect(fin.base).toBeCloseTo(900, 0);
+      let cola = hacesDeLuz(F.llegada, 300, 900).base;
+      for (const t of viaje.filter((x) => x > F.llegada)) {
+        const h = hacesDeLuz(t, 300, 900);
+        expect(h.base).toBeGreaterThanOrEqual(cola - 1e-9);
+        expect(h.base + h.largo).toBeCloseTo(900, 0);
+        cola = h.base;
+      }
     });
 
-    it('en una pantalla baja igual suben: nunca van hacia abajo', () => {
-      const h = hacesDeLuz(F.destello, 300, 50);
-      expect(h.base + h.largo).toBeGreaterThan(300);
+    it('con el sol cerca igual se van: nunca vuelven hacia ella', () => {
+      const h = hacesDeLuz(F.llegada, 300, 50);
+      expect(h.base + h.largo).toBeGreaterThan(300 * 1.5);
     });
 
     it('cada haz es una espiral que sube, y los tres se separan por su fase', () => {
       const h = hacesDeLuz(0.7, 300, 900);
       const centro = { x: 500, y: 800 };
-      const caminos = [0, 1, 2].map((k) => caminoDeHaz(centro, h, (k * Math.PI * 2) / 3));
+      const eje = ejeRecto(centro, 900);
+      const caminos = [0, 1, 2].map((k) => caminoDeHaz(eje, h, (k * Math.PI * 2) / 3));
       expect(new Set(caminos).size).toBe(3);
       const ys = caminos[0]
         .slice(1)
@@ -361,6 +412,71 @@ describe('inicio-angie', () => {
         .split(' L')
         .map((p) => Number(p.split(' ')[0]));
       for (const x of xs) expect(Math.abs(x - centro.x)).toBeLessThanOrEqual(h.amplitud + 0.1);
+    });
+
+    describe('el camino al sol', () => {
+      const centro = { x: 400, y: 700 };
+      const sol = { x: 1100, y: 250 };
+      const eje = ejeHaciaElSol(centro, sol, 40);
+
+      it('sale de ella hacia arriba y termina en el sol', () => {
+        const sale = eje.en(0);
+        expect(sale.x).toBeCloseTo(centro.x, 5);
+        expect(sale.y).toBeCloseTo(centro.y, 5);
+        expect(sale.nx).toBeCloseTo(1, 1);
+        expect(sale.ny).toBeCloseTo(0, 1);
+        const llega = eje.en(eje.largo);
+        expect(llega.x).toBeCloseTo(sol.x, 5);
+        expect(llega.y).toBeCloseTo(sol.y, 5);
+      });
+
+      it('se mide en px a lo largo de la curva, sin saltos', () => {
+        expect(eje.largo).toBeGreaterThan(Math.hypot(sol.x - centro.x, sol.y - centro.y));
+        let antes = eje.en(0);
+        for (let d = 10; d <= eje.largo; d += 10) {
+          const p = eje.en(d);
+          expect(Math.hypot(p.x - antes.x, p.y - antes.y)).toBeCloseTo(10, 0);
+          expect(Math.hypot(p.nx, p.ny)).toBeCloseTo(1, 5);
+          antes = p;
+        }
+      });
+
+      it('sube alto por el cielo antes de bajar al sol, sin salirse por arriba', () => {
+        let alto = centro.y;
+        for (let d = 0; d <= eje.largo; d += 5) alto = Math.min(alto, eje.en(d).y);
+        expect(alto).toBeLessThan(sol.y - 100);
+      });
+
+      it('cruza el cielo hacia el lado del sol y no se sale por arriba', () => {
+        const xs: number[] = [];
+        for (let d = 0; d <= eje.largo; d += 5) {
+          const p = eje.en(d);
+          expect(p.y).toBeGreaterThanOrEqual(40);
+          xs.push(p.x);
+        }
+        for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeGreaterThanOrEqual(xs[i - 1] - 1e-6);
+      });
+
+      it('fuera de sus puntas se queda en ella o en el sol', () => {
+        expect(eje.en(-50).y).toBeCloseTo(centro.y, 5);
+        expect(eje.en(eje.largo + 50).x).toBeCloseTo(sol.x, 5);
+      });
+
+      it('los haces lo siguen: sus colas y cabezas caen sobre él', () => {
+        const h = hacesDeLuz((F.viaje + F.llegada) / 2, 300, eje.largo);
+        const puntos = caminoDeHaz(eje, h, 0)
+          .slice(1)
+          .split(' L')
+          .map((p) => p.split(' ').map(Number));
+        const [x0, y0] = puntos[0];
+        const cola = eje.en(h.base);
+        expect(Math.hypot(x0 - cola.x, y0 - cola.y)).toBeLessThanOrEqual(h.amplitud * 0.31 + 0.1);
+        const [x1, y1] = puntos[puntos.length - 1];
+        const cabeza = eje.en(h.base + h.largo);
+        expect(Math.hypot(x1 - cabeza.x, y1 - cabeza.y)).toBeLessThanOrEqual(
+          h.amplitud * 0.31 + 0.1,
+        );
+      });
     });
   });
 

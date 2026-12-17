@@ -381,24 +381,34 @@ function n(valor: number): string {
 // ─── La disolución en haces de luz ────────────────────────────────────────────────────────────
 
 /**
- * How long she takes to turn into light, from closing her eyes to the last flash. The flash keeps
- * dissolving in the night sky a little after.
+ * How long her body takes to turn into light, from closing her eyes until only the ribbons are left
+ * and they set off. Their trip to the sun comes after, on the same clock.
  */
 export const DISOLUCION_MS = 1400;
 
 /**
+ * From the ribbons setting off until the sun has swallowed their tails. Shooting straight up in
+ * 0.2 s they were gone before anyone saw where: the trip across the sky is what gets watched.
+ */
+export const VIAJE_AL_SOL_MS = 2200;
+
+/**
  * Where each phase starts, as a fraction of `DISOLUCION_MS`: she closes her eyes and floats up, the
  * gem resonates, the body dissolves while three ribbons of light are born from her center, only the
- * ribbons are left, they shoot up into thin trails, and a last flash in the sky.
+ * ribbons are left, they travel across the sky to the sun, and the sun takes them in. The trip runs
+ * past 1, on the same clock, until `FIN_DE_LA_DISOLUCION`.
  */
 export const FASES_DE_LA_DISOLUCION = {
   inicio: 0,
   resonancia: 0.15,
   disolucion: 0.35,
   haces: 0.6,
-  ascenso: 0.8,
-  destello: 0.95,
+  viaje: 0.8,
+  llegada: 0.8 + (0.8 * VIAJE_AL_SOL_MS) / DISOLUCION_MS,
 } as const;
+
+/** When the sun has swallowed the ribbons' tails, in the same units as the phases. */
+export const FIN_DE_LA_DISOLUCION = FASES_DE_LA_DISOLUCION.viaje + VIAJE_AL_SOL_MS / DISOLUCION_MS;
 
 export type FaseDeLaDisolucion = keyof typeof FASES_DE_LA_DISOLUCION;
 
@@ -428,8 +438,11 @@ export function curvaBezier(x1: number, y1: number, x2: number, y2: number): (t:
   };
 }
 
-/** The ribbons shoot up fast and ease into the sky: the curve of Material's "standard". */
-const ASCENSO = curvaBezier(0.4, 0, 0.2, 1);
+/**
+ * The trip to the sun: they leave as slowly as they were rising, cross the sky fast and still carry
+ * some speed into the sun, which takes them as they come.
+ */
+const HACIA_EL_SOL = curvaBezier(0.5, 0, 0.6, 0.9);
 
 const tramo = (v: number, a: number, b: number): number =>
   Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -624,7 +637,7 @@ export function caminoDeMechon(m: Mechon, crece: number, sueltan: number, tiempo
 
 /**
  * The three ribbons in one moment: they share the envelope, and each one has its own turn on the
- * spiral. Lengths in px from her center upwards.
+ * spiral. Lengths in px along their way, from her center to the sun.
  */
 export interface HacesDeLuz {
   /** From her center to where the ribbons start. */
@@ -636,35 +649,114 @@ export interface HacesDeLuz {
   readonly grosor: number;
   /** The spiral's turn, in radians: it keeps turning as they rise. */
   readonly giro: number;
+  /** How many turns of the braid fit along them: stretched across the sky, they keep braiding. */
+  readonly vueltas: number;
   readonly opacidad: number;
 }
 
 /**
- * `alcance` is Angie's width; `cielo`, how far above her center the ribbons go (the flash is
- * there). Born at her center, they grow in the dissolution, rise slowly together, shoot up into
- * thin trails and are swallowed by the flash, tail last.
+ * `alcance` is Angie's width; `recorrido`, how far along their way the sun is. Born at her center,
+ * they grow in the dissolution, rise slowly together, cross the sky to the sun still braided and go
+ * into it head first, tail last.
  */
-export function hacesDeLuz(t: number, alcance: number, cielo: number): HacesDeLuz {
+export function hacesDeLuz(t: number, alcance: number, recorrido: number): HacesDeLuz {
   const F = FASES_DE_LA_DISOLUCION;
   // Born from the wisps once they have grown, and only them by the time the body is gone.
   const nace = frena(tramo(t, 0.5, F.haces + 0.04));
-  const sube = suave(tramo(t, F.haces, F.ascenso));
-  const asciende = ASCENSO(tramo(t, F.ascenso, F.destello));
-  const apaga = tramo(t, F.destello, 1);
-  // On a short screen the sky is close: they still go up, never down.
-  const arriba = Math.max(cielo, alcance * 1.6);
+  const sube = suave(tramo(t, F.haces, F.viaje));
+  // Before setting off the tail catches up: they gather into a tight bundle, the wind-up of the
+  // trip. As long as they were, they hung over the sky and did not read as going anywhere.
+  const juntan = suave(tramo(t, F.viaje, F.viaje + 0.35));
+  const viaja = HACIA_EL_SOL(tramo(t, F.viaje + 0.15, F.llegada));
+  const entra = suave(tramo(t, F.llegada - 0.1, FIN_DE_LA_DISOLUCION));
+  // A sun closer than where they braid: they still go on, never back.
+  const meta = Math.max(recorrido, alcance * 1.6);
   const largoJuntos = alcance * (0.9 + 0.25 * sube);
-  const cabeza = mezcla(alcance * 0.35 * sube + largoJuntos, arriba, asciende);
-  const largo = mezcla(largoJuntos, Math.max(largoJuntos, arriba * 0.55), asciende) * nace;
-  const queda = largo * (1 - apaga);
+  const cabezaJuntos = alcance * 0.35 * sube + largoJuntos;
+  const cabeza = mezcla(cabezaJuntos, meta, viaja);
+  // They stretch with the speed and gather again into the sun. Never more than 1/π of the trip:
+  // past that the tail would go back while the head goes on.
+  const estira = 0.25 * (meta - cabezaJuntos) * Math.sin(Math.PI * viaja);
+  const largo = (mezcla(largoJuntos, alcance * 0.55, juntan) + estira) * nace;
+  const queda = largo * (1 - entra);
   return {
     // While they are being born they grow from her center; after, the tail follows the head.
     base: (nace < 1 ? 0 : cabeza - largo) + (largo - queda),
     largo: queda,
-    amplitud: alcance * 0.2 * (1 - 0.75 * asciende),
-    grosor: alcance * 0.045 * (1 - 0.65 * asciende),
-    giro: t * Math.PI * 2.8,
-    opacidad: Math.min(1, nace * 2) * (1 - apaga),
+    amplitud: alcance * 0.2 * (1 - 0.25 * juntan - 0.35 * viaja),
+    grosor: alcance * 0.045 * (1 - 0.55 * viaja),
+    // The braid turns faster once they set off.
+    giro: Math.PI * (2.8 * t + 2.5 * Math.max(0, t - F.viaje)),
+    vueltas: 1.1 * Math.max(1, largo / (alcance * 1.15)),
+    opacidad: Math.min(1, nace * 2) * (1 - tramo(entra, 0.85, 1)),
+  };
+}
+
+/** Where along the ribbons' way: the point and which way is to their side (unit length). */
+export interface PuntoDelEje extends Punto {
+  readonly nx: number;
+  readonly ny: number;
+}
+
+/** The line the ribbons braid around, measured in px from her center. */
+export interface EjeDeLuz {
+  readonly largo: number;
+  en(d: number): PuntoDelEje;
+}
+
+/** Straight up from `desde`: where there is no sun to go to. */
+export function ejeRecto(desde: Punto, largo: number): EjeDeLuz {
+  return {
+    largo,
+    en: (d) => ({ x: desde.x, y: desde.y - Math.min(Math.max(d, 0), largo), nx: 1, ny: 0 }),
+  };
+}
+
+/**
+ * From her center to the sun: straight up first, where they braid, then high across the sky and
+ * down into the sun from above, like a comet. Straight at the sun the trip was too short to be
+ * seen, and it crossed no clouds or stars. `techo` is the line it bends towards: it peaks a little
+ * below it.
+ */
+export function ejeHaciaElSol(desde: Punto, sol: Punto, techo: number): EjeDeLuz {
+  const dx = sol.x - desde.x;
+  const p1 = { x: desde.x, y: Math.min(techo, desde.y) };
+  const p2 = { x: sol.x - dx * 0.2, y: Math.min(techo, sol.y) };
+  const pasos = 120;
+  const puntos: Punto[] = [];
+  for (let i = 0; i <= pasos; i++) {
+    const s = i / pasos;
+    const a = (1 - s) ** 3;
+    const b = 3 * s * (1 - s) ** 2;
+    const c = 3 * s * s * (1 - s);
+    const e = s ** 3;
+    puntos.push({
+      x: a * desde.x + b * p1.x + c * p2.x + e * sol.x,
+      y: a * desde.y + b * p1.y + c * p2.y + e * sol.y,
+    });
+  }
+  // Measured along the curve: a bezier's own parameter runs faster on its straight stretches.
+  const hasta = [0];
+  for (let i = 1; i <= pasos; i++) {
+    hasta.push(
+      hasta[i - 1] + Math.hypot(puntos[i].x - puntos[i - 1].x, puntos[i].y - puntos[i - 1].y),
+    );
+  }
+  const largo = hasta[pasos];
+  return {
+    largo,
+    en(d) {
+      const lejos = Math.min(Math.max(d, 0), largo);
+      let i = 0;
+      while (i < pasos - 1 && hasta[i + 1] < lejos) i++;
+      const tramoLargo = hasta[i + 1] - hasta[i] || 1;
+      const f = (lejos - hasta[i]) / tramoLargo;
+      const p = puntos[i];
+      const q = puntos[i + 1];
+      const tx = (q.x - p.x) / tramoLargo;
+      const ty = (q.y - p.y) / tramoLargo;
+      return { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f, nx: -ty, ny: tx };
+    },
   };
 }
 
@@ -673,14 +765,16 @@ export function hacesDeLuz(t: number, alcance: number, cielo: number): HacesDeLu
  * spiral: three phases a third of a turn apart braid them. Together at the tail, they open as they
  * rise and close again at the head.
  */
-export function caminoDeHaz(centro: Punto, haces: HacesDeLuz, fase: number, pasos = 28): string {
+export function caminoDeHaz(eje: EjeDeLuz, haces: HacesDeLuz, fase: number): string {
+  const pasos = Math.max(28, Math.ceil(haces.vueltas * 26));
   const puntos: string[] = [];
   for (let i = 0; i <= pasos; i++) {
     const s = i / pasos;
     const abre = Math.sin(Math.PI * (0.1 + 0.8 * s));
-    const x = centro.x + haces.amplitud * abre * Math.sin(haces.giro + fase + s * Math.PI * 2.2);
-    const y = centro.y - haces.base - s * haces.largo;
-    puntos.push(`${n(x)} ${n(y)}`);
+    const lado =
+      haces.amplitud * abre * Math.sin(haces.giro + fase + s * Math.PI * 2 * haces.vueltas);
+    const p = eje.en(haces.base + s * haces.largo);
+    puntos.push(`${n(p.x + p.nx * lado)} ${n(p.y + p.ny * lado)}`);
   }
   return `M${puntos.join(' L')}`;
 }
@@ -1128,7 +1222,8 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
   /**
    * She turns into light without coming apart: eyes closed, she floats up, her gem resonates, the
    * body dissolves while three ribbons of light are born from her center and braid upwards, and
-   * they go into the night sky as a last flash. Frame by frame from one clock
+   * they cross the sky to the sun, lighting the clouds and waking the stars on their way, and go
+   * into it as a last flash. Frame by frame from one clock
    * (`cuerpoQueSeDisuelve`, `hacesDeLuz`): one source of time for body and light, so the ribbons
    * are born exactly where the body goes.
    */
@@ -1201,8 +1296,20 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       y: caja.top + caja.height * 0.55 - origen.top,
     };
     const alcance = caja.width;
-    // Up to near the top of the sky, where the flash goes.
-    const cielo = centro.y - origen.height * 0.07;
+    // Her light goes back to the sun, where the scene's light comes from. With no sun, up to near
+    // the top of the sky.
+    const cajaDelSol = sol?.getBoundingClientRect();
+    const eje = cajaDelSol
+      ? ejeHaciaElSol(
+          centro,
+          {
+            x: cajaDelSol.left + cajaDelSol.width / 2 - origen.left,
+            y: cajaDelSol.top + cajaDelSol.height / 2 - origen.top,
+          },
+          origen.height * 0.12,
+        )
+      : ejeRecto(centro, centro.y - origen.height * 0.07);
+    const llegada = eje.en(eje.largo);
     // The lamp's light goes into her center, where the ribbons are born. As a light of the scene
     // and not the lamp itself: the lamp hangs behind the gem, and moved there it went out of sight.
     const b = lampara?.getBoundingClientRect();
@@ -1296,6 +1403,62 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       defs.appendChild(g);
       return g;
     });
+    // The clouds the light crosses light up from inside: a copy of each over the night, since
+    // under it the night's multiply darkened the glow back into the cloud.
+    const brilloDeNube = svg('radialGradient');
+    brilloDeNube.id = `${id}-nube`;
+    for (const [offset, color, opacidad] of [
+      ['0', '#fff3fa', '0.95'],
+      ['0.5', '#ff8ac9', '0.6'],
+      ['1', '#ffc65c', '0.15'],
+    ]) {
+      const parada = svg('stop');
+      parada.setAttribute('offset', offset);
+      parada.setAttribute('stop-color', color);
+      parada.setAttribute('stop-opacity', opacidad);
+      brilloDeNube.appendChild(parada);
+    }
+    defs.appendChild(brilloDeNube);
+    const nubes = [...escena.querySelectorAll<SVGPathElement>('.ini__nubes path')].flatMap(
+      (nube) => {
+        const ctm = nube.getScreenCTM();
+        const r = nube.getBoundingClientRect();
+        if (!ctm || !r.width) return [];
+        const copia = svg('path');
+        copia.setAttribute('d', nube.getAttribute('d') ?? '');
+        const { a, b: mb, c: mc, d, e, f } = ctm;
+        copia.setAttribute(
+          'transform',
+          `matrix(${[a, mb, mc, d, e - origen.left, f - origen.top].map(n).join(' ')})`,
+        );
+        copia.setAttribute('fill', `url(#${id}-nube)`);
+        copia.setAttribute('opacity', '0');
+        haces!.appendChild(copia);
+        return [
+          {
+            copia,
+            x: r.left + r.width / 2 - origen.left,
+            y: r.top + r.height / 2 - origen.top,
+            rx: r.width / 2,
+            ry: r.height / 2,
+            luz: 0,
+            cruzada: false,
+          },
+        ];
+      },
+    );
+    // The stars along the way wake as it passes.
+    const estrellasDelCamino = [...escena.querySelectorAll<HTMLElement>('.ini__estrella')].map(
+      (el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          el,
+          x: r.left + r.width / 2 - origen.left,
+          y: r.top + r.height / 2 - origen.top,
+          despierta: false,
+        };
+      },
+    );
     // Each ribbon: a wide soft halo, its colored body and a white core. Strokes and not a blur
     // filter: a filter would take a layer as big as the screen.
     const cintas = COLORES_DE_HAZ.map((_, k) => {
@@ -1320,11 +1483,17 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     let destello: Promise<void> | null = null;
     const chispeadas = new Set<number>();
     const motas = new Set<number>();
+    const F = FASES_DE_LA_DISOLUCION;
+    let recibida = false;
+    let polvo = 0;
     await new Promise<void>((listo) => {
       const empezo = performance.now();
+      let anterior = empezo;
       const pintar = (ahora: number): void => {
         if (cerrado) return listo();
-        const t = Math.min(1, (ahora - empezo) / DISOLUCION_MS);
+        const t = Math.min(FIN_DE_LA_DISOLUCION, (ahora - empezo) / DISOLUCION_MS);
+        const paso = Math.min(ahora - anterior, 50);
+        anterior = ahora;
         const c = cuerpoQueSeDisuelve(t);
         mascota.style.transformOrigin = '50% 70%';
         mascota.style.transform = `translateY(${n(-c.levita)}px) scaleY(${c.estira.toFixed(3)})`;
@@ -1382,19 +1551,21 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
           absorber(deLaLampara, centro);
         }
 
-        const h = hacesDeLuz(t, alcance, cielo);
+        const h = hacesDeLuz(t, alcance, eje.largo);
+        const cola = eje.en(h.base);
+        const cabeza = eje.en(h.base + Math.max(h.largo, 1));
         for (const g of gradientes) {
           for (const [k, v] of [
-            ['x1', centro.x],
-            ['x2', centro.x],
-            ['y1', centro.y - h.base],
-            ['y2', centro.y - h.base - Math.max(h.largo, 1)],
+            ['x1', cola.x],
+            ['y1', cola.y],
+            ['x2', cabeza.x],
+            ['y2', cabeza.y],
           ] as const) {
             g.setAttribute(k, n(v));
           }
         }
         for (const { trazos, fase } of cintas) {
-          const d = caminoDeHaz(centro, h, fase);
+          const d = caminoDeHaz(eje, h, fase);
           for (const { p, ancho } of trazos) {
             p.setAttribute('d', d);
             p.setAttribute('stroke-width', n(Math.max(0.6, h.grosor * ancho)));
@@ -1406,15 +1577,47 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
           if (t < cuando || chispeadas.has(k)) continue;
           chispeadas.add(k);
           cintas.forEach(({ fase }, i) => {
-            const cabeza = centro.y - h.base - h.largo * 0.9;
-            const x = centro.x + h.amplitud * 0.5 * Math.sin(h.giro + fase + Math.PI * 2);
-            chispas(escena, x, cabeza, COLORES_DE_HAZ[i], 4);
+            const p = eje.en(h.base + h.largo * 0.9);
+            const lado = h.amplitud * 0.5 * Math.sin(h.giro + fase + Math.PI * 2);
+            chispas(escena, p.x + p.nx * lado, p.y + p.ny * lado, COLORES_DE_HAZ[i], 4);
           });
         }
-        if (t >= FASES_DE_LA_DISOLUCION.destello && !destello) {
-          destello = destellar({ x: centro.x, y: centro.y - cielo }, sol);
+        if (t >= F.viaje && t < F.llegada) {
+          // Stardust left behind, falling as the head goes on.
+          polvo -= paso;
+          if (polvo <= 0) {
+            polvo = 80;
+            chispas(escena, cabeza.x, cabeza.y, COLORES_DE_LUZ[((ahora / 80) % 4) | 0], 2);
+          }
+          for (const e of estrellasDelCamino) {
+            if (e.despierta || Math.hypot(e.x - cabeza.x, e.y - cabeza.y) > alcance * 0.5) continue;
+            e.despierta = true;
+            // No first or last frame: it flares up from wherever its own twinkle is, and back.
+            e.el.animate([{ scale: '4', boxShadow: '0 0 10px 3px #ff8ac9', offset: 0.2 }], {
+              duration: 1100,
+              easing: 'ease-out',
+            });
+            chispas(escena, e.x, e.y, '#ffd27a', 3);
+          }
         }
-        if (t >= 1) return listo();
+        for (const nube of nubes) {
+          const dentro = Math.hypot((cabeza.x - nube.x) / nube.rx, (cabeza.y - nube.y) / nube.ry);
+          const cerca = h.opacidad * Math.min(1, Math.max(0, 1 - (dentro - 0.6) / 1.4));
+          nube.luz = Math.max(cerca, nube.luz - paso / 700);
+          nube.copia.setAttribute('opacity', (0.8 * suave(nube.luz)).toFixed(3));
+          if (!nube.cruzada && dentro < 1 && t >= F.viaje) {
+            nube.cruzada = true;
+            chispas(escena, cabeza.x, cabeza.y, '#fff3fa', 6);
+          }
+        }
+        if (t >= F.llegada && !recibida) {
+          recibida = true;
+          recibir(llegada, sol);
+        }
+        if (t >= FIN_DE_LA_DISOLUCION) {
+          destello = destellar(llegada, sol);
+          return listo();
+        }
         disolucion = requestAnimationFrame(pintar);
       };
       disolucion = requestAnimationFrame(pintar);
@@ -1422,7 +1625,22 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     disolucion = 0;
     haces?.remove();
     haces = null;
-    await (destello ?? destellar({ x: centro.x, y: centro.y - cielo }, sol));
+    await (destello ?? destellar(llegada, sol));
+  }
+
+  /** The sun takes her light in: it beats, and a ring and sparks are left where it came in. */
+  function recibir(donde: Punto, sol: HTMLElement | null): void {
+    if (cerrado) return;
+    if (sol) {
+      const tam = sol.getBoundingClientRect().width;
+      animar(sol, [{ scale: '1' }, { scale: '1.22' }, { scale: '1' }], {
+        duration: T.absorber * 1.6,
+        easing: 'ease-out',
+        fill: 'none',
+      });
+      onda(escena, donde.x, donde.y, 'rgba(255, 210, 110, 0.8)', tam * 1.8);
+    }
+    chispas(escena, donde.x, donde.y, '#ffc65c', 10);
   }
 
   /** The lamp's light, flying into her center while the body dissolves around it. */
