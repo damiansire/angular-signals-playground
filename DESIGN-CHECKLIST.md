@@ -120,8 +120,8 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       que tapa en `.tusi__overlay` (la colina: lamparita, sonido, pausa, "Entrar") va `inert`, y se
       suelta recién cuando la cámara llega a la colina. Defecto resuelto (2026-11-11): Tab salía de
       la invitación a la lamparita y a las fichas de la colina, invisibles detrás del aviso. Tabular
-      con teclas reales: con el aviso el ciclo es "Tomar auriculares", skip-link y "Empezar de cero"
-      (si hay partida); en la colina vuelve a la lamparita.
+      con teclas reales: con el aviso el ciclo es los auriculares, "Continuar sin sonido", skip-link y
+      "Empezar de cero" (si hay partida); en la colina vuelve a la lamparita.
 
 - [ ] (2026-11-13) El skip-link se ve cuando toma el foco, también sobre la hoja del viaje y sobre
       una cinemática. Defecto resuelto: iba en `z-index: 50`, debajo de la hoja (70) y de la
@@ -720,39 +720,46 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       cruces son la cola contra el sol y el globo sobre la caja de Angie, igual que la nube.
 
 - [ ] Antes que nada, de noche, el aviso de auriculares (`app-aviso-auriculares`, ADR 0037): Angie
-      le PRESTA sus auriculares a quien juega (2026-12-18; reemplaza a Angie con los auriculares
-      puestos y lentes de sol). Los sostiene en alto por la vincha en la mano de la lamparita, sin la
-      lamparita (`[conLamparita]="false"`, y los auriculares en `mvEnLaMano`, dentro del grupo que
-      pivota en el puño): se mecen con el brazo, con un brillo que respira y destellos que salen de a
-      uno. Arriba, en el mismo globo de diálogo de la colina (crema, borde de tinta, pico hacia su
-      cabeza) y escrito de a una letra (`TECLA_MS`), dice "Ey, el sonido es una parte importante de la
-      experiencia…" y, tras una pausa, en su rosa, "Te presto mis auriculares." (texto de Damian): con
-      ese renglón los alza (`ofrecer`) y entra el botón "Tomar auriculares" (rosa, sombra dura
-      tintada). El globo es el nombre del diálogo y no tiene voz: antes del toque no puede sonar
-      nada. Pasar el puntero o el foco por el botón: ella los acerca y brillan más (`tentar`, `:has`),
-      con un respiro de 1,2 s para que no sea un tic; cada 6,4 s los vuelve a alzar. NO hay "Sin
-      sonido" ni ficha de sonido (Damian, 2026-12-18): el sonido se apaga después en la colina.
-      El botón, o tocar en cualquier lado (también sobre Angie: `pointer-events: none` en ella), toma
-      los auriculares: prende el sonido y lo desbloquea DENTRO del toque, ella sonríe, las dos copas
-      vuelan de su mano a los bordes de la pantalla en arco y creciendo (`ponerseLosAuriculares`,
-      medidas desde donde están en la mano, que se mece), aterrizan con un anillo de luz y quedan un
-      poco pasadas del borde, a media altura: la pantalla es la cabeza de quien juega. La prueba suena
-      de un oído al otro (`planDeLaPrueba`): la copa que suena golpea y suelta ondas hacia el medio,
-      Angie se vuelca hacia ese lado (`inclinarse`) y en el acorde salta; al terminar, las copas salen
-      por los bordes y sigue la caída. Su mano queda vacía para siempre (`aa--dados`). El globo sigue
-      a la vista durante la prueba y se va con la caída, que pinta su opacidad cuadro a cuadro: si
-      se escondía con una clase, la caída lo volvía a mostrar; y su entrada y la del botón van con
-      `fill: backwards`, o la animación terminada le ganaba al estilo de la caída. Con movimiento
-      reducido no hay vuelo y el globo ya está escrito: suena la prueba y sigue. Defectos resueltos:
-      (1) al irse las copas, la clase que escondía los auriculares de la mano se iba con ellas y
-      Angie los volvía a tener; (2) el margen negativo de arriba de Angie iba en %, que es del ancho
-      del bloque: a 3396 px la subía 200 px debajo del globo. Va en su propio lado (`--lado`). Tamaño:
-      Angie llega a `min(620px, 76vw, 40vh)` (con 440 de tope, en 3440×1355 era una isla chica en el
-      medio de la noche) y desde 460 px de alto a 36vh. Medir contra todos los vecinos (globo, Angie,
-      copas, botón, "Empezar de cero", capitán) a 360×640, 375×667, 390×844, 412×915, 750×342,
-      844×390, 1024×768, 1280×600, 1280×720, 1663×875, 1920×1080 y 3396×1355: cero cruces y el botón
-      arriba de la cresta. Verificar con un click real (CDP) que el `AudioContext` queda `running` y su
-      reloj avanza.
+      le OFRECE sus auriculares a quien juega, y habla solo ella (2026-12-18; reemplaza a Angie con
+      los auriculares puestos y lentes de sol). Los sostiene en alto por la vincha en la mano de la
+      lamparita, sin la lamparita (`[conLamparita]="false"`, y los auriculares en `mvEnLaMano`, dentro
+      del grupo que pivota en el puño): se mecen con el brazo, con un brillo suave y destellos de a uno.
+      Arriba, un globo corto en su voz, escrito de a una letra (`TECLA_MS`): "Esto se escucha." en peso
+      regular y, tras una pausa, "¿Te presto mis auriculares?" en negrita y rosa hondo; con ese renglón
+      los alza y los mira (`ofrecer`). Los auriculares SON el botón: un blanco invisible sobre los de su
+      mano (`.aa__tomar`, medido para cubrir las copas con su vaivén), que al pasarle el puntero o el foco
+      los hace brillar y que ella los acerque (`tentar`, con un respiro de 1,2 s); tocar en cualquier
+      lado hace lo mismo. Debajo, una sola indicación: "Haz click en ellos para activar el sonido"
+      ("Tócalos…" en táctil), y la salida callada "Continuar sin sonido". El globo es el nombre del
+      diálogo y no tiene voz: antes del toque no puede sonar nada. Defectos resueltos (crítica de la
+      pantalla, 2026-12-18): (1) no se decidía si hablaba el personaje o el sistema, y los auriculares
+      aparecían tres veces (texto, dibujo, botón con ícono): se fue el botón rosa con su ícono; (2) el
+      anillo blanco del foco de teclado al cargar se leía como un borde de diseño o un estado roto: el
+      foco sigue llegando a los auriculares para Enter, pero su anillo (dorado, punteado) aparece recién
+      con la primera tecla (`aa--sin-anillo`); (3) el globo blanco puro con borde pesaba sobre la noche:
+      crema lila, sin borde, sombra de noche, angosto para no aplastarla; (4) el cuerpo de Angie quedaba
+      corrido a la derecha del pico y de lo de abajo: sus piezas se corren (`--escena-x`) y globo, cabeza
+      e indicación comparten el eje (medido: desvío ≤ 2 px); (5) el charco ocre bajo sus pies no tenía la
+      temperatura de la noche: ahora es una sombra de contacto fría; (6) mirando de frente con algo
+      pegado en la mano se leía como un muñeco: al ofrecer, la cara y los ojos van a los auriculares.
+      Tomarlos prende el sonido y lo desbloquea DENTRO del toque, ella sonríe, las dos copas vuelan de su
+      mano a los bordes de la pantalla en arco y creciendo (`ponerseLosAuriculares`), aterrizan con un
+      anillo de luz y quedan un poco pasadas del borde, a media altura: la pantalla es la cabeza de quien
+      juega. La prueba suena de un oído al otro (`planDeLaPrueba`): la copa que suena golpea y suelta
+      ondas hacia el medio, Angie se vuelca hacia ese lado y en el acorde salta; al terminar, las copas
+      salen por los bordes y sigue la caída. Su mano queda vacía (`aa--dados`). "Continuar sin sonido"
+      no desbloquea nada y ella se queda con los auriculares apagados (`aa--mudo`). El globo sigue a la
+      vista durante la prueba y se va con la caída, que pinta su opacidad cuadro a cuadro (su entrada va
+      con `fill: backwards`, o la animación terminada le ganaba al estilo de la caída). Con movimiento
+      reducido no hay vuelo y el globo ya está escrito. Más defectos resueltos: (7) el margen negativo de
+      arriba de Angie iba en %, que es del ancho del bloque: a 3396 px la subía 200 px debajo del globo
+      (va en su propio lado, `--lado`); (8) el capitán se medía contra el globo mientras entraba escalado
+      a 0,6 y nunca se achicaba: se mide su lugar de layout (`offsetTop`). Tamaño: Angie llega a
+      `min(620px, 76vw, 40vh)` y desde 460 px de alto a 34vh, con la indicación y la salida en un
+      renglón. Medir contra todos los vecinos (globo, Angie, copas, indicación, salida, "Empezar de
+      cero", capitán) a 360×640, 375×667, 390×844, 412×915, 750×342, 844×390, 1024×768, 1280×600,
+      1280×720, 1663×875, 1920×1080 y 3396×1355: cero cruces, todo arriba de la cresta y el blanco
+      cubriendo las copas. Verificar con un click real (CDP) que el `AudioContext` queda `running`.
       Después Angie SE VUELVE LUZ y CAE EN SU PLANETITA (2026-11-23, `cuadroDeLaCaida`; reemplaza
       la cámara que se alejaba desde su ojo, que a Damian le parecía rara): se aplasta sobre los
       pies, salta y estalla en una estrella rosa con cola; la cámara sube detrás de ella, la noche
@@ -1954,9 +1961,9 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
       tras un click real: contexto `running` y cada entrada en el tiempo del plan.
 - [ ] (2026-11-13) El aviso de auriculares arranca con la preferencia guardada. Defecto resuelto:
       arrancaba siempre con el sonido prendido y, al seguir, escribía ese estado: quien lo había
-      apagado lo encontraba prendido en la visita siguiente. Desde el 2026-12-18 (ADR 0037) el aviso
-      no tiene opción sin sonido: tomar los auriculares lo prende siempre, porque es lo que la
-      pantalla ofrece, y se apaga después en la colina. Con spec.
+      apagado lo encontraba prendido en la visita siguiente. Desde el 2026-12-18 (ADR 0037) la elección es
+      explícita en cada visita: tomar los auriculares lo prende, porque es lo que la pantalla dice, y
+      "Continuar sin sonido" lo deja apagado sin desbloquear nada. Con spec.
 
 ## La radio y la música grabada (ADR 0032)
 
