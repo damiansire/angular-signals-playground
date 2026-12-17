@@ -76,17 +76,9 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
-  // Con la pregunta de experiencia sin contestar, el aviso solo sigue tocando un nivel (ADR 0033):
-  // contestada de antemano, el click de abajo lo pasa como siempre.
-  // Without the Page domain on, the script below is not run in the new document: the question
-  // stayed unanswered and the click did not go on.
-  await cdp('Page.enable');
-  await cdp('Page.addScriptToEvaluateOnNewDocument', {
-    source: "localStorage.setItem('signals-experiencia', 'uso')",
-  });
   await cdp('Page.navigate', { url });
-  // El aviso de auriculares se pasa con un click real: uno sintético no lo cierra. Antes de los
-  // 6 s el aviso todavía no escucha y el click se pierde.
+  // El aviso de auriculares se pasa con un click real en cualquier lado, que toma los auriculares:
+  // uno sintético no lo cierra. Antes de los 6 s el aviso todavía no escucha y el click se pierde.
   await dormir(6500);
   for (const type of ['mousePressed', 'mouseReleased']) {
     await cdp('Input.dispatchMouseEvent', { type, x: 600, y: 560, button: 'left', clickCount: 1 });

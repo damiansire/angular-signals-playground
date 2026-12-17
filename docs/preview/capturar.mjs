@@ -90,22 +90,17 @@ try {
   await cdp('Page.navigate', { url: base });
   await dormir(1500);
   await evaluar(
-    `localStorage.clear(); localStorage.setItem('signals-cuaderno', ${JSON.stringify(JSON.stringify(partida))}); localStorage.setItem('signals-sonido', 'no'); localStorage.setItem('signals-experiencia', 'uso'); 1`,
+    `localStorage.clear(); localStorage.setItem('signals-cuaderno', ${JSON.stringify(JSON.stringify(partida))}); localStorage.setItem('signals-sonido', 'no'); 1`,
   );
   await cdp('Page.navigate', { url: `${base}?nivel=7&sub-nivel=1` });
-  // The headphones notice only listens after 6 s, and a synthetic click does not close it. A touch
-  // anywhere takes the headphones and turns the sound on: "Sin sonido" keeps the capture silent.
+  // The headphones notice only listens after 6 s, and a synthetic click does not close it. A real
+  // click anywhere takes the headphones.
   await dormir(6500);
-  const sinSonido = await evaluar(
-    `(() => { const b = document.querySelector('.aa__sin-sonido')?.getBoundingClientRect(); return b && { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`,
-  );
-  if (!sinSonido)
-    throw new Error('The headphones notice has no "Sin sonido": the capture would sound.');
   for (const type of ['mousePressed', 'mouseReleased']) {
     await cdp('Input.dispatchMouseEvent', {
       type,
-      x: sinSonido.x,
-      y: sinSonido.y,
+      x: ANCHO / 2,
+      y: ALTO - 80,
       button: 'left',
       clickCount: 1,
     });

@@ -45,3 +45,8 @@ cargan con su script, quedan afuera, y Google Analytics, además, obliga a un ca
 - Comparar más fino (un mismo jugador a través de los hitos) pediría un id por navegador; no se hace
   sin otra decisión.
 - `SECURITY.md` dice qué sale del navegador: la ruta, el referente y ahora estos eventos.
+
+## Después
+
+Desde el 2026-12-18 el aviso ya no pregunta el nivel ([0037](./0037-el-aviso-ofrece-los-auriculares.md)):
+solo llevan nivel los eventos de quienes contestaron antes.

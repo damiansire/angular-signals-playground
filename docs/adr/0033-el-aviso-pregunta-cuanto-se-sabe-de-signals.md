@@ -1,4 +1,4 @@
-# 0033. El aviso pregunta cuánto se sabe de signals, y la respuesta es el toque que deja sonar
+# 0033. El aviso pregunta cuánto se sabe de signals, y la respuesta es el toque que deja sonar (reemplazado por 0037)
 
 ## Contexto
 
@@ -40,9 +40,7 @@ instrucciones que se contradicen, y una pantalla aparte sumaba un paso antes de 
 - Todo lo que pasa el aviso con un click en cualquier lado (las capturas de `docs/preview` y
   `docs/tarjeta-social`, los tests) tiene que llegar con la respuesta guardada.
 
-## Reemplazado en parte
+## Reemplazado
 
-[0037](./0037-el-aviso-ofrece-los-auriculares.md) (2026-12-18) cambia el punto 1 y la primera
-consecuencia: el toque que deja sonar es ponerse los auriculares que ofrece Angie, y la pregunta llega
-después, en su propio paso. Lo demás sigue: obligatoria, una sola vez, el foco en el grupo y sin
-cambiar nada del juego.
+[0037](./0037-el-aviso-ofrece-los-auriculares.md) (2026-12-18): el aviso ya no pregunta el nivel. La
+respuesta de quien contestó antes se sigue leyendo para medir el recorrido.
