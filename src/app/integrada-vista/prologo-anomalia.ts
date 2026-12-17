@@ -14,6 +14,19 @@ import { PAGINAS_DEL_MANUAL, type PaginaDelManual } from './manual-de-a-bordo';
 import { ARBOL_DE_SIGNAL_SPACE } from './arbol-de-signal-space';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
 import { COLORES_DE_LUZ } from './inicio-angie';
+import {
+  CASA_EN_EL_CIELO,
+  CIELO_DE_AFUERA,
+  NEBULOSAS_DE_AFUERA,
+  SILUETAS_DE_AFUERA,
+  TINTES_DE_NEBULOSA,
+  dibujarFlotaLejana,
+  estrellasCercanas,
+  estrellasDeAfuera,
+  mancha,
+  piedrasDeAfuera,
+  r2,
+} from './espacio-de-afuera';
 import { VOCES_GRABADAS } from './voces-grabadas';
 import { caraDeAngie } from './caras-de-angie';
 import type { Expresion } from '../components-draw/mascota-viva/expresiones';
@@ -154,27 +167,6 @@ export interface PrologoOpciones {
 const fijar = (n: Element, attrs: Atributos): void => {
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
 };
-
-/** Números cortos en los atributos: con 15 decimales el `transform` de cada cuadro pesa el triple. */
-const r2 = (v: number): string => (Math.round(v * 100) / 100).toString();
-
-/** Una forma orgánica cerrada alrededor de un centro: rocas y nubes, cada una con su semilla. */
-function mancha(cx: number, cy: number, radio: number, semilla: number, irregular = 0.28): string {
-  const n = 9;
-  const pts = Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * Math.PI * 2;
-    const r = radio * (1 - irregular / 2 + azar(semilla * 31 + i) * irregular);
-    return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.82 };
-  });
-  const medio = (a: Punto, b: Punto): Punto => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-  const m0 = medio(pts[n - 1], pts[0]);
-  let d = `M${r2(m0.x)} ${r2(m0.y)}`;
-  for (let i = 0; i < n; i++) {
-    const m = medio(pts[i], pts[(i + 1) % n]);
-    d += `Q${r2(pts[i].x)} ${r2(pts[i].y)} ${r2(m.x)} ${r2(m.y)}`;
-  }
-  return d + 'Z';
-}
 
 /* ── reparto ──────────────────────────────────────────────────────────────────────────────────── */
 
@@ -354,43 +346,15 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   const vertical = { gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: ALTO };
   lineal(
     'pa-cielo',
-    [
-      [0, '#07080c'],
-      [0.42, '#0c0f2a'],
-      [0.78, '#1a1440'],
-      [1, '#2a1846'],
-    ],
+    CIELO_DE_AFUERA.map(([o, c]) => [o, c]),
     vertical,
   );
-  radial('pa-nebulosa-v', [
-    [0, '#8a5ad0', 0.42],
-    [1, '#8a5ad0', 0],
-  ]);
-  radial('pa-nebulosa-t', [
-    [0, '#2f9a80', 0.3],
-    [1, '#2f9a80', 0],
-  ]);
-  radial(
-    'pa-planeta',
-    [
-      [0, '#ffe7bd'],
-      [0.45, '#f0a05e'],
-      [1, '#7c3a52'],
-    ],
-    { cx: 0.35, cy: 0.3, r: 0.8 },
-  );
-  radial(
-    'pa-noche-planeta',
-    [
-      [0.45, '#1a1030', 0],
-      [1, '#1a1030', 0.85],
-    ],
-    { cx: 0.28, cy: 0.22, r: 0.9 },
-  );
-  radial('pa-atmosfera', [
-    [0.6, '#ffb877', 0.4],
-    [1, '#ffb877', 0],
-  ]);
+  for (const [k, n] of Object.entries(TINTES_DE_NEBULOSA)) {
+    radial(`pa-nebulosa-${k}`, [
+      [0, n.color, n.centro],
+      [1, n.color, 0],
+    ]);
+  }
   lineal('pa-roca', [
     [0, '#4e4466'],
     [1, '#191329'],
@@ -513,70 +477,25 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   // ── plano 1 · el espacio de afuera ──
   const espacio = el(svg, 'g');
   el(espacio, 'rect', { ...TODO, fill: 'url(#pa-cielo)' });
-  el(espacio, 'ellipse', { cx: 360, cy: 620, rx: 620, ry: 300, fill: 'url(#pa-nebulosa-v)' });
-  el(espacio, 'ellipse', { cx: 1260, cy: 240, rx: 520, ry: 260, fill: 'url(#pa-nebulosa-t)' });
-  el(espacio, 'ellipse', { cx: 820, cy: 820, rx: 760, ry: 200, fill: 'url(#pa-nebulosa-v)' });
+  for (const { tinte, ...n } of NEBULOSAS_DE_AFUERA) {
+    el(espacio, 'ellipse', { ...n, fill: `url(#pa-nebulosa-${tinte})` });
+  }
   const cielo = el(espacio, 'g');
   const titilan = [0, 1, 2].map(() => el(cielo, 'g'));
-  for (let i = 0; i < 260; i++) {
-    const g = titilan[i % 3];
-    el(g, 'circle', {
-      cx: r2(-700 + azar(i) * 3000),
-      cy: r2(-300 + azar(i + 900) * 1500),
-      r: r2(0.6 + azar(i + 1800) * 1.4),
-      fill: azar(i + 2700) > 0.8 ? '#ffe2b8' : '#d6dcf4',
-      opacity: r2(0.35 + azar(i + 3600) * 0.6),
-    });
-  }
+  for (const { grupo, ...e } of estrellasDeAfuera()) el(titilan[grupo], 'circle', e);
   // Unas pocas estrellas grandes en cruz: con todas iguales el cielo se lee como ruido.
   const cercanas = el(espacio, 'g');
-  for (let i = 0; i < 16; i++) {
-    const x = -300 + azar(i + 50) * 2200,
-      y = -100 + azar(i + 70) * 1000,
-      r = 5 + azar(i + 90) * 6;
-    el(cercanas, 'path', {
-      d: `M${r2(x)} ${r2(y - r)}Q${r2(x)} ${r2(y)} ${r2(x + r)} ${r2(y)}Q${r2(x)} ${r2(y)} ${r2(x)} ${r2(y + r)}Q${r2(x)} ${r2(y)} ${r2(x - r)} ${r2(y)}Q${r2(x)} ${r2(y)} ${r2(x)} ${r2(y - r)}Z`,
-      fill: '#f4f0ff',
-      opacity: 0.85,
-    });
+  for (const d of estrellasCercanas()) {
+    el(cercanas, 'path', { d, fill: '#f4f0ff', opacity: 0.85 });
   }
-  // La casa: el planeta al que vuelven, del otro lado de la anomalía. No llegan nunca.
-  const casa = el(espacio, 'g', { transform: 'translate(1460 430)' });
-  el(casa, 'circle', { r: 104, fill: 'url(#pa-atmosfera)' });
-  el(casa, 'ellipse', {
-    rx: 132,
-    ry: 26,
-    transform: 'rotate(-16)',
-    fill: 'none',
-    stroke: '#f4c48c',
-    'stroke-opacity': 0.5,
-    'stroke-width': 7,
+  // Home: the fleet they fly back to, past the anomaly. They never get there.
+  const casa = el(espacio, 'g', {
+    transform: `translate(${CASA_EN_EL_CIELO.x} ${CASA_EN_EL_CIELO.y})`,
   });
-  el(casa, 'circle', { r: 74, fill: 'url(#pa-planeta)' });
-  el(casa, 'circle', { r: 74, fill: 'url(#pa-noche-planeta)' });
-  for (let k = 0; k < 9; k++) {
-    el(casa, 'circle', {
-      cx: r2(-46 + azar(k + 300) * 40),
-      cy: r2(18 + azar(k + 320) * 34),
-      r: 1.6,
-      fill: '#ffe08a',
-    });
-  }
-  // La mitad de adelante del anillo, encima del planeta: así se lee que lo rodea.
-  el(casa, 'path', {
-    d: 'M-132 0A132 26 0 0 0 132 0',
-    transform: 'rotate(-16)',
-    fill: 'none',
-    stroke: '#ffd9a6',
-    'stroke-opacity': 0.75,
-    'stroke-width': 7,
-  });
+  dibujarFlotaLejana(casa, defs, 'pa');
   // Rocas a media distancia: pasan más rápido que las estrellas, y eso es la profundidad.
   const rocas = el(espacio, 'g');
-  const piedras = Array.from({ length: 8 }, (_, k) => {
-    const x = 200 + k * 380 + azar(k + 400) * 160;
-    const y = k % 2 ? 760 + azar(k + 410) * 90 : 110 + azar(k + 420) * 70;
-    const r = 16 + azar(k + 430) * 26;
+  const piedras = piedrasDeAfuera().map(({ x, y, r, k, giro }) => {
     const g = el(rocas, 'g', { transform: `translate(${r2(x)} ${r2(y)})` });
     el(g, 'path', {
       d: mancha(0, 0, r, k + 7),
@@ -589,7 +508,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       fill: '#8a7ab0',
       opacity: 0.35,
     });
-    return { g, x, y, giro: (azar(k + 440) - 0.5) * 0.02 };
+    return { g, x, y, giro };
   });
   const estelas = el(espacio, 'g', { opacity: 0 });
   const rayos = Array.from({ length: 72 }, (_, k) => ({
@@ -869,11 +788,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   // ── primer plano: lo que enmarca y pasa más rápido que todo ──
   const frente = el(svg, 'g');
   const frenteAfuera = el(frente, 'g');
-  const siluetas = [
-    { x: 120, y: 980, r: 230, s: 21 },
-    { x: 1480, y: -90, r: 200, s: 23 },
-    { x: 2300, y: 990, r: 260, s: 29 },
-  ].map((p) => {
+  const siluetas = SILUETAS_DE_AFUERA.map((p) => {
     const g = el(frenteAfuera, 'g', { transform: `translate(${p.x} ${p.y})` });
     el(g, 'path', { d: mancha(0, 0, p.r, p.s, 0.3), fill: '#0b0817' });
     el(g, 'path', {
@@ -1620,7 +1535,9 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
         fijar(g, { opacity: r2(0.62 + 0.38 * Math.sin(t * 0.0019 + k * 2.1)) }),
       );
       fijar(cercanas, { transform: `translate(${r2(-t * 0.007)} 0)` });
-      fijar(casa, { transform: `translate(${r2(1460 - t * 0.002)} 430)` });
+      fijar(casa, {
+        transform: `translate(${r2(CASA_EN_EL_CIELO.x - t * 0.002)} ${CASA_EN_EL_CIELO.y})`,
+      });
       for (const p of piedras) {
         fijar(p.g, {
           transform: `translate(${r2(p.x - t * 0.014)} ${r2(p.y)}) rotate(${r2(t * p.giro)})`,
