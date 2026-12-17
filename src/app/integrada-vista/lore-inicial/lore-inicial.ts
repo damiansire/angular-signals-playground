@@ -1,0 +1,807 @@
+import { el } from '../../libs/svg';
+import { sonido } from '../../libs/sonido';
+import { palabrasDeLinea } from '../../libs/guion';
+import { VOCES_GRABADAS } from '../voces-grabadas';
+import { musicaDeFondo } from '../musica-de-fondo';
+import { MUSICA_EMISORAS } from '../musica-emisoras';
+import { tocarGrabada } from '../musica-grabada';
+import type { Musica } from '../musica-del-presentimiento';
+import { precargarEfectos, tocarEfecto, type EfectoGrabado } from '../efectos-grabados';
+import { r2 } from '../espacio-de-afuera';
+import {
+  dibujarArca,
+  dibujarCasaYPiedras,
+  dibujarCieloDeAfuera,
+  dibujarCuarto,
+  dibujarEdificio,
+  dibujarEspacioDeLaTierra,
+  dibujarEstelas,
+  dibujarFlotaDeAtras,
+  dibujarMarco,
+  dibujarNaves,
+  dibujarPlaneta,
+  dibujarPlanetaMuerto,
+  dibujarPlanetasDePaso,
+  crearDibujo,
+  CALIDO,
+  CALIDO_CLARO,
+  FRIO,
+} from './lore-dibujo';
+
+import {
+  ALTO,
+  ANCHO,
+  CENTRO,
+  PARALAJE_DE_PASO,
+  camaraDeLaRuta,
+  camaraDeLaTierra,
+  casaALaVista,
+  chispaDe,
+  ciudadFria,
+  codigoSolo,
+  conRebote,
+  cruzDePaso,
+  cruzDelPlanetaMuerto,
+  encuadreDelLore,
+  enPantalla,
+  frioDelEdificio,
+  giroDeLaSilla,
+  grillaDelPlaneta,
+  instanteQuieto,
+  latidoAntesDeDespegar,
+  fichaEnVuelo,
+  loQueAprendio,
+  luzDeVentanaDelArca,
+  matricesDe,
+  vueloHaciaLaVentana,
+  naveEnLaRuta,
+  posicionesDelPrologo,
+  tramo,
+  visibilidadDeNiveles,
+  type Matriz,
+} from './lore-escena';
+import { momentosDelLore, relojDelLore, type LineaDelLoreEnReloj } from './lore-guion';
+
+/**
+ * The opening lore: a narrated film between the hill and the prologue that says why the crew is in
+ * space (`docs/historia/lore-inicial.md`). Imperative, like the prologue: an SVG drawn once and moved
+ * by one clock, frame by frame, with the numbers of `lore-escena.ts`.
+ *
+ * It can always be skipped (it adds half a minute before the first challenge), it stops with the
+ * tab hidden, and with reduced motion it does not travel: each line shows a still frame of its shot.
+ */
+
+export type FinDelLore = 'fin' | 'salteado';
+
+export interface LoreOpciones {
+  /** Runs once, when the film ends or is skipped: whoever mounted it opens the prologue. */
+  readonly alTerminar: (fin: FinDelLore) => void;
+  /** Development only: start at this millisecond of the film. */
+  readonly desde?: number | undefined;
+  /** Development only: hold the frame at `desde`, with no clock and no sound. */
+  readonly congelado?: boolean | undefined;
+}
+
+export interface Lore {
+  /** Hides the film. The caller does it once the prologue is on screen, so the cut has no gap. */
+  ocultar(): void;
+  dispose(): void;
+}
+
+const fijar = (n: Element, attrs: Readonly<Record<string, string | number>>): void => {
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+};
+const matriz = (m: Matriz): string => `matrix(${m.s} 0 0 ${m.s} ${m.tx} ${m.ty})`;
+
+/** Keys that scroll the journey behind: while the film is on, they are its own. */
+const TECLAS_DE_DESPLAZAMIENTO = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+  ' ',
+]);
+
+/** The station under the film: the bittersweet orchestra Damian heard for the hill (`colina-c`). */
+const MUSICA_DEL_LORE = 'colina-c';
+
+export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
+  const raiz = host.querySelector<HTMLElement>('.lore');
+  const svg = raiz?.querySelector<SVGSVGElement>('.lore__escena');
+  const frase = raiz?.querySelector<HTMLElement>('.lore__frase');
+  const saltar = raiz?.querySelector<HTMLButtonElement>('.lore__saltar');
+  if (!raiz || !svg || !frase) {
+    // Without its markup the story goes on without the film, never stuck on the hill.
+    opts.alTerminar('salteado');
+    return { ocultar: () => undefined, dispose: () => undefined };
+  }
+  const contenedor = raiz;
+
+  const reloj = relojDelLore();
+  const M = momentosDelLore(reloj);
+  const alFinal = posicionesDelPrologo();
+
+  /* ── the drawing ──────────────────────────────────────────────────────────────────────────── */
+
+  svg.replaceChildren();
+  fijar(svg, { viewBox: `0 0 ${ANCHO} ${ALTO}`, preserveAspectRatio: 'xMidYMid meet' });
+  const { defs } = crearDibujo(svg);
+  const recorte = el(defs, 'clipPath', { id: 'lore-ventana' });
+  el(recorte, 'rect', { width: ANCHO, height: ALTO });
+  const encuadre = el(svg, 'g');
+
+  // The Earth: the room inside its window, the building, the planet and the sky above.
+  const tierra = el(encuadre, 'g');
+  const espacioDeLaTierra = dibujarEspacioDeLaTierra(el(tierra, 'g'));
+  const nivelPlaneta = el(tierra, 'g');
+  const planeta = dibujarPlaneta(nivelPlaneta);
+  const noche = el(tierra, 'rect', {
+    x: -2000,
+    y: -2000,
+    width: 5600,
+    height: 5000,
+    fill: '#0b1230',
+  });
+  const nivelEdificio = el(tierra, 'g');
+  const edificio = dibujarEdificio(nivelEdificio);
+  const nivelCuarto = el(tierra, 'g');
+  const cuarto = dibujarCuarto(el(nivelCuarto, 'g', { 'clip-path': 'url(#lore-ventana)' }));
+  const nivelMarco = el(tierra, 'g');
+  dibujarMarco(nivelMarco);
+
+  // The sparks in flight, in the planet's drawing: a trail and a head each.
+  const vuelan = planeta.ciudades
+    .filter((c) => c.sobrevive)
+    .map((c) => ({
+      c,
+      estela: el(planeta.chispas, 'line', {
+        stroke: CALIDO,
+        'stroke-width': 2.4,
+        'stroke-linecap': 'round',
+        opacity: 0,
+      }),
+      cabeza: el(planeta.chispas, 'circle', { r: 3, fill: CALIDO_CLARO, opacity: 0 }),
+    }));
+
+  // The fleet and the route: the space outside, where the prologue opens.
+  const ruta = el(encuadre, 'g', { opacity: 0 });
+  const cielo = dibujarCieloDeAfuera(el(ruta, 'g'), defs);
+  const casaYPiedras = el(ruta, 'g');
+  const lejos = el(ruta, 'g');
+  const flotaDeAtras = dibujarFlotaDeAtras(lejos);
+  const paso = el(ruta, 'g');
+  const pasan = dibujarPlanetasDePaso(paso);
+  const mundo = el(ruta, 'g');
+  const muerto = dibujarPlanetaMuerto(mundo);
+  const arca = dibujarArca(mundo);
+  const llegan = el(mundo, 'g');
+  const ventanasQueLlegan = arca.ventanas.map((v, k) => ({
+    v,
+    k,
+    x: Number(v.getAttribute('cx')),
+    y: Number(v.getAttribute('cy')),
+    estela: el(llegan, 'line', {
+      stroke: CALIDO,
+      'stroke-width': 3,
+      'stroke-linecap': 'round',
+      opacity: 0,
+    }),
+  }));
+  const naves = dibujarNaves(el(mundo, 'g'), defs);
+  const frente = el(ruta, 'g');
+  const afuera = dibujarCasaYPiedras(casaYPiedras, frente, defs);
+
+  const estelas = dibujarEstelas(el(encuadre, 'g'));
+  const destello = el(encuadre, 'circle', {
+    cx: CENTRO.x,
+    cy: CENTRO.y,
+    r: 1400,
+    fill: 'url(#lore-destello)',
+    opacity: 0,
+  });
+  const parpadeo = el(encuadre, 'rect', {
+    x: -2000,
+    y: -2000,
+    width: 5600,
+    height: 5000,
+    fill: '#05060c',
+    opacity: 0,
+  });
+
+  /* ── the clock ────────────────────────────────────────────────────────────────────────────── */
+
+  let t = Math.max(0, opts.desde ?? 0);
+  let raf = 0;
+  let quietoTimer: ReturnType<typeof setTimeout> | undefined;
+  let anterior: number | null = null;
+  let terminado = false;
+  let cerrado = false;
+  let musica: Musica | null = null;
+  let lineaEnPantalla: LineaDelLoreEnReloj | null = null;
+  const sonaron = new Set<string>();
+
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+  /** Reduced motion, or the journey's "pause the background life": the film does not travel. */
+  const quieto = (): boolean => reducido.matches || contenedor.closest('.fondo-en-pausa') !== null;
+
+  function aplicarEncuadre(): void {
+    const r = contenedor.getBoundingClientRect();
+    const k = encuadreDelLore(r.width / Math.max(1, r.height));
+    fijar(encuadre, {
+      transform: `translate(${CENTRO.x} ${CENTRO.y}) scale(${r2(k)}) translate(${-CENTRO.x} ${-CENTRO.y})`,
+    });
+  }
+
+  /* ── the narrator ─────────────────────────────────────────────────────────────────────────── */
+
+  function decir(linea: LineaDelLoreEnReloj | null): void {
+    if (linea === lineaEnPantalla) return;
+    lineaEnPantalla = linea;
+    if (!linea) {
+      frase!.classList.remove('lore__frase--dicha');
+      return;
+    }
+    // Made by hand, the words lack the encapsulation attribute, and the view's CSS would miss them.
+    const enc = frase!.getAttributeNames().find((a) => a.startsWith('_ngcontent'));
+    frase!.replaceChildren(
+      ...palabrasDeLinea(linea.txt).flatMap((p, i) => {
+        const span = document.createElement('span');
+        span.className = 'lore__palabra';
+        if (enc) span.setAttribute(enc, '');
+        span.style.setProperty('--i', String(i));
+        span.textContent = p.txt;
+        return p.corte ? [document.createElement('br'), span] : [span];
+      }),
+    );
+    frase!.classList.remove('lore__frase--dicha');
+    // Re-read so the words come in again: a new line is a new entrance.
+    void frase!.offsetWidth;
+    frase!.classList.add('lore__frase--dicha');
+    const voz = VOCES_GRABADAS[linea.id];
+    if (voz && !opts.congelado) sonido().decirGrabada(voz.archivo);
+  }
+
+  function lineaEn(tt: number): LineaDelLoreEnReloj | null {
+    return reloj.find((l) => tt >= l.t0 && tt < l.t1) ?? null;
+  }
+
+  /* ── sounds: each one once, when the clock crosses it ─────────────────────────────────────── */
+
+  const golpes: readonly (readonly [string, number, EfectoGrabado])[] = [
+    ['ensenan', M.ensenan + 200, 'pop'],
+    ['skills', M.skills + 300, 'brillo'],
+    ['acepta', M.acepta, 'toque'],
+    ['vacia', M.vacia, 'chasquido'],
+    ['despegan', M.despegan + 200, 'chispa'],
+    ['latigo', M.latigo - 300, 'viento'],
+    ['flota', M.flota + 400, 'brillo'],
+    ['hangar', M.hangar - 300, 'pop'],
+    ['cruz', M.cruz, 'chasquido'],
+    ['vuelta', M.vuelta, 'vuelta'],
+  ];
+
+  function sonar(tt: number): void {
+    if (opts.congelado) return;
+    for (const [id, cuando, efecto] of golpes) {
+      if (tt >= cuando && !sonaron.has(id)) {
+        sonaron.add(id);
+        // A sound whose moment passed long ago (resuming, skipping ahead) does not fire late.
+        if (tt - cuando < 400) tocarEfecto(efecto);
+      }
+    }
+    if (tt >= M.vuelta && !sonaron.has('casa')) {
+      sonaron.add('casa');
+      // Turning home brings the theme of going home, the one the prologue opens on.
+      musicaDeFondo().tocar('casa');
+      musica?.apagar(1.6);
+      musica = null;
+    }
+  }
+
+  /* ── one frame ────────────────────────────────────────────────────────────────────────────── */
+
+  const estadoDeVentanas = new Map<number, boolean>();
+  const estadoDeCiudades = new Map<number, string>();
+
+  function pintarCuarto(tt: number): void {
+    const conGente = tt < M.vacia;
+    // The caret blinks while nobody types; after Tab it jumps to the end of what the AI wrote.
+    const acepto = tt >= M.acepta;
+    // Solid while the hill's light turns into it, and while the hand types.
+    const escribe = tt < M.cursor + 500 || (tt >= M.cuarto - 600 && tt < M.skills + 2600);
+    const prendido = escribe || Math.floor(tt / 530) % 2 === 0;
+    fijar(cuarto.cursor, {
+      opacity: conGente && prendido ? 1 : 0,
+      transform: acepto ? 'translate(-104 48)' : 'translate(0 0)',
+    });
+    const sugiere = tramo(tt, M.sugiere, M.sugiere + 260) * (acepto ? 0 : 1);
+    fijar(cuarto.sugerencia, { opacity: r2(sugiere) });
+    const destella = acepto ? 1 - tramo(tt, M.acepta, M.acepta + 400) : 0;
+    fijar(cuarto.sugerenciaAceptada, {
+      opacity: acepto ? 1 : 0,
+      transform: `translate(0 ${r2(-destella * 3)})`,
+    });
+    // The AI's face: content to help, delighted when taken, then only looking at the code.
+    let sonrisa = 0.45 + tramo(tt, M.sugiere, M.sugiere + 300) * 0.25;
+    if (acepto) sonrisa = 1;
+    if (!conGente) sonrisa = 0;
+    const boca = 4 + sonrisa * 9;
+    fijar(cuarto.bocaIA, { d: `M-10 6Q0 ${r2(boca)} 10 6` });
+    const ojos = conGente ? (acepto ? 'scale(1 0.55)' : 'translate(0 0)') : 'translate(-4 3)';
+    fijar(cuarto.ojosIA, { transform: ojos });
+    const salta = acepto && conGente ? Math.sin(Math.PI * tramo(tt, M.acepta, M.acepta + 360)) : 0;
+    fijar(cuarto.caraIA, {
+      transform: `translate(1062 ${r2(484 - salta * 6)}) scale(${r2(1 + salta * 0.12)})`,
+    });
+    fijar(cuarto.chispasIA, {
+      opacity: r2(salta),
+      transform: `scale(${r2(0.8 + tramo(tt, M.acepta, M.acepta + 360) * 0.5)})`,
+    });
+    // Every card it takes in makes it shine a little more: it is learning.
+    const aprende = loQueAprendio(tt, M);
+    fijar(cuarto.haloIA, {
+      r: r2(46 * (1 + aprende * 0.9)),
+      opacity: r2(0.45 + Math.sin(tt * 0.004) * 0.12 + aprende * 0.3),
+    });
+    for (const f of cuarto.fichas) {
+      const v = conGente ? fichaEnVuelo(f.tipo, f.k, tt, M) : null;
+      if (!v) {
+        fijar(f.g, { opacity: 0 });
+        continue;
+      }
+      fijar(f.g, {
+        opacity: r2(v.opacidad),
+        transform: `translate(${r2(v.x)} ${r2(v.y)}) rotate(${r2(v.giro)}) scale(${r2(v.escala)})`,
+      });
+    }
+
+    // The programmer: types, reads the suggestion, nods, takes it.
+    fijar(cuarto.programador, { opacity: conGente ? 1 : 0 });
+    if (conGente) {
+      const asiente = Math.sin(Math.PI * tramo(tt, M.acepta - 420, M.acepta + 80));
+      const respira = Math.sin(tt * 0.003) * 1.5;
+      fijar(cuarto.cabeza, { transform: `rotate(${r2(asiente * 7 + respira * 0.4)} 470 650)` });
+      const tecleo = escribe || tt > M.acepta + 600 ? Math.abs(Math.sin(tt * 0.028)) * 5 : 0;
+      fijar(cuarto.mano, { transform: `translate(760 ${r2(676 - tecleo)})` });
+      const m = Math.sin(tt * 0.006) * 4 + asiente * 10;
+      fijar(cuarto.mechon, { d: `M468 492C462 466 ${r2(474 + m)} 448 ${r2(492 + m)} 452` });
+    }
+    const giro = giroDeLaSilla(tt, M);
+    fijar(cuarto.silla, {
+      transform: `translate(${r2(470 + giro * 26)} 0) scale(${r2(1 - Math.abs(Math.sin(giro * 1.7)) * 0.32)} 1)`,
+    });
+    fijar(cuarto.lampara, { opacity: conGente ? r2(0.92 + Math.sin(tt * 0.011) * 0.04) : 0 });
+    fijar(cuarto.calida, { opacity: conGente ? 1 : 0 });
+    fijar(cuarto.fria, { opacity: conGente ? 0 : r2(0.32 * tramo(tt, M.vacia, M.vacia + 500)) });
+    cuarto.vapor.forEach((v, k) => {
+      const f = tt * 0.004 + k * 2;
+      fijar(v, {
+        d: `M0 -2C${r2(-8 + Math.sin(f) * 6)} -18 ${r2(8 + Math.sin(f + 1) * 6)} -30 ${r2(Math.sin(f + 2) * 6)} -48`,
+        opacity: conGente ? r2(0.5 + Math.sin(f) * 0.2) : 0,
+      });
+    });
+    const cae = tramo(tt, M.vacia + 900, M.vacia + 1500);
+    fijar(cuarto.nota, {
+      transform: `translate(${r2(cae * 30)} ${r2(Math.pow(cae, 2) * 380)}) rotate(${r2(cae * 64)} 1106 260)`,
+    });
+    fijar(cuarto.codigo, { transform: `translate(0 ${r2(-Math.min(800, codigoSolo(tt, M)))})` });
+  }
+
+  function pintarEdificio(tt: number): void {
+    const frio = frioDelEdificio(tt, M);
+    edificio.ventanas.forEach((v, k) => {
+      if (!v.encendida) return;
+      const fria = frio >= v.frio;
+      if (estadoDeVentanas.get(k) === fria) return;
+      estadoDeVentanas.set(k, fria);
+      fijar(v.vidrio, { fill: fria ? 'url(#lore-ventana-fria)' : 'url(#lore-ventana-calida)' });
+      fijar(v.brillo, { fill: fria ? 'url(#lore-luz-fria)' : 'url(#lore-luz-calida)' });
+    });
+    const titila = Math.floor(tt / 700) % 2 === 0 ? 1 : 0.25;
+    for (const a of edificio.antenas) fijar(a, { opacity: titila });
+  }
+
+  function pintarPlaneta(tt: number, s: number): void {
+    // Lights keep a readable size while the camera falls away from them.
+    const radio = 2.2 / Math.pow(Math.max(1, s), 0.8);
+    const grilla = grillaDelPlaneta(tt, M);
+    for (const g of planeta.grilla) fijar(g, { 'stroke-dashoffset': r2(1 - grilla) });
+    planeta.ciudades.forEach((c, k) => {
+      const fria = ciudadFria(c, tt, M);
+      const latido = latidoAntesDeDespegar(c, tt, M);
+      const fuera = c.sobrevive && tt >= M.despegan + c.demora;
+      const estado = fuera ? 'fuera' : fria ? 'fria' : 'calida';
+      if (estadoDeCiudades.get(k) !== estado) {
+        estadoDeCiudades.set(k, estado);
+        fijar(c.punto, { fill: fria ? FRIO : CALIDO_CLARO, opacity: fuera ? 0 : 1 });
+        fijar(c.halo, {
+          fill: fria ? 'url(#lore-luz-fria)' : 'url(#lore-luz-calida)',
+          opacity: fuera ? 0 : 1,
+        });
+      }
+      if (!fuera) {
+        fijar(c.punto, { r: r2(radio * (1 + latido * 0.9)) });
+        fijar(c.halo, { r: r2(radio * 2.7 * (1 + latido)) });
+      }
+    });
+    const enVuelo = tt >= M.despegan && tt < M.flota + 400;
+    for (const v of vuelan) {
+      const ch = enVuelo ? chispaDe(v.c, tt, M) : null;
+      if (!ch) {
+        fijar(v.cabeza, { opacity: 0 });
+        fijar(v.estela, { opacity: 0 });
+        continue;
+      }
+      fijar(v.cabeza, { cx: r2(ch.x), cy: r2(ch.y), opacity: r2(ch.opacidad) });
+      fijar(v.estela, {
+        x1: r2(ch.antes.x),
+        y1: r2(ch.antes.y),
+        x2: r2(ch.x),
+        y2: r2(ch.y),
+        opacity: r2(ch.opacidad * 0.8),
+      });
+    }
+  }
+
+  function pintarTierra(tt: number): void {
+    const c = camaraDeLaTierra(tt, M);
+    const m = matricesDe(c);
+    const ver = visibilidadDeNiveles(c);
+    fijar(nivelPlaneta, { transform: matriz(m.planeta), display: ver.planeta ? 'inline' : 'none' });
+    fijar(noche, { opacity: ver.planeta ? 0 : 1 });
+    const fondo = Math.min(1.4, Math.max(0.6, c.s));
+    fijar(espacioDeLaTierra, {
+      transform: `translate(${CENTRO.x} ${CENTRO.y}) scale(${r2(fondo)}) translate(${r2(-c.x * 0.7)} ${r2(-c.y * 0.7)})`,
+    });
+    fijar(nivelEdificio, {
+      transform: matriz(m.edificio),
+      opacity: r2(ver.edificio),
+      display: ver.edificio > 0 ? 'inline' : 'none',
+    });
+    fijar(nivelMarco, {
+      transform: matriz(m.edificio),
+      display: ver.cuarto > 0 ? 'inline' : 'none',
+    });
+    fijar(nivelCuarto, {
+      transform: matriz(m.cuarto),
+      opacity: r2(ver.cuarto),
+      display: ver.cuarto > 0 ? 'inline' : 'none',
+    });
+    if (ver.cuarto > 0) pintarCuarto(tt);
+    if (ver.edificio > 0) pintarEdificio(tt);
+    if (ver.planeta) {
+      pintarPlaneta(tt, c.s);
+      const luces = planeta.ciudades[0]?.punto.parentElement;
+      if (luces) fijar(luces, { opacity: r2(ver.ciudades) });
+    }
+    // The match cut: a blink of black, and the same shot is empty.
+    const corte = Math.max(0, 1 - Math.abs(tt - M.vacia + 40) / 110);
+    fijar(parpadeo, { opacity: r2(Math.min(1, corte * 1.6)) });
+  }
+
+  function pintarRuta(tt: number): void {
+    const fx = camaraDeLaRuta(tt, M);
+    const fxFinal = camaraDeLaRuta(M.fin, M);
+    fijar(mundo, { transform: `translate(${r2(CENTRO.x - fx)} 0)` });
+    // The planets they passed stay behind: the way home is drawn as the prologue opens it.
+    fijar(paso, {
+      transform: `translate(${r2(CENTRO.x - fx * PARALAJE_DE_PASO)} 0)`,
+      opacity: r2(1 - tramo(tt, M.vuelta, M.vuelta + 900)),
+    });
+    fijar(lejos, {
+      transform: `translate(${r2(CENTRO.x - fx * 0.45)} 0)`,
+      opacity: r2(1 - tramo(tt, M.hangar + 600, M.hangar + 1600)),
+    });
+    fijar(cielo, { transform: `translate(${r2(-(fx - fxFinal) * 0.04)} 0)` });
+
+    // The ark: its windows light up as the lights arrive, and its life goes on.
+    for (const w of ventanasQueLlegan) {
+      const luz = luzDeVentanaDelArca(w.k, tt, M);
+      fijar(w.v, { 'fill-opacity': r2(0.1 + luz * 0.9) });
+      // Each light flies in from the upper right and lands in its window.
+      const falta = vueloHaciaLaVentana(w.k, tt, M);
+      const sx = enPantalla(w.x, fx);
+      if (falta === null || sx < -200 || sx > ANCHO + 200) {
+        fijar(w.estela, { opacity: 0 });
+        continue;
+      }
+      const d = 520 * falta;
+      fijar(w.estela, {
+        x1: r2(w.x + d * 0.9 + 26),
+        y1: r2(w.y - d - 22),
+        x2: r2(w.x + d * 0.9),
+        y2: r2(w.y - d),
+        opacity: r2(0.95 * Math.min(1, falta * 4)),
+      });
+    }
+    arca.ropa.forEach((r, k) =>
+      fijar(r, { transform: `rotate(${r2(Math.sin(tt * 0.004 + k) * 14)})` }),
+    );
+    fijar(arca.brazoDelNene, {
+      transform: `translate(10 18) rotate(${r2(-20 + Math.sin(tt * 0.014) * 38)})`,
+    });
+    const f = tt * 0.004;
+    fijar(arca.vapor, {
+      d: `M30 4C${r2(26 + Math.sin(f) * 4)} -6 ${r2(36 + Math.sin(f + 1) * 4)} -14 ${r2(32 + Math.sin(f + 2) * 4)} -26`,
+    });
+    const abre = conRebote(tramo(tt, M.hangar - 700, M.hangar - 380), 1.2);
+    fijar(arca.puerta, { transform: `translate(0 ${r2(-abre * 104)})` });
+    fijar(arca.luzDelHangar, {
+      opacity: r2(abre * (1 - tramo(tt, M.hangar + 800, M.hangar + 1500))),
+    });
+    for (const [k, a] of flotaDeAtras.entries()) {
+      fijar(a.g, { transform: `translate(${r2(a.x - tt * 0.02 * (1 + (k % 3)))} ${a.y})` });
+    }
+
+    // The planets they pass, crossed out as they go by, and the dead one.
+    for (const p of pasan) {
+      const u = cruzDePaso(p.x, fx);
+      p.cruz.forEach((c, k) =>
+        fijar(c, { 'stroke-dashoffset': r2(1 - tramo(u, k * 0.45, k * 0.45 + 0.55)) }),
+      );
+    }
+    const cruz = cruzDelPlanetaMuerto(tt, M);
+    muerto.cruz.forEach((c, k) =>
+      fijar(c, { 'stroke-dashoffset': r2(1 - tramo(cruz, k * 0.5, k * 0.5 + 0.5)) }),
+    );
+
+    // The four ships.
+    naves.forEach((n, i) => {
+      const e = naveEnLaRuta(i, tt, M, alFinal);
+      const x = e.x;
+      const y = e.y + Math.sin(tt * 0.0021 + i * 1.7) * 5;
+      const sx = Math.abs(e.mira) < 0.12 ? 0.12 * Math.sign(e.mira || 1) : e.mira;
+      fijar(n.pose, {
+        opacity: r2(e.opacidad),
+        transform: `translate(${r2(x)} ${r2(y)}) rotate(${r2(e.giro * Math.sign(sx))}) scale(${r2(e.escala * sx)} ${r2(e.escala)})`,
+      });
+      const fuego = e.llama * (0.82 + Math.sin(tt * 0.05 + i) * 0.16);
+      fijar(n.llama, {
+        transform: `translate(-66 0) scale(${r2(Math.max(0, fuego))} ${r2(0.8 + fuego * 0.2)}) translate(66 0)`,
+      });
+      fijar(n.antena, { transform: `translate(-6 -30) rotate(${r2(-e.triste * 48)})` });
+      n.cejas.forEach((c, k) =>
+        fijar(c, {
+          transform: `${n.cejasBase[k]} translate(0 ${r2(e.triste)}) rotate(${r2((k === 1 ? 22 : -22) * e.triste)})`,
+        }),
+      );
+      const mira = e.triste > 0 ? 2.6 : 2;
+      for (const p of n.pupilas)
+        fijar(p, { transform: `translate(${mira} ${r2(e.triste * 1.6)})` });
+    });
+
+    // Home, and the space the prologue opens on: the rocks and the shapes in front land in place.
+    fijar(afuera.casa, {
+      opacity: r2(casaALaVista(tt, M)),
+    });
+    const llegaAfuera = tt >= M.vuelta;
+    for (const p of afuera.piedras) {
+      fijar(p.g, {
+        transform: `translate(${r2(p.x - (fx - fxFinal) * 1.25)} ${r2(p.y)})`,
+        display: llegaAfuera ? 'inline' : 'none',
+      });
+    }
+    for (const s of afuera.siluetas) {
+      fijar(s.g, {
+        transform: `translate(${r2(s.x - (fx - fxFinal) * 1.6)} ${r2(s.y)})`,
+        display: llegaAfuera ? 'inline' : 'none',
+      });
+    }
+  }
+
+  function pintarLatigo(tt: number): void {
+    const u = tramo(tt, M.latigo - 560, M.latigo + 420);
+    const fuerza = Math.sin(Math.PI * u);
+    estelas.forEach((l, k) => {
+      if (fuerza <= 0.01) {
+        fijar(l, { opacity: 0 });
+        return;
+      }
+      const ox = -400 + ((k * 397) % 2400);
+      const oy = -300 + ((k * 211) % 1500);
+      const avance = (u * 2600 + k * 53) % 1800;
+      const x = ox + avance * 0.55;
+      const y = oy + avance * 0.8;
+      const largo = 120 + fuerza * 420;
+      fijar(l, {
+        x1: r2(x),
+        y1: r2(y),
+        x2: r2(x - largo * 0.55),
+        y2: r2(y - largo * 0.8),
+        opacity: r2(fuerza * 0.85),
+      });
+    });
+    // At the very start, the hill's last flash shrinks into the caret: the light becomes the cursor.
+    const nace = tramo(tt, 0, 750);
+    if (nace < 1) {
+      fijar(destello, {
+        r: r2(1400 * Math.pow(1 - nace, 2) + 30),
+        opacity: r2(Math.pow(1 - nace, 1.5) * 0.95),
+      });
+    } else {
+      fijar(destello, { r: 1400, opacity: r2(Math.max(0, fuerza - 0.6) * 0.5) });
+    }
+  }
+
+  function pintar(tt: number): void {
+    const enTierra = tt < M.flota + 260;
+    const enRuta = tt > M.latigo - 220;
+    fijar(tierra, { display: enTierra ? 'inline' : 'none' });
+    fijar(ruta, {
+      display: enRuta ? 'inline' : 'none',
+      opacity: r2(tramo(tt, M.latigo - 220, M.latigo + 120)),
+    });
+    if (enTierra) pintarTierra(tt);
+    if (enRuta) pintarRuta(tt);
+    pintarLatigo(tt);
+  }
+
+  /* ── running ──────────────────────────────────────────────────────────────────────────────── */
+
+  let instanteVisto = -1;
+
+  function avanzarA(tt: number): void {
+    decir(lineaEn(tt));
+    sonar(tt);
+    if (quieto()) {
+      const i = instanteQuieto(tt, M);
+      if (i !== instanteVisto) {
+        instanteVisto = i;
+        pintar(i);
+      }
+    } else {
+      instanteVisto = -1;
+      pintar(tt);
+    }
+    if (tt >= M.fin) terminar('fin');
+  }
+
+  function cuadro(ahora: number): void {
+    if (terminado) return;
+    const dt = anterior === null ? 16 : Math.min(64, ahora - anterior);
+    anterior = ahora;
+    t += dt;
+    avanzarA(t);
+    if (!terminado) programar();
+  }
+
+  function programar(): void {
+    if (quieto()) {
+      anterior = null;
+      quietoTimer = setTimeout(() => {
+        t += 120;
+        avanzarA(t);
+        if (!terminado) programar();
+      }, 120);
+      return;
+    }
+    raf = requestAnimationFrame(cuadro);
+  }
+
+  function frenar(): void {
+    cancelAnimationFrame(raf);
+    if (quietoTimer !== undefined) clearTimeout(quietoTimer);
+    quietoTimer = undefined;
+    anterior = null;
+  }
+
+  function terminar(fin: FinDelLore): void {
+    if (terminado) return;
+    terminado = true;
+    frenar();
+    sonido().callar();
+    if (fin === 'salteado') {
+      musica?.apagar(1);
+      musica = null;
+      musicaDeFondo().tocar('casa');
+    }
+    decir(null);
+    contenedor.classList.add('lore--terminado');
+    soltarLoDeAtras();
+    opts.alTerminar(fin);
+  }
+
+  /* ── controls ─────────────────────────────────────────────────────────────────────────────── */
+
+  const alSaltar = (): void => terminar('salteado');
+  const alTeclear = (e: KeyboardEvent): void => {
+    if (terminado) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      terminar('salteado');
+      return;
+    }
+    // The journey scrolls underneath: `inert` does not reach the scroller that holds the film.
+    // Space on "Saltar" is the button's own.
+    const enBoton = e.target instanceof Element && e.target.closest('button') !== null;
+    if (TECLAS_DE_DESPLAZAMIENTO.has(e.key) && !enBoton) e.preventDefault();
+  };
+  const alDesplazar = (e: Event): void => e.preventDefault();
+  const alCambiarVisibilidad = (): void => {
+    if (terminado || opts.congelado) return;
+    if (document.visibilityState === 'hidden') {
+      frenar();
+      sonido().callar();
+    } else {
+      frenar();
+      programar();
+    }
+  };
+  const alCambiarMovimiento = (): void => {
+    if (terminado || opts.congelado) return;
+    frenar();
+    programar();
+  };
+  saltar?.addEventListener('click', alSaltar);
+  document.addEventListener('keydown', alTeclear);
+  contenedor.addEventListener('wheel', alDesplazar, { passive: false });
+  contenedor.addEventListener('touchmove', alDesplazar, { passive: false });
+  document.addEventListener('visibilitychange', alCambiarVisibilidad);
+  reducido.addEventListener('change', alCambiarMovimiento);
+  const observador = new ResizeObserver(aplicarEncuadre);
+  observador.observe(contenedor);
+
+  /** Siblings of the film: whatever is left under it. */
+  const detras = (): HTMLElement[] =>
+    [...(contenedor.parentElement?.children ?? [])].filter(
+      (x): x is HTMLElement => x instanceof HTMLElement && x !== contenedor,
+    );
+
+  /* ── open ─────────────────────────────────────────────────────────────────────────────────── */
+
+  // What was inert before stays so: the prologue that follows makes its own siblings inert, and
+  // releasing everything at the end would wake up what it just put to sleep.
+  const inertesAntes = new Map(detras().map((x) => [x, x.inert]));
+  function soltarLoDeAtras(): void {
+    for (const [x, antes] of inertesAntes) x.inert = antes;
+    inertesAntes.clear();
+  }
+  contenedor.hidden = false;
+  contenedor.classList.remove('lore--terminado');
+  detras().forEach((x) => (x.inert = true));
+  aplicarEncuadre();
+  saltar?.focus({ preventScroll: true });
+  if (!opts.congelado) {
+    precargarEfectos();
+    sonido().precargar(reloj.flatMap((l) => VOCES_GRABADAS[l.id]?.archivo ?? []));
+    musicaDeFondo().precargar('casa');
+    const pista = MUSICA_EMISORAS.colina.emisoras.find((e) => e.id === MUSICA_DEL_LORE);
+    // The hill's farewell music is still fading out; this one comes in under it.
+    musicaDeFondo().callar(1.2);
+    if (pista && t < M.vuelta) {
+      musica = tocarGrabada(
+        () => sonido().salida(),
+        { ...pista, volumen: MUSICA_EMISORAS.colina.volumen },
+        1.6,
+      );
+    }
+    // What already happened before `desde` does not sound.
+    for (const [id, cuando] of golpes) if (cuando < t) sonaron.add(id);
+  }
+  avanzarA(t);
+  if (!opts.congelado && !terminado) programar();
+
+  return {
+    ocultar: (): void => {
+      contenedor.hidden = true;
+      soltarLoDeAtras();
+    },
+    dispose: (): void => {
+      if (cerrado) return;
+      cerrado = true;
+      terminado = true;
+      frenar();
+      musica?.apagar(0.4);
+      musica = null;
+      saltar?.removeEventListener('click', alSaltar);
+      document.removeEventListener('keydown', alTeclear);
+      contenedor.removeEventListener('wheel', alDesplazar);
+      contenedor.removeEventListener('touchmove', alDesplazar);
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad);
+      reducido.removeEventListener('change', alCambiarMovimiento);
+      observador.disconnect();
+    },
+  };
+}

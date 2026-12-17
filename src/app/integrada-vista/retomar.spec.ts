@@ -1,7 +1,7 @@
 import type { Punto } from '../libs/partida';
 import { leerPartida } from '../libs/partida';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
-import { despuesDelAviso, entradaDeLaHistoria } from './retomar';
+import { despuesDelAviso, entradaDeLaHistoria, vaElLore } from './retomar';
 
 const PUNTOS = ['anom-rxjs', 'anom-manual', 'voz-supongo'];
 const EN_EL_PROLOGO: Punto = { lugar: 'prologo', linea: 'anom-manual' };
@@ -97,6 +97,17 @@ describe('retomar', () => {
         a: 'prologo',
         desde: 'anom-manual',
       });
+    });
+  });
+
+  describe('vaElLore', () => {
+    it('plays the opening lore only before the very beginning of the story', () => {
+      expect(vaElLore({ a: 'prologo', desde: null })).toBe(true);
+    });
+
+    it('a game resumed mid-prologue or on the journey goes straight on', () => {
+      expect(vaElLore({ a: 'prologo', desde: 'anom-manual' })).toBe(false);
+      expect(vaElLore({ a: 'viaje' })).toBe(false);
     });
   });
 });

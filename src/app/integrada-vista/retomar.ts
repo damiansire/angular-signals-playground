@@ -39,3 +39,12 @@ export function despuesDelAviso(
   const entrada = entradaDeLaHistoria(punto, puntosDelPrologo, prologoVisto);
   return entrada.a === 'prologo' && entrada.desde === null ? 'colina' : entrada;
 }
+
+/**
+ * Whether the opening lore plays before the story: only when it starts from the very beginning. A
+ * game resumed mid-prologue already saw it, and going back to it would take the player out of the
+ * moment they left (`docs/historia/lore-inicial.md`).
+ */
+export function vaElLore(entrada: Entrada): boolean {
+  return entrada.a === 'prologo' && entrada.desde === null;
+}

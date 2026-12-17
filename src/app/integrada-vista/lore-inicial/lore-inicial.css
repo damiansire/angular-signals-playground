@@ -1,0 +1,129 @@
+/* The opening lore (lore-inicial.ts): a film over everything, between the hill and the prologue. */
+
+.lore {
+  position: absolute;
+  inset: 0;
+  /* Above the prologue: the prologue opens underneath on the film's last frame, and the film goes. */
+  z-index: 32;
+  /* The night the hill ends on: the caret is born in it. */
+  background: #05060c;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.lore[hidden] {
+  display: none;
+}
+
+.lore__escena {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* Nothing in the film is touched: the flash and the blink cover it all, invisible most of the time. */
+  pointer-events: none;
+}
+
+/* The narrator: low, wide and warm, like a storybook's. Not Angie's golden serif from the sun: the
+   narrator is someone else, and must not sound like her. */
+.lore__frase {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  z-index: 2;
+  /* Wide enough for a 44-column line at the biggest size: narrower, "hogar." fell alone on a second
+     line on Damian's screen. */
+  width: min(94%, 1500px);
+  margin: 0;
+  text-wrap: balance;
+  transform: translateX(-50%);
+  text-align: center;
+  font:
+    800 clamp(20px, min(2.5vw, 4.4vh), 58px) / 1.25 'Baloo 2',
+    var(--font-display, system-ui),
+    sans-serif;
+  letter-spacing: 0.01em;
+  color: #fbf4e8;
+  text-shadow:
+    0 4px 0 rgb(25 8 40 / 75%),
+    0 12px 34px rgb(25 8 40 / 70%);
+  pointer-events: none;
+}
+
+/* A soft shade under the words: the film is bright in places, the words must read on all of it. */
+.lore::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 30%;
+  z-index: 1;
+  background: linear-gradient(to top, rgb(5 6 12 / 62%), rgb(5 6 12 / 0%));
+  pointer-events: none;
+}
+
+.lore__palabra {
+  display: inline-block;
+  margin: 0 0.14em;
+  opacity: 0;
+  transform: translateY(0.5em) scale(0.92);
+  transition:
+    opacity 0.32s ease-out,
+    transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+
+.lore__frase--dicha .lore__palabra {
+  opacity: 1;
+  transform: none;
+}
+
+.lore__saltar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 3;
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  background: rgb(20 10 30 / 45%);
+  color: rgb(255 255 255 / 76%);
+  font: 600 0.78rem / 1 var(--mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    opacity 0.3s;
+}
+
+.lore__saltar:hover,
+.lore__saltar:focus-visible {
+  color: #ffd9a3;
+  border-color: rgb(235 155 60 / 60%);
+}
+
+.lore__saltar:focus-visible {
+  outline: 2px solid #ffd9a3;
+  outline-offset: 3px;
+}
+
+/* On its last frame the film is the prologue's first: no words, no button, nothing to tell them
+   apart while the prologue mounts underneath. */
+.lore--terminado .lore__saltar,
+.lore--terminado::after {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lore__palabra {
+    transform: none;
+    transition: opacity 0.2s;
+    transition-delay: 0s;
+  }
+}

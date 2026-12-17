@@ -95,7 +95,7 @@ import {
 } from '../libs/partida';
 import { CinematicaComponent } from './cinematicas/cinematica.component';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
-import { despuesDelAviso, entradaDeLaHistoria } from './retomar';
+import { despuesDelAviso, entradaDeLaHistoria, vaElLore } from './retomar';
 import { medirElRecorrido } from './estadisticas-del-recorrido';
 import { AvisoAuricularesComponent } from './aviso-auriculares/aviso-auriculares.component';
 import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from './piedra-de-la-colina';
@@ -158,6 +158,17 @@ const PROLOGO_PEDIDO =
   typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('prologo');
 
 /**
+ * `?lore=<ms>` (dev only) opens the opening lore at that millisecond, without the hill, to review a
+ * shot; with `&quieto` the frame stays still. Read on load, like `?prologo=`.
+ */
+const LORE_PEDIDO = ((): { desde: number; congelado: boolean } | null => {
+  if (typeof location === 'undefined') return null;
+  const q = new URLSearchParams(location.search);
+  const ms = q.get('lore');
+  return ms === null ? null : { desde: Number(ms) || 0, congelado: q.has('quieto') };
+})();
+
+/**
  * Vista integrada: la historia entera en la ruta `/`. La colina, el prólogo y el viaje por los once
  * capítulos, cada uno con su cinemática y su hoja. Cada página de la hoja EMBEBE el componente REAL de
  * `/signals/level/X/sub-level/Z` (sacado de `signalsRoutesTree`).
@@ -183,6 +194,7 @@ const PROLOGO_PEDIDO =
     './intro-tusi.css',
     './inicio-angie.css',
     './prologo-anomalia.css',
+    './lore-inicial/lore-inicial.css',
     './manual-de-a-bordo.css',
     './boot-fallo.css',
     './angosto.css',
@@ -309,6 +321,7 @@ export class IntegradaVistaComponent {
   private readonly almacen = almacenDelNavegador();
   private readonly medicion = medirElRecorrido(this.host.ownerDocument, this.almacen);
   private cerrarPrologo: (() => void) | null = null;
+  private cerrarLore: (() => void) | null = null;
   /** Atributo de encapsulación que se estampa en lo que las páginas montan a mano (ver `arrancar`). */
   private enc: string | null = null;
 
@@ -839,6 +852,66 @@ export class IntegradaVistaComponent {
     );
   }
 
+  /**
+   * The opening lore, between the hill and the prologue (`docs/historia/lore-inicial.md`). Its chunk
+   * comes only now, like the prologue's, which is asked for at the same time: the film ends on the
+   * prologue's first frame and hides only once the prologue is on screen, so the cut has no gap. If
+   * the chunk never arrives, the prologue opens as if the film had been skipped.
+   */
+  private pedidoLore = 0;
+  private abrirLore(
+    abrirPrologo: () => void,
+    dev: { desde: number; congelado: boolean } | null = null,
+  ): void {
+    this.cerrarLore?.();
+    this.cerrarLore = null;
+    const pedido = ++this.pedidoLore;
+    import('./prologo-anomalia').catch(() => undefined);
+    import('./lore-inicial/lore-inicial').then(
+      ({ initLoreInicial }) => {
+        if (pedido !== this.pedidoLore) return;
+        const lore = initLoreInicial(this.host, {
+          desde: dev?.desde,
+          congelado: dev?.congelado,
+          alTerminar: () => {
+            abrirPrologo();
+            this.cuandoSeVeaElPrologo(() => {
+              lore.ocultar();
+              lore.dispose();
+              if (this.cerrarLore === cerrar) this.cerrarLore = null;
+            });
+          },
+        });
+        const cerrar = (): void => {
+          lore.ocultar();
+          lore.dispose();
+        };
+        this.cerrarLore = cerrar;
+      },
+      (error: unknown) => {
+        if (pedido !== this.pedidoLore) return;
+        this.errorHandler.handleError(error);
+        abrirPrologo();
+      },
+    );
+  }
+
+  /** Waits for the prologue to be painted (or gives up after a few seconds) before running `luego`. */
+  private cuandoSeVeaElPrologo(luego: () => void): void {
+    const desde = performance.now();
+    const mirar = (): void => {
+      const prologo = this.host.querySelector<HTMLElement>('.prologo');
+      const visible = prologo !== null && !prologo.hidden;
+      if (visible || performance.now() - desde > 4000) {
+        // One more frame: shown is not yet painted.
+        requestAnimationFrame(() => luego());
+        return;
+      }
+      requestAnimationFrame(mirar);
+    };
+    requestAnimationFrame(mirar);
+  }
+
   constructor() {
     this.destroyRef.onDestroy(() => this.cortarRespiro());
     this.destroyRef.onDestroy(() => this.callarMusicaDelManual());
@@ -918,17 +991,22 @@ export class IntegradaVistaComponent {
           void this.viajar();
           return;
         }
-        this.abrirPrologo(
-          () => {
-            this.guardar(conPrologo(this.partida()));
-            void this.viajar();
-          },
-          {
-            desde: entrada.desde,
-            alPasarPunto: (linea) =>
-              this.guardar(conPunto(this.partida(), { lugar: 'prologo', linea })),
-          },
-        );
+        const desde = entrada.desde;
+        const abrirPrologo = (): void =>
+          this.abrirPrologo(
+            () => {
+              this.guardar(conPrologo(this.partida()));
+              void this.viajar();
+            },
+            {
+              desde,
+              alPasarPunto: (linea) =>
+                this.guardar(conPunto(this.partida(), { lugar: 'prologo', linea })),
+            },
+          );
+        // The film comes only before the very beginning: resuming mid-prologue goes straight on.
+        if (vaElLore(entrada) && !(isDevMode() && PROLOGO_PEDIDO)) this.abrirLore(abrirPrologo);
+        else abrirPrologo();
       },
     });
     this.landing = landing;
@@ -938,7 +1016,19 @@ export class IntegradaVistaComponent {
       // Un pedido en vuelo que llega después de desmontar no tiene dónde montarse.
       this.pedidoPrologo++;
       this.cerrarPrologo?.();
+      this.pedidoLore++;
+      this.cerrarLore?.();
     });
+    if (isDevMode() && LORE_PEDIDO) {
+      this.abrirLore(
+        () =>
+          this.abrirPrologo(() => void this.viajar(), {
+            desde: null,
+            alPasarPunto: () => undefined,
+          }),
+        LORE_PEDIDO,
+      );
+    }
     // Al final: frena también lo que la colina y el prólogo acaban de arrancar.
     pausa.aplicar(this.pausaFondo());
   }
