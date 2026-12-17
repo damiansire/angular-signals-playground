@@ -537,9 +537,9 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       contorno crecen mechones de luz (`mechonesDe`, `caminoDeMechon`: angostos en la raíz,
       ondulando en S, delante y detrás), se desprenden motas rosas y doradas, la luz de la lamparita
       viaja al centro y la cara se va ÚLTIMA, nítida y sonriendo; los tres haces nacen recién cuando
-      ella se va; (4) solo quedan las tres cintas trenzadas, con chispas; (5) se estiran y aceleran
-      (`cubic-bezier(0.4, 0, 0.2, 1)`) hasta estelas finas; (6) un destello en el cielo, detrás del
-      cual entra el negro del prólogo. La noche cae con ella, desde la primera fase. Cintas,
+      ella se va; (4) solo quedan las tres cintas trenzadas, con chispas; (5) viajan al sol
+      (desde el 2026-12-18, ver abajo); (6) el sol se las traga y destella, y detrás entra el negro
+      del prólogo. La noche cae con ella, desde la primera fase. Cintas,
       mechones y aura son trazos y degradés, sin `blur` ni `drop-shadow` (cada filtro toma una capa
       propia). La referencia es la ilustración de Damian del 2026-12-17 (resonancia en cristal,
       disolución en mechones): comparar con ella al tocar esto. Defectos resueltos: (1) los ojos no
@@ -554,6 +554,20 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       cara: nacen cuando ella se va; (7) las líneas de faceta que se juntan abajo hacían rayas: van
       finas y tenues. Revisar grabando video con input real (Playwright `recordVideo`) y sacando
       cuadros cada 40 ms: las capturas sueltas tardan ~300 ms y saltean las tres primeras fases.
+- [ ] (2026-12-18) La luz de Angie VUELVE AL SOL, como en la versión de las piezas: no sube derecho
+      a un destello en el cielo vacío. El cuerpo sigue en 1,4 s; después, `VIAJE_AL_SOL_MS` (2,2 s)
+      en el mismo reloj: la trenza se junta en un manojo (toma impulso), gira más rápido, sale por un
+      arco alto (`ejeHaciaElSol`: sube derecho, cruza el cielo por debajo del 12 % de arriba y baja al
+      sol de arriba, como un cometa), se estira con la velocidad y se encoge al entrar; el sol late
+      con un anillo y chispas cuando llega la cabeza, se traga la cola última, y el destello sale del
+      sol. En el camino deja polvo de luz que cae, despierta las estrellas que roza (se agrandan con
+      brillo rosa y chispas doradas) y enciende desde adentro la nube que cruce (una copia sobre la
+      noche: debajo, el `multiply` la apagaba). Grabado con input real a 1280, 1663×875, 3396×1355,
+      3440×1300 y 390. Defectos resueltos: (1) en 0,2 s subían y se iban sin que se viera adónde;
+      (2) apuntando derecho al sol, a 1280 el sol queda a medio cuerpo de la trenza y se veía
+      flotando un segundo al lado, sin viajar: el manojo y el arco alto le dan recorrido; (3) con el
+      techo del arco al 2 % la trenza se cortaba contra el borde de arriba en el ultrawide. A 390 el
+      sol queda casi encima de Angie: sube, espera un instante junto al sol y entra.
 - [ ] Manos y pies se van antes que la gema, y la gema antes que la cara, en todo instante
       (`cuerpoQueSeDisuelve`, tests): si la gema se fuera primero, quedarían flotando solos.
 - [ ] Al disolverse no queda nada en el piso: la sombra de contacto se apaga mientras sube, o
