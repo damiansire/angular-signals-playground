@@ -59,13 +59,26 @@ export class ManipulableSystemComponent {
    */
   readonly banco = input(false);
   /**
+   * Opens already run once with the broken code, so the readings show the real failure. In the
+   * prologue minigame a gauge at 0 next to a goal of "agua 0" read as already won.
+   */
+  readonly arrancaCorrido = input(false);
+  /**
+   * Whether the action is the next step. On the bench it stays the dark main button; while the
+   * code is still the one that just failed, the next step is changing it, so it steps back.
+   */
+  readonly accionDestacada = input(true);
+  /**
    * Cada toque, con el estado que dejó. Quien muestra el desafío afuera de una card (el minijuego del
    * prólogo) arma con esto su propia ayuda: qué hizo el operador elegido.
    */
   readonly corrida = output<{ estado: SystemState; salud: Health }>();
 
   /** Arranca averiado, y vuelve a arrancar si se monta otro sistema en el mismo lugar. */
-  private readonly state = linkedSignal(() => startOf(this.system()));
+  private readonly state = linkedSignal(() => {
+    const inicio = startOf(this.system());
+    return this.arrancaCorrido() ? act(this.system(), inicio) : inicio;
+  });
 
   /**
    * La sangría viaja aparte del cuerpo: si entra adentro del botón, el subrayado de la perilla

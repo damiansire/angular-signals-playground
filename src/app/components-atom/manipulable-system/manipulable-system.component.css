@@ -303,6 +303,22 @@
   box-shadow: 0 1px 0 #0f0c09;
 }
 
+/* Secondary until the code changes: right after a failed run the next step is the operator, and a
+   black button pulled the eye as if pressing again were the move. */
+.ms.ms--banco .ms__bar .ms__act.ms__act--quieta {
+  /* Inset ring, not a border: a border made the button 4px taller and the sheet scrolled. */
+  background: transparent;
+  box-shadow: inset 0 0 0 2px #6a6355;
+  color: #2b2620;
+}
+.ms.ms--banco .ms__bar .ms__act.ms__act--quieta::before {
+  background: #6a6355;
+}
+.ms.ms--banco .ms__bar .ms__act.ms__act--quieta:hover {
+  background: #efe3c9;
+  box-shadow: inset 0 0 0 2px #2b2620;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ms .ms__code .ms__knob,
   .ms__gauge,

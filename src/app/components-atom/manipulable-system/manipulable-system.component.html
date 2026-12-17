@@ -53,7 +53,14 @@
          número que da el código, se comparan sin leer. -->
     <ng-content select="[msMeta]" />
 
-    <button type="button" class="ms__act" (click)="press()">{{ system().action }}</button>
+    <button
+      type="button"
+      class="ms__act"
+      [class.ms__act--quieta]="!accionDestacada()"
+      (click)="press()"
+    >
+      {{ system().action }}
+    </button>
   </div>
 
   <!-- La ayuda al fallar: orienta hacia dónde mirar sin decir qué tocar. Al

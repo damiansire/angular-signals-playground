@@ -51,6 +51,27 @@ describe('ManipulableSystemComponent', () => {
     expect(c.healthy()).toBe(false);
   });
 
+  it('arrancaCorrido abre ya accionado con el código roto, sin avisar que quedó sano', () => {
+    const fixture = TestBed.createComponent(ManipulableSystemComponent);
+    const escuchado = vi.fn();
+    fixture.nativeElement.addEventListener(SISTEMA_ESTABLECIDO, escuchado);
+    fixture.componentRef.setInput('system', TRES_POSICIONES);
+    fixture.componentRef.setInput('arrancaCorrido', true);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.health()).toBe('broken');
+    expect(escuchado).not.toHaveBeenCalled();
+  });
+
+  it('la acción baja a secundaria solo cuando se lo piden', () => {
+    const fixture = crear();
+    const act = (): HTMLElement => fixture.nativeElement.querySelector('.ms__act');
+    expect(act().classList).not.toContain('ms__act--quieta');
+
+    fixture.componentRef.setInput('accionDestacada', false);
+    fixture.detectChanges();
+    expect(act().classList).toContain('ms__act--quieta');
+  });
+
   it('girar la perilla vuelve a una corrida sin correr, aunque haya accionado antes', () => {
     const c = crear().componentInstance;
     c.press();
