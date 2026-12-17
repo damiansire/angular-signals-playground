@@ -68,7 +68,7 @@ const MAX_RENGLONES = 3;
 const SIN_CAJA: ReadonlySet<Hablante> = new Set(['voz', 'todos']);
 
 /** Lo que se lee de una línea: sin las comillas invertidas que marcan el código. */
-export function textoVisible(linea: LineaGuion): string {
+export function textoVisible(linea: Pick<LineaGuion, 'txt'>): string {
   return linea.txt.replace(/`/g, '');
 }
 
@@ -332,7 +332,15 @@ export const GUION: readonly LineaGuion[] = [
 ];
 
 /** Caracteres visibles de una línea, sin contar los cortes de renglón ni las marcas de código. */
-export function largoDe(linea: LineaGuion): number {
+/**
+ * What the clock needs from a line: its text and its pauses, not who says it. The opening lore's
+ * narrator is timed by the same clock without being one of the prologue's speakers.
+ */
+export type LineaMedible = Pick<LineaGuion, 'id' | 'txt' | 'dur' | 'hueco' | 'pisa' | 'junto'> & {
+  readonly quien?: string;
+};
+
+export function largoDe(linea: LineaMedible): number {
   return textoVisible(linea).replace(/\n/g, ' ').length;
 }
 
@@ -342,7 +350,7 @@ export function largoDe(linea: LineaGuion): number {
  * índice y no del navegador, así que el prólogo dura lo mismo con sonido o sin él, en cualquier
  * máquina; los blips se reparten en la ventana que les toque.
  */
-export function ventanaDe(linea: LineaGuion): number {
+export function ventanaDe(linea: LineaMedible): number {
   const seguir = Math.max(
     PRESUPUESTO.minimo,
     Math.round((largoDe(linea) / PRESUPUESTO.cps) * 1000),
@@ -352,8 +360,10 @@ export function ventanaDe(linea: LineaGuion): number {
 }
 
 /** Encadena el guion en una sola pasada y devuelve cada línea con su ventana ya resuelta. */
-export function armarReloj(guion: readonly LineaGuion[] = GUION): readonly LineaEnReloj[] {
-  const reloj: LineaEnReloj[] = [];
+export function armarReloj<L extends LineaMedible = LineaGuion>(
+  guion: readonly L[] = GUION as readonly LineaMedible[] as readonly L[],
+): readonly (L & { readonly t0: number; readonly t1: number })[] {
+  const reloj: (L & { readonly t0: number; readonly t1: number })[] = [];
   let cursor = ARRANQUE;
   guion.forEach((linea, i) => {
     const previa = reloj[i - 1];
