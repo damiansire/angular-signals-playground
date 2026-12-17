@@ -94,6 +94,40 @@ describe('IntegradaVistaComponent', () => {
     });
   });
 
+  it('las ondas del sol salen en dos rachas, al prender la radio y con el mensaje, sin loop', async () => {
+    const fixture = await montar();
+    const host: HTMLElement = fixture.nativeElement;
+    const escena = host.querySelector<HTMLElement>('.ini')!;
+    const anillos = [...host.querySelectorAll<HTMLElement>('.ini__radio i')];
+    expect(anillos.length).toBe(4);
+    const ondas = (): CSSAnimation[] => anillos.flatMap((a) => a.getAnimations() as CSSAnimation[]);
+    const finitas = (): void => {
+      for (const a of ondas()) {
+        expect(a.effect!.getTiming().iterations, a.animationName).not.toBe(Infinity);
+      }
+    };
+
+    escena.classList.add('ini--radio');
+    expect(ondas().length).toBeGreaterThan(0);
+    finitas();
+    for (const a of ondas()) a.finish();
+
+    // The message brings a burst of its own: the first one has already died out.
+    escena.classList.replace('ini--radio', 'ini--oye');
+    const mensaje = ondas();
+    expect(mensaje.length).toBe(4);
+    for (const a of mensaje) expect(a.playState).toBe('running');
+    // One after another, not four at once.
+    expect(new Set(mensaje.map((a) => a.effect!.getTiming().delay)).size).toBe(4);
+    finitas();
+    for (const a of mensaje) a.finish();
+
+    // Her reply does not bring a third one.
+    escena.classList.replace('ini--oye', 'ini--responde');
+    expect(ondas().filter((a) => a.playState === 'running')).toEqual([]);
+    fixture.destroy();
+  });
+
   describe('pausa de la vida de fondo (WCAG 2.2.2)', () => {
     const CLAVE = 'signals-pausa';
     let estilo: HTMLStyleElement;

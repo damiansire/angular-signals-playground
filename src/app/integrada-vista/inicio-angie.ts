@@ -686,8 +686,11 @@ export function caminoDeHaz(centro: Punto, haces: HacesDeLuz, fase: number, paso
  */
 const T = {
   idea: 240,
-  /** La radio sola, antes del primer pensamiento: el toque prende una radio, no un diálogo. */
-  sintonizar: 1100,
+  /**
+   * The radio alone, before her first thought: the tap turns on a radio, not a dialogue. Long
+   * enough for the four rings of the first burst to leave the sun before she thinks (0.6 s apart).
+   */
+  sintonizar: 2000,
   /**
    * Lo mínimo de cada globo (la voz del sol, la respuesta de Angie y sus dos pensamientos): lo que
    * tarda en entrar y leerse. Después espera el toque de quien mira.
@@ -844,12 +847,13 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     if (!(e.target as Element | null)?.parentElement?.classList.contains('ini__radio')) return;
     const limpia = escena.classList.contains('ini--oye');
     if (!limpia && !escena.classList.contains('ini--radio')) return;
+    // While she thinks the signal stays quiet: a beep under her line drowned her out.
+    if (escena.classList.contains('ini--piensa')) return;
     const salida = sonido().salida();
     if (salida) tocarOnda(salida, sonidoDeOnda(limpia));
   };
   escena.addEventListener('animationend', alLlegar);
   escena.addEventListener('animationstart', alSalirUnaOnda);
-  escena.addEventListener('animationiteration', alSalirUnaOnda);
   escena.addEventListener('click', frenarEntrada, true);
 
   // Angie ya está sentada en la piedra del centro cuando se la ve: el aviso de auriculares se aleja
@@ -1666,7 +1670,6 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       escena.removeEventListener('click', alClic);
       escena.removeEventListener('animationend', alLlegar);
       escena.removeEventListener('animationstart', alSalirUnaOnda);
-      escena.removeEventListener('animationiteration', alSalirUnaOnda);
       escena.removeEventListener('click', frenarEntrada, true);
       window.removeEventListener('resize', alRedimensionar);
       animaciones.forEach((a) => a.cancel());

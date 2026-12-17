@@ -1049,9 +1049,11 @@
   --sigue: 0ms;
   transition: none;
 }
-/* Las ondas de radio: anillos cortados que salen del sol y tiemblan, una señal con interferencia
-   que todavía no se entiende. Cuando la voz entra limpia, los anillos siguen pero quietos y
-   enteros: es la misma señal, ya sintonizada. Se afinan al crecer, así lejos no son un rayón. */
+/* The radio waves: dashed rings that leave the sun trembling, a signal with interference that
+   cannot be understood yet. When the voice comes in clean they leave still and whole: the same
+   signal, tuned in. They thin out as they grow, so far away they are not a scratch.
+   Two bursts, never a loop: one when the radio comes on and one with the message itself. Looping,
+   each ring's beep went on under Angie's lines and drowned her out (2026-12-18). */
 .ini__radio {
   position: absolute;
   left: 50%;
@@ -1073,28 +1075,34 @@
   border: 3px dashed rgba(255, 190, 80, 0.9);
   opacity: 0;
 }
-.ini__radio i:nth-child(2) {
-  --n: 1;
-}
-.ini__radio i:nth-child(3) {
-  --n: 2;
-}
-.ini__radio i:nth-child(4) {
-  --n: 3;
-}
-.ini--radio .ini__radio i,
-.ini--oye .ini__radio i,
-.ini--responde .ini__radio i {
+.ini--radio .ini__radio i {
   animation:
-    ini-radio 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--n, 0) * 0.6s) infinite,
-    ini-interferencia 0.26s steps(2) infinite;
+    ini-radio 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--n, 0) * 0.6s) 1,
+    ini-interferencia 0.26s steps(2) 17;
 }
+/* Another keyframe name, so the rings start over when the message arrives; the same one on her
+   reply, so they do not start a third time. */
 .ini--oye .ini__radio i,
 .ini--responde .ini__radio i {
   border-style: solid;
-  animation-play-state: running, paused;
+  animation: ini-radio-mensaje 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--n, 0) * 0.6s) 1;
 }
 @keyframes ini-radio {
+  0% {
+    scale: 0.85;
+    opacity: 0;
+    border-width: 3px;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    scale: 4.6;
+    opacity: 0;
+    border-width: 0.6px;
+  }
+}
+@keyframes ini-radio-mensaje {
   0% {
     scale: 0.85;
     opacity: 0;
