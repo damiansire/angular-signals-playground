@@ -64,7 +64,9 @@
       [system]="h.sistema"
       [ayuda]="false"
       [banco]="true"
-      (corrida)="corrida.set($event)"
+      [arrancaCorrido]="true"
+      [accionDestacada]="porProbar()"
+      (corrida)="alCorrer($event)"
     >
       <!-- La meta al lado del número que da el código: se comparan sin leer. La diana es la misma
            del encargo, así se ve que son la misma cosa. -->
@@ -81,7 +83,8 @@
       </p>
     </app-manipulable-system>
     <!-- El óvalo marca EL token que se cambia, medido sobre el código real; se vuelve a trazar con
-         cada operador nuevo. La flecha está hasta el primer cambio. -->
+         cada operador nuevo. The arrow names the bug: it shows while the operator in place is
+         the one that just failed. -->
     @if (senal(); as s) {
       <svg
         class="hoja__halo"
@@ -100,7 +103,7 @@
           d="M10 24C6 10 38 3 62 4c24 1 36 9 33 19-3 11-34 15-55 14C19 36 3 30 8 15"
         />
       </svg>
-      @if (conFlecha()) {
+      @if (falla()) {
         <div
           class="hoja__flecha"
           aria-hidden="true"
@@ -111,7 +114,7 @@
             <path pathLength="1" d="M114 30C84 33 34 31 7 6" />
             <path pathLength="1" class="hoja__flecha-punta" d="M5 18 6 5l13 3" />
           </svg>
-          <span>toca aquí</span>
+          <span>este falla</span>
         </div>
       }
     }
@@ -136,7 +139,7 @@
   <!-- Los tres operadores y qué hace cada uno: a prueba de adivinar. Tocar uno lo pone en el
        hueco, igual que girar la perilla. -->
   <section class="hoja__ops" aria-labelledby="hoja-ops">
-    <p id="hoja-ops" class="hoja__ops-rotulo">Operadores <span>· toca uno para usarlo</span></p>
+    <p id="hoja-ops" class="hoja__ops-rotulo">Operadores <span>· toca uno para cambiarlo</span></p>
     <ul>
       @for (op of operadores; track op.nombre) {
         <li>
@@ -148,18 +151,16 @@
             [attr.aria-pressed]="puesto() === op.nombre"
             (click)="elegir(op.nombre)"
           >
+            <!-- Each drawing shows what goes in and what comes out at the same time: a single
+                 number travelling the pipe read as a stock counter ("10 taps left"). -->
             @switch (op.nombre) {
               @case ('map') {
-                <!-- Un valor entra a la máquina y sale otro. -->
+                <!-- 10 goes into the machine and 20 comes out. -->
                 <svg class="hoja__op-dibujo" viewBox="0 8 120 44" aria-hidden="true">
                   <path class="op-cano" d="M4 36h112" />
-                  <g class="op-map-entra">
-                    <rect x="6" y="28" width="24" height="16" rx="8" />
-                    <text x="18" y="40">10</text>
-                  </g>
-                  <g class="op-map-sale">
-                    <rect x="86" y="28" width="26" height="16" rx="8" />
-                    <text x="99" y="40">20</text>
+                  <g class="op-entra">
+                    <rect x="4" y="28" width="26" height="16" rx="8" />
+                    <text x="17" y="40">10</text>
                   </g>
                   <rect class="op-map-maquina" x="44" y="14" width="32" height="32" rx="7" />
                   <g class="op-map-engranaje">
@@ -168,45 +169,62 @@
                       d="M60 19v4M60 37v4M49 30h4M67 30h4M52 22l3 3M65 35l3 3M52 38l3-3M65 25l3-3"
                     />
                   </g>
+                  <g class="op-sale op-map-sale">
+                    <rect x="88" y="28" width="28" height="16" rx="8" />
+                    <text x="102" y="40">20</text>
+                  </g>
                 </svg>
               }
               @case ('tap') {
-                <!-- Un ojo mira pasar el valor, que sigue igual. -->
+                <!-- The eye watches 10 go by, and 10 comes out. -->
                 <svg class="hoja__op-dibujo" viewBox="0 8 120 44" aria-hidden="true">
                   <path class="op-cano" d="M4 40h112" />
-                  <g class="op-tap-valor">
-                    <rect x="2" y="32" width="24" height="16" rx="8" />
-                    <text x="14" y="44">10</text>
+                  <g class="op-entra op-tap-valor">
+                    <rect x="4" y="32" width="26" height="16" rx="8" />
+                    <text x="17" y="44">10</text>
                   </g>
                   <path class="op-tap-ojo" d="M42 16c10-12 26-12 36 0-10 12-26 12-36 0Z" />
                   <circle class="op-tap-pupila" cx="60" cy="16" r="4.5" />
-                  <path class="op-tap-rayo" d="M60 25v7" />
+                  <path class="op-tap-rayo" d="M60 25v9" />
+                  <g class="op-sale op-tap-valor">
+                    <rect x="90" y="32" width="26" height="16" rx="8" />
+                    <text x="103" y="44">10</text>
+                  </g>
                 </svg>
               }
               @case ('filter') {
-                <!-- El combustible pasa el colador; el agua no. -->
+                <!-- Fuel, fuel and water reach the barrier; only the fuel is past it. -->
                 <svg class="hoja__op-dibujo" viewBox="0 8 120 44" aria-hidden="true">
                   <path class="op-cano" d="M4 36h112" />
                   <path class="op-filtro-red" d="M62 12v34" />
                   <path
-                    class="op-gota op-gota-combustible op-gota-1"
-                    d="M10 26c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10Z"
+                    class="op-gota-combustible"
+                    d="M10 22c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10Z"
                   />
                   <path
-                    class="op-gota op-gota-agua"
-                    d="M10 26c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10Z"
+                    class="op-gota-combustible"
+                    d="M28 22c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10Z"
                   />
-                  <path
-                    class="op-gota op-gota-combustible op-gota-2"
-                    d="M10 26c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10Z"
-                  />
+                  <path class="op-gota-agua" d="M48 22c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10Z" />
+                  <g class="op-sale">
+                    <path
+                      class="op-gota-combustible"
+                      d="M80 22c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10Z"
+                    />
+                    <path
+                      class="op-gota-combustible"
+                      d="M98 22c4 5 6 8 6 10a6 6 0 0 1-12 0c0-2 2-5 6-10Z"
+                    />
+                  </g>
                 </svg>
               }
             }
             <span class="hoja__op-texto">
               <code>{{ op.nombre }}</code>
               @if (puesto() === op.nombre) {
-                <span class="hoja__op-puesto">en el código</span>
+                <span class="hoja__op-puesto" [class.hoja__op-puesto--falla]="falla()">{{
+                  falla() ? 'falla' : 'en uso'
+                }}</span>
               }
               <span class="hoja__op-hace">{{ op.hace }}</span>
             </span>

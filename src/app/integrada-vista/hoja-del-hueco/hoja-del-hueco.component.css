@@ -377,8 +377,8 @@ app-manipulable-system {
     font-size: 1.5rem;
   }
   .hoja__ayuda {
-    margin-top: 0.55rem;
-    padding: 0.45rem 0.7rem;
+    margin-top: 0.4rem;
+    padding: 0.35rem 0.7rem;
   }
   app-manipulable-system {
     margin-top: 0.5rem;
@@ -473,8 +473,8 @@ app-manipulable-system {
   }
 }
 
-/* Los tres operadores: cada uno con su dibujo, su nombre y qué hace. El puesto lleva el color de
-   la nave y dice "en el código". */
+/* Los tres operadores: cada uno con su dibujo, su nombre y qué hace. The one in place takes the
+   ship's color and says "en uso", or "falla" once it ran and failed. */
 .hoja__ops-rotulo {
   margin: 0 0 0.5rem;
   font:
@@ -554,15 +554,20 @@ app-manipulable-system {
   font: 700 0.66rem / 1.4 var(--font-display, system-ui, sans-serif);
   color: #2b2620;
 }
+.hoja__op-puesto--falla {
+  background: #fbd9c8;
+  color: #8f2d08;
+}
 .hoja__op-hace {
   flex-basis: 100%;
   font: 500 0.84rem / 1.3 var(--font-display, system-ui, sans-serif);
   color: #3b342b;
 }
 
-/* Los dibujos de los operadores: tinta con tono, un acento por operador y un bucle lento. Lo que
-   se mueve es lo que el operador hace: el valor que sale distinto, el ojo que mira pasar, el agua
-   que rebota en el colador. */
+/* The operator drawings: ink with a hue and one accent per operator. Input and output are both
+   on screen all the time (before / after), so they read as a transformation and never as a counter
+   of uses. What moves is what the operator does: the gear turns, the eye looks, the water bumps
+   against the barrier; the output answers with a slow pulse. */
 .op-cano {
   fill: none;
   stroke: #d9cdb4;
@@ -577,11 +582,24 @@ app-manipulable-system {
   text-anchor: middle;
   fill: #fff;
 }
-.op-map-entra rect {
+.op-entra rect {
   fill: #6b8fbf;
 }
 .op-map-sale rect {
   fill: #1d5fa8;
+}
+.op-sale {
+  animation: op-sale 2.4s ease-in-out infinite;
+}
+@keyframes op-sale {
+  0%,
+  35% {
+    opacity: 0.72;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
 }
 .op-map-maquina {
   fill: #2b4a74;
@@ -600,54 +618,13 @@ app-manipulable-system {
   transform-origin: 50% 50%;
   animation: op-gira 2.4s linear infinite;
 }
-.op-map-entra {
-  animation: op-map-entra 2.4s ease-in infinite;
-}
-.op-map-sale {
-  animation: op-map-sale 2.4s ease-out infinite;
-}
 @keyframes op-gira {
   to {
     rotate: 360deg;
   }
 }
-@keyframes op-map-entra {
-  0% {
-    translate: -6px 0;
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  45%,
-  100% {
-    translate: 34px 0;
-    opacity: 0;
-  }
-}
-@keyframes op-map-sale {
-  0%,
-  48% {
-    translate: -30px 0;
-    opacity: 0;
-  }
-  62% {
-    opacity: 1;
-  }
-  90% {
-    translate: 0 0;
-    opacity: 1;
-  }
-  100% {
-    translate: 4px 0;
-    opacity: 0;
-  }
-}
 .op-tap-valor rect {
   fill: #2f6b4f;
-}
-.op-tap-valor {
-  animation: op-pasa 2.6s linear infinite;
 }
 .op-tap-ojo {
   fill: #fffdf8;
@@ -656,7 +633,7 @@ app-manipulable-system {
 }
 .op-tap-pupila {
   fill: #2b2620;
-  animation: op-mira 2.6s linear infinite;
+  animation: op-mira 2.4s ease-in-out infinite;
 }
 .op-tap-rayo {
   stroke: #2f6b4f;
@@ -664,23 +641,14 @@ app-manipulable-system {
   stroke-linecap: round;
   stroke-dasharray: 2 3;
   opacity: 0.7;
-  animation: op-mira 2.6s linear infinite;
 }
-@keyframes op-pasa {
-  from {
-    translate: 0 0;
-  }
-  to {
-    translate: 94px 0;
-  }
-}
+/* The eye follows the value from the left chip to the right one. */
 @keyframes op-mira {
-  0% {
+  0%,
+  15% {
     translate: -8px 0;
   }
-  50% {
-    translate: 0 0;
-  }
+  55%,
   100% {
     translate: 8px 0;
   }
@@ -691,58 +659,24 @@ app-manipulable-system {
   stroke-linecap: round;
   stroke-dasharray: 3 3;
 }
-.op-gota {
-  opacity: 0;
-}
 .op-gota-combustible {
   fill: #e08a1e;
 }
 .op-gota-agua {
   fill: #4aa3df;
-  animation: op-gota-rebota 2.8s ease-in 0.7s infinite;
+  animation: op-choca 2.4s ease-in-out infinite;
 }
-.op-gota-1 {
-  animation: op-gota-pasa 2.8s linear infinite;
-}
-.op-gota-2 {
-  animation: op-gota-pasa 2.8s linear 1.4s infinite;
-}
-@keyframes op-gota-pasa {
-  0% {
-    translate: 0 0;
-    opacity: 0;
-  }
-  8%,
-  85% {
-    opacity: 1;
-  }
+/* The water pushes against the barrier and is pushed back: it never gets through. */
+@keyframes op-choca {
+  0%,
   100% {
-    translate: 100px 0;
-    opacity: 0;
-  }
-}
-/* El agua llega al colador, rebota hacia atrás y cae. */
-@keyframes op-gota-rebota {
-  0% {
     translate: 0 0;
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
   }
   40% {
-    translate: 42px 0;
+    translate: 4px 0;
   }
   55% {
-    translate: 34px -6px;
-  }
-  80% {
-    translate: 30px 12px;
-    opacity: 1;
-  }
-  100% {
-    translate: 30px 16px;
-    opacity: 0;
+    translate: -2px 0;
   }
 }
 
@@ -777,7 +711,8 @@ app-manipulable-system {
   .hoja__flecha,
   .op-map-engranaje,
   .op-tap-pupila,
-  .op-tap-rayo {
+  .op-gota-agua,
+  .op-sale {
     animation: none;
   }
   .hoja__halo path,
@@ -788,29 +723,5 @@ app-manipulable-system {
   .hoja__flecha span {
     animation: none;
     opacity: 1;
-  }
-  /* Quietos, cada dibujo muestra el momento que lo explica. */
-  .op-map-entra,
-  .op-map-sale,
-  .op-tap-valor,
-  .op-gota-1,
-  .op-gota-agua {
-    animation: none;
-    opacity: 1;
-  }
-  .op-map-entra {
-    opacity: 0;
-  }
-  .op-tap-valor {
-    translate: 40px 0;
-  }
-  .op-gota-1 {
-    translate: 76px 0;
-  }
-  .op-gota-agua {
-    translate: 40px 0;
-  }
-  .op-gota-2 {
-    animation: none;
   }
 }

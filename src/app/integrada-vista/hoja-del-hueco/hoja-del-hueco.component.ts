@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ManipulableSystemComponent } from '../../components-atom/manipulable-system/manipulable-system.component';
+import { act, healthOf, startOf } from '../../libs/manipulable-challenge';
 import { tramosDeFrase } from '../../libs/tramos-de-frase';
 import { operadorEn, pistaDe, type Corrida } from '../ayuda-del-hueco';
 import type { HuecoDelPrologo } from '../operadores-del-prologo';
@@ -61,12 +62,32 @@ export class HojaDelHuecoComponent {
   readonly total = input.required<number>();
   readonly saltar = output<void>();
 
-  /** El último toque del desafío a la vista. Cada hueco nuevo arranca sin corrida. */
+  /**
+   * The last run of the challenge on screen. Each gap opens already run once with the broken code
+   * (`arrancaCorrido`), the same run the challenge makes: the failure is visible before acting.
+   */
   protected readonly corrida = linkedSignal<HuecoDelPrologo, Corrida | null>({
     source: this.hueco,
-    computation: () => null,
+    computation: (h) => {
+      const estado = act(h.sistema, startOf(h.sistema));
+      return { estado, salud: healthOf(h.sistema, estado) };
+    },
   });
-  protected readonly pista = computed(() => pistaDe(this.hueco(), this.corrida()));
+  /** The code that just failed is marked as such, here and on its card in the panel. */
+  protected readonly falla = computed(() => this.corrida()?.salud === 'broken');
+  /** Testing is the next step only once the code changed and has not run yet. */
+  protected readonly porProbar = computed(() => this.corrida()?.salud === 'idle');
+  /**
+   * The other ship explains only runs the player made. Shown with the opening run, on a phone it
+   * pushed the operator cards below the fold: "este falla" with nothing in sight to change it.
+   */
+  protected readonly pista = computed(() =>
+    this.corrioQuienJuega() ? pistaDe(this.hueco(), this.corrida()) : null,
+  );
+  private readonly corrioQuienJuega = linkedSignal({
+    source: this.hueco,
+    computation: () => false,
+  });
   /** El encargo y la pista traen código entre comillas invertidas: se muestra como código. */
   protected readonly tramos = tramosDeFrase;
   /** La clave de color de cada nave, la misma que usa la caja de diálogo. */
@@ -85,13 +106,6 @@ export class HojaDelHuecoComponent {
   private readonly posicion = computed(() => this.corrida()?.estado.knobs[this.perilla().id] ?? 0);
   /** El operador que está escrito en el hueco ahora. */
   protected readonly puesto = computed(() => this.opciones()[this.posicion()]);
-  /**
-   * La flecha señala el hueco hasta que lo cambian por primera vez. Después sobra: ya saben dónde
-   * está, y el óvalo lo sigue marcando.
-   */
-  protected readonly conFlecha = computed(() => !this.eligio() && this.posicion() === 0);
-  /** Elegir desde el panel el mismo operador del arranque no mueve la perilla, y la flecha sobraba. */
-  private readonly eligio = linkedSignal({ source: this.hueco, computation: () => false });
 
   protected readonly senal = signal<Senal | null>(null, {
     equal: (a, b) =>
@@ -137,10 +151,14 @@ export class HojaDelHuecoComponent {
     inject(DestroyRef).onDestroy(() => vigia.disconnect());
   }
 
+  protected alCorrer(corrida: Corrida): void {
+    this.corrida.set(corrida);
+    this.corrioQuienJuega.set(true);
+  }
+
   /** Poner un operador desde el panel: es lo mismo que girar la perilla hasta él. */
   protected elegir(nombre: string): void {
     const posicion = this.opciones().indexOf(nombre);
-    this.eligio.set(true);
     if (posicion >= 0) this.desafio()?.fijar(this.perilla().id, posicion);
   }
 
