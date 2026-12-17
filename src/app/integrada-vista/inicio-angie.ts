@@ -13,7 +13,14 @@ import {
 import { tocarGolpeMusical } from './musica-de-fondo';
 import { tocarColina } from './musica-de-la-colina';
 import { VOCES_GRABADAS, type VozGrabada } from './voces-grabadas';
-import { planDeLaRadio, sonidoDeOnda, tocarOnda, tocarRadio } from './ruido-de-radio';
+import {
+  planDeLaRadio,
+  RADIO_DEBAJO_DE_LA_VOZ,
+  sonidoDeOnda,
+  tocarOnda,
+  tocarRadio,
+  type Radio,
+} from './ruido-de-radio';
 import { queHaceElToque } from './toque-de-dialogo';
 
 /** A loop stilled while the hill waits at night: what to give back to it when the morning comes. */
@@ -779,7 +786,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
   let yendose = false;
   let musica: Musica | null = null;
   let colina: Musica | null = null;
-  let radio: Musica | null = null;
+  let radio: Radio | null = null;
   /** The dissolution's frame loop and ribbons while it runs, and how to give her body back. */
   let disolucion = 0;
   let haces: SVGSVGElement | null = null;
@@ -1068,6 +1075,8 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     await esperar(T.sintonizar);
     if (cerrado) return;
     escena.classList.add('ini--piensa');
+    // The radio goes on under her thought, but low: at full level it drowned her voice out.
+    radio?.bajar(RADIO_DEBAJO_DE_LA_VOZ);
     sonar('presiente');
     pensar(LO_QUE_PRESIENTE);
     await pensamiento(LO_QUE_PRESIENTE, T.presentir);

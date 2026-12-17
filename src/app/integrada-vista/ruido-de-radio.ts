@@ -128,11 +128,19 @@ function ruido(ctx: BaseAudioContext): AudioBuffer {
   return buf;
 }
 
+/** How loud the radio stays under Angie's thought: still there, never over her voice. */
+export const RADIO_DEBAJO_DE_LA_VOZ = 0.25;
+
+export interface Radio extends Musica {
+  /** Fades the whole radio to `nivel` (1 is how it came on) over `en` seconds; it keeps playing. */
+  bajar(nivel: number, en?: number): void;
+}
+
 /**
  * Prende la radio en la salida común hasta que la apagan. Si algo del audio falla, queda en
  * silencio y no tira: la escena es la misma sin sonido.
  */
-export function tocarRadio(salida: SalidaDeAudio, plan: readonly GolpeDeRadio[]): Musica {
+export function tocarRadio(salida: SalidaDeAudio, plan: readonly GolpeDeRadio[]): Radio {
   const { ctx } = salida;
   const fuentes: AudioScheduledSourceNode[] = [];
   let maestro: GainNode | null = null;
@@ -227,6 +235,16 @@ export function tocarRadio(salida: SalidaDeAudio, plan: readonly GolpeDeRadio[])
     // Sin audio, la radio se ve en las ondas del sol y nada más.
   }
   return {
+    bajar(nivel, en = 0.4) {
+      try {
+        const ahora = ctx.currentTime;
+        maestro?.gain.cancelScheduledValues(ahora);
+        maestro?.gain.setValueAtTime(maestro.gain.value, ahora);
+        maestro?.gain.linearRampToValueAtTime(nivel, ahora + en);
+      } catch {
+        // Already off.
+      }
+    },
     apagar(sale = 0.6) {
       try {
         const ahora = ctx.currentTime;

@@ -1,4 +1,12 @@
-import { DURA_LA_RADIO, planDeLaRadio, sonidoDeOnda, type GolpeDeRadio } from './ruido-de-radio';
+import type { SalidaDeAudio } from '../libs/sonido';
+import {
+  DURA_LA_RADIO,
+  planDeLaRadio,
+  RADIO_DEBAJO_DE_LA_VOZ,
+  sonidoDeOnda,
+  tocarRadio,
+  type GolpeDeRadio,
+} from './ruido-de-radio';
 
 describe('el sonido de cada onda del sol', () => {
   it('con interferencia tiembla; sintonizada sale limpia y más suave, debajo de la voz', () => {
@@ -65,5 +73,37 @@ describe('el ruido de la radio', () => {
     const masFuerte = Math.max(...silbidos.map((s) => s.volumen));
     const masSuave = Math.min(...chasquidos.map((c) => c.volumen));
     expect(masFuerte).toBeLessThan(masSuave);
+  });
+});
+
+describe('la radio debajo del pensamiento de Angie', () => {
+  /** Root mean square of the rendered signal between two times, in seconds. */
+  function rms(audio: AudioBuffer, desde: number, hasta: number): number {
+    const datos = audio.getChannelData(0);
+    let suma = 0;
+    const a = Math.floor(desde * audio.sampleRate);
+    const b = Math.floor(hasta * audio.sampleRate);
+    for (let i = a; i < b; i++) suma += datos[i] ** 2;
+    return Math.sqrt(suma / (b - a));
+  }
+
+  it('bajada, sigue sonando, pero a menos de la mitad', async () => {
+    const tasa = 22050;
+    const ctx = new OfflineAudioContext(1, tasa * 8, tasa);
+    const salida = { ctx, salida: ctx.destination } as unknown as SalidaDeAudio;
+    // Only the static: crackles and whistles would make the two windows hard to compare.
+    const radio = tocarRadio(salida, []);
+    void ctx.suspend(3.5).then(() => {
+      radio.bajar(RADIO_DEBAJO_DE_LA_VOZ, 0.3);
+      void ctx.resume();
+    });
+    const audio = await ctx.startRendering();
+
+    // Two whole cycles of the 0.7 Hz sway in each window, so it does not tilt the comparison.
+    const antes = rms(audio, 0.6, 0.6 + 2 / 0.7);
+    const despues = rms(audio, 4, 4 + 2 / 0.7);
+    expect(antes).toBeGreaterThan(0);
+    expect(despues).toBeGreaterThan(0);
+    expect(despues / antes).toBeLessThan(0.5);
   });
 });
