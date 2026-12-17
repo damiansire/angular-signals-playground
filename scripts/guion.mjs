@@ -1,5 +1,5 @@
-// The text skeleton of the integrated view (`/`), in the order it is played: the hill, the prologue
-// (with its three sheets), every stage of the journey (cinematic, then its pages) and the ending.
+// The text skeleton of the integrated view (`/`), in the order it is played: the hill, the opening
+// lore, the prologue (with its three sheets), every stage of the journey (cinematic, then its pages) and the ending.
 // Who says what, whether each line has a recorded voice, what each page asks the player to do and
 // how its knob challenge breaks and heals. It is the first half of the `guion-paso-a-paso` skill;
 // the choreography (what moves, enters and sounds on each tap) is read from the code on top of it.
@@ -8,7 +8,7 @@
 //   node scripts/guion.mjs --desde prologo --hasta 4        a stretch
 //   node scripts/guion.mjs --salida docs/guiones/x.md       to a file
 //
-// Stretch keys, in play order: colina, prologo, 1 … 11, revelacion, final.
+// Stretch keys, in play order: colina, lore, prologo, 1 … 11, revelacion, final.
 
 import { build } from 'esbuild';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -58,6 +58,7 @@ const QUIEN = {
   todos: 'Todos',
   voz: 'La voz',
   mascota: 'Angie',
+  narrador: 'Narrador',
 };
 
 /** The page card is Angie's hint, closed until the player taps the mascot. */
@@ -65,6 +66,7 @@ const PISTA = { concept: 'concepto', action: 'qué hacer', observe: 'qué observ
 
 export const TRAMOS = [
   'colina',
+  'lore',
   'prologo',
   ...Array.from({ length: 11 }, (_, i) => String(i + 1)),
   'revelacion',
@@ -98,23 +100,37 @@ export async function armarGuion({ desde = TRAMOS[0], hasta = TRAMOS.at(-1) } = 
   }
   const elegidos = new Set(TRAMOS.slice(a, b + 1));
 
-  const [prologo, cine, viaje, etapas, voces, colina, sol, operadores, manual, arbol, rutas, mc] =
-    await Promise.all(
-      [
-        'src/app/integrada-vista/prologo-guion.ts',
-        'src/app/integrada-vista/cinematicas/cinematicas-datos.ts',
-        'src/app/integrada-vista/guion-del-viaje.ts',
-        'src/app/integrada-vista/viaje.ts',
-        'src/app/integrada-vista/voces-grabadas.ts',
-        'src/app/integrada-vista/pensamientos-de-la-colina.ts',
-        'src/app/integrada-vista/intercambio-del-sol.ts',
-        'src/app/integrada-vista/operadores-del-prologo.ts',
-        'src/app/integrada-vista/manual-de-a-bordo.ts',
-        'src/app/integrada-vista/arbol-de-signal-space.ts',
-        'src/app/signals/signals-routes-tree.ts',
-        'src/app/libs/manipulable-challenge.ts',
-      ].map(modulo),
-    );
+  const [
+    prologo,
+    cine,
+    viaje,
+    etapas,
+    voces,
+    colina,
+    sol,
+    operadores,
+    manual,
+    arbol,
+    rutas,
+    mc,
+    lore,
+  ] = await Promise.all(
+    [
+      'src/app/integrada-vista/prologo-guion.ts',
+      'src/app/integrada-vista/cinematicas/cinematicas-datos.ts',
+      'src/app/integrada-vista/guion-del-viaje.ts',
+      'src/app/integrada-vista/viaje.ts',
+      'src/app/integrada-vista/voces-grabadas.ts',
+      'src/app/integrada-vista/pensamientos-de-la-colina.ts',
+      'src/app/integrada-vista/intercambio-del-sol.ts',
+      'src/app/integrada-vista/operadores-del-prologo.ts',
+      'src/app/integrada-vista/manual-de-a-bordo.ts',
+      'src/app/integrada-vista/arbol-de-signal-space.ts',
+      'src/app/signals/signals-routes-tree.ts',
+      'src/app/libs/manipulable-challenge.ts',
+      'src/app/integrada-vista/lore-inicial/lore-guion.ts',
+    ].map(modulo),
+  );
   const sistemas = {};
   const nivelDe = {};
   for (const ruta of rutas.signalsRoutesTree) {
@@ -209,6 +225,22 @@ export async function armarGuion({ desde = TRAMOS[0], hasta = TRAMOS.at(-1) } = 
     w(linea(decide, ' *(piensa)*'));
     w('');
     tabla.push(['La colina', 'Nada todavía: presentación de Angie', 'Tocar para pasar cada globo']);
+  }
+
+  if (elegidos.has('lore')) {
+    w('## La cinemática del lore');
+    w('');
+    w(
+      `Un narrador de afuera, sin la voz de Angie, sobre una sola cámara: del cursor al cuarto, a la Tierra, a la flota y al planeta muerto. Dura ${(lore.duracionDelLore() / 1000).toFixed(1)} s y se puede saltear; corta directo a \`casa-volver\`.`,
+    );
+    w('');
+    for (const l of lore.LORE_INICIAL) w(linea(l));
+    w('');
+    tabla.push([
+      'La cinemática del lore',
+      'Por qué la tripulación vive en el espacio',
+      'Mirar o saltear',
+    ]);
   }
 
   if (elegidos.has('prologo')) {

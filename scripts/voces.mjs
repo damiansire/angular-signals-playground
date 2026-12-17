@@ -68,6 +68,7 @@ async function lineasPorGrupo() {
   const cine = await modulo('src/app/integrada-vista/cinematicas/cinematicas-datos.ts', 'cine');
   const viaje = await modulo('src/app/integrada-vista/guion-del-viaje.ts', 'viaje');
   const colina = await modulo('src/app/integrada-vista/pensamientos-de-la-colina.ts', 'colina');
+  const lore = await modulo('src/app/integrada-vista/lore-inicial/lore-guion.ts', 'lore');
   return {
     prologo: prologo.GUION,
     cine: cine.CINEMATICAS.flatMap((c) => c.lineas),
@@ -78,6 +79,7 @@ async function lineasPorGrupo() {
       })),
     ),
     colina: colina.PENSAMIENTOS_DE_LA_COLINA,
+    lore: lore.LORE_INICIAL,
   };
 }
 
