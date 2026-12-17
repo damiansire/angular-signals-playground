@@ -4,6 +4,8 @@ import { ManipulableChallenge, SystemState } from '../libs/manipulable-challenge
  * El minijuego de "¡Activen todos los operadores de RxJS, rápido!": cada nave tiene un hueco en su
  * código y quien juega elige el operador que va ahí. Son los mismos desafíos de los conceptos (una
  * perilla que arranca rota, una lectura que contesta), así que valen sus reglas y su barrido.
+ * Each gap opens with the captain's order for it (`abre`), and the crew's lines between gaps give
+ * the next one its reason.
  *
  * Los tres andan, y aun así no alcanza: la anomalía tira más rápido de lo que los operadores
  * corrigen. Por eso nada de esto decide si escapan; lo que enseña es qué hace cada operador.
@@ -12,6 +14,8 @@ import { ManipulableChallenge, SystemState } from '../libs/manipulable-challenge
 export interface HuecoDelPrologo {
   /** La nave que lo pide, en el orden de la flota del prólogo: capitán, Nave A, Nave B. */
   readonly nave: 0 | 1 | 2;
+  /** The script line whose order opens this gap: the story waits with it on screen. */
+  readonly abre: string;
   /** Como la nombra la caja de diálogo del prólogo. */
   readonly nombre: string;
   readonly titulo: string;
@@ -55,6 +59,11 @@ const opcion = (operadores: readonly string[], k: number, resto: string) => ({
 
 /** Lo que entra en cada lectura: crece de a 10 para que se vea que el motor recibe el doble. */
 const PASO = 10;
+/**
+ * The speed Nave A measures is the one already doubled by the first gap: the line after this
+ * sheet says "Antes íbamos a 10. Ahora vamos a 20.", and the panel has to show that 20.
+ */
+const DUPLICADA = 2 * PASO;
 const DOBLE = ['tap', 'filter', 'map'] as const;
 
 /**
@@ -105,7 +114,7 @@ export const MIRAR_SYSTEM: ManipulableChallenge = {
     { text: 'motor.acelerar(vista$);' },
   ],
   settle: (s: SystemState) => {
-    const v = PASO * s.actions;
+    const v = s.actions > 0 ? DUPLICADA : 0;
     return { panel: v, motor: MIRAR[s.knobs[K]] === 'tap' ? v : 0 };
   },
   healthy: (s: SystemState) =>
@@ -154,6 +163,7 @@ export const AGUA_SYSTEM: ManipulableChallenge = {
 export const HUECOS_DEL_PROLOGO: readonly HuecoDelPrologo[] = [
   {
     nave: 0,
+    abre: 'anom-dupliquen',
     nombre: 'Capitán',
     titulo: 'Duplicar la velocidad',
     operador: 'map',
@@ -172,6 +182,7 @@ export const HUECOS_DEL_PROLOGO: readonly HuecoDelPrologo[] = [
   },
   {
     nave: 1,
+    abre: 'anom-midela',
     nombre: 'Nave A',
     titulo: 'Ver la velocidad',
     operador: 'tap',
@@ -187,6 +198,7 @@ export const HUECOS_DEL_PROLOGO: readonly HuecoDelPrologo[] = [
   },
   {
     nave: 2,
+    abre: 'anom-filtra',
     nombre: 'Nave B',
     titulo: 'Sacar el agua',
     operador: 'filter',

@@ -487,9 +487,9 @@
           <span class="prologo__quien"></span><span class="prologo__frase"></span>
         </p>
       </div>
-      <!-- "¡Activen todos los operadores!": cada nave tiene un hueco en su código. La historia
-               espera acá con la escena viva, y cada hueco se puede saltear. La hoja llega diferida:
-               casi nadie la necesita en el primer segundo. -->
+      <!-- Each captain's order opens one ship's gap in its code. The story waits here with the
+               scene alive, and each gap can be skipped. La hoja llega diferida: casi nadie la
+               necesita en el primer segundo. -->
       @if (huecoActual(); as h) {
         <!-- El velo: la escena sigue viva detrás, pero el hueco es lo único que hay que hacer. -->
         <div class="prologo__velo" aria-hidden="true"></div>
@@ -499,7 +499,7 @@
             [paso]="hueco()! + 1"
             [total]="huecos().length"
             (sistema-establecido)="alArreglarHueco($event)"
-            (saltar)="siguienteHueco()"
+            (saltar)="cerrarHueco()"
           />
         }
       }

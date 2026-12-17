@@ -400,10 +400,11 @@ export class IntegradaVistaComponent {
   }
 
   /**
-   * El minijuego de operadores del prólogo. El motor frena la historia en la orden y pide
-   * `jugarOperadores` con sus huecos; esto muestra uno por nave y resuelve cuando se terminan,
-   * resueltos o salteados. Nunca traba: cada hueco se puede saltear (ADR 0002). Los huecos llegan
-   * desde el motor, que carga diferido: en el bundle inicial no los necesita nadie.
+   * El minijuego de operadores del prólogo. The engine stops the story on each captain's order
+   * and asks `jugarOperadores` for that one gap; this shows its sheet and resolves when it is
+   * solved or skipped, and the story goes on to the crew's next lines. Nunca traba: cada hueco se
+   * puede saltear (ADR 0002). Los huecos llegan desde el motor, que carga diferido: en el bundle
+   * inicial no los necesita nadie.
    */
   protected readonly huecos = signal<readonly HuecoDelPrologo[]>([]);
   protected readonly hueco = signal<number | null>(null);
@@ -413,13 +414,14 @@ export class IntegradaVistaComponent {
   });
   private avisarArreglo: ((nave: number, operador: string) => void) | null = null;
   private terminarOperadores: (() => void) | null = null;
-  /** El respiro entre un hueco sano y el siguiente, para ver a la nave disparar. */
+  /** The pause between a healthy gap and the story going on, to see the ship fire. */
   private respiroHueco: ReturnType<typeof setTimeout> | null = null;
   /** Mientras dura ese respiro la hoja se aparta: el disparo es el único aviso del acierto. */
   protected readonly disparando = signal(false);
 
   private jugarOperadores(
     huecos: readonly HuecoDelPrologo[],
+    cual: number,
     alArreglar: (nave: number, operador: string) => void,
   ): Promise<void> {
     return new Promise((listo) => {
@@ -432,7 +434,7 @@ export class IntegradaVistaComponent {
         this.terminarOperadores = null;
         listo();
       };
-      this.hueco.set(0);
+      this.hueco.set(cual);
     });
   }
 
@@ -443,15 +445,12 @@ export class IntegradaVistaComponent {
     if (!h || this.respiroHueco) return;
     this.avisarArreglo?.(h.nave, h.operador);
     this.disparando.set(true);
-    this.respiroHueco = setTimeout(() => this.siguienteHueco(), 1400);
+    this.respiroHueco = setTimeout(() => this.cerrarHueco(), 1400);
   }
 
-  protected siguienteHueco(): void {
-    this.cortarRespiro();
-    const i = this.hueco();
-    if (i === null) return;
-    if (i + 1 < this.huecos().length) this.hueco.set(i + 1);
-    else this.terminarOperadores?.();
+  /** Solved or skipped, the sheet closes and the story goes on to the next lines. */
+  protected cerrarHueco(): void {
+    this.terminarOperadores?.();
   }
 
   private cortarRespiro(): void {
@@ -827,7 +826,7 @@ export class IntegradaVistaComponent {
             this.terminarManual?.(false);
             alTerminar();
           },
-          operadores: (huecos, alArreglar) => this.jugarOperadores(huecos, alArreglar),
+          operadores: (huecos, cual, alArreglar) => this.jugarOperadores(huecos, cual, alArreglar),
           manual: async (paginas, alTapar) =>
             void (await this.leerManual(paginas, MANUAL, 0, null, alTapar)),
           arbol: async (pagina, alTapar) =>

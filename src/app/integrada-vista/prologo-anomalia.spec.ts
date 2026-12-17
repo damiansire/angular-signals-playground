@@ -350,7 +350,7 @@ describe('initPrologoAnomalia', () => {
       expect(p.raiz.hidden).toBe(true);
     });
 
-    it('la Introducción se juega igual: quieto, salta a la orden del capitán y espera', async () => {
+    it('la Introducción se juega igual: quieto, salta de orden en orden y espera cada hoja', async () => {
       movimiento(true);
       const cuadros = cuadrosFalsos();
       const host = hostCompleto();
@@ -372,15 +372,22 @@ describe('initPrologoAnomalia', () => {
 
       cuadros.avanzar(2);
       expect(pedido).toHaveBeenCalledTimes(1);
-      expect(frase()).toContain('Activen todos los operadores');
+      expect(frase()).toContain('Dupliquen la velocidad');
       cuadros.avanzar(300);
-      expect(terminado, 'espera el minijuego').toBe(0);
+      expect(terminado, 'espera la primera hoja').toBe(0);
 
+      for (const k of [1, 2]) {
+        resolver();
+        await new Promise((ok) => setTimeout(ok));
+        cuadros.avanzar(2);
+        expect(pedido).toHaveBeenCalledTimes(k + 1);
+        expect(terminado, `espera la hoja ${k + 1}`).toBe(0);
+      }
       resolver();
       await new Promise((ok) => setTimeout(ok));
       cuadros.avanzar(2);
       expect(terminado).toBe(1);
-      expect(pedido).toHaveBeenCalledTimes(1);
+      expect(pedido).toHaveBeenCalledTimes(3);
     });
   });
 
@@ -430,24 +437,51 @@ describe('initPrologoAnomalia', () => {
       );
       const frase = (): string =>
         [...host.querySelectorAll('.prologo__frase')].map((f) => f.textContent).join(' | ');
-      return { cuadros, pedido, frase, resolver: () => resolver() };
+      const opacidad = (texto: string): string | undefined =>
+        [...host.querySelectorAll<HTMLElement>('.prologo__globo')].find((g) =>
+          g.textContent?.includes(texto),
+        )?.style.opacity;
+      return { cuadros, pedido, frase, opacidad, resolver: () => resolver() };
     }
 
-    it('la historia espera en la orden del capitán hasta que se resuelve, y después sigue', async () => {
+    it('cada orden del capitán abre su hoja, y la historia espera en ella', async () => {
       const m = conMinijuego('anom-atraidos');
-      m.cuadros.avanzar(400);
-      expect(m.pedido).toHaveBeenCalledTimes(1);
-      expect(m.frase()).toContain('Activen todos los operadores');
+      const ordenes = [
+        ['Dupliquen la velocidad', 'Velocidad duplicada con éxito'],
+        ['mídela en tu panel', 'Antes íbamos a 10'],
+        ['Filtra el agua', 'Motor limpio'],
+      ];
+      for (const [k, [orden, despues]] of ordenes.entries()) {
+        m.cuadros.avanzar(1500);
+        expect(m.pedido).toHaveBeenCalledTimes(k + 1);
+        expect(m.pedido.mock.calls[k][1], 'pide esa hoja y no otra').toBe(k);
+        expect(m.frase()).toContain(orden);
 
-      // Quince segundos de escena: la orden sigue ahí, nadie la apura.
-      m.cuadros.avanzar(1000);
-      expect(m.frase()).toContain('Activen todos los operadores');
+        // Long scene: the order stays there, nobody hurries it, and it is not caught mid fade-out.
+        m.cuadros.avanzar(1000);
+        expect(m.frase()).toContain(orden);
+        expect(m.opacidad(orden), 'la orden se lee entera bajo la hoja').toBe('1');
+        expect(m.pedido).toHaveBeenCalledTimes(k + 1);
 
-      m.resolver();
-      await new Promise((ok) => setTimeout(ok));
-      m.cuadros.avanzar(1000);
-      expect(m.frase()).not.toContain('Activen todos los operadores');
+        m.resolver();
+        await new Promise((ok) => setTimeout(ok));
+        for (let i = 0; i < 400 && !m.frase().includes(despues); i++) m.cuadros.avanzar(5);
+        expect(m.frase(), 'la tripulación sigue después de la hoja').toContain(despues);
+      }
+    });
+
+    it('la ráfaga de todos los operadores va antes de las órdenes, sin hoja', () => {
+      const m = conMinijuego('anom-atraidos');
+      for (let i = 0; i < 400 && !m.frase().includes('Activen todos'); i++) m.cuadros.avanzar(5);
+      expect(m.frase()).toContain('Activen todos los operadores');
+      expect(m.pedido).not.toHaveBeenCalled();
+    });
+
+    it('quien arranca después de una hoja no la vuelve a jugar', () => {
+      const m = conMinijuego('anom-medida');
+      m.cuadros.avanzar(1500);
       expect(m.pedido).toHaveBeenCalledTimes(1);
+      expect(m.pedido.mock.calls[0][1]).toBe(2);
     });
 
     it('quien arranca después de la orden no pasa por el minijuego', () => {
@@ -712,7 +746,11 @@ describe('initPrologoAnomalia', () => {
       cerrar.push(initPrologoAnomalia(host, { alTerminar: () => undefined, desde, arbol: pedido }));
       const frase = (): string =>
         [...host.querySelectorAll('.prologo__frase')].map((f) => f.textContent).join(' | ');
-      return { cuadros, pedido, frase, resolver: () => resolver() };
+      const opacidad = (texto: string): string | undefined =>
+        [...host.querySelectorAll<HTMLElement>('.prologo__globo')].find((g) =>
+          g.textContent?.includes(texto),
+        )?.style.opacity;
+      return { cuadros, pedido, frase, opacidad, resolver: () => resolver() };
     }
 
     it('Angie lo muestra con la pregunta del viaje ya hecha, y la historia espera', async () => {

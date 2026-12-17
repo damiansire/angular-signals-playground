@@ -106,6 +106,24 @@ export const GUION: readonly LineaGuion[] = [
     quien: 'cap',
     txt: '¡Activen todos los operadores de RxJS, rápido!',
   },
+  // The burst of every operator does not stop the pull, so the captain gives one order per ship.
+  // Each order opens its sheet of the minigame (`abre` in `operadores-del-prologo.ts`) and the
+  // story waits on it; what follows each sheet is what the crew notices, so every operator has a
+  // reason in the story: doubling does not help, measuring says by how much, and water is getting in.
+  { id: 'anom-dupliquen', quien: 'cap', txt: '¡Dupliquen la velocidad!' },
+  { id: 'anom-duplicada', quien: 'cap', txt: '¡Velocidad duplicada con éxito!' },
+  { id: 'anom-por-que', quien: 'naveB', txt: 'Pero entonces… ¿por qué seguimos siendo atraídos?' },
+  { id: 'anom-a-cuanto', quien: 'naveA', txt: '¿Seguro que se duplicó? ¿A qué velocidad vamos?' },
+  { id: 'anom-midela', quien: 'cap', txt: 'Nave A, mídela en tu panel.' },
+  { id: 'anom-medida', quien: 'naveA', txt: 'Antes íbamos a 10. Ahora vamos a 20.' },
+  { id: 'anom-arrastra', quien: 'cap', txt: 'Es el doble… y nos sigue arrastrando.' },
+  { id: 'anom-agua', quien: 'naveB', txt: '¡Me está entrando agua al motor! ¿Qué hago?' },
+  {
+    id: 'anom-filtra',
+    quien: 'cap',
+    txt: '¡Filtra el agua! Que al motor llegue solo combustible.',
+  },
+  { id: 'anom-limpio', quien: 'naveB', txt: 'Motor limpio, capitán.' },
   {
     id: 'anom-pipes',
     dur: 4600,

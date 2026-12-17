@@ -136,13 +136,15 @@ export interface PrologoOpciones {
    */
   readonly fondoDelViaje?: boolean;
   /**
-   * El minijuego de "¡Activen todos los operadores!". La historia se frena en la orden y espera a
-   * que se resuelva o se saltee; la escena sigue viva mientras tanto. Cada hueco que queda sano se
-   * avisa con `alArreglar`, y la nave de ese hueco dispara su operador. Sin esto, el prólogo corre
-   * de corrido.
+   * The operators minigame, one sheet at a time: after the burst of "¡Activen todos los
+   * operadores!", each order of the captain (`abre` of each gap) stops the story with the order on
+   * screen and asks for gap `cual`, until it is solved or skipped; the scene stays alive meanwhile.
+   * A gap that turns healthy is reported with `alArreglar`, and its ship fires its operator.
+   * Without this, the prologue runs straight through.
    */
   readonly operadores?: (
     huecos: readonly HuecoDelPrologo[],
+    cual: number,
     alArreglar: (nave: number, operador: string) => void,
   ) => Promise<void>;
   /**
@@ -1882,9 +1884,15 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   let siguientePunto = 0;
   let pausado = false;
 
-  /** Dónde espera la historia al minijuego: con la orden ya leída y antes de la ráfaga. */
-  const ESPERA_OPERADORES = M.rxjs - 100;
-  let operadores: 'antes' | 'jugando' | 'despues' = opts.operadores ? 'antes' : 'despues';
+  /**
+   * Where the story waits for each sheet of the minigame: at the end of the order that opens it,
+   * right before its fade-out, so the order stays in the box at full opacity under the sheet.
+   * The manual's `- 150` falls inside the fade, and the order read at 60 %.
+   */
+  const ESPERA_HUECOS = HUECOS_DEL_PROLOGO.map((h) => linea(h.abre).t1 - PRESUPUESTO.sale);
+  const operadores: ('antes' | 'jugando' | 'despues')[] = HUECOS_DEL_PROLOGO.map(() =>
+    opts.operadores ? 'antes' : 'despues',
+  );
 
   /** Dónde espera la historia al manual: al final de la orden, antes del tercer tirón. */
   const ESPERA_MANUAL = M.manual - 150;
@@ -1901,7 +1909,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
    */
   let quieto = false;
   const paradasPendientes = (): number[] => [
-    ...(operadores === 'despues' ? [] : [ESPERA_OPERADORES]),
+    ...ESPERA_HUECOS.filter((_, k) => operadores[k] !== 'despues'),
     ...(manual === 'despues' ? [] : [ESPERA_MANUAL]),
     ...(arbol === 'despues' ? [] : [ESPERA_ARBOL]),
   ];
@@ -1940,10 +1948,10 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     });
   }
 
-  function pedirOperadores(): void {
-    operadores = 'jugando';
-    void opts.operadores?.(HUECOS_DEL_PROLOGO, arreglado).then(() => {
-      operadores = 'despues';
+  function pedirHueco(k: number): void {
+    operadores[k] = 'jugando';
+    void opts.operadores?.(HUECOS_DEL_PROLOGO, k, arreglado).then(() => {
+      operadores[k] = 'despues';
     });
   }
 
@@ -2020,9 +2028,11 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       ? saltoQuieto(tAhora, paradasPendientes(), T.fin)
       : Math.min(tAhora + dt * velocidad, T.fin);
     // Mientras se juega, la historia no avanza pero los muelles sí: las naves tiemblan y responden.
-    if (operadores !== 'despues' && t >= ESPERA_OPERADORES) {
-      t = ESPERA_OPERADORES;
-      if (operadores === 'antes') pedirOperadores();
+    for (const [k, espera] of ESPERA_HUECOS.entries()) {
+      if (operadores[k] === 'despues' || t < espera) continue;
+      t = espera;
+      if (operadores[k] === 'antes') pedirHueco(k);
+      break;
     }
     if (manual !== 'despues' && t >= ESPERA_MANUAL) {
       t = ESPERA_MANUAL;
@@ -2084,7 +2094,9 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     tAhora = desde;
     // Quien arranca más adelante no tiene que pasar por el minijuego. Un punto guardado arranca
     // antes de su espera, así que el minijuego, el manual o el árbol sin terminar se vuelven a abrir.
-    if (desde > ESPERA_OPERADORES) operadores = 'despues';
+    ESPERA_HUECOS.forEach((espera, k) => {
+      if (desde > espera) operadores[k] = 'despues';
+    });
     if (desde > ESPERA_MANUAL) manual = 'despues';
     if (desde > ESPERA_ARBOL) arbol = 'despues';
     siguientePunto = puntos.findIndex((p) => p.t0 > desde);
