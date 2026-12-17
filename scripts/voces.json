@@ -1,13 +1,7 @@
 {
   "nota": "Guion de las voces de Gemini (scripts/voces.mjs, docs/voces.md). Cambiar una voz, un estilo o un texto regenera solo esas líneas.",
   "modelo": "gemini-3.8-flash-tts",
-  "claves": [
-    "GEMINI_API_KEY_2",
-    "GEMINI_API_KEY_3",
-    "GEMINI_API_KEY_4",
-    "GEMINI_API_KEY",
-    "GEMINI_API_KEY_5"
-  ],
+  "claves": ["GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_4", "GEMINI_API_KEY"],
   "grupos": {
     "prologo": {},
     "cine": {
@@ -42,7 +36,8 @@
         "naveA": "es-419-assistant-1",
         "naveB": "es-419-assistant-9",
         "nave4": "es-419-commercial-6",
-        "angie": "es-419-commercial-6"
+        "angie": "es-419-commercial-6",
+        "narrador": "es-419-csagent-9"
       }
     }
   },
@@ -51,7 +46,8 @@
     "naveA": "young female starship pilot, emotional and expressive, a little sarcastic with her friends",
     "naveB": "young male starship pilot, curious and nervous, always asking questions",
     "nave4": "young female scout pilot, impatient and full of energy, teasing her slow friends",
-    "angie": "calm and wise female guide, gentle, warm and slightly mysterious, never in a hurry, short pauses between ideas"
+    "angie": "calm and wise female guide, gentle, warm and slightly mysterious, never in a hurry, short pauses between ideas",
+    "narrador": "storyteller narrating the opening of an animated film, warm and unhurried, a little melancholic, like telling an old story to children"
   },
   "hablantes": {
     "cap": "cap",
@@ -59,7 +55,8 @@
     "naveB": "naveB",
     "nave4": "nave4",
     "voz": "angie",
-    "mascota": "angie"
+    "mascota": "angie",
+    "narrador": "narrador"
   },
   "pronunciar": {
     "dentro-switchmap": "suich map no funciona, tampoco puedo usar los pipes."

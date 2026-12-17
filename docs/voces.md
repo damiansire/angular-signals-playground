@@ -34,7 +34,9 @@ escribirla para esa línea, sin tocar lo que se ve en pantalla.
 Hacen falta las claves de `claves` en `voces.json` (variables de entorno; en Windows el script
 también las busca en las variables de usuario) y un ffmpeg en `FFMPEG`. Cada clave es de un
 proyecto de Google Cloud distinto, con su propio cupo. Son los cinco proyectos de la cuenta de
-facturación Expert Account, que no admite más de cinco:
+facturación Expert Account, que no admite más de cinco. `GEMINI_API_KEY_5` salió de `claves` el
+2026-12-18: `cuebook-2f1c8` no tiene facturación desde el 2026-12-12, y con el nivel gratuito sus
+voces no cuentan como pagas:
 
 | Variable           | Proyecto                                 | Nombre de la clave               |
 | ------------------ | ---------------------------------------- | -------------------------------- |
@@ -91,12 +93,11 @@ colina mientras suena la radio.
 | Nave B      | `naveB`          | `es-419-assistant-9`  |
 | Exploradora | `nave4`          | `es-419-csagent-7`    |
 | Angie       | `voz`, `mascota` | `es-419-commercial-6` |
-| Narrador    | `narrador`       | sin elegir            |
+| Narrador    | `narrador`       | `es-419-csagent-9`    |
 
-El narrador del lore (2026-12-18) todavía no tiene voz: sus líneas quedan mudas. Para dársela, se
-elige de oído una voz que no sea la de Angie (no tiene que sonar a ella: quemaría el twist), se suma
-`narrador` a `hablantes`, `personajes` y a las voces del acento en `voces.json`, y se generan con
-`--go`. Son nueve líneas.
+La voz del narrador del lore la eligió Damian de oído entre cuatro muestras (2026-12-18). No tiene
+que parecerse a la de Angie: quemaría el twist. `--grupo lore` con `--go` genera y limpia solo ese
+grupo, para no gastar en líneas que otra sesión todavía está escribiendo.
 
 La lista de voces de un idioma (no gasta cupo):
 `GET https://generativelanguage.googleapis.com/v1beta/voices?language_code=es-419&page_size=200`

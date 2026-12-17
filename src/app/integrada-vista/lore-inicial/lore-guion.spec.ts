@@ -72,7 +72,7 @@ describe('lore-guion', () => {
     expect(M.acepta).toBeLessThan(M.vacia);
   });
 
-  it('stays under 40 s: it is skippable, but it is before the first challenge', () => {
-    expect(duracionDelLore()).toBeLessThan(40_000);
+  it('stays under 48 s with the narrator voice: it is skippable, but it is before the first challenge', () => {
+    expect(duracionDelLore()).toBeLessThan(48_000);
   });
 });

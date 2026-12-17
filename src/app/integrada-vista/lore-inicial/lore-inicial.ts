@@ -53,6 +53,7 @@ import {
   loQueAprendio,
   luzDeVentanaDelArca,
   matricesDe,
+  ritmoDelDespegue,
   vueloHaciaLaVentana,
   naveEnLaRuta,
   posicionesDelPrologo,
@@ -404,6 +405,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   }
 
   function pintarPlaneta(tt: number, s: number): void {
+    const ritmo = ritmoDelDespegue(M);
     // Lights keep a readable size while the camera falls away from them.
     const radio = 2.2 / Math.pow(Math.max(1, s), 0.8);
     const grilla = grillaDelPlaneta(tt, M);
@@ -411,7 +413,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     planeta.ciudades.forEach((c, k) => {
       const fria = ciudadFria(c, tt, M);
       const latido = latidoAntesDeDespegar(c, tt, M);
-      const fuera = c.sobrevive && tt >= M.despegan + c.demora;
+      const fuera = c.sobrevive && tt >= M.despegan + c.demora * ritmo;
       const estado = fuera ? 'fuera' : fria ? 'fria' : 'calida';
       if (estadoDeCiudades.get(k) !== estado) {
         estadoDeCiudades.set(k, estado);

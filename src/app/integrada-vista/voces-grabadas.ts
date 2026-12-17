@@ -266,4 +266,13 @@ export const VOCES_GRABADAS: Readonly<Record<string, VozGrabada>> = {
   'viaje-11-1-resuelta': { archivo: 'voces/viaje/viaje-11-1-resuelta.b3583a82.mp3', ms: 3623 },
   'colina-presiente': { archivo: 'voces/colina/colina-presiente.8803e8f0.mp3', ms: 3168 },
   'colina-decide': { archivo: 'voces/colina/colina-decide.e7bf8165.mp3', ms: 4197 },
+  'lore-necesitaba': { archivo: 'voces/lore/lore-necesitaba.78e33f19.mp3', ms: 4750 },
+  'lore-ensenaban': { archivo: 'voces/lore/lore-ensenaban.1e550de7.mp3', ms: 3751 },
+  'lore-skills': { archivo: 'voces/lore/lore-skills.67806ac9.mp3', ms: 3440 },
+  'lore-dejo': { archivo: 'voces/lore/lore-dejo.c785790d.mp3', ms: 2860 },
+  'lore-tierra': { archivo: 'voces/lore/lore-tierra.e51ee921.mp3', ms: 2162 },
+  'lore-huyeron': { archivo: 'voces/lore/lore-huyeron.0463b3f0.mp3', ms: 5910 },
+  'lore-flota': { archivo: 'voces/lore/lore-flota.da2b20e0.mp3', ms: 3270 },
+  'lore-hogar': { archivo: 'voces/lore/lore-hogar.046f6c28.mp3', ms: 3710 },
+  'lore-tampoco': { archivo: 'voces/lore/lore-tampoco.4215a062.mp3', ms: 2818 },
 };

@@ -276,7 +276,8 @@ function puntoDeChispa(c: Ciudad, u: number): Punto {
 /** A surviving light in flight, or `null` while it is still on the ground or already gone. */
 export function chispaDe(c: Ciudad, t: number, M: MomentosDelLore): Chispa | null {
   if (!c.sobrevive) return null;
-  const u = (t - M.despegan - c.demora) / c.vuelo;
+  const k = ritmoDelDespegue(M);
+  const u = (t - M.despegan - c.demora * k) / (c.vuelo * k);
   if (u <= 0 || u >= 1) return null;
   return {
     ...puntoDeChispa(c, u),
@@ -285,10 +286,19 @@ export function chispaDe(c: Ciudad, t: number, M: MomentosDelLore): Chispa | nul
   };
 }
 
+/**
+ * The lift-off is timed for a shot of about 3.7 s; with the narrator's voice the shot lasts what the
+ * line lasts, and the lights spread over it instead of leaving an empty sky before the whip.
+ */
+export function ritmoDelDespegue(M: MomentosDelLore): number {
+  return Math.max(1, (M.latigo - M.despegan) / 3700);
+}
+
 /** Before lifting off, a warm light swells: the gesture of someone getting up. */
 export function latidoAntesDeDespegar(c: Ciudad, t: number, M: MomentosDelLore): number {
   if (!c.sobrevive) return 0;
-  const u = tramo(t, M.despegan + c.demora - 420, M.despegan + c.demora);
+  const despega = M.despegan + c.demora * ritmoDelDespegue(M);
+  const u = tramo(t, despega - 420, despega);
   return Math.sin(Math.PI * u);
 }
 

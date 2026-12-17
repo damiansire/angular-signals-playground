@@ -85,17 +85,18 @@ de la flota, y el programador de nuevo con su taza.
 - **Con movimiento reducido** (o con la vida de fondo en pausa) no viaja: cada línea muestra un
   cuadro quieto de su toma, y el último es el primero del prólogo.
 - **Pestaña oculta:** se congela y sigue al volver.
-- **Dura 35,8 s** antes del primer desafío, que ya llegaba a los ~62 s con una meta de 60 (J8): por
-  eso se puede saltear.
+- **Dura 45,1 s** con la voz del narrador (35,8 s sin ella: cada línea dura lo que dura su voz),
+  antes de un primer desafío que ya pasaba la meta de 60 s (J8): por eso se puede saltear.
+- **La voz del narrador** es `es-419-csagent-9`, que Damian eligió de oído entre cuatro muestras el
+  2026-12-18: un hombre de unos 57 años, calmo, que no se parece a ninguna voz de la tripulación ni
+  a la de Angie. Se dice con `decirGrabada`, sin blips.
 - **Para revisarla** (solo en desarrollo): `?lore=<ms>` la abre en ese milisegundo y `&quieto`
   congela el cuadro.
 
 ## Qué falta
 
-- **Las voces del narrador.** Hoy las líneas son mudas. El grupo `lore` ya está en
-  `scripts/voces.json`, pero el narrador no tiene voz elegida: hay que elegirla de oído (no puede ser
-  la de Angie, `es-419-commercial-6`, para no quemar el twist) y generarlas gasta crédito
-  (`docs/voces.md`).
+- **Oír las nueve voces dentro de la cinemática**, sobre todo «Zone.js» (`lore-huyeron` dura 5,9 s,
+  la más larga) y «skills».
 - **La música, de oído.** Suena `colina-c` («Orquesta del atardecer», que Damian escuchó para la
   colina) y, cuando giran hacia casa, entra el tema de casa del prólogo, que sigue sin corte en
   `casa-volver`.
@@ -108,3 +109,16 @@ de la flota, y el programador de nuevo con su taza.
   mundo también es casa."). Y "migrar de a poco" en el epílogo es también mudar a su gente.
 - **No quema el twist:** el narrador habla en tercera persona, nunca "huimos", y no tiene la voz de
   Angie.
+
+## Dónde quedó (2026-12-18, se cortó a pedido)
+
+- **Hecho:** la voz del narrador (`es-419-csagent-9`) está generada y enlazada: 9 líneas, 8 pedidos
+  pagos más una muestra reusada (claves `_2`, `_3`, `_4` y `GEMINI_API_KEY`). Con la voz, la cinemática
+  dura 45,1 s; el despegue de las chispas se estira con la toma (`ritmoDelDespegue`). Las cuatro
+  muestras de la elección están en `pruebas/voces/narrador/` (fuera de git).
+- **Sin verificar:** no se corrió la cadena completa de CI después de este cambio (sí `tsc`, `eslint`
+  del lore y sus tests), ni se oyeron las voces dentro de la cinemática.
+- **Próximo paso:** correr `npm run lint && npm run format:check && npm run gate:prosa && npm run
+test:scripts && npm test && npm run build`, oír la cinemática entera con sonido (sobre todo «Zone.js»
+  en `lore-huyeron`, 5,9 s) y decidir si 45 s está bien o se regeneran las voces con un estilo más
+  ágil (9 pedidos).

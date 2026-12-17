@@ -19,8 +19,8 @@ sub-nivel, contando el sub-nivel desde 1.
   del guion, como el prólogo. Hoy no se cumple: hay que pasar el aviso (6 s), la caída de Angie hecha luz
   hasta que amanece (6,9 s), la colina (20 s) y 38,3 s del prólogo antes del primer desafío, la
   primera hoja del minijuego de operadores: unos 71 s (eran 62 hasta que la orden de cada hoja pasó
-  a ir después de la ráfaga, el 2026-12-18). La cinemática del lore (2026-12-18) suma 35,8 s más al
-  empezar de cero, y por eso se puede saltear.
+  a ir después de la ráfaga, el 2026-12-18). La cinemática del lore (2026-12-18) suma 45,1 s más al
+  empezar de cero, con la voz del narrador, y por eso se puede saltear.
   El prólogo entero son 77 líneas y 4 min 47 s de reloj, sin contar el minijuego, el manual ni el
   árbol.
 - **Siguen las reglas del guion** (`REGLAS_GUION` en `cinematica-guion.ts`): ocho palabras por línea

@@ -6,6 +6,7 @@
 //   node scripts/voces.mjs --go         genera lo que falta y reescribe el índice
 //   node scripts/voces.mjs --muestras   las líneas de "muestras" con cada acento, en pruebas/voces/
 //   node scripts/voces.mjs --indice     solo reescribe el índice con los mp3 que ya están
+//   --grupo <g>                         con --go, genera y limpia solo ese grupo (p.ej. lore)
 //
 // Necesita las claves de "claves" en voces.json (si no están en el entorno, las lee de las variables
 // de usuario de Windows) y FFMPEG con la ruta de un ffmpeg. Las claves nunca se imprimen ni se
@@ -341,10 +342,16 @@ if (args.includes('--muestras')) {
   process.exit(0);
 }
 
+// A generation can be limited to one group: another session may have lines of its own waiting.
+const iGrupo = args.indexOf('--grupo');
+const soloGrupo = iGrupo >= 0 ? args[iGrupo + 1] : null;
+if (soloGrupo && !config.grupos[soloGrupo]) throw new Error(`no existe el grupo "${soloGrupo}"`);
+const enElGrupo = (g) => !soloGrupo || g === soloGrupo;
+
 const todas = Object.keys(config.grupos).flatMap((g) => grupos[g].map((l) => ({ l, g })));
 const pedidos = todas.map(({ l, g }) => pedidoDe(l, g, config.acento)).filter(Boolean);
 const sinVoz = todas.filter(({ l }) => !config.hablantes[l.quien]).map(({ l }) => l.id);
-const faltan = pedidos.filter((p) => !existsSync(rutaDe(p)));
+const faltan = pedidos.filter((p) => !existsSync(rutaDe(p)) && enElGrupo(p.grupo));
 
 for (const g of Object.keys(config.grupos)) {
   const del = pedidos.filter((p) => p.grupo === g);
@@ -359,7 +366,7 @@ if (args.includes('--go')) await generar(faltan);
 if (args.includes('--go') || args.includes('--indice')) {
   escribirIndice(pedidos);
   const vigentes = new Set(pedidos.map((p) => rutaDe(p)));
-  for (const g of Object.keys(config.grupos)) {
+  for (const g of Object.keys(config.grupos).filter(enElGrupo)) {
     const dir = join(VOCES, g);
     if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir)) {

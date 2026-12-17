@@ -151,9 +151,11 @@ prólogo ([lore-inicial](./historia/lore-inicial.md)).
 - [x] Cada golpe suena una vez, cuando el reloj lo cruza, y uno que ya pasó (retomar, saltar) no
       suena tarde.
 - [x] Pestaña oculta: se congela y calla; vuelve al volver.
-- [ ] **El narrador habla mudo** hasta que se elija su voz y se generen (gasta crédito,
-      [`voces.md`](./voces.md)). Usa `decirGrabada`, sin blips: un narrador en blips sonaría a otro
-      personaje.
+- [x] (2026-12-18) El narrador habla con su voz grabada (`es-419-csagent-9`, elegida de oído por
+      Damian; [`voces.md`](./voces.md)). Usa `decirGrabada`, sin blips: un narrador en blips sonaría
+      a otro personaje.
+- [ ] **A revisar de oído:** las nueve líneas del narrador dentro de la cinemática, sobre todo cómo
+      dice «Zone.js» y «skills».
 - [ ] **A revisar de oído:** si `colina-c` es la música del lore o hace falta una propia, y el
       volumen de los golpes contra la música.
 
