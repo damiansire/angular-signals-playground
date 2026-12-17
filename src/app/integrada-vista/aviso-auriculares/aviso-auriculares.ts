@@ -315,7 +315,9 @@ export function estrellasQueSeEncienden(
 }
 
 /** Every how many beats a constellation shows its ship by itself, one after the other. */
-export const TIEMPOS_ENTRE_CONSTELACIONES = 12;
+export const TIEMPOS_ENTRE_CONSTELACIONES = 9;
+/** On which beat the first one shows: about 3 s in, before anyone has touched. */
+export const PRIMERA_CONSTELACION = 3;
 
 /**
  * Which constellation shows its ship on the `tiempo`-th beat of the notice, if any: the first one soon,
@@ -323,7 +325,7 @@ export const TIEMPOS_ENTRE_CONSTELACIONES = 12;
  * would ever find the ships.
  */
 export function constelacionDelTiempo(tiempo: number, cantidad: number): number | null {
-  const desdeLaPrimera = tiempo - 4;
+  const desdeLaPrimera = tiempo - PRIMERA_CONSTELACION;
   if (cantidad <= 0 || desdeLaPrimera < 0) return null;
   if (desdeLaPrimera % TIEMPOS_ENTRE_CONSTELACIONES !== 0) return null;
   return (desdeLaPrimera / TIEMPOS_ENTRE_CONSTELACIONES) % cantidad;

@@ -7,6 +7,7 @@ import {
   experienciaGuardada,
   guardarExperiencia,
   ESPERA_DE_LA_CONSTELACION_MS,
+  PRIMERA_CONSTELACION,
   TIEMPOS_ENTRE_CONSTELACIONES,
   constelacionDeNave,
   constelacionDelTiempo,
@@ -191,12 +192,12 @@ describe('aviso de auriculares', () => {
 
     it('cada tanto una constelación muestra su nave sola, por turno y la primera enseguida', () => {
       const turnos: (number | null)[] = [];
-      for (let t = 0; t < 4 + 3 * TIEMPOS_ENTRE_CONSTELACIONES + 1; t++) {
+      for (let t = 0; t < PRIMERA_CONSTELACION + 3 * TIEMPOS_ENTRE_CONSTELACIONES + 1; t++) {
         turnos.push(constelacionDelTiempo(t, 3));
       }
       expect(turnos.filter((n) => n !== null)).toEqual([0, 1, 2, 0]);
-      expect(turnos.indexOf(0)).toBe(4);
-      expect(constelacionDelTiempo(4, 0)).toBeNull();
+      expect(turnos.indexOf(0)).toBe(PRIMERA_CONSTELACION);
+      expect(constelacionDelTiempo(PRIMERA_CONSTELACION, 0)).toBeNull();
     });
 
     it('la que destella va cambiando, y sin estrellas grandes no destella ninguna', () => {
