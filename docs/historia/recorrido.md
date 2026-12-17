@@ -17,10 +17,11 @@ sub-nivel, contando el sub-nivel desde 1.
   caja, una baliza, un repetidor), no un ejercicio suelto.
 - **La primera interacción llega antes de los 60 segundos** (J8, 2026-11-22), medidos con el reloj
   del guion, como el prólogo. Hoy no se cumple: hay que pasar el aviso (6 s), la caída de Angie hecha luz
-  hasta que amanece (6,9 s), la colina (20 s) y 29,4 s del prólogo antes del primer desafío, el
-  minijuego de operadores: unos 62 s. La cinemática del lore (2026-12-18) suma 35,8 s más al
+  hasta que amanece (6,9 s), la colina (20 s) y 38,3 s del prólogo antes del primer desafío, la
+  primera hoja del minijuego de operadores: unos 71 s (eran 62 hasta que la orden de cada hoja pasó
+  a ir después de la ráfaga, el 2026-12-18). La cinemática del lore (2026-12-18) suma 35,8 s más al
   empezar de cero, y por eso se puede saltear.
-  El prólogo entero son 67 líneas y 4 min 21 s de reloj, sin contar el minijuego, el manual ni el
+  El prólogo entero son 77 líneas y 4 min 47 s de reloj, sin contar el minijuego, el manual ni el
   árbol.
 - **Siguen las reglas del guion** (`REGLAS_GUION` en `cinematica-guion.ts`): ocho palabras por línea
   en pantalla, sin raya, y el reloj derivado del texto (`armarReloj` en `prologo-guion.ts`).
@@ -36,7 +37,7 @@ sub-nivel, contando el sub-nivel desde 1.
 | La colina                | Una radio desde el sol: piensa "Así que… Ellos ya están aquí…", el sol dice "Esto es demasiado caótico.", contesta y decide "Así que… La hora ha llegado…" | —              |
 | El lore                  | Un narrador: la IA se queda con la Tierra y los programadores viven en una flota. Una sola cámara del cursor a la Tierra y al planeta muerto; corta a `casa-volver` | —              |
 | Volver a casa            | Las cuatro naves y sus deseos. La exploradora, ya con los colores de Angie, los apura                                                                      | —              |
-| La anomalía              | Los atrae, y "¡Activen todos los operadores!" abre el minijuego. Funciona, pero el tirón es más rápido. La exploradora queda afuera                        | 3 nuevos       |
+| La anomalía              | Los atrae; la ráfaga de "¡Activen todos los operadores!" no alcanza y el capitán da una orden por nave: cada una abre su hoja. Funciona, pero el tirón es más rápido. La exploradora queda afuera | 3 nuevos       |
 | El manual de a bordo     | "¡Rápido, el manual de a bordo!": cinco páginas en la cabina                                                                                               | 0/1 a 0/5      |
 | Adentro                  | Caos y esquives, hasta "Esto es demasiado caótico."                                                                                                        | —              |
 | La voz y Angie           | El mismo intercambio de la colina, ahora desde la cabina. Llegan sus luces, "El caos es orden", el par de Tusi, el pacto, y Signal Space con su árbol      | 0/6            |
@@ -98,8 +99,28 @@ ventanas ámbar, no un planeta con anillo.
 ### La anomalía y el minijuego de operadores
 
 Es el acto 1 hasta la orden del capitán: `anom-que-pasa`, `anom-sin-control`, `anom-atraidos` y
-"¡Activen todos los operadores de RxJS, rápido!" (`anom-rxjs`). Ahí se abre el minijuego: tres
-huecos cortos, uno por nave, para **completar el hueco** eligiendo el operador (J2).
+"¡Activen todos los operadores de RxJS, rápido!" (`anom-rxjs`), con su ráfaga de operadores que no
+frena el tirón. Después el capitán da una orden por nave, y cada orden abre un hueco del minijuego:
+tres huecos cortos, uno por nave, para **completar el hueco** eligiendo el operador (J2).
+
+Entre hueco y hueco la tripulación dice lo que nota, para que cada operador tenga su porqué
+(aprobadas por Damian el 2026-12-18; todavía sin voz grabada, suenan con blips):
+
+| Línea            | Quién   | Texto                                                  | Qué pasa                  |
+| ---------------- | ------- | ------------------------------------------------------ | ------------------------- |
+| `anom-dupliquen` | Capitán | ¡Dupliquen la velocidad!                               | abre el hueco de `map`    |
+| `anom-duplicada` | Capitán | ¡Velocidad duplicada con éxito!                        |                           |
+| `anom-por-que`   | Nave B  | Pero entonces… ¿por qué seguimos siendo atraídos?      |                           |
+| `anom-a-cuanto`  | Nave A  | ¿Seguro que se duplicó? ¿A qué velocidad vamos?        |                           |
+| `anom-midela`    | Capitán | Nave A, mídela en tu panel.                            | abre el hueco de `tap`    |
+| `anom-medida`    | Nave A  | Antes íbamos a 10. Ahora vamos a 20.                   |                           |
+| `anom-arrastra`  | Capitán | Es el doble… y nos sigue arrastrando.                  |                           |
+| `anom-agua`      | Nave B  | ¡Me está entrando agua al motor! ¿Qué hago?            |                           |
+| `anom-filtra`    | Capitán | ¡Filtra el agua! Que al motor llegue solo combustible. | abre el hueco de `filter` |
+| `anom-limpio`    | Nave B  | Motor limpio, capitán.                                 | sigue `anom-pipes`        |
+
+El hueco de `tap` mide la velocidad ya duplicada: el panel marca 20, lo mismo que dice `anom-medida`.
+Saltear un hueco no cambia lo que dicen: la ráfaga ya mostró que los operadores andan.
 
 El minijuego reusa `ManipulableChallenge` (`src/app/libs/manipulable-challenge.ts`). El hueco es la
 perilla, las opciones son sus posiciones, y la primera es la rota, como en los 36 desafíos de perilla.
@@ -117,7 +138,7 @@ una frase:
 | Nave A  | Ver la velocidad      | `velocidad$.pipe(▢((v) => panel.mostrar(v)))` | `map` · `filter` · `tap`  | panel · al motor   |
 | Nave B  | Sacar el agua         | `carga$.pipe(▢((c) => c === 'combustible'))`  | `tap` · `map` · `filter`  | combustible · agua |
 
-La historia se frena en la orden, con la escena viva, y espera. El hueco aparece en una hoja en el
+La historia se frena en cada orden, con la escena viva, y espera. El hueco aparece en una hoja en el
 centro, sobre un velo, con la orden del capitán debajo. La hoja dice qué es cada nombre del código,
 qué tiene que salir y la meta de la lectura. Una flecha señala el operador a cambiar, y al costado
 están los tres operadores con un dibujo y qué hace cada uno: tocar uno lo pone en el hueco. Cada hueco se puede saltear, así que nunca traba (ADR

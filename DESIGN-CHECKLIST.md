@@ -1152,10 +1152,15 @@ Del prólogo reconstruido en SVG (2026-11-08):
 
 Del minijuego de operadores (2026-11-08):
 
-- [ ] "¡Activen todos los operadores!" detiene el reloj del guion (`ESPERA_OPERADORES`) y abre
-      una hoja por nave: el código con su hueco y el desafío manipulable de siempre, con su
-      perilla, su lectura y su barrido (`malformed`, `solutionFor`). Las naves siguen vivas
-      mientras tanto: el reloj se detiene, los resortes no.
+- [ ] Cada orden del capitán ("¡Dupliquen la velocidad!", "Nave A, mídela en tu panel.", "¡Filtra
+      el agua!…") detiene el reloj del guion al final de su línea (`ESPERA_HUECOS`, de `abre` de cada
+      hueco) y abre la hoja de esa nave: el código con su hueco y el desafío manipulable de siempre,
+      con su perilla, su lectura y su barrido (`malformed`, `solutionFor`). La orden queda en la caja
+      mientras se juega. Las naves siguen vivas mientras tanto: el reloj se detiene, los resortes no.
+      (2026-12-18) Antes las tres hojas iban seguidas bajo "¡Activen todos los operadores de RxJS,
+      rápido!", que gritaba apuro sobre un ejercicio de a uno, y ningún operador tenía un porqué en
+      la historia; ahora la ráfaga de esa orden va primero, no alcanza, y entre hoja y hoja la
+      tripulación dice lo que nota.
 - [ ] La hoja va al CENTRO, sobre un velo: es lo único que hay que hacer mientras la historia
       espera. Abajo a la derecha se leía como un aviso secundario. Es la excepción escrita a "sin
       backdrop" de la gramática de modal, que vale para las cards del recorrido. Se centra en la
