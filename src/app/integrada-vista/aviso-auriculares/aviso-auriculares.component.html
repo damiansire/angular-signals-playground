@@ -314,13 +314,29 @@
 }
 
 <div class="aa__centro">
+  <!-- What Angie says, in the same dialogue bubble as on the hill: it is written one letter at a time,
+       and the second line comes as she holds the headphones out. It names the dialog. -->
+  <p id="aa-titulo" class="aa__dicho">
+    <span class="sr-only">{{ dicho[0] }} {{ dicho[1] }}</span>
+    @for (renglon of renglones; track $index; let r = $index) {
+      <span class="aa__renglon" aria-hidden="true" [style.--r]="r">
+        @for (palabra of renglon; track $index) {
+          <span class="aa__palabra-dicha">
+            @for (l of palabra; track $index) {
+              <span class="aa__tecla" [style.--i]="l.i">{{ l.c }}</span>
+            }
+          </span>
+        }
+      </span>
+    }
+  </p>
   <div class="aa__escena" aria-hidden="true">
     <div class="aa__halo"></div>
     <div class="aa__piso"></div>
     <app-mascota-viva
       #angie
       class="aa__angie"
-      [vidaPropia]="momento() === 'esperando' || momento() === 'preguntando'"
+      [vidaPropia]="momento() === 'esperando'"
       [conLamparita]="false"
     >
       <!-- Her headphones, held up by the band where the bulb usually is: they hang from her fist and
@@ -339,6 +355,12 @@
             <stop offset="0" stop-color="#a48ad0" />
             <stop offset="1" stop-color="#5a4280" />
           </linearGradient>
+          <!-- The glow of something precious being lent: warm at the heart, pink at the edge. -->
+          <radialGradient id="aa-brillo-mano">
+            <stop offset="0" stop-color="#fff3c4" stop-opacity=".7" />
+            <stop offset=".45" stop-color="#ff8ac9" stop-opacity=".35" />
+            <stop offset="1" stop-color="#ff5fa8" stop-opacity="0" />
+          </radialGradient>
           <linearGradient
             id="aa-copa"
             x1="0"
@@ -354,6 +376,7 @@
         <!-- Bigger than on her head and tilted out from her body: they are what is being offered, and
              hanging straight, the right cup went behind her. -->
         <g transform="translate(188 470) rotate(12) scale(1.35) translate(-188 -470)">
+          <circle class="aa__brillo-mano" cx="188" cy="610" r="170" fill="url(#aa-brillo-mano)" />
           <path
             d="M110 596C96 510 140 468 188 468C236 468 278 510 264 596"
             fill="none"
@@ -399,6 +422,16 @@
               <text class="aa__letra" x="4" y="16">R</text>
             </g>
           </g>
+          <!-- Sparkles around them, one after the other: what is lent shines. -->
+          <g class="aa__chispas-mano" fill="#fff3c4">
+            @for (c of chispasDeLaMano; track $index) {
+              <path
+                [attr.transform]="'translate(' + c.x + ' ' + c.y + ') scale(' + c.k + ')'"
+                [style.animation-delay.s]="c.retraso"
+                d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z"
+              />
+            }
+          </g>
           <!-- Her music still plays in them: it leaks out in notes, one per bar, from one cup and then
              the other. -->
           <g class="aa__notas" fill="#ffd46a">
@@ -416,131 +449,18 @@
     </app-mascota-viva>
   </div>
 
-  <!-- It says why the touch is needed: from here on everything sounds. -->
-  <h2 id="aa-titulo" class="aa__titulo">
-    <span class="aa__antes">Oye… aquí todo <em class="aa__clave">suena</em></span>
-    ¿Te pones mis <em class="aa__clave">auriculares</em>?
-  </h2>
-  <!-- La invitación y el lado que suena comparten lugar: uno se va cuando llega el otro, y el bloque
-       no carga un renglón vacío que lo descentra. -->
+  <!-- The button and the side that sounds share a place: one goes when the other comes, and the block
+       does not carry an empty line that throws it off centre. -->
   <div class="aa__pie">
-    @if (momento() === 'preguntando') {
-      <!-- Asked once and required (ADR 0033), after the headphones: choosing a level goes on. -->
-      <div
-        tabindex="-1"
-        class="aa__pregunta"
-        role="group"
-        aria-labelledby="aa-pregunta"
-        aria-describedby="aa-nota"
-      >
-        <p id="aa-pregunta" class="aa__pregunta-titulo">¿Qué tanto sabes de signals?</p>
-        <div class="aa__opciones">
-          @for (x of experiencias; track x.id; let nivel = $index) {
-            <button
-              type="button"
-              class="aa__opcion"
-              [attr.data-experiencia]="x.id"
-              [class.aa__opcion--elegida]="elegida() === x.id"
-            >
-              <!-- The level as signal bars: "your level" is seen before it is read. -->
-              <svg class="aa__barras" viewBox="0 0 19 16" aria-hidden="true">
-                @for (b of barras; track b) {
-                  <rect
-                    [attr.x]="b * 5"
-                    [attr.y]="12 - b * 4"
-                    width="3.4"
-                    [attr.height]="4 + b * 4"
-                    rx="1.2"
-                    [class.aa__barra--llena]="b <= nivel"
-                    [style.--b]="b"
-                  />
-                }
-              </svg>
-              <span>{{ x.texto }}</span>
-            </button>
-          }
-        </div>
-        <p class="aa__seguir aa__instruccion">
-          <ng-container
-            [ngTemplateOutlet]="invitacion"
-            [ngTemplateOutletContext]="{
-              mouse: llamado,
-              tactil: llamadoTactil,
-              letras,
-              letrasTactil,
-            }"
-          />
-        </p>
-        <p id="aa-nota" class="aa__aclaracion">{{ nota }}</p>
-      </div>
-    } @else {
-      <div class="aa__eleccion">
-        <!-- No es un botón a la vista: es la invitación a tocar donde sea. Sigue siendo un botón para
-             el teclado y el lector, que no tienen "cualquier lado". -->
-        <button #seguir class="aa__seguir" type="button">
-          <ng-container
-            [ngTemplateOutlet]="invitacion"
-            [ngTemplateOutletContext]="{
-              mouse: ponerlos,
-              tactil: ponerlosTactil,
-              letras: letrasPonerlos,
-              letrasTactil: letrasPonerlosTactil,
-            }"
-          />
-        </button>
-        <!-- The other answer, small and apart: the headphones stay in her hand. -->
-        <button #sinSonido class="aa__sin-sonido" type="button">
-          <svg class="aa__parlante" viewBox="0 0 48 40" aria-hidden="true">
-            <path
-              class="aa__parlante-cuerpo"
-              d="M5 14h9l11-9v30l-11-9H5a2 2 0 01-2-2v-8a2 2 0 012-2z"
-            />
-            <g class="aa__parlante-cruz" fill="none" stroke-linecap="round">
-              <path d="M32 14l11 12" />
-              <path d="M43 14l-11 12" />
-            </g>
-          </svg>
-          <span>Sin sonido</span>
-        </button>
-      </div>
-    }
-    <!-- Las dos frases están, y el CSS muestra la que corresponde: con mouse se hace click, en una
-         pantalla táctil se toca. Cada una lleva su nombre para el lector. -->
-    <ng-template
-      #invitacion
-      let-mouse="mouse"
-      let-tactil="tactil"
-      let-letras="letras"
-      let-letrasTactil="letrasTactil"
-    >
-      <span class="sr-only aa__con-mouse">{{ mouse }}</span>
-      <span class="sr-only aa__tactil">{{ tactil }}</span>
-      <!-- El cursor hace click y la ola sale de ahí: es la causa de que la frase se mueva. -->
-      <span class="aa__raton" aria-hidden="true">
-        <i></i><i></i>
-        <svg viewBox="0 0 24 30">
-          <path d="M3 2V24L8.6 18.8L12.6 27.6L16.8 25.8L12.8 17.2H20.6Z" />
-        </svg>
-      </span>
-      <span class="aa__frase aa__con-mouse" aria-hidden="true">
-        @for (palabra of letras; track $index) {
-          <span class="aa__palabra">
-            @for (l of palabra; track $index) {
-              <span class="aa__letra-ola" [style.--i]="l.i">{{ l.c }}</span>
-            }
-          </span>
-        }
-      </span>
-      <span class="aa__frase aa__tactil" aria-hidden="true">
-        @for (palabra of letrasTactil; track $index) {
-          <span class="aa__palabra">
-            @for (l of palabra; track $index) {
-              <span class="aa__letra-ola" [style.--i]="l.i">{{ l.c }}</span>
-            }
-          </span>
-        }
-      </span>
-    </ng-template>
+    <!-- A touch anywhere also takes them; the button says what the touch does. -->
+    <button #tomar class="aa__tomar" type="button" (pointerenter)="tentar()" (focus)="tentar()">
+      <svg class="aa__tomar-icono" viewBox="0 0 32 28" aria-hidden="true">
+        <path d="M5 18V14a11 11 0 0122 0v4" fill="none" stroke="currentColor" stroke-width="3.2" />
+        <rect x="2" y="15" width="7.5" height="11" rx="3.4" />
+        <rect x="22.5" y="15" width="7.5" height="11" rx="3.4" />
+      </svg>
+      <span>Tomar auriculares</span>
+    </button>
     <p class="aa__lado" aria-live="polite">
       @switch (suena()) {
         @case ('izquierda') {
@@ -584,6 +504,8 @@
           lado === 'derecha' ? 'translate(40 0) scale(-1 1) translate(-40 0)' : null
         "
       >
+        <!-- The ring of light where it lands (`ponerseLosAuriculares`). -->
+        <circle class="aa__aterriza" r="64" fill="none" stroke="#ffd46a" stroke-width="6" />
         <g class="aa__ondas" fill="none" stroke="#ffd46a" stroke-linecap="round">
           <path class="aa__onda" stroke-width="7" d="M56 -26Q68 0 56 26" />
           <path class="aa__onda" stroke-width="6" d="M70 -38Q88 0 70 38" />

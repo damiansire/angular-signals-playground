@@ -5,7 +5,6 @@ import {
   CONSTELACIONES,
   EXPERIENCIAS,
   experienciaGuardada,
-  guardarExperiencia,
   ESPERA_DE_LA_CONSTELACION_MS,
   PRIMERA_CONSTELACION,
   TIEMPOS_ENTRE_CONSTELACIONES,
@@ -18,7 +17,7 @@ import {
   CAJA_DE_LA_PIEDRA,
   CHOQUE_MS,
   LA_COLINA_APARECE_MS,
-  LLAMADO,
+  DICHO,
   PANEO,
   RADIO_DE_LA_LUZ,
   RADIO_DEL_PLANETA,
@@ -32,6 +31,7 @@ import {
   dibujoDelPlaneta,
   dondeVaLaEstrella,
   estrellasDelAlba,
+  letrasDelDicho,
   letrasDelLlamado,
   planDeLaPrueba,
   type EscenarioDeLaCaida,
@@ -207,7 +207,7 @@ describe('aviso de auriculares', () => {
     });
   });
 
-  describe('la pregunta de experiencia', () => {
+  describe('la experiencia que se contestó antes', () => {
     const almacen = (): Storage => {
       const datos = new Map<string, string>();
       return {
@@ -226,14 +226,14 @@ describe('aviso de auriculares', () => {
       expect(new Set(EXPERIENCIAS.map((e) => e.id)).size).toBe(4);
     });
 
-    it('sin respuesta guardada no hay experiencia: el aviso la pregunta', () => {
+    it('sin respuesta guardada no hay experiencia', () => {
       expect(experienciaGuardada(almacen())).toBeNull();
       expect(experienciaGuardada(null)).toBeNull();
     });
 
-    it('lo que se guarda se vuelve a leer, así no se pregunta dos veces', () => {
+    it('una respuesta de antes se sigue leyendo', () => {
       const a = almacen();
-      guardarExperiencia(a, 'uso');
+      a.setItem(CLAVE_EXPERIENCIA, 'uso');
       expect(experienciaGuardada(a)).toBe('uso');
     });
 
@@ -243,24 +243,26 @@ describe('aviso de auriculares', () => {
       expect(experienciaGuardada(a)).toBeNull();
     });
 
-    it('con el almacenamiento bloqueado no se rompe: vuelve a preguntar', () => {
+    it('con el almacenamiento bloqueado no se rompe', () => {
       const bloqueado = {
         getItem: () => {
           throw new Error('bloqueado');
         },
-        setItem: () => {
-          throw new Error('bloqueado');
-        },
       } as unknown as Storage;
-      expect(() => guardarExperiencia(bloqueado, 'nada')).not.toThrow();
       expect(experienciaGuardada(bloqueado)).toBeNull();
     });
   });
 
   describe('el llamado', () => {
     it('se arma de nuevo con las mismas letras, en palabras enteras', () => {
-      const palabras = letrasDelLlamado(LLAMADO);
-      expect(palabras.map((p) => p.map((l) => l.c).join('')).join(' ')).toBe(LLAMADO);
+      const palabras = letrasDelLlamado(DICHO[0]);
+      expect(palabras.map((p) => p.map((l) => l.c).join('')).join(' ')).toBe(DICHO[0]);
+    });
+
+    it('el segundo renglón del globo se escribe después del primero: la cuenta sigue', () => {
+      const [primero, segundo] = letrasDelDicho(['ab c', 'de']);
+      expect(primero.flat().map((l) => l.i)).toEqual([0, 1, 2]);
+      expect(segundo.flat().map((l) => l.i)).toEqual([3, 4]);
     });
 
     it('la ola recorre la frase entera: el índice sigue de una palabra a la otra', () => {

@@ -392,26 +392,18 @@ export function destellosDelTiempo(tiempo: number, cantidad: number): number[] {
 }
 
 /**
- * What invites to go on once the headphones are on and the level is missing: choosing it is the touch
- * that goes on (ADR 0033). A touch elsewhere does not, so the line cannot say "anywhere".
+ * What Angie says in her bubble while she holds out her headphones (Damian, 2026-12-18): why the touch
+ * is needed, and then the offer. No voice: before the touch nothing may sound.
  */
-export const LLAMADO = 'Haz click en tu nivel para continuar';
-/** Lo mismo en una pantalla táctil, donde no hay click ni cursor: se toca. */
-export const LLAMADO_TACTIL = 'Toca tu nivel para continuar';
-/**
- * Angie holds out her headphones: the touch that takes them is the gesture the browser asks for before
- * anything may sound. It works anywhere, so the line names what it does, not where to touch.
- */
-export const LLAMADO_SOLO = 'Haz click para ponértelos';
-export const LLAMADO_SOLO_TACTIL = 'Toca para ponértelos';
-/** Why the question is asked: so that no one answers "expert" to skip something, or is afraid to. */
-export const NOTA_DE_LA_PREGUNTA = 'No cambiará nada, solo es por temas estadísticos';
+export const DICHO = [
+  'Ey, el sonido es una parte importante de la experiencia…',
+  'Te presto mis auriculares.',
+] as const;
 
 /**
- * What the player says they know about signals, asked once in the notice, after the headphones (ADR
- * 0037). Answering goes on: it is required, and it changes nothing in the game. It is kept on
- * this device; sending it anywhere is a decision of its own (see
- * `docs/adr/0033-el-aviso-pregunta-cuanto-se-sabe-de-signals.md`).
+ * What the player said they knew about signals, when the notice asked it (ADR 0033, until 2026-12-18;
+ * ADR 0037 took the question out). Only read now: an answer given before still goes with the visit's
+ * events (`estadisticas-del-recorrido.ts`).
  */
 export const EXPERIENCIAS = [
   { id: 'nada', texto: 'No sé qué son' },
@@ -433,31 +425,32 @@ export function experienciaGuardada(almacen: Pick<Storage, 'getItem'> | null): E
   }
 }
 
-/** Keeps the answer. With storage blocked it is lost, and the notice asks again next time: no harm. */
-export function guardarExperiencia(
-  almacen: Pick<Storage, 'setItem'> | null,
-  experiencia: Experiencia,
-): void {
-  try {
-    almacen?.setItem(CLAVE_EXPERIENCIA, experiencia);
-  } catch {
-    // Blocked storage: nothing to keep it in.
-  }
-}
-
 export interface LetraDelLlamado {
   readonly c: string;
   /** Su lugar en la frase entera: la ola la recorre de punta a punta, sin reiniciar en cada palabra. */
   readonly i: number;
 }
 
-/** La frase en palabras y letras, para que una ola la recorra. Las palabras no se cortan al bajar de renglón. */
-export function letrasDelLlamado(frase: string): LetraDelLlamado[][] {
-  let i = 0;
+/**
+ * The line in words and letters, so that they can be written one at a time. Words are not cut when
+ * the line breaks. `desde` is where the count starts: a second line goes on from the first.
+ */
+export function letrasDelLlamado(frase: string, desde = 0): LetraDelLlamado[][] {
+  let i = desde;
   return frase
     .split(' ')
     .filter(Boolean)
     .map((palabra) => [...palabra].map((c) => ({ c, i: i++ })));
+}
+
+/** The bubble's lines, each in words and letters, counted on from one line to the next. */
+export function letrasDelDicho(renglones: readonly string[]): LetraDelLlamado[][][] {
+  let desde = 0;
+  return renglones.map((renglon) => {
+    const palabras = letrasDelLlamado(renglon, desde);
+    desde += palabras.flat().length;
+    return palabras;
+  });
 }
 
 // ─── The fall: Angie turns into light, crosses space and lands on the hill ────────────────────

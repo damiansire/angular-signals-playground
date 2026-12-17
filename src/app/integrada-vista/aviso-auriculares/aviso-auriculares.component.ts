@@ -3,7 +3,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  Injector,
   afterNextRender,
   inject,
   input,
@@ -11,13 +10,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
 import { SILUETA_DE_NAVE, VOZ_DE_NAVE } from '../../components-draw/tripulacion/nave-del-prologo';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
-import { ALBA_MS, type LuzQueLlega } from '../inicio-angie';
+import { ALBA_MS, TECLA_MS, type LuzQueLlega } from '../inicio-angie';
 import { musicaDeFondo } from '../musica-de-fondo';
 import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from '../piedra-de-la-colina';
 import {
@@ -27,14 +25,9 @@ import {
   CORTINAS_DE_LA_AURORA,
   CHOQUE_MS,
   LA_COLINA_APARECE_MS,
+  DICHO,
   LARGO_DE_LA_COLA,
-  EXPERIENCIAS,
-  LLAMADO,
-  LLAMADO_SOLO,
-  LLAMADO_SOLO_TACTIL,
-  LLAMADO_TACTIL,
   LOMA_DEL_PLANETA,
-  NOTA_DE_LA_PREGUNTA,
   NUBES_DEL_PASO,
   RADIO_DE_LA_LUZ,
   RADIO_DEL_PLANETA,
@@ -48,10 +41,7 @@ import {
   dibujoDelPlaneta,
   estrellasDelAlba,
   estrellasQueSeEncienden,
-  experienciaGuardada,
-  guardarExperiencia,
-  type Experiencia,
-  letrasDelLlamado,
+  letrasDelDicho,
   planDeLaPrueba,
   tocarPrueba,
   type CuadroDeLaCaida,
@@ -60,10 +50,18 @@ import {
 } from './aviso-auriculares';
 import { crearSonidoDeLaCaida, type SonidoDeLaCaida } from './sonido-de-la-caida';
 
-type Momento = 'esperando' | 'probando' | 'preguntando' | 'cayendo' | 'retomando' | 'listo';
+type Momento = 'esperando' | 'probando' | 'cayendo' | 'retomando' | 'listo';
 
 /** Every this many beats of the music in her headphones, Angie holds them out again. */
 const TIEMPOS_ENTRE_OFRECER = 8;
+
+/** What the bubble takes to come in before its first letter: `--entra` in the CSS. */
+const ENTRA_EL_DICHO_MS = 200;
+/** The breath between the two lines: the reason, and then the offer. */
+const PAUSA_DEL_DICHO_MS = 500;
+
+/** Hovering the button again within this, she does not hold them out again: it would be a tic. */
+const RESPIRO_DEL_TIENTO_MS = 1200;
 
 /** How long the cups take to fly from her hand to the edges of the screen, and to leave them. */
 const VUELO_MS = 520;
@@ -80,11 +78,8 @@ const BOLLOS_DE_NUBE = [
   [56, 24, 40],
 ] as const;
 
-/**
- * The line in Angie's square that the captain's constellation stays above. Dancing, with the notes
- * coming out of her headphones, the highest of her reaches 0.054 of it: this leaves ~10 px of air.
- */
-const AIRE_SOBRE_ANGIE = 0.03;
+/** The air the captain's constellation leaves above Angie's bubble, in px. */
+const AIRE_SOBRE_EL_DICHO = 10;
 
 /** How many sparks the pointer can have in the sky at once: they are reused, oldest first. */
 const CHISPAS = 10;
@@ -99,16 +94,15 @@ const CUADROS_QUE_SE_AQUIETA = 12;
 const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
 
 /**
- * Before Angie's morning, still at night: she holds out her headphones to whoever plays. Taking them
- * (a touch anywhere) is the gesture the browser asks for before anything may sound, so the whole intro
- * comes with audio; "Sin sonido" goes on in silence. The cups fly to the edges of the screen, the test
- * sounds from one ear to the other, the level is asked if it never was, and then Angie turns into
- * light and falls on her little planet: on the hill, at night, where she is herself again and the sun
- * comes up.
+ * Before Angie's morning, still at night: she says that sound matters here and lends her headphones to
+ * whoever plays. Taking them ("Tomar auriculares", or a touch anywhere) is the gesture the browser asks
+ * for before anything may sound, so the whole intro comes with audio. The cups fly to the edges of the
+ * screen, the test sounds from one ear to the other, and then Angie turns into light and falls on her
+ * little planet: on the hill, at night, where she is herself again and the sun comes up.
  */
 @Component({
   selector: 'app-aviso-auriculares',
-  imports: [MascotaVivaComponent, NgTemplateOutlet],
+  imports: [MascotaVivaComponent],
   templateUrl: './aviso-auriculares.component.html',
   styleUrl: './aviso-auriculares.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -118,12 +112,14 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
     'aria-labelledby': 'aa-titulo',
     '[class.aa--probando]': "momento() === 'probando'",
     '[class.aa--cayendo]': "momento() === 'cayendo'",
-    '[class.aa--preguntando]': "momento() === 'preguntando'",
-    '[class.aa--mudo]': '!conSonido()',
     '[class.aa--izquierda]': "suena() === 'izquierda'",
     '[class.aa--derecha]': "suena() === 'derecha'",
     '[class.aa--ambos]': "suena() === 'ambos'",
     '[hidden]': "momento() === 'listo'",
+    // The bubble's writing times, for its letters and for the button that comes with its second line.
+    '[style.--tecla.ms]': 'teclaMs',
+    '[style.--pausa.ms]': 'pausaDelDichoMs',
+    '[style.--n1]': 'letrasDelPrimero',
     '(pointerdown)': '$event.stopPropagation()',
     '(click)': 'alTocar($event)',
   },
@@ -154,34 +150,26 @@ export class AvisoAuricularesComponent {
   readonly empezarDeCero = output<void>();
 
   protected readonly momento = signal<Momento>('esperando');
-  /**
-   * Whether the headphones were taken. Until the answer it reads as yes: the offer does not look
-   * switched off. The choice is the app's one switch, kept for every other sound button.
-   */
-  protected readonly conSonido = signal(true);
   /** El lado que está sonando en la prueba: enciende esa copa. */
   protected readonly suena = signal<Lado | null>(null);
   protected readonly estrellas = estrellasDelAlba(11, 70);
   protected readonly radioDeLaLuz = RADIO_DE_LA_LUZ;
   /** The biggest ones, away from the top strip: on a phone a cross fell on "Empezar de cero". */
   protected readonly destellos = this.estrellas.filter((e) => e.r >= 3 && e.y >= 110);
-  /** Only while it was never answered: asked twice, it would be a form. */
-  protected readonly pregunta = experienciaGuardada(almacen()) === null;
-  protected readonly experiencias = EXPERIENCIAS;
-  protected readonly nota = NOTA_DE_LA_PREGUNTA;
-  /** The four bars of a level chip: as many lit as the level. */
-  protected readonly barras = [0, 1, 2, 3];
-  /** The answer just given, lit for the instant before the test of the headphones takes over. */
-  protected readonly elegida = signal<Experiencia | null>(null);
-  protected readonly ponerlos = LLAMADO_SOLO;
-  protected readonly ponerlosTactil = LLAMADO_SOLO_TACTIL;
-  protected readonly letrasPonerlos = letrasDelLlamado(LLAMADO_SOLO);
-  protected readonly letrasPonerlosTactil = letrasDelLlamado(LLAMADO_SOLO_TACTIL);
-  protected readonly llamado = LLAMADO;
-  protected readonly llamadoTactil = LLAMADO_TACTIL;
-  protected readonly letras = letrasDelLlamado(LLAMADO);
-  protected readonly letrasTactil = letrasDelLlamado(LLAMADO_TACTIL);
+  protected readonly dicho = DICHO;
+  protected readonly renglones = letrasDelDicho(DICHO);
+  protected readonly letrasDelPrimero = this.renglones[0].flat().length;
+  protected readonly teclaMs = TECLA_MS;
+  protected readonly pausaDelDichoMs = PAUSA_DEL_DICHO_MS;
   protected readonly lados = ['izquierda', 'derecha'] as const;
+  /** Around the headphones in her hand, in their drawing: where, how big, and when each one shines. */
+  protected readonly chispasDeLaMano = [
+    { x: 52, y: 520, k: 16, retraso: 0 },
+    { x: 330, y: 548, k: 12, retraso: 0.7 },
+    { x: 150, y: 752, k: 10, retraso: 1.3 },
+    { x: 296, y: 736, k: 14, retraso: 1.9 },
+  ];
+  private ultimoTiento = 0;
   protected readonly cortinas = CORTINAS_DE_LA_AURORA;
   protected readonly constelaciones = CONSTELACIONES;
   /** Each ship's own colour, the one its name has in the dialogue box. */
@@ -203,10 +191,8 @@ export class AvisoAuricularesComponent {
   protected readonly bollosDeNube = BOLLOS_DE_NUBE;
   protected readonly colaDeLaLuz = Array.from({ length: LARGO_DE_LA_COLA }, (_, i) => i);
 
-  /** The invitation to take the headphones: a button for the keyboard, a touch anywhere otherwise. */
-  private readonly seguir = viewChild<ElementRef<HTMLButtonElement>>('seguir');
-  private readonly sinSonidoBoton = viewChild<ElementRef<HTMLButtonElement>>('sinSonido');
-  private readonly injector = inject(Injector);
+  /** "Tomar auriculares": the first focus, so Enter takes them. A touch anywhere does too. */
+  private readonly tomar = viewChild<ElementRef<HTMLButtonElement>>('tomar');
   private readonly angie = viewChild.required(MascotaVivaComponent);
   private readonly aurora = viewChild.required<ElementRef<HTMLElement>>('aurora');
   private readonly cielo = viewChild.required<ElementRef<SVGSVGElement>>('cielo');
@@ -250,9 +236,7 @@ export class AvisoAuricularesComponent {
           (el instanceof HTMLElement || el instanceof SVGElement) && el !== this.host,
       );
       for (const el of this.bajoElAviso) el.style.visibility = 'hidden';
-      // Enter takes the headphones; whoever turned the sound off before finds "Sin sonido" ready.
-      const primerFoco = sonido().activo() ? this.seguir() : this.sinSonidoBoton();
-      if (!this.host.closest('.gone')) primerFoco?.nativeElement.focus({ preventScroll: true });
+      if (!this.host.closest('.gone')) this.tomar()?.nativeElement.focus({ preventScroll: true });
       const alMover = (e: PointerEvent): void => this.encenderEstrellas(e);
       this.host.addEventListener('pointermove', alMover, { passive: true });
       this.destroyRef.onDestroy(() => this.host.removeEventListener('pointermove', alMover));
@@ -262,6 +246,11 @@ export class AvisoAuricularesComponent {
       // El primer tiempo llega con el timer y no al montar: si la vista se va enseguida, no queda
       // un cuadro pedido al motor.
       this.luego(TIEMPO_MS, () => this.marcarTiempo(0));
+      // She holds the headphones out as her bubble gets to "Te presto mis auriculares".
+      this.luego(
+        ENTRA_EL_DICHO_MS + this.letrasDelPrimero * TECLA_MS + PAUSA_DEL_DICHO_MS,
+        () => this.momento() === 'esperando' && this.angie().ofrecer(),
+      );
     });
   }
 
@@ -270,12 +259,11 @@ export class AvisoAuricularesComponent {
    * bars she holds them out again, in case the first time went unseen.
    */
   private marcarTiempo(tiempo: number): void {
-    const momento = this.momento();
-    if (momento !== 'esperando' && momento !== 'preguntando') return;
+    if (this.momento() !== 'esperando') return;
     const turno = constelacionDelTiempo(this.vuelta++, this.constelaciones.length);
     if (turno !== null) this.encenderConstelacion(turno);
-    if (this.conSonido()) this.latirElCielo(tiempo);
-    if (momento === 'esperando' && tiempo % TIEMPOS_ENTRE_OFRECER === 2) this.angie().ofrecer();
+    this.latirElCielo(tiempo);
+    if (tiempo > 0 && tiempo % TIEMPOS_ENTRE_OFRECER === 0) this.angie().ofrecer();
     this.luego(TIEMPO_MS, () => this.marcarTiempo(tiempo + 1));
   }
 
@@ -309,8 +297,7 @@ export class AvisoAuricularesComponent {
    * and a touch here goes on.
    */
   private encenderEstrellas(e: PointerEvent): void {
-    const quieta = this.momento() !== 'esperando' && this.momento() !== 'preguntando';
-    if (e.pointerType !== 'mouse' || quieta || sinMovimiento()) return;
+    if (e.pointerType !== 'mouse' || this.momento() !== 'esperando' || sinMovimiento()) return;
     const cielo = this.cielo().nativeElement;
     const pantalla = cielo.getScreenCTM();
     if (!pantalla) return;
@@ -339,20 +326,21 @@ export class AvisoAuricularesComponent {
   }
 
   /**
-   * The captain flies over Angie's head, the only part of the sky a phone sees. But the sky grows with
-   * the width and Angie with the height: in a wide, low window the ship fell on her headphones and her
-   * light bulb. No fixed place works for every window, so it is measured: if it does not fit above
-   * her, it shrinks from its top edge until it does.
+   * The captain flies over Angie and her bubble, the only part of the sky a phone sees. But the sky
+   * grows with the width and the scene with the height: in a wide, low window the ship fell on the
+   * bubble. No fixed place works for every window, so it is measured: if it does not fit above the
+   * bubble, it shrinks from its top edge until it does.
    */
   private hacerLugarAlCapitan(): void {
     const capitan = this.cielo().nativeElement.querySelector<SVGGElement>('.aa__constelacion');
-    const angie = this.host.querySelector('.aa__escena');
-    if (!capitan || !angie) return;
+    const dicho = this.host.querySelector<HTMLElement>('.aa__dicho');
+    if (!capitan || !dicho) return;
     capitan.style.removeProperty('scale');
     const nave = capitan.getBoundingClientRect();
-    const caja = angie.getBoundingClientRect();
-    // Her headphones and the raised bulb reach this high in her square drawing, dancing included.
-    const cabeza = caja.top + caja.height * AIRE_SOBRE_ANGIE;
+    // Where the bubble is laid out, not where it is drawn: it pops in from 0.6, and measured then it
+    // left the captain on top of it.
+    const arriba = this.host.getBoundingClientRect().top + dicho.offsetTop;
+    const cabeza = arriba - AIRE_SOBRE_EL_DICHO;
     const alto = nave.bottom - nave.top;
     if (!alto || nave.bottom <= cabeza) return;
     capitan.style.scale = String(Math.max(0.5, (cabeza - nave.top) / alto));
@@ -407,93 +395,39 @@ export class AvisoAuricularesComponent {
   }
 
   /**
-   * A touch outside the levels: they hop one after the other and the invitation lights up, so the
-   * touch is answered and says where to go. Without it, a dead touch read as a broken page.
+   * The pointer or the focus on "Tomar auriculares": she holds them out toward it, and they shine (the
+   * CSS, with `:has`). The world answers before the touch.
    */
-  private senalarLosNiveles(): void {
-    if (sinMovimiento()) return;
-    this.host
-      .querySelectorAll<HTMLElement>('.aa__opcion')
-      .forEach((opcion, i) =>
-        opcion.animate(
-          [{ translate: '0 0' }, { translate: '0 -7px', offset: 0.35 }, { translate: '0 0' }],
-          { duration: 420, delay: i * 70, easing: 'cubic-bezier(0.34, 1.6, 0.64, 1)' },
-        ),
-      );
-    this.host.querySelector('.aa__instruccion')?.animate(
-      [
-        { color: '#ffd46a', scale: 1.06 },
-        { color: 'rgba(244, 236, 246, 0.78)', scale: 1 },
-      ],
-      { duration: 700, easing: 'ease-out' },
-    );
+  protected tentar(): void {
+    const ahora = performance.now();
+    if (this.momento() !== 'esperando' || ahora - this.ultimoTiento < RESPIRO_DEL_TIENTO_MS) return;
+    this.ultimoTiento = ahora;
+    this.angie().ofrecer();
   }
 
   /**
-   * A touch anywhere takes the headphones: looking for a button was a chore. Not on "Sin sonido",
-   * which goes on in silence, nor on "Empezar de cero". Once the question is up, only a level goes on.
+   * A touch anywhere takes the headphones: looking for a button was a chore. Not on "Empezar de cero".
    */
   protected alTocar(e: MouseEvent): void {
     e.stopPropagation();
-    const tocado = e.target as Element | null;
-    if (tocado?.closest('.aa__de-cero')) return;
-    if (this.momento() === 'esperando') {
-      this.elegirSonido(!tocado?.closest('.aa__sin-sonido'));
-      return;
-    }
-    if (this.momento() !== 'preguntando') return;
-    const respuesta = tocado
-      ?.closest<HTMLElement>('[data-experiencia]')
-      ?.getAttribute('data-experiencia') as Experiencia | null | undefined;
-    // Required: a touch outside the levels does not go on, it shows where to touch.
-    if (!respuesta) {
-      this.senalarLosNiveles();
-      return;
-    }
-    guardarExperiencia(almacen(), respuesta);
-    this.elegida.set(respuesta);
-    this.seguirAdelante();
+    if ((e.target as Element | null)?.closest('.aa__de-cero')) return;
+    if (this.momento() === 'esperando') this.tomarAuriculares();
   }
 
   /**
-   * The answer to the offer. The sound is switched and unlocked here, inside the touch: some browsers
-   * only accept it in the gesture itself.
+   * The sound is switched on and unlocked here, inside the touch: some browsers only accept it in the
+   * gesture itself. With a game to resume the touch is only that gesture (ADR 0015): no test.
    */
-  private elegirSonido(con: boolean): void {
-    this.conSonido.set(con);
-    sonido().alternar(con);
-    if (con) {
-      sonido().desbloquear();
-      // Given for good: her hand stays empty from here on, also while the level is asked. On the
-      // element and not through a signal, in the same frame the cups start flying from her hand.
-      this.host.classList.add('aa--dados');
-    }
-    // With a game to resume the touch is only the gesture that lets it sound (ADR 0015): no test.
-    if (con && !this.retoma()) this.probar();
-    else this.despuesDelSonido();
-  }
-
-  /** The level, if it was never asked; otherwise on to the hill, or back where the game was. */
-  private despuesDelSonido(): void {
-    if (this.pregunta && this.elegida() === null) this.preguntar();
-    else this.seguirAdelante();
-  }
-
-  private seguirAdelante(): void {
+  private tomarAuriculares(): void {
+    sonido().alternar(true);
+    sonido().desbloquear();
+    // Lent for good: her hand stays empty from here on. On the element and not through a signal, in
+    // the same frame the cups start flying from her hand.
+    this.host.classList.add('aa--dados');
+    // Glad they were taken.
+    this.angie().sonreir();
     if (this.retoma()) this.seguirDondeQuedo();
-    else this.caer();
-  }
-
-  /**
-   * The question takes the place of the offer. The focus goes to the group and not to a level: a level
-   * with the focus ring looked already chosen, and nudged the answer. Tab goes to the first one.
-   */
-  private preguntar(): void {
-    this.momento.set('preguntando');
-    afterNextRender(
-      () => this.host.querySelector<HTMLElement>('.aa__pregunta')?.focus({ preventScroll: true }),
-      { injector: this.injector },
-    );
+    else this.probar();
   }
 
   /**
@@ -537,7 +471,7 @@ export class AvisoAuricularesComponent {
     const salida = sonido().salida();
     if (salida) tocarPrueba(salida, plan);
     if (sinMovimiento()) {
-      this.despuesDelSonido();
+      this.caer();
       return;
     }
     this.momento.set('probando');
@@ -557,7 +491,7 @@ export class AvisoAuricularesComponent {
     this.luego(cuandoSeAbre(plan) * 1000, () => {
       this.sacarLosAuriculares();
       this.suena.set(null);
-      this.despuesDelSonido();
+      this.caer();
     });
   }
 
@@ -593,6 +527,14 @@ export class AvisoAuricularesComponent {
           { translate: '0 0', scale: 1, rotate: `${giro}deg` },
         ],
         { duration: VUELO_MS, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1.15)' },
+      );
+      // Where it lands, a ring of light: the cup arrived somewhere, on an ear.
+      puesto.querySelector('.aa__aterriza')?.animate(
+        [
+          { opacity: 0.9, scale: 0.7 },
+          { opacity: 0, scale: 2.1 },
+        ],
+        { duration: 520, delay: VUELO_MS * 0.85, easing: 'ease-out', fill: 'backwards' },
       );
     }
   }
@@ -712,7 +654,7 @@ export class AvisoAuricularesComponent {
       ...this.host.querySelectorAll<T>(selector),
     ];
     return {
-      textos: [una<HTMLElement>('.aa__titulo'), una<HTMLElement>('.aa__pie')],
+      textos: [una<HTMLElement>('.aa__dicho'), una<HTMLElement>('.aa__pie')],
       escena: una('.aa__escena'),
       noche: una('.aa__cielo'),
       lejos: una('.aa__lejos'),
@@ -798,15 +740,6 @@ interface PiezasDeLaCaida {
   readonly luz: SVGGElement;
   readonly brillo: SVGElement;
   readonly estallido: SVGCircleElement;
-}
-
-/** With storage blocked, even reading the `localStorage` property throws. */
-function almacen(): Storage | null {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
-    return null;
-  }
 }
 
 const px = (v: number): string => v.toFixed(1);

@@ -196,11 +196,6 @@
     scale: 1 0.96;
   }
 }
-/* Without music there is no beat: the aurora dims and only sways. */
-:host(.aa--mudo) .aa__aurora {
-  opacity: 0.35;
-}
-
 /* The crew as constellations: stars a little brighter than the rest of the sky and dotted lines that
    barely show, so the ship is found more than shown. The sticker, in each ship's colour, twinkles on
    its own time. */
@@ -378,27 +373,17 @@
   text-align: center;
 }
 
-/* El dibujo de Angie es un cuadrado con aire arriba y abajo: los márgenes negativos se lo comen,
-   así el texto queda cerca de sus pies. */
-/* She grows with the height up to 620 px: capped at 440, on a tall monitor (3440 × 1355) she and her
-   offer were a small island in the middle of the night. 44vh and not 48: "Sin sonido" is one more line,
-   and at 1024 × 768 it sat on the crest of the hills. */
+/* Angie's drawing is a square with air above and below: negative margins eat it, so the bubble's
+   tail reaches her head and the button sits close to her feet. In terms of her own side and not in
+   %: a % margin is of the width of the block, and at 3396 px it pulled her 200 px under the bubble.
+   She grows with the height up to 620 px: capped at 440, on a tall monitor she was a small island in
+   the night. */
 .aa__escena {
+  --lado: min(620px, 76vw, 40vh);
   position: relative;
-  width: min(620px, 76vw, 44vh);
+  width: var(--lado);
   aspect-ratio: 1;
-  margin: -6% 0 -2%;
-}
-/* With the question there are more lines to fit: Angie gives up some size, or the note fell on the
-   hills. */
-:host(.aa--preguntando) .aa__escena {
-  width: min(400px, 70vw, 37vh);
-}
-/* A short phone (375 × 667) has the least room: there the note still sat on the hills. */
-@media (max-width: 599px) and (max-height: 720px) {
-  :host(.aa--preguntando) .aa__escena {
-    width: min(400px, 70vw, 23vh);
-  }
+  margin: calc(var(--lado) * -0.1) 0 calc(var(--lado) * -0.02);
 }
 .aa__halo {
   position: absolute;
@@ -451,14 +436,46 @@
 .aa__auriculares-mano {
   transition: opacity 0.12s ease-out;
 }
-/* Without sound she keeps them, switched off: cups without colour, and no more music leaking. */
-:host(.aa--mudo) .aa__copa {
-  filter: saturate(0.2) brightness(0.75);
+/* What is lent shines: a soft glow that breathes with her offer, brighter while the pointer or the
+   focus is on "Tomar auriculares", and sparkles that come out one after the other. */
+.aa__brillo-mano {
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition:
+    opacity 0.3s ease-out,
+    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-:host(.aa--mudo) .aa__halo {
+:host(:has(.aa__tomar:hover, .aa__tomar:focus-visible)) .aa__brillo-mano {
+  opacity: 1;
+  scale: 1.15;
+}
+.aa__chispas-mano path {
   opacity: 0;
-  transition: opacity 0.3s ease-out;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: aa-chispa-mano 2.6s ease-in-out infinite;
 }
+@keyframes aa-chispa-mano {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: 0deg;
+  }
+  75% {
+    opacity: 1;
+    scale: 1;
+    rotate: 45deg;
+  }
+}
+.aa__aterriza {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
 /* Taken: they leave her hand in the same frame the cups start flying from it, and do not come back. */
 :host(.aa--dados) .aa__auriculares-mano {
   opacity: 0;
@@ -468,10 +485,10 @@
 .aa__nota {
   opacity: 0;
 }
-:host(:not(.aa--probando, .aa--preguntando, .aa--cayendo, .aa--mudo)) .aa__nota {
+:host(:not(.aa--probando, .aa--cayendo)) .aa__nota {
   animation: aa-nota-escucha 6.4s ease-out infinite;
 }
-:host(:not(.aa--probando, .aa--preguntando, .aa--cayendo, .aa--mudo)) .aa__nota + .aa__nota {
+:host(:not(.aa--probando, .aa--cayendo)) .aa__nota + .aa__nota {
   animation-delay: 3.2s;
 }
 @keyframes aa-nota-escucha {
@@ -616,542 +633,217 @@
   }
 }
 
-/* ─── Texto ──────────────────────────────────────────────────────────────────────────────────── */
+/* ─── What she says, and the button ──────────────────────────────────────────────────────────── */
 
-/* Peso alto y sombra tintada de noche, como el título de la mañana. */
-.aa__titulo {
-  margin: clamp(0.5rem, 1.8vh, 1.1rem) 0 0;
+/* The same dialogue bubble as on the hill (`.ini__dice`): cream, with a tail down to her head and an
+   ink border, here the night's plum. It is written one letter at a time like the hill's: the bubble
+   comes in whole and the text fills it, so it does not change size while it is written. `--tecla`,
+   `--pausa` and `--n1` come from the component (`TECLA_MS`, the breath between the lines and the
+   first line's letters), which holds the headphones out when the second line starts. */
+.aa__dicho {
+  --entra: 200ms;
+  --tinta: #3b2350;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  width: max-content;
+  max-width: min(30em, 92vw);
+  /* Room for its tail, which hangs below the box. */
+  margin: 0 0 1.15em;
+  padding: 0.6em 1.25em 0.65em;
+  border: 3px solid var(--tinta);
+  border-radius: 1.1em;
+  background: #fffdf6;
+  box-shadow:
+    0 5px 0 rgba(10, 12, 34, 0.55),
+    0 14px 34px rgba(10, 12, 34, 0.5);
+  color: #2b1b33;
   font-family: var(--font-display, system-ui, sans-serif);
-  font-weight: 900;
-  font-size: clamp(1.4rem, min(4.6vw, 5.4vh), 3.6rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  color: #f4ecf6;
-  text-shadow:
-    0 4px 0 rgba(10, 12, 34, 0.7),
-    0 12px 30px rgba(10, 12, 34, 0.55);
-}
-/* With the question up, the offer was answered: the question takes its place. */
-:host(.aa--preguntando) .aa__titulo {
-  display: none;
-}
-/* The lead-in is smaller: it explains; what to do is the big line. */
-.aa__antes {
-  display: block;
-  margin-bottom: 0.2em;
-  font-size: 0.55em;
   font-weight: 800;
-  letter-spacing: 0;
-  color: rgba(244, 236, 246, 0.86);
+  font-size: clamp(1rem, min(3.4vw, 3.1vh), 2.15rem);
+  line-height: 1.18;
+  text-align: center;
+  /* If a line does not fit, it breaks evenly: one word alone below read as a leftover. */
+  text-wrap: balance;
+  transform-origin: 45% 100%;
+  animation: aa-dicho-entra 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
-/* Un solo acento, el rosa de Angie, en lo que hay que hacer. */
-.aa__clave {
-  font-style: normal;
-  color: #ff8ac9;
+@keyframes aa-dicho-entra {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+/* The tail goes down to her head, which is a little left of the middle of her square. */
+.aa__dicho::before,
+.aa__dicho::after {
+  content: '';
+  position: absolute;
+  left: 44%;
+  top: 100%;
+  clip-path: polygon(0 0, 100% 0, 30% 100%);
+}
+.aa__dicho::before {
+  width: 1.1em;
+  height: 0.95em;
+  margin-top: -1px;
+  background: var(--tinta);
+}
+.aa__dicho::after {
+  left: calc(44% + 3px);
+  width: calc(1.1em - 7px);
+  height: calc(0.95em - 5px);
+  margin-top: -3px;
+  background: #fffdf6;
+}
+/* The offer, in her pink: it is what she is doing. */
+.aa__renglon + .aa__renglon {
+  color: #c8005d;
+}
+.aa__palabra-dicha {
+  display: inline-block;
+  white-space: nowrap;
+}
+.aa__palabra-dicha + .aa__palabra-dicha {
+  margin-left: 0.26em;
+}
+.aa__tecla {
+  opacity: 0;
+  animation: aa-tecla 1ms linear both;
+  animation-delay: calc(var(--entra) + var(--i) * var(--tecla) + var(--r) * var(--pausa));
+}
+@keyframes aa-tecla {
+  to {
+    opacity: 1;
+  }
 }
 
 .aa__pie {
   display: grid;
   justify-items: center;
   align-items: center;
+  margin-top: clamp(0.6rem, 2.4vh, 1.5rem);
 }
 .aa__pie > * {
   grid-area: 1 / 1;
 }
-.aa__eleccion {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(0.5rem, 1.8vh, 1rem);
-}
 
-/* The other answer: small, quiet and apart, so the offer is the obvious one but this is not hidden. */
-.aa__sin-sonido {
+/* "Tomar auriculares": the one thing to do, in her pink and with a hard tinted shadow like the
+   titles. It pops in with the second line, "Te presto mis auriculares": that is when there is
+   something to take. A touch anywhere takes them too. */
+.aa__tomar {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.85rem 0.35rem 0.6rem;
-  border: 2px solid rgba(255, 248, 236, 0.22);
-  border-radius: 999px;
-  background: rgba(18, 23, 50, 0.6);
-  color: rgba(244, 236, 246, 0.8);
-  font-family: var(--font-display, system-ui, sans-serif);
-  font-weight: 800;
-  font-size: clamp(0.8rem, min(2.2vw, 2.4vh), 1.15rem);
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    border-color 0.2s ease-out,
-    color 0.2s ease-out,
-    scale 0.15s ease-out,
-    opacity 0.25s ease-in;
-}
-.aa__sin-sonido:hover {
-  border-color: rgba(255, 248, 236, 0.55);
-  color: #fff8ec;
-}
-.aa__sin-sonido:active {
-  scale: 0.94;
-}
-.aa__sin-sonido:focus-visible,
-.aa__de-cero:focus-visible {
-  outline: 3px solid #fff8ec;
-  outline-offset: 3px;
-}
-.aa__parlante {
-  width: 1.35rem;
-  height: auto;
-  overflow: visible;
-}
-.aa__parlante-cuerpo {
-  fill: rgba(255, 248, 236, 0.7);
-}
-.aa__parlante-cruz {
-  stroke: #ff8ac9;
-  stroke-width: 3.5;
-}
-
-/* The question: answers as chips, so they read as things to touch. */
-.aa__pregunta {
-  margin-top: clamp(0.6rem, 2.2vh, 1.4rem);
-  /* It takes the first focus so that no level looks chosen beforehand; Tab goes to the first one. */
-  outline: none;
-  transition: opacity 0.25s ease-in;
-}
-.aa__pregunta-titulo {
-  margin: 0 0 0.6rem;
-  font-family: var(--font-display, system-ui, sans-serif);
-  font-weight: 800;
-  font-size: clamp(0.95rem, min(2.6vw, 2.8vh), 1.2rem);
-  color: #ffd46a;
-  text-shadow: 0 3px 0 rgba(10, 12, 34, 0.7);
-}
-/* One level under the other, all the same width: a ladder from knowing nothing to expert, read top
-   to bottom (Damian, 2026-12-17; before, in a row or two by two, the order was not a scale). */
-.aa__opciones {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.45rem;
-  width: max-content;
-  max-width: 100%;
-}
-@media (max-width: 599px) {
-  .aa__opciones {
-    width: min(100%, 19rem);
-  }
-  /* Inside the list: the general `.aa__opcion` rules come later in the file and won. */
-  .aa__opciones .aa__opcion {
-    padding: 0.38rem 0.8rem;
-    font-size: 0.82rem;
-    line-height: 1.1;
-  }
-}
-.aa__opcion {
-  padding: 0.5rem 1rem;
-  border: 2px solid color-mix(in srgb, var(--nivel) 50%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--nivel) 9%, rgba(18, 23, 50, 0.85));
-  color: #fff8ec;
-  font-family: var(--font-display, system-ui, sans-serif);
-  font-weight: 800;
-  /* Up to 1.25rem: at 3396 × 1355 the levels at 1rem were a small island in the night. */
-  font-size: clamp(0.85rem, min(2.2vw, 2.4vh), 1.25rem);
-  line-height: 1.15;
-  cursor: pointer;
-  transition:
-    border-color 0.2s ease-out,
-    translate 0.2s ease-out,
-    background 0.2s ease-out,
-    scale 0.15s ease-out;
-}
-.aa__opcion:hover {
-  border-color: var(--nivel);
-  background: color-mix(in srgb, var(--nivel) 16%, rgba(18, 23, 50, 0.85));
-  translate: 4px 0;
-}
-/* Each level its own colour, from the scene: the aurora's green, the crew's violet, Angie's yellow and
-   her pink at the top. All of them in the bars of every chip read as one colour that grows. */
-.aa__opcion:nth-child(1) {
-  --nivel: #4fe0c4;
-}
-.aa__opcion:nth-child(2) {
-  --nivel: #b49cf0;
-}
-.aa__opcion:nth-child(3) {
-  --nivel: #ffd46a;
-}
-.aa__opcion:nth-child(4) {
-  --nivel: #ff7ab8;
-}
-.aa__opcion:active {
-  scale: 0.95;
-}
-.aa__opcion:focus-visible {
-  outline: 3px solid #fff8ec;
-  outline-offset: 3px;
-}
-.aa__opcion.aa__opcion--elegida {
-  border-color: var(--nivel);
-  background: var(--nivel);
-  color: #1b1030;
-}
-/* The instruction under the levels, the same wave and cursor as the old invitation but not a
-   button (the levels are). Doubled class: `.aa__seguir`, declared further down, set its size back. */
-.aa__seguir.aa__instruccion {
-  display: block;
-  margin: clamp(0.5rem, 1.8vh, 1.1rem) 0 0;
-  padding: 0;
-  font-size: clamp(0.9rem, min(2.4vw, 2.6vh), 1.35rem);
-  cursor: default;
-}
-/* Not `.aa__nota`: that is the music notes' class, which starts at opacity 0. */
-.aa__aclaracion {
-  margin: 0.35rem 0 0;
-  font-family: var(--font-display, system-ui, sans-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(0.75rem, min(1.9vw, 2vh), 1.05rem);
-  color: rgba(244, 236, 246, 0.55);
-}
-
-/* Each level shows its signal bars: the lit ones in Angie's yellow, the rest faint. Hovering, they
-   rise one after the other, as a signal getting stronger. */
-.aa__opcion {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.aa__barras {
-  flex: none;
-  width: 1.15em;
-  height: auto;
-  overflow: visible;
-}
-.aa__barras rect {
-  fill: rgba(255, 248, 236, 0.22);
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transition: fill 0.2s ease-out;
-}
-.aa__barras .aa__barra--llena {
-  fill: var(--nivel);
-}
-.aa__opcion:hover .aa__barra--llena,
-.aa__opcion:focus-visible .aa__barra--llena {
-  animation: aa-sube 0.5s cubic-bezier(0.34, 1.6, 0.64, 1) both;
-  animation-delay: calc(var(--b) * 70ms);
-}
-@keyframes aa-sube {
-  from {
-    scale: 1 0.2;
-  }
-}
-.aa__opcion--elegida .aa__barra--llena {
-  fill: #1b1030;
-}
-
-/* La invitación es texto, no un botón a la vista: una ola la recorre como si sonara, y el toque
-   que late adelante dice dónde va el dedo (en cualquier lado). */
-/* En línea y no en flex: en un celular la frase baja de renglón y el toque queda pegado a la
-   primera palabra, no solo a un costado. */
-.aa__seguir {
-  display: inline-block;
-  max-width: 100%;
-  /* Aire entre el título y la invitación: pegados se leían como un solo renglón partido. */
-  margin-top: clamp(0.6rem, 2.6vh, 1.6rem);
-  padding: 0.35rem 0.8rem;
+  gap: 0.55em;
+  padding: 0.62em 1.45em 0.66em 1.2em;
   border: 0;
   border-radius: 999px;
-  background: none;
+  background: linear-gradient(#ff5fa8, #e0076f);
+  box-shadow:
+    0 5px 0 #8a0047,
+    0 12px 30px rgba(255, 63, 166, 0.35);
+  color: #fff8ec;
   font-family: var(--font-display, system-ui, sans-serif);
   font-weight: 900;
-  font-size: clamp(1.05rem, min(3.2vw, 3.6vh), 1.9rem);
-  line-height: 1.2;
-  color: rgba(244, 236, 246, 0.78);
-  text-shadow: 0 3px 0 rgba(10, 12, 34, 0.7);
+  font-size: clamp(1.05rem, min(3.2vw, 3.4vh), 2.1rem);
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(120, 0, 60, 0.45);
   cursor: pointer;
+  animation: aa-tomar-entra 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation-delay: calc(200ms + var(--n1) * var(--tecla) + var(--pausa));
   transition:
-    background 0.2s ease-out,
-    opacity 0.25s ease-in;
+    translate 0.15s ease-out,
+    box-shadow 0.15s ease-out,
+    opacity 0.2s ease-in;
 }
-/* El foco llega solo al cargar: un anillo o un fondo alrededor del texto lo volvían un botón otra
-   vez. Una línea rosa debajo alcanza para el teclado. */
-.aa__seguir:focus-visible {
-  outline: none;
-}
-.aa__frase {
-  padding-bottom: 0.12em;
-  border-bottom: 2px solid transparent;
-}
-.aa__seguir:focus-visible .aa__frase {
-  border-bottom-color: rgba(255, 138, 201, 0.45);
-}
-.aa__palabra {
-  display: inline-block;
-  white-space: nowrap;
-}
-.aa__palabra + .aa__palabra {
-  margin-left: 0.3em;
-}
-.aa__letra-ola {
-  display: inline-block;
-  animation: aa-ola 2.6s ease-in-out infinite;
-  animation-delay: calc(var(--i) * 45ms);
-}
-@keyframes aa-ola {
-  0%,
-  28%,
-  100% {
-    translate: 0 0;
-    color: rgba(244, 236, 246, 0.78);
-  }
-  12% {
-    translate: 0 -0.26em;
-    color: #ffd46a;
-  }
-}
-/* El cursor hace click al empezar la vuelta de la ola, con el mismo período (2,6 s): la frase se
-   mueve porque él la tocó. Llega, aprieta, suelta dos anillos desde la punta y se aparta. */
-.aa__raton {
-  position: relative;
-  display: inline-block;
-  width: 1.1em;
-  height: 1.4em;
-  margin-right: 0.5em;
-  vertical-align: -0.3em;
-}
-.aa__raton svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 12% 8%;
-  animation: aa-click 2.6s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
-}
-.aa__raton path {
-  fill: #fff8ec;
-  stroke: #2b1b33;
-  stroke-width: 2.2;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 2px 0 rgba(10, 12, 34, 0.7));
-}
-.aa__raton i {
-  position: absolute;
-  left: -0.35em;
-  top: -0.35em;
-  width: 0.8em;
-  height: 0.8em;
-  border: 2px solid #ff8ac9;
-  border-radius: 50%;
-  opacity: 0;
-  animation: aa-anillo 2.6s ease-out infinite;
-}
-.aa__raton i + i {
-  animation-delay: 0.14s;
-}
-@keyframes aa-click {
-  0% {
-    translate: 0 0;
-    scale: 1;
-  }
-  4% {
-    translate: 0 0;
-    scale: 0.78;
-  }
-  10% {
-    scale: 1;
-  }
-  45% {
-    translate: 0 0;
-  }
-  70% {
-    translate: 0.35em 0.3em;
-  }
-  100% {
-    translate: 0 0;
-  }
-}
-@keyframes aa-anillo {
-  0%,
-  3% {
-    scale: 0.3;
+@keyframes aa-tomar-entra {
+  from {
     opacity: 0;
+    scale: 0.6;
   }
-  5% {
-    opacity: 1;
-  }
-  30%,
-  100% {
-    scale: 2.4;
-    opacity: 0;
-  }
+}
+.aa__tomar:hover {
+  translate: 0 -2px;
+  box-shadow:
+    0 7px 0 #8a0047,
+    0 16px 36px rgba(255, 63, 166, 0.45);
+}
+.aa__tomar:active {
+  translate: 0 4px;
+  box-shadow:
+    0 1px 0 #8a0047,
+    0 8px 20px rgba(255, 63, 166, 0.3);
+}
+.aa__tomar:focus-visible,
+.aa__de-cero:focus-visible {
+  outline: 3px solid #fff8ec;
+  outline-offset: 4px;
+}
+.aa__tomar-icono {
+  width: 1.15em;
+  height: auto;
+  fill: currentColor;
 }
 
-/* In the test the invitation did its part: it steps aside so that the cups and Angie are watched. */
-:host(.aa--probando) .aa__eleccion,
-:host(.aa--cayendo) .aa__eleccion,
-:host(.aa--cayendo) .aa__pregunta,
+/* In the test the button did its part: it steps aside for the side that sounds. The bubble stays,
+   and goes with the fall, which fades it frame by frame (`pintarLaCaida`). */
+:host(.aa--probando) .aa__tomar,
+:host(.aa--cayendo) .aa__tomar,
 :host(.aa--cayendo) .aa__de-cero {
   opacity: 0;
   pointer-events: none;
-}
-:host(.aa--probando) .aa__eleccion > *,
-:host(.aa--cayendo) .aa__pregunta {
   transition: opacity 0.2s ease-in;
 }
-/* In the place of the invitation, which goes at once. */
+/* In the place of the button, which goes at once. */
 .aa__lado {
-  margin: clamp(0.6rem, 2.2vh, 1.4rem) 0 0;
+  margin: 0;
   font-family: var(--font-display, system-ui, sans-serif);
   font-weight: 800;
-  font-size: clamp(0.95rem, 2.6vh, 1.15rem);
+  font-size: clamp(0.95rem, 2.6vh, 1.4rem);
   color: #ffd46a;
 }
 
-/* On a wide screen the question goes beside Angie: stacked, she had to shrink to leave room for it;
-   beside it she keeps her size. An upright phone keeps the stack: side by side, both would be too
-   narrow. A phone on its side gets the columns: stacked, the question fell under the hills. */
-@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
-  :host(.aa--preguntando) .aa__centro {
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-template-areas: 'escena pie';
-    align-content: center;
-    align-items: center;
-    justify-content: center;
-    column-gap: clamp(2rem, 5vw, 6rem);
-  }
-  :host(.aa--preguntando) .aa__escena {
-    grid-area: escena;
-    justify-self: center;
-    width: min(560px, 36vw, 48vh);
-    margin: -6% 0 -2%;
-  }
-  :host(.aa--preguntando) .aa__pie {
-    grid-area: pie;
-    justify-items: start;
-    text-align: left;
-  }
-  /* The question is the whole column: it reads as big as the offer's line, not as a caption. */
-  :host(.aa--preguntando) .aa__pregunta {
-    margin-top: 0;
-  }
-  :host(.aa--preguntando) .aa__pregunta-titulo {
-    margin-bottom: clamp(0.8rem, 2.4vh, 1.4rem);
-    font-weight: 900;
-    font-size: clamp(1.5rem, min(3.4vw, 4.6vh), 3.2rem);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-    text-shadow:
-      0 4px 0 rgba(10, 12, 34, 0.7),
-      0 12px 30px rgba(10, 12, 34, 0.55);
-  }
-}
-/* A phone on its side has the least height: the column of the question, with four levels one under
-   the other, went down onto the hills. */
-@media (min-width: 700px) and (min-aspect-ratio: 5/4) and (max-height: 460px) {
-  :host(.aa--preguntando) .aa__pregunta-titulo {
-    margin-bottom: 0.5rem;
-    font-size: clamp(1.1rem, 6vh, 1.5rem);
-  }
-  :host(.aa--preguntando) .aa__opciones {
-    gap: 0.3rem;
-  }
-  :host(.aa--preguntando) .aa__opciones .aa__opcion {
-    padding: 0.28rem 0.8rem;
-    font-size: 0.8rem;
-  }
-  :host(.aa--preguntando) .aa__seguir.aa__instruccion {
-    margin-top: 0.4rem;
-  }
-}
-
-/* A phone on its side: the offer's four lines under her went down onto the hills. After the general
-   rules for the title and the invitation, which would win otherwise. */
+/* A phone on its side: the bubble's lines and the button under her went down onto the hills. After
+   the general rules, which would win otherwise. */
 @media (max-height: 460px) {
   .aa__escena {
-    width: min(620px, 76vw, 36vh);
+    --lado: min(620px, 76vw, 32vh);
   }
-  .aa__titulo {
-    font-size: clamp(1.1rem, 6.4vh, 1.6rem);
+  .aa__dicho {
+    margin-bottom: 0.95em;
+    padding: 0.4em 1em 0.45em;
+    font-size: clamp(0.8rem, 4.2vh, 1.1rem);
   }
-  .aa__eleccion {
-    flex-direction: row;
-    gap: 0.6rem;
-  }
-  .aa__seguir {
+  .aa__pie {
     margin-top: 0.3rem;
   }
-}
-/* Con mouse se hace click; en una pantalla táctil no hay cursor: se toca. La frase cambia, y el
-   cursor deja lugar a un punto que late con los mismos anillos, en el mismo instante. */
-.aa__tactil {
-  display: none;
-}
-@media (hover: none) and (pointer: coarse) {
-  .aa__con-mouse {
-    display: none;
-  }
-  .aa__tactil {
-    display: inline;
-  }
-  .aa__raton svg {
-    display: none;
-  }
-  .aa__raton::before {
-    content: '';
-    position: absolute;
-    left: 0.15em;
-    top: 0.35em;
-    width: 0.6em;
-    height: 0.6em;
-    border-radius: 50%;
-    background: #ff5fa8;
-    box-shadow: 0 0 12px #ff5fa8;
-    animation: aa-dedo 2.6s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
-  }
-  .aa__raton i {
-    left: -0.05em;
-    top: 0.25em;
-  }
-}
-@keyframes aa-dedo {
-  0% {
-    scale: 1;
-  }
-  4% {
-    scale: 0.6;
-  }
-  12%,
-  100% {
-    scale: 1;
+  .aa__tomar {
+    font-size: clamp(0.9rem, 4.8vh, 1.2rem);
   }
 }
 
-/* Sin movimiento: el aviso y sus dos opciones siguen ahí, sin bucles ni caída. */
+/* Sin movimiento: el aviso sigue ahí entero, sin bucles ni caída, y lo que dice ya está escrito. */
 @media (prefers-reduced-motion: reduce) {
   .aa__estrella,
   .aa__destello-estrella,
   .aa__fugaz,
   .aa__cortina,
-  /* Named as specific as their rule: the hover one won over this block. */
-  .aa__opcion:hover .aa__barra--llena,
-  .aa__opcion:focus-visible .aa__barra--llena,
   .aa__calco,
   .aa__halo,
-  .aa__letra-ola,
-  .aa__raton svg,
-  .aa__raton::before,
-  .aa__raton i,
+  .aa__chispas-mano path,
   .aa__nota,
   /* Las notas se prenden con una regla de estado, más específica que `.aa__nota`: nombrada igual
      acá, o le ganaba a este bloque y seguían saliendo. */
-  :host(:not(.aa--probando, .aa--preguntando, .aa--cayendo, .aa--mudo)) .aa__nota {
+  :host(:not(.aa--probando, .aa--cayendo)) .aa__nota {
     animation: none;
   }
-  .aa__raton i {
-    opacity: 0;
+  .aa__dicho,
+  .aa__tomar,
+  .aa__tecla {
+    animation: none;
+    opacity: 1;
   }
 }
 
