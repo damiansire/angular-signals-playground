@@ -43,9 +43,11 @@ async function modulo(ruta) {
   return import(`${pathToFileURL(salida).href}?t=${Date.now()}`);
 }
 
-/** Where the prologue stops for a sheet (`paradas` in `prologo-escena.ts`). */
+/**
+ * Where the prologue stops for a sheet (`paradas` in `prologo-escena.ts`). The minigame stops once
+ * per gap, on the line each gap names in `abre`.
+ */
 const PARADAS = {
-  'anom-rxjs': 'minijuego',
   'anom-manual': 'manual',
   'leccion-arbol': 'arbol',
 };
@@ -248,13 +250,14 @@ export async function armarGuion({ desde = TRAMOS[0], hasta = TRAMOS.at(-1) } = 
     w('');
     tabla.push(['Prólogo (líneas)', 'La historia: vuelven a casa, la anomalía, Angie', 'Mirar']);
     for (const l of prologo.GUION) {
-      const parada = PARADAS[l.id];
+      const huecos = operadores.HUECOS_DEL_PROLOGO.filter((h) => h.abre === l.id);
+      const parada = PARADAS[l.id] ?? (huecos.length ? 'minijuego' : undefined);
       w(linea(l, parada ? ` ⏸ **se abre: ${parada}**` : ''));
       if (parada === 'minijuego') {
         w('');
         w('### ⏸ El minijuego de operadores');
         w('');
-        for (const h of operadores.HUECOS_DEL_PROLOGO) {
+        for (const h of huecos) {
           w(`#### ${h.nombre}: ${h.titulo} (\`${h.operador}\`)`);
           w('');
           for (const n of h.nombres) w(`- \`${n.codigo}\`: ${n.es}`);
