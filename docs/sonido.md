@@ -39,7 +39,7 @@ La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | La colina, esperando        | El tema de Angie, grabado: canción de cuna en re menor con cajita de música                                              | Melancólica; Angie la escucha en sus auriculares; vuelve en el último cuadro                                        | `musica-de-la-colina.ts`, `musica-de-fondo.ts`   |
 | La caída de Angie           | Aplasta, salto, estrella, chispas, viento de las nubes y choque, grabados (2026-12-17); amanecer y silbido, sintetizados | Ver abajo                                                                                                           | `aviso-auriculares/sonido-de-la-caida.ts`        |
-| La lamparita                | Radio: estática, chasquidos y el silbido del dial, grabados (2026-12-17)                                                 | Va antes de hablar, para que el comienzo respire; cuando se apaga, la voz llega limpia                              | `ruido-de-radio.ts`                              |
+| La lamparita                | Radio: estática, chasquidos y el silbido del dial, grabados (2026-12-17)                                                 | Va antes de hablar, para que el comienzo respire; se apaga cuando Angie empieza a pensar                            | `ruido-de-radio.ts`                              |
 | Las ondas del sol           | Un tono grabado que cae por anillo (2026-12-17)                                                                          | Dos rachas de cuatro, sin bucle: ver abajo                                                                          | `ruido-de-radio.ts`                              |
 | La despedida de Angie       | Un tema grabado (2026-12-17): tranquilo, con algo que se viene; y un golpe al volverse luz                               | Sigue igual a través de los dos pensamientos (los pasa quien mira); al volverse luz, el golpe sube y el tema se va  | `musica-del-presentimiento.ts`                   |
 | La cinemática del lore      | `colina-c` grabado; al girar hacia casa, el tema de casa. Los golpes, grabados                                           | Ver abajo                                                                                                           | `lore-inicial/lore-inicial.ts`                   |
@@ -112,6 +112,10 @@ maqueta tramo por tramo, todo sintetizado.
       amanecer se va en el mismo tiempo en que ella entra (`ENTRA_UN_MOMENTO`).
 - [x] Con el sonido apagado no suena nada ni se baja la música; con movimiento reducido no hay
       caída, y tampoco su sonido.
+- [x] (2026-12-19) «Las nubes duran muy poco tiempo, me gustaría que te metieras más ahí»: la
+      cámara frena al entrar en las nubes (`vueloDeLaCaida`, hasta el 40 % de su paso) y son siete en
+      vez de cinco; se ven más de 1,6 s en vez de 0,9 (con test), y la caída dura 4,9 s en vez de 4,3.
+      El sonido sigue al mismo reloj del vuelo: el viento de las nubes dura lo que ellas.
 - [ ] **A revisar de oído:** el volumen de cada tramo contra la prueba y contra el tema de la
       colina, y el viento de las nubes, que quedó sutil como en la maqueta.
 
@@ -124,9 +128,12 @@ hable, el pip en loop de fondo se calle para que no la opaque».
 - [x] Dos rachas de cuatro anillos, cada uno con su tono: una al prender la radio, antes de que
       Angie piense (`T.sintonizar` cubre los cuatro), y otra con el mensaje del sol. Nunca en bucle.
 - [x] Mientras Angie piensa o contesta, ningún anillo suena.
-- [x] (2026-12-18, «bajala») La radio entera (estática, chasquidos y dial) baja a un cuarto
-      (`RADIO_DEBAJO_DE_LA_VOZ`) en 0,4 s cuando Angie empieza a pensar, y se apaga con la voz del sol.
-- [ ] **A revisar de oído:** si a un cuarto todavía se nota demasiado, o si ya no se oye.
+- [x] (2026-12-19) La radio entera (estática, chasquidos y dial) se apaga con un fundido de 0,8 s
+      cuando Angie empieza a pensar. El 2026-12-18 («bajala») bajaba a un cuarto, y se seguía oyendo
+      durante «Así que… Ellos ya están aquí…» («se sigue escuchando el sonido de radio difusa»). La
+      radio ya no tiene nivel intermedio: sólo se apaga (con test).
+- [ ] **A revisar de oído:** si la voz del sol, sin estática antes, todavía se siente como una
+      transmisión que llega.
 
 ## Los pensamientos de la colina
 
@@ -152,6 +159,12 @@ prólogo ([lore-inicial](./historia/lore-inicial.md)).
       cinemática hace lo mismo.
 - [x] Cada golpe suena una vez, cuando el reloj lo cruza, y uno que ya pasó (retomar, saltar) no
       suena tarde.
+- [x] (2026-12-19) Defecto resuelto (Damian: «un sonido horrible de fondo, como de viento», de «Desde
+      entonces, viven en una flota…» a «Esta vez tampoco lo encontraron»): el latigazo hacia la flota
+      tocaba entero el bucle de viento de las nubes (10 s, a volumen pleno). Ahora es un soplido de
+      0,7 s. Regla para toda la app: un efecto grabado para sostenerse (`zumbido`, `estatica`,
+      `viento`, `EFECTOS_SOSTENIDOS`) tocado como golpe siempre se corta con un fundido (0,8 s si la
+      escena no dice cuánto; con test).
 - [x] Pestaña oculta: se congela y calla; vuelve al volver.
 - [x] (2026-12-18) El narrador habla con su voz grabada (`es-419-csagent-9`, elegida de oído por
       Damian; [`voces.md`](./voces.md)). Usa `decirGrabada`, sin blips: un narrador en blips sonaría

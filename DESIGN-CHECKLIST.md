@@ -216,9 +216,9 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       en cada vuelta, no una vez al nacer. Defecto resuelto: el latido de 3/1 la leía en el
       constructor, y prenderla con la pantalla abierta no lo frenaba. Con spec.
 - [ ] (2026-11-13) Mismo defecto de especificidad que en 0/1, en el aviso de auriculares: las notas
-      se prenden con `:host(:not(…)) .aa__nota`, que le ganaba al `.aa__nota` del bloque de
-      movimiento reducido, y seguían en loop. El bloque nombra ahora el mismo selector. Medido con
-      la preferencia emulada: cero animaciones infinitas corriendo en el aviso.
+      se prendían con `:host(:not(…)) .aa__nota`, que le ganaba al bloque de movimiento reducido.
+      Las notas ya no existen (2026-12-19); la regla sigue valiendo para cualquier animación que se
+      prenda con una regla de estado.
 
 ## Legibilidad del contenido embebido
 
@@ -714,8 +714,8 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       keyframe, `ini-radio-mensaje`, para que vuelvan a arrancar), y no suenan con `ini--piensa`.
       Medido con `animationstart` y un click real: 4 anillos, el pensamiento después del cuarto,
       ninguno mientras piensa, 4 con el mensaje, ninguno con la respuesta.
-      Y la radio entera baja a un cuarto mientras piensa (`radio.bajar`): medido en 3396×1355 con
-      Edge headless y click real, baja en el mismo cuadro en que entra `ini--piensa`.
+      (2026-12-19) Y la radio entera se apaga cuando entra `ini--piensa`: a un cuarto (el 18) se seguía
+      oyendo debajo de «Así que… Ellos ya están aquí…». `Radio` ya no tiene `bajar`.
 - [ ] (2026-11-09) Los cuatro globos se escriben de a una letra, como los diálogos de un RPG
       (`TECLA_MS`, que es también `--tecla` en el CSS y lo que espera cada globo antes del toque,
       `loQueTardaEnEscribirse`). El globo entra entero y las letras lo llenan: no cambia de tamaño
@@ -801,7 +801,8 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       pies, salta y estalla en una estrella rosa con cola; la cámara sube detrás de ella, la noche
       del aviso baja con un borde suave y se abre el espacio con el planetita lejos y su sol; la
       estrella hace un arco y cae mientras la cámara baja a la cima del planeta, pareja en escala;
-      entra en su aire, cruza unas nubes y debajo está la colina, de noche, a su tamaño real (no se
+      entra en su aire, cruza unas nubes (2026-12-19: la cámara frena ahí y son siete, más de 1,6 s
+      en pantalla; con 0,9 s «duran muy poco») y debajo está la colina, de noche, a su tamaño real (no se
       escala nunca: el que se escala es el planeta, un SVG chico). La estrella cae sobre la piedra
       (la del planeta es la MISMA de la colina, `piedra-de-la-colina.ts`, y termina justo encima
       de ella). En el cuadro del choque el aviso deja de dibujarse y la luz que se abre sobre la piedra
@@ -843,8 +844,9 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
 - [ ] Mientras espera, Angie PRESTA (2026-12-18; antes ESCUCHABA y bailaba con los auriculares
       puestos): con vida propia, mira alrededor, mira lo que tiene en la mano, saluda, y cada 6,4 s
       (`TIEMPOS_ENTRE_OFRECER` tiempos de `TIEMPO_MS`) alza los auriculares hacia quien mira, con las
-      cejas arriba (`ofrecer`), y se mecen colgados del puño. La música sigue en las copas: se escapa
-      en notas, una por compás, de una copa y de la otra. El primer tiempo llega con el timer, no al
+      cejas arriba (`ofrecer`), y se mecen colgados del puño. (2026-12-19) Defecto resuelto: las dos
+      notas que se escapaban de las copas, chicas y amarillas, se leían como «dos pelotitas que vuelan
+      alrededor» (Damian); se sacaron, y la música se ve en la aurora y las estrellas. El primer tiempo llega con el timer, no al
       montar: si la vista se destruye enseguida, no queda un cuadro pedido al motor (lo vigila el
       contrato de teardown).
 - [ ] (2026-12-17) La música de Angie se ve en el cielo del aviso: dos cortinas de aurora
@@ -2033,6 +2035,14 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       «Luego» en la toma) y recién después a la Tierra. El cuarto se oculta antes de ser un punto: de
       10 px, quieto sobre la ciudad, era un cuadrado suelto. Movimiento reducido: la fachada casi fría,
       la ciudad fría y la Tierra con la grilla, un cuadro cada uno. Revisado a 1663×875 y 390×844.
+- [ ] (2026-12-19) El programador se lee como una persona, no como formas: de espaldas en tres
+      cuartos, con pelo despeinado y nuca, los auriculares puestos (vincha y copa sobre la oreja, en el
+      ámbar de la gente), la capucha bajada, un escudo de Angular en la espalda, el brazo con codo y
+      puño, y el borde frío del monitor. Defecto resuelto (Damian: «se ve extraña la persona»): la
+      cabeza era un óvalo liso, los auriculares alrededor del cuello se leían como un collar y el brazo
+      era un tubo recto. Lo que NO puede pasar: cian en la persona (es el color de la IA), mechones
+      que se lean como orejas, el interior de la capucha como un agujero negro. Revisado a 3396×1355 y
+      390×844.
 - [ ] (2026-12-18) La tristeza del planeta muerto dura lo que su causa (L17): las cuatro giran a casa
       todavía tristes y el prólogo abre igual (antenas y cejas bajas); las levanta la línea del
       capitán, él primero (`tristezaDelRegreso`). Defecto resuelto: se levantaba sola al girar, 1,5 s
