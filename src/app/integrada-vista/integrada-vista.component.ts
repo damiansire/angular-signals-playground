@@ -57,6 +57,7 @@ import {
 import { LO_QUE_DICE_EL_SOL, LO_QUE_RESPONDE_ANGIE } from './intercambio-del-sol';
 import { LO_QUE_DECIDE, LO_QUE_PRESIENTE } from './pensamientos-de-la-colina';
 import type { HuecoDelPrologo } from './operadores-del-prologo';
+import type { LuzEnLaVentana } from './lore-inicial/lore-inicial';
 import { PAGINAS_DEL_MANUAL, pasoEnElManual, type PaginaDelManual } from './manual-de-a-bordo';
 import { HojaDelHuecoComponent } from './hoja-del-hueco/hoja-del-hueco.component';
 import { PAGINA_DEL_MANUAL } from '../signals/level-0-introduction/manual/pagina-del-manual';
@@ -168,6 +169,19 @@ const LORE_PEDIDO = ((): { desde: number; congelado: boolean } | null => {
   const ms = q.get('lore');
   return ms === null ? null : { desde: Number(ms) || 0, congelado: q.has('quieto') };
 })();
+
+/**
+ * A moment when building something big does not stutter what is on screen: once the tap that
+ * started the farewell has settled, the next time the page is idle (a second at most).
+ */
+function momentoQuieto(): Promise<void> {
+  return new Promise((listo) =>
+    setTimeout(() => {
+      if ('requestIdleCallback' in window) requestIdleCallback(() => listo(), { timeout: 1000 });
+      else listo();
+    }, 600),
+  );
+}
 
 /**
  * Vista integrada: la historia entera en la ruta `/`. La colina, el prólogo y el viaje por los once
@@ -864,44 +878,104 @@ export class IntegradaVistaComponent {
    * the chunk never arrives, the prologue opens as if the film had been skipped.
    */
   private pedidoLore = 0;
+  /** The film built during the hill's farewell, waiting for its last flash. */
+  private loreQueEspera: { traspasar: () => void; abierto: Promise<void> } | null = null;
   private abrirLore(
     abrirPrologo: (trasElLore: boolean) => void,
     dev: { desde: number; congelado: boolean } | null = null,
     luzDeLaColina: (() => LuzQueSeVa | null) | null = null,
-  ): void {
+    abrirCuando: Promise<void> | null = null,
+  ): Promise<void> {
     this.cerrarLore?.();
     this.cerrarLore = null;
     const pedido = ++this.pedidoLore;
     import('./prologo-anomalia').catch(() => undefined);
-    import('./lore-inicial/lore-inicial').then(
-      ({ initLoreInicial }) => {
-        if (pedido !== this.pedidoLore) return;
-        const lore = initLoreInicial(this.host, {
-          desde: dev?.desde,
-          congelado: dev?.congelado,
-          luzDeEntrada: luzDeLaColina?.() ?? null,
-          // Only a film seen to its end leaves the crew sad and the anomaly already stirring.
-          alTerminar: (fin) => {
-            abrirPrologo(fin === 'fin');
-            this.cuandoSeVeaElPrologo(() => {
-              lore.ocultar();
-              lore.dispose();
-              if (this.cerrarLore === cerrar) this.cerrarLore = null;
-            });
-          },
-        });
-        const cerrar = (): void => {
-          lore.ocultar();
-          lore.dispose();
-        };
-        this.cerrarLore = cerrar;
-      },
-      (error: unknown) => {
-        if (pedido !== this.pedidoLore) return;
-        this.errorHandler.handleError(error);
-        abrirPrologo(false);
-      },
-    );
+    // Settles once the film is over the hill (or will not come): the hill fades only then.
+    return import('./lore-inicial/lore-inicial')
+      .then(async (modulo) => {
+        // Built ahead, at a quiet moment of the farewell, or at once if the flash comes first.
+        if (abrirCuando) await Promise.race([momentoQuieto(), abrirCuando]);
+        return modulo;
+      })
+      .then(
+        ({ initLoreInicial }) => {
+          if (pedido !== this.pedidoLore) return;
+          const lore = initLoreInicial(this.host, {
+            desde: dev?.desde,
+            congelado: dev?.congelado,
+            abrirCuando: abrirCuando ?? undefined,
+            luzDeEntrada: luzDeLaColina ?? undefined,
+            estrellasDeEntrada: luzDeLaColina ? () => this.estrellasDeLaColina() : undefined,
+            // Only a film seen to its end leaves the crew sad and the anomaly already stirring.
+            alTerminar: (fin) => {
+              abrirPrologo(fin === 'fin');
+              this.cuandoSeVeaElPrologo(() => {
+                lore.ocultar();
+                lore.dispose();
+                if (this.cerrarLore === cerrar) this.cerrarLore = null;
+              });
+            },
+          });
+          const cerrar = (): void => {
+            lore.ocultar();
+            lore.dispose();
+          };
+          this.cerrarLore = cerrar;
+          return lore.abierto;
+        },
+        (error: unknown) => {
+          if (pedido !== this.pedidoLore) return;
+          this.errorHandler.handleError(error);
+          abrirPrologo(false);
+        },
+      );
+  }
+
+  /**
+   * The hill's stars as they look right now, in px of the window: the film keeps them in its first
+   * night. Brightness counts what the twinkle and the hill's own fading leave of each one.
+   */
+  private estrellasDeLaColina(): LuzEnLaVentana[] {
+    const colina = this.host.querySelector<HTMLElement>('.tusi__overlay');
+    if (!colina) return [];
+    return [...colina.querySelectorAll<HTMLElement>('.ini__estrella')].flatMap((e) => {
+      const caja = e.getBoundingClientRect();
+      if (caja.width <= 0) return [];
+      let opacidad = 1;
+      for (let x: HTMLElement | null = e; x; x = x.parentElement) {
+        opacidad *= Number(getComputedStyle(x).opacity);
+        if (x === colina) break;
+      }
+      return [
+        {
+          x: caja.left + caja.width / 2,
+          y: caja.top + caja.height / 2,
+          r: caja.width / 2,
+          opacidad,
+        },
+      ];
+    });
+  }
+
+  /** What opens the prologue where the story was left, or `null` if entering goes to the journey. */
+  private abrirPrologoDeLaEntrada(): ((trasElLore?: boolean) => void) | null {
+    const { punto, prologo } = this.partida();
+    const entrada = entradaDeLaHistoria(punto, PUNTOS_DEL_PROLOGO, prologo);
+    if (entrada.a === 'viaje') return null;
+    const desde = entrada.desde;
+    return (trasElLore = false): void =>
+      this.abrirPrologo(
+        () => {
+          this.guardar(conPrologo(this.partida()));
+          void this.viajar();
+        },
+        {
+          desde,
+          alPasarPunto: (linea) =>
+            this.guardar(conPunto(this.partida(), { lugar: 'prologo', linea })),
+          trasElLore,
+        },
+      );
   }
 
   /** Whether entering from the hill plays the opening film: only before the very beginning. */
@@ -993,8 +1067,19 @@ export class IntegradaVistaComponent {
       despedida: () => {
         this.angieEsperando.set(false);
         const conLore = this.vaElLoreAlEntrar();
-        // Asked for now, while she becomes light: it has to be ready when her last flash is.
-        if (conLore) import('./lore-inicial/lore-inicial').catch(() => undefined);
+        const abrirPrologo = this.abrirPrologoDeLaEntrada();
+        if (conLore && abrirPrologo) {
+          // Made now, hidden, while she says goodbye: on her last flash it only has to show.
+          let traspasar!: () => void;
+          const traspaso = new Promise<void>((ok) => (traspasar = ok));
+          const abierto = this.abrirLore(
+            abrirPrologo,
+            null,
+            () => this.inicio?.luzQueSeVa() ?? null,
+            traspaso,
+          );
+          this.loreQueEspera = { traspasar, abierto };
+        }
         return inicio.despedir({ hastaElPico: conLore });
       },
       // La preferencia de sonido se elige en el overlay del intro pero quien suena después es el
@@ -1003,30 +1088,23 @@ export class IntegradaVistaComponent {
         // Las luces de Angie suben a las estrellas y ahí están las naves: el comienzo es la
         // continuación de esa escena, y el viaje la continuación del comienzo. Es una sola
         // historia: entrar la sigue donde quedó (ADR 0008).
-        const { punto, prologo } = this.partida();
-        const entrada = entradaDeLaHistoria(punto, PUNTOS_DEL_PROLOGO, prologo);
-        if (entrada.a === 'viaje') {
-          void this.viajar();
-          return;
+        const lore = this.loreQueEspera;
+        this.loreQueEspera = null;
+        if (lore) {
+          lore.traspasar();
+          return lore.abierto;
         }
-        const desde = entrada.desde;
-        const abrirPrologo = (trasElLore = false): void =>
-          this.abrirPrologo(
-            () => {
-              this.guardar(conPrologo(this.partida()));
-              void this.viajar();
-            },
-            {
-              desde,
-              alPasarPunto: (linea) =>
-                this.guardar(conPunto(this.partida(), { lugar: 'prologo', linea })),
-              trasElLore,
-            },
-          );
+        const abrirPrologo = this.abrirPrologoDeLaEntrada();
+        if (!abrirPrologo) {
+          void this.viajar();
+          return undefined;
+        }
         // The film comes only before the very beginning: resuming mid-prologue goes straight on.
         if (this.vaElLoreAlEntrar()) {
-          this.abrirLore(abrirPrologo, null, () => this.inicio?.luzQueSeVa() ?? null);
-        } else abrirPrologo(false);
+          return this.abrirLore(abrirPrologo, null, () => this.inicio?.luzQueSeVa() ?? null);
+        }
+        abrirPrologo(false);
+        return undefined;
       },
     });
     this.landing = landing;

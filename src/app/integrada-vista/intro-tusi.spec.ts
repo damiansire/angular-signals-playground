@@ -45,7 +45,9 @@ describe('initIntroTusi', () => {
     const host = hostCompleto();
     let entradas = 0;
     const handle = initIntroTusi(host, {
-      alEntrar: () => entradas++,
+      alEntrar: () => {
+        entradas++;
+      },
       ...(despedida ? { despedida } : {}),
     });
     cerrar.push(handle.dispose);
@@ -80,6 +82,26 @@ describe('initIntroTusi', () => {
       expect(t.overlay.classList.contains('gone')).toBe(true);
       // `.gone` only turns off opacity and pointer-events: without inert the buttons stay tabbable.
       expect(t.overlay.inert).toBe(true);
+    });
+
+    it('stays drawn until what comes next covers it, and only then fades', async () => {
+      const host = hostCompleto();
+      let tapar!: () => void;
+      const cerrarIntro = initIntroTusi(host, {
+        alEntrar: () => new Promise<void>((ok) => (tapar = ok)),
+      });
+      cerrar.push(cerrarIntro.dispose);
+      const overlay = host.querySelector<HTMLElement>('.tusi__overlay')!;
+
+      host.querySelector<HTMLButtonElement>('[data-role="entrar"]')!.click();
+
+      // Out of reach at once, but still on screen: fading now showed what lies under the hill.
+      expect(overlay.inert).toBe(true);
+      expect(overlay.classList.contains('gone')).toBe(false);
+      tapar();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(overlay.classList.contains('gone')).toBe(true);
     });
 
     it('avisa una sola vez aunque se toque Entrar de nuevo', () => {

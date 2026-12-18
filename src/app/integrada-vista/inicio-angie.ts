@@ -55,10 +55,7 @@ export interface LuzQueSeVa extends LuzQueLlega {
  */
 export const ALCANCE_DEL_DESTELLO = (0.64 * Math.SQRT2) / 2;
 
-/**
- * Where the last flash is brightest in its keyframes. Its ease-out puts that moment earlier in time,
- * so the film, which comes at this share of `T.destello`, takes it just past its peak, as it opens.
- */
+/** Where the last flash is brightest, as a share of `T.destello`: the film takes it there. */
 export const PICO_DEL_DESTELLO = 0.3;
 
 /**
@@ -1806,13 +1803,25 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     // Handed to the film, the sun goes into the flash before it is taken: the film draws no sun.
     const sinSol = soltarEnElPico ? T.destello * PICO_DEL_DESTELLO : T.destello;
     if (sol) animar(sol, [{ opacity: 1 }, { opacity: 0 }], { duration: sinSol });
+    // Handed to the film, it is held at its crest, where its light barely changes: the page's
+    // clock runs behind the compositor's, and held on the slope the gap showed as a flare at the
+    // cut. Easing each stretch puts the crest exactly at its offset, with no slope.
     const luz = destello.animate(
       [
-        { opacity: 0, transform: 'translate(-50%, -50%) scale(0.2)' },
-        { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: PICO_DEL_DESTELLO },
+        {
+          opacity: 0,
+          transform: 'translate(-50%, -50%) scale(0.2)',
+          ...(soltarEnElPico ? { easing: 'ease-out' } : {}),
+        },
+        {
+          opacity: 1,
+          transform: 'translate(-50%, -50%) scale(1)',
+          offset: PICO_DEL_DESTELLO,
+          ...(soltarEnElPico ? { easing: 'ease-in' } : {}),
+        },
         { opacity: 0, transform: 'translate(-50%, -50%) scale(1.6)' },
       ],
-      { duration: T.destello, easing: 'ease-out', fill: 'forwards' },
+      { duration: T.destello, easing: soltarEnElPico ? 'linear' : 'ease-out', fill: 'forwards' },
     );
     animaciones.add(luz);
     const apagado = luz.finished.then(
@@ -1826,6 +1835,9 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       const mirar = (): void => {
         const ms = Number(luz.currentTime ?? 0);
         if (cerrado || luz.playState !== 'running' || ms >= T.destello * PICO_DEL_DESTELLO) {
+          // Held there for the film, which fades it into its cursor. Running, the compositor went
+          // on fading it ahead of what the page measured, and the film's light flared up at the cut.
+          luz.pause();
           listo();
           return;
         }

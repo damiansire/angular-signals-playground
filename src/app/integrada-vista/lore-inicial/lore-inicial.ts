@@ -90,6 +90,14 @@ import {
 
 export type FinDelLore = 'fin' | 'salteado';
 
+/** A light on screen, in px of the window: its centre, radius and how bright it looks. */
+export interface LuzEnLaVentana {
+  readonly x: number;
+  readonly y: number;
+  readonly r: number;
+  readonly opacidad: number;
+}
+
 export interface LoreOpciones {
   /** Runs once, when the film ends or is skipped: whoever mounted it opens the prologue. */
   readonly alTerminar: (fin: FinDelLore) => void;
@@ -98,18 +106,27 @@ export interface LoreOpciones {
   /** Development only: hold the frame at `desde`, with no clock and no sound. */
   readonly congelado?: boolean | undefined;
   /**
-   * The hill's last flash as the film opens, in px of the window: the film is born from that light
-   * and takes it into its cursor. Without it, a flash of its own fills the screen.
+   * The hill's last flash, in px of the window: the film is born from that light and takes it into
+   * its cursor. Without it, a flash of its own fills the screen. Asked for as the film shows, after
+   * its drawing is built: the flash goes on fading on the compositor while the drawing blocks the
+   * page, and measured before, the light flared up again at the cut.
    */
-  readonly luzDeEntrada?: {
-    readonly x: number;
-    readonly y: number;
-    readonly r: number;
-    readonly opacidad: number;
-  } | null;
+  readonly luzDeEntrada?: (() => LuzEnLaVentana | null) | undefined;
+  /**
+   * The hill's stars, in px of the window, asked for at the same moment: they stay in its first
+   * night and go with it as the room comes in. Without them, the sky went out in the cut.
+   */
+  readonly estrellasDeEntrada?: (() => readonly LuzEnLaVentana[]) | undefined;
+  /**
+   * Built ahead, hidden, and shown when this settles: building takes a moment that, at the cut,
+   * held the hill's light still on screen (most of a second on a big screen).
+   */
+  readonly abrirCuando?: Promise<void> | undefined;
 }
 
 export interface Lore {
+  /** Settles once the film is on screen (or never will be): what it covers may go then. */
+  readonly abierto: Promise<void>;
   /** Hides the film. The caller does it once the prologue is on screen, so the cut has no gap. */
   ocultar(): void;
   dispose(): void;
@@ -142,7 +159,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   if (!raiz || !svg || !frase) {
     // Without its markup the story goes on without the film, never stuck on the hill.
     opts.alTerminar('salteado');
-    return { ocultar: () => undefined, dispose: () => undefined };
+    return { abierto: Promise.resolve(), ocultar: () => undefined, dispose: () => undefined };
   }
   const contenedor = raiz;
 
@@ -231,6 +248,8 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     fill: '#07080c',
     opacity: 0,
   });
+  // The hill's stars, over its night and under its light, as on the hill.
+  const cieloDeLaColina = el(encuadre, 'g', { opacity: 0 });
   const destello = el(encuadre, 'circle', {
     cx: CENTRO.x,
     cy: CENTRO.y,
@@ -257,6 +276,8 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   let anterior: number | null = null;
   let terminado = false;
   let cerrado = false;
+  /** Built ahead, it waits hidden: until then nothing of it runs or listens. */
+  let mostrado = false;
   let musica: Musica | null = null;
   let lineaEnPantalla: LineaDelLoreEnReloj | null = null;
   const sonaron = new Set<string>();
@@ -275,12 +296,34 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     });
   }
 
-  /** The hill's light, from px of the window to the film's drawing, where the cursor lives. */
-  function nacimientoDesde(luz: LoreOpciones['luzDeEntrada']): LuzDelNacimiento {
-    const ctm = luz ? encuadre.getScreenCTM() : null;
-    if (!luz || !ctm || ctm.a === 0) return NACIMIENTO_SIN_COLINA;
+  /** A light of the hill, from px of the window to the film's drawing, where the cursor lives. */
+  function enElDibujo(luz: LuzEnLaVentana): LuzDelNacimiento | null {
+    const ctm = encuadre.getScreenCTM();
+    if (!ctm || ctm.a === 0) return null;
     const p = new DOMPoint(luz.x, luz.y).matrixTransform(ctm.inverse());
     return { x: p.x, y: p.y, r: luz.r / ctm.a, opacidad: luz.opacidad };
+  }
+
+  function nacimientoDesde(luz: LuzEnLaVentana | null): LuzDelNacimiento {
+    return (luz && enElDibujo(luz)) ?? NACIMIENTO_SIN_COLINA;
+  }
+
+  /**
+   * Each star as the hill drew it, a white dot. Its `box-shadow` glow is too faint to draw: a halo
+   * of its own made them bigger and brighter than the hill's at the cut.
+   */
+  function heredarEstrellas(estrellas: readonly LuzEnLaVentana[]): void {
+    for (const e of estrellas) {
+      const p = enElDibujo(e);
+      if (!p || p.opacidad <= 0.01) continue;
+      el(cieloDeLaColina, 'circle', {
+        cx: r2(p.x),
+        cy: r2(p.y),
+        r: r2(p.r),
+        fill: '#fff',
+        opacity: r2(p.opacidad),
+      });
+    }
   }
 
   /* ── the narrator ─────────────────────────────────────────────────────────────────────────── */
@@ -712,6 +755,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       const luz = luzQueNace(tt, nacimiento);
       fijar(destello, { cx: r2(luz.x), cy: r2(luz.y), r: r2(luz.r), opacity: r2(luz.opacidad) });
       fijar(veloDelNacimiento, { opacity: r2(luz.velo) });
+      fijar(cieloDeLaColina, { opacity: r2(luz.velo) });
     } else {
       fijar(destello, {
         cx: CENTRO.x,
@@ -721,6 +765,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
         fill: 'url(#lore-destello)',
       });
       fijar(veloDelNacimiento, { opacity: 0 });
+      fijar(cieloDeLaColina, { display: 'none' });
     }
   }
 
@@ -820,7 +865,8 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     aceptarLaSugerencia();
   };
   const alTeclear = (e: KeyboardEvent): void => {
-    if (terminado) return;
+    // Built ahead and still hidden, the keys are the hill's.
+    if (terminado || !mostrado) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       terminar('salteado');
@@ -837,7 +883,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   };
   const alDesplazar = (e: Event): void => e.preventDefault();
   const alCambiarVisibilidad = (): void => {
-    if (terminado || opts.congelado) return;
+    if (terminado || opts.congelado || !mostrado) return;
     if (document.visibilityState === 'hidden') {
       frenar();
       sonido().callar();
@@ -847,7 +893,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     }
   };
   const alCambiarMovimiento = (): void => {
-    if (terminado || opts.congelado) return;
+    if (terminado || opts.congelado || !mostrado) return;
     frenar();
     programar();
   };
@@ -876,37 +922,62 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     for (const [x, antes] of inertesAntes) x.inert = antes;
     inertesAntes.clear();
   }
-  contenedor.hidden = false;
-  contenedor.classList.remove('lore--terminado');
-  detras().forEach((x) => (x.inert = true));
-  aplicarEncuadre();
-  const nacimiento = nacimientoDesde(opts.luzDeEntrada ?? null);
-  if (nacimiento !== NACIMIENTO_SIN_COLINA) {
-    fijar(destello, { fill: 'url(#lore-destello-de-la-colina)' });
-  }
-  saltar?.focus({ preventScroll: true });
-  if (!opts.congelado) {
-    precargarEfectos();
-    sonido().precargar(reloj.flatMap((l) => VOCES_GRABADAS[l.id]?.archivo ?? []));
-    musicaDeFondo().precargar('casa');
-    const pista = MUSICA_EMISORAS.colina.emisoras.find((e) => e.id === MUSICA_DEL_LORE);
-    // The hill's farewell music is still fading out; this one comes in under it.
-    musicaDeFondo().callar(1.2);
-    if (pista && t < M.vuelta) {
-      musica = tocarGrabada(
-        () => sonido().salidaDeMusica(),
-        { ...pista, volumen: MUSICA_EMISORAS.colina.volumen },
-        1.6,
-      );
+  let nacimiento: LuzDelNacimiento = NACIMIENTO_SIN_COLINA;
+  let oculto = false;
+  let apertura = 0;
+  let avisarAbierto!: () => void;
+  const abierto = new Promise<void>((ok) => (avisarAbierto = ok));
+
+  // The drawing was just built, blocking the page, and the page's animation clock stood still on
+  // the frame before while the compositor went on fading the hill's flash: measured now, the light
+  // was brighter than the last one seen, and flared up at the cut. A fresh frame first.
+  if (opts.abrirCuando) void opts.abrirCuando.then(abrir);
+  else if (opts.luzDeEntrada || opts.estrellasDeEntrada) apertura = requestAnimationFrame(abrir);
+  else abrir();
+
+  function abrir(): void {
+    apertura = 0;
+    if (cerrado || oculto) {
+      avisarAbierto();
+      return;
     }
-    // What already happened before `desde` does not sound.
-    for (const [id, cuando] of golpes) if (cuando < t) sonaron.add(id);
+    mostrado = true;
+    contenedor.hidden = false;
+    contenedor.classList.remove('lore--terminado');
+    detras().forEach((x) => (x.inert = true));
+    aplicarEncuadre();
+    nacimiento = nacimientoDesde(opts.luzDeEntrada?.() ?? null);
+    if (nacimiento !== NACIMIENTO_SIN_COLINA) {
+      fijar(destello, { fill: 'url(#lore-destello-de-la-colina)' });
+    }
+    heredarEstrellas(t < NACE_MS ? (opts.estrellasDeEntrada?.() ?? []) : []);
+    saltar?.focus({ preventScroll: true });
+    if (!opts.congelado) {
+      precargarEfectos();
+      sonido().precargar(reloj.flatMap((l) => VOCES_GRABADAS[l.id]?.archivo ?? []));
+      musicaDeFondo().precargar('casa');
+      const pista = MUSICA_EMISORAS.colina.emisoras.find((e) => e.id === MUSICA_DEL_LORE);
+      // The hill's farewell music is still fading out; this one comes in under it.
+      musicaDeFondo().callar(1.2);
+      if (pista && t < M.vuelta) {
+        musica = tocarGrabada(
+          () => sonido().salidaDeMusica(),
+          { ...pista, volumen: MUSICA_EMISORAS.colina.volumen },
+          1.6,
+        );
+      }
+      // What already happened before `desde` does not sound.
+      for (const [id, cuando] of golpes) if (cuando < t) sonaron.add(id);
+    }
+    avanzarA(t);
+    if (!opts.congelado && !terminado) programar();
+    avisarAbierto();
   }
-  avanzarA(t);
-  if (!opts.congelado && !terminado) programar();
 
   return {
+    abierto,
     ocultar: (): void => {
+      oculto = true;
       contenedor.hidden = true;
       soltarLoDeAtras();
     },
@@ -914,6 +985,8 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       if (cerrado) return;
       cerrado = true;
       terminado = true;
+      cancelAnimationFrame(apertura);
+      avisarAbierto();
       frenar();
       musica?.apagar(0.4);
       musica = null;

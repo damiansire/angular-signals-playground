@@ -9,8 +9,11 @@ import { sonido } from '../libs/sonido';
  * removed: the overlay is all that survived of it.
  */
 export interface IntroTusiOptions {
-  /** Runs once the overlay closes: the view opens the prologue or resumes the journey. */
-  readonly alEntrar?: () => void;
+  /**
+   * Runs once the overlay closes: the view opens the prologue or resumes the journey. If it returns
+   * a promise, the hill stays drawn until it settles: the film that follows covers it first.
+   */
+  readonly alEntrar?: () => void | Promise<void>;
   /**
    * The start screen's exit. Runs between the click and `alEntrar`: audio is already unlocked
    * (that has to happen inside the click) and the overlay waits for it to finish.
@@ -85,11 +88,15 @@ export function initIntroTusi(host: HTMLElement, options: IntroTusiOptions = {})
     });
   }
   function entrar(): void {
-    options.alEntrar?.();
-    overlay!.classList.add('gone');
+    const tapada = options.alEntrar?.();
     // `.gone` only turns off opacity and pointer-events: without `inert` its buttons stay in the
     // tab order and the a11y tree, invisible but reachable.
     overlay!.inert = true;
+    const irse = (): void => overlay!.classList.add('gone');
+    // Fading at once, while the film was still being built, showed what lies under the hill: a flat
+    // grey in the frames between its last flash and the film.
+    if (tapada instanceof Promise) void tapada.finally(irse);
+    else irse();
   }
   entrarBtn?.addEventListener('click', start);
   // From the start and not on entering: the preference persists between visits.
