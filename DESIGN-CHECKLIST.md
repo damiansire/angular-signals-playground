@@ -554,6 +554,22 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       cara: nacen cuando ella se va; (7) las líneas de faceta que se juntan abajo hacían rayas: van
       finas y tenues. Revisar grabando video con input real (Playwright `recordVideo`) y sacando
       cuadros cada 40 ms: las capturas sueltas tardan ~300 ms y saltean las tres primeras fases.
+- [ ] (2026-12-19) La disolución no tiene quiebres de un cuadro al siguiente. Revisarla cuadro a
+      cuadro: Playwright con `page.clock` (rAF y `performance.now` falsos), y las animaciones
+      WAAPI/CSS pausadas y llevadas al mismo tiempo en cada paso. Así cada cuadro es el instante que
+      dice su etiqueta; un video real pierde los cuadros que importan. Medir la cola y la cabeza de
+      la trenza (`getBBox` de sus trazos) y no sólo mirarlas. Grabado a 1280, 390, 1663×875 y
+      3396×1355. Defectos resueltos: (1) a los 900 ms toda la trenza saltaba 14 px hacia arriba en
+      un solo cuadro (20 px en el ultrawide): la cola quedaba clavada en su centro hasta terminar de
+      nacer y alcanzaba la subida de golpe. Ahora crece desde donde va a estar ya nacida (test:
+      la velocidad de la cola y de la cabeza cambia poco de un cuadro al siguiente). (2) Al empezar,
+      el brazo con la lámpara en alto y el abrazo se fundían en el lugar: diez cuadros con dos pares
+      de brazos, dos lámparas y ojos abiertos sobre cerrados. Ahora es el ítem de `silencio` de las
+      cinemáticas, más abajo. (3) La luz de la lámpara nacía en el aire, donde había estado el brazo
+      en alto: se medía la lámpara escondida y antes del abrazo. Ahora sale del foco de la lámpara
+      abrazada, medida al partir. (4) Con un fundido CSS en el abrazo, la opacidad que escribe la
+      disolución llegaba tarde y las manos quedaban sobre la piedra cuando el cuerpo ya no estaba:
+      una vez que el abrazo entró, la disolución le saca la transición.
 - [ ] (2026-12-18) La luz de Angie VUELVE AL SOL, como en la versión de las piezas: no sube derecho
       a un destello en el cielo vacío. El cuerpo sigue en 1,4 s; después, `VIAJE_AL_SOL_MS` (2,2 s)
       en el mismo reloj: la trenza se junta en un manojo (toma impulso), gira más rápido, sale por un
@@ -1874,7 +1890,12 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
       cerrados, abraza la lamparita) mientras transmite la exploradora, `no_intervenir` (cejas de
       empatía, boca triste, palmas abiertas) cuando dice que no puede intervenir; el resto, neutral.
       Al cambiar, el cuerpo da un rebote de 3 px en 180 ms y lo que entra o sale (ojos, boca, el
-      abrazo, el halo) se funde en 180 ms; cejas, mirada y brazos viajan en sus resortes. Con una
+      abrazo, el halo) se funde en 180 ms; cejas, mirada y brazos viajan en sus resortes. Salvo
+      el silencio (2026-12-19): el brazo de la lamparita gira 70° hasta que la gema la tapa, el
+      otro se pliega sobre el brazo del abrazo, y recién ahí entra el abrazo (a los 120 ms). Al
+      salir, el abrazo se va en 80 ms, antes de que la lamparita reaparezca. Los ojos se cierran y
+      se abren de a un par por vez. Fundidos en el lugar se veían dos pares de brazos, dos
+      lamparitas y dos pares de ojos al mismo tiempo. Con una
       cara puesta no hace gestos propios (taparían lo que dice). Defectos resueltos: (1) en `guia`
       la lamparita subía detrás de la cabeza y no se veía: el brazo sube 16°, no 38°; (2) en
       `silencio` la lamparita abrazada era chica y quedaba entre las piernas: va al 64 % y más arriba,
