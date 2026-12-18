@@ -1,14 +1,30 @@
-import { CLAVE_SONIDO, crearSonido, leerPreferencia, PERFILES, planDeBlips } from './sonido';
+import {
+  CLAVE_SONIDO,
+  crearSonido,
+  leerPreferencia,
+  MUSICA_BAJO_LA_VOZ,
+  PERFILES,
+  planDeBlips,
+} from './sonido';
 
-/** Un parámetro de audio que acepta las rampas sin hacer nada. */
-function parametro(): AudioParam {
+/** Un parámetro de audio que acepta las rampas sin hacer nada; anota adónde se lo lleva. */
+function parametro(): AudioParam & { metas: { valor: number; desde: number }[] } {
   const p = {
     value: 0,
+    metas: [] as { valor: number; desde: number }[],
     setValueAtTime: () => p,
     linearRampToValueAtTime: () => p,
     exponentialRampToValueAtTime: () => p,
+    setTargetAtTime: (valor: number, desde: number) => {
+      p.metas.push({ valor, desde });
+      return p;
+    },
+    cancelScheduledValues: () => {
+      p.metas.length = 0;
+      return p;
+    },
   };
-  return p as unknown as AudioParam;
+  return p as unknown as AudioParam & { metas: { valor: number; desde: number }[] };
 }
 
 /** Lo justo de un AudioContext para contar qué se agendó, sin tocar hardware. */
@@ -304,6 +320,36 @@ describe('sonido', () => {
         });
         return { ctx, s, pedidas };
       }
+
+      it('the music ducks under a recorded voice and comes back when it ends', async () => {
+        const { ctx, s } = conGrabaciones();
+        s.precargar(['voces/a.mp3']);
+        s.desbloquear();
+        await asentar();
+        const bus = s.salidaDeMusica()!.salida as GainNode;
+        const metas = (bus.gain as unknown as { metas: { valor: number; desde: number }[] }).metas;
+        ctx.currentTime = 10;
+        s.decirGrabada('voces/a.mp3');
+        // Down at once, at least 11 dB…
+        expect(metas[0]).toEqual({ valor: MUSICA_BAJO_LA_VOZ, desde: 10 });
+        expect(20 * Math.log10(MUSICA_BAJO_LA_VOZ)).toBeLessThanOrEqual(-11);
+        // …and back up when the two seconds of voice are over, not before.
+        expect(metas[1].valor).toBe(1);
+        expect(metas[1].desde).toBeCloseTo(12.02, 5);
+      });
+
+      it('a voice cut short lets the music back up from that moment', async () => {
+        const { ctx, s } = conGrabaciones();
+        s.precargar(['voces/a.mp3']);
+        s.desbloquear();
+        await asentar();
+        const bus = s.salidaDeMusica()!.salida as GainNode;
+        const metas = (bus.gain as unknown as { metas: { valor: number; desde: number }[] }).metas;
+        s.decirGrabada('voces/a.mp3');
+        ctx.currentTime = 0.5;
+        s.callar();
+        expect(metas).toEqual([{ valor: 1, desde: 0.5 }]);
+      });
 
       it('con su grabación lista, la línea suena con ella y sin blips', async () => {
         const { ctx, s } = conGrabaciones();

@@ -183,6 +183,11 @@ export interface Sonido {
   callar(): void;
   /** Para quien sintetiza lo suyo (la intro, el prólogo). `null` si no hay audio todavía. */
   salida(): SalidaDeAudio | null;
+  /**
+   * The music's own bus, inside the common output: it ducks under every recorded voice, so a voice
+   * always sits well above the music (docs/sonido.md, «La voz sobre la música»).
+   */
+  salidaDeMusica(): SalidaDeAudio | null;
   /** Avisa cuando cambia la preferencia, para que cada botón de sonido muestre lo mismo. */
   alCambiar(fn: (activo: boolean) => void): () => void;
   destruir(): void;
@@ -211,6 +216,19 @@ async function traerDeLaRed(ruta: string): Promise<ArrayBuffer> {
   if (!r.ok) throw new Error(`${ruta}: ${r.status}`);
   return r.arrayBuffer();
 }
+
+/**
+ * How far the music ducks while a recorded voice speaks: −11 dB. Measured on 2026-12-18 with
+ * ebur128: the music is mastered to −20.5 LUFS and plays at 0.22 to 0.32, and the voices go from
+ * −26 LUFS (the hill's thoughts) to −14. Without ducking the quietest voices sat 5 to 9 dB above
+ * the music; ducked, the worst one is ~16 dB above it, as El Borrador asks of a talk (15 dB or
+ * more, D-236).
+ */
+export const MUSICA_BAJO_LA_VOZ = Math.pow(10, -11 / 20);
+/** The duck goes in fast enough not to cover the first syllable… */
+const AGACHE_ENTRA_S = 0.12;
+/** …and comes back slowly: between two lines it barely rises, so it does not pump. */
+const AGACHE_SALE_S = 0.9;
 
 /** Más voces a la vez que esto se vuelve barro y cuesta CPU en máquinas chicas. */
 const MAX_VIVAS = 24;
@@ -251,6 +269,7 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
 
   let ctx: AudioContext | null = null;
   let salidaComun: GainNode | null = null;
+  let busDeMusica: GainNode | null = null;
   let roto = entorno.crearContexto ? false : !existeWebAudio();
   let encendido = leerPreferencia(almacen);
   let vivas = 0;
@@ -297,7 +316,28 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
     }
   }
 
+  /** The music goes down now and comes back up `hasta` (audio clock), unless a new voice comes. */
+  function agacharLaMusica(hasta: number): void {
+    if (!ctx || !busDeMusica) return;
+    const g = busDeMusica.gain;
+    const ahora = ctx.currentTime;
+    g.cancelScheduledValues(ahora);
+    g.setValueAtTime(g.value, ahora);
+    g.setTargetAtTime(MUSICA_BAJO_LA_VOZ, ahora, AGACHE_ENTRA_S / 3);
+    g.setTargetAtTime(1, hasta, AGACHE_SALE_S / 3);
+  }
+
+  function soltarLaMusica(): void {
+    if (!ctx || !busDeMusica) return;
+    const g = busDeMusica.gain;
+    const ahora = ctx.currentTime;
+    g.cancelScheduledValues(ahora);
+    g.setValueAtTime(g.value, ahora);
+    g.setTargetAtTime(1, ahora, AGACHE_SALE_S / 3);
+  }
+
   function cortarGrabaciones(): void {
+    if (grabacionesSonando.size) soltarLaMusica();
     for (const fuente of grabacionesSonando) {
       try {
         fuente.stop();
@@ -318,7 +358,9 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
     fuente.connect(volumen).connect(salidaComun);
     grabacionesSonando.add(fuente);
     fuente.onended = () => grabacionesSonando.delete(fuente);
-    fuente.start(ctx.currentTime + 0.02);
+    const empieza = ctx.currentTime + 0.02;
+    fuente.start(empieza);
+    agacharLaMusica(empieza + buffer.duration);
   }
 
   /** Cualquier falla del audio lo apaga para siempre en esta sesión, sin ruido en pantalla. */
@@ -375,6 +417,8 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
         salidaComun = ctx.createGain();
         salidaComun.gain.value = encendido ? VOLUMEN_COMUN : 0;
         salidaComun.connect(compresor);
+        busDeMusica = ctx.createGain();
+        busDeMusica.connect(salidaComun);
       }
       if (ctx.state === 'suspended' && documento?.visibilityState !== 'hidden') {
         // `resume()` devuelve una promesa que puede rechazar (política de autoplay): se ignora a
@@ -488,6 +532,7 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
     },
     callar,
     salida: () => (listo() && ctx && salidaComun ? { ctx, salida: salidaComun } : null),
+    salidaDeMusica: () => (listo() && ctx && busDeMusica ? { ctx, salida: busDeMusica } : null),
     alCambiar(fn) {
       oyentes.add(fn);
       return () => oyentes.delete(fn);
@@ -500,6 +545,7 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
       aSalvo(() => void ctx?.close().catch(() => undefined));
       ctx = null;
       salidaComun = null;
+      busDeMusica = null;
       listas.clear();
       bajadas.clear();
       decodificando.clear();
