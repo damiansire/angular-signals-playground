@@ -38,7 +38,14 @@ export const LORE_INICIAL: readonly LineaDelLore[] = [
   },
   // A beat after the smile, before the turn: the smile has to be seen before it is lost.
   { id: 'lore-dejo', quien: 'narrador', txt: 'Después, dejó de necesitarlos.', hueco: 500 },
-  // The longest pull back of the film, from a room to the whole planet: the line waits for it.
+  // The bridge between one room and the whole planet (Damian, 2026-12-18): the camera stops at the
+  // building while its windows go cold one by one, then leaves for the city.
+  {
+    id: 'lore-ventana',
+    quien: 'narrador',
+    txt: 'Primero fue una ventana.\nLuego, la ciudad.',
+  },
+  // The last stretch of the pull back, from the city to the whole planet: the line waits for it.
   { id: 'lore-tierra', quien: 'narrador', txt: 'Y se quedó con la Tierra.', dur: 3600 },
   { id: 'lore-huyeron', quien: 'narrador', txt: 'Ellos huyeron al desconocido\nespacio Zone.js.' },
   { id: 'lore-flota', quien: 'narrador', txt: 'Desde entonces, viven en una flota…', dur: 3400 },
@@ -99,8 +106,12 @@ export interface MomentosDelLore {
   readonly vacia: number;
   /** The camera starts opening again, from the AI's face to the empty chair. */
   readonly abre: number;
-  /** The camera leaves through the window, all the way to the planet. */
+  /** The camera leaves through the window. */
   readonly escapa: number;
+  /** It stops in front of the building: its windows go cold one by one. */
+  readonly fachada: number;
+  /** "Luego, la ciudad": it pulls back to the city, whose lights go cold. */
+  readonly ciudad: number;
   /** The planet fills the frame: the pull back is over. */
   readonly planeta: number;
   /** The warm lights that are left start lifting off. */
@@ -129,6 +140,7 @@ export function momentosDelLore(reloj: readonly LineaDelLoreEnReloj[]): Momentos
   const ensenaban = en('lore-ensenaban');
   const skills = en('lore-skills');
   const dejo = en('lore-dejo');
+  const ventana = en('lore-ventana');
   const tierra = en('lore-tierra');
   const huyeron = en('lore-huyeron');
   const flota = en('lore-flota');
@@ -147,8 +159,12 @@ export function momentosDelLore(reloj: readonly LineaDelLoreEnReloj[]): Momentos
     acepta: skills.t0 + 3100,
     vacia: dejo.t0,
     abre: dejo.t0 + 800,
-    escapa: tierra.t0,
-    planeta: tierra.t0 + 3300,
+    escapa: ventana.t0,
+    fachada: ventana.t0 + 1300,
+    // Where "Luego" starts in the recorded take (3.2 of 5.2 s, after the pause that follows
+    // "ventana."): the camera leaves the facade on that word.
+    ciudad: ventana.t0 + Math.round((ventana.t1 - ventana.t0) * 0.58),
+    planeta: tierra.t0 + 3000,
     despegan: huyeron.t0 - 150,
     latigo: flota.t0,
     flota: flota.t0,

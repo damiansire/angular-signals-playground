@@ -870,6 +870,10 @@ function dibujarFichas(
 export interface VentanaDibujada extends VentanaDelEdificio {
   readonly vidrio: SVGRectElement;
   readonly brillo: SVGEllipseElement;
+  /** Someone at their desk: they get up and leave when the window goes cold. */
+  readonly persona: SVGGElement | null;
+  /** The AI's face, lighting up on the screen that is left. */
+  readonly cara: SVGGElement | null;
 }
 
 export interface Edificio {
@@ -910,6 +914,49 @@ function ventanaConVida(g: SVGGElement, v: Pick<VentanaDelEdificio, 'x' | 'y' | 
       opacity: 0.7,
     });
   }
+}
+
+/** A silhouette at a desk, in the window's left pane. */
+function alguienEnLaVentana(g: SVGGElement, v: Pick<VentanaDelEdificio, 'x' | 'y'>): SVGGElement {
+  const { ancho, alto } = VENTANA;
+  const x = v.x + ancho * 0.3;
+  const persona = el(g, 'g');
+  el(persona, 'path', {
+    d: `M${x - 20} ${v.y + alto}c0 -22 8 -30 20 -30s20 8 20 30Z`,
+    fill: '#2b1b33',
+  });
+  el(persona, 'circle', { cx: x, cy: v.y + alto - 40, r: 11, fill: '#2b1b33' });
+  return persona;
+}
+
+/** A small screen in the right pane (on the TV, where there is one) with the AI's cyan face. */
+function laIAEnLaVentana(
+  g: SVGGElement,
+  v: Pick<VentanaDelEdificio, 'x' | 'y' | 'detalle'>,
+): SVGGElement {
+  const { ancho, alto } = VENTANA;
+  const x = v.detalle === 'gato' ? v.x + 12 : v.x + ancho * 0.58;
+  const y = v.y + alto * 0.5;
+  const cara = el(g, 'g', { opacity: 0 });
+  el(cara, 'rect', {
+    x,
+    y,
+    width: 42,
+    height: 30,
+    rx: 4,
+    fill: '#123a4a',
+    stroke: FRIO,
+    'stroke-width': 2.5,
+  });
+  for (const dx of [14, 28])
+    el(cara, 'circle', { cx: x + dx, cy: y + 12, r: 2.6, fill: FRIO_CLARO });
+  el(cara, 'path', {
+    d: `M${x + 13} ${y + 21}h16`,
+    stroke: FRIO_CLARO,
+    'stroke-width': 2.4,
+    'stroke-linecap': 'round',
+  });
+  return cara;
 }
 
 export function dibujarEdificio(padre: SVGGElement): Edificio {
@@ -1007,13 +1054,15 @@ export function dibujarEdificio(padre: SVGGElement): Edificio {
       'stroke-width': 6,
     });
     if (v.encendida) ventanaConVida(g, v);
+    const persona = v.encendida && v.detalle !== 'gato' ? alguienEnLaVentana(g, v) : null;
+    const cara = v.encendida ? laIAEnLaVentana(g, v) : null;
     el(g, 'path', {
       d: `M${v.x + ancho / 2} ${v.y}v${alto}M${v.x} ${v.y + alto * 0.42}h${ancho}`,
       stroke: '#120e22',
       'stroke-width': 5,
     });
     el(g, 'rect', { x: v.x - 8, y: v.y + alto, width: ancho + 16, height: 10, fill: '#3a2b4f' });
-    ventanas.push({ ...v, vidrio, brillo });
+    ventanas.push({ ...v, vidrio, brillo, persona, cara });
   }
   // The street's glow at the bottom.
   el(raiz, 'rect', { x: -1600, y: 1000, width: 4800, height: 500, fill: `url(#${P}-calle)` });

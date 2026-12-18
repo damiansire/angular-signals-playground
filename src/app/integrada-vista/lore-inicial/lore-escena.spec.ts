@@ -15,9 +15,11 @@ import {
   cruzDePaso,
   ciudadFria,
   ciudadesDelPlaneta,
+  cuandoSeEnfria,
   encuadreDelLore,
   enPantalla,
   fichaEnVuelo,
+  frioDelEdificio,
   instanteQuieto,
   matricesDe,
   naveEnLaRuta,
@@ -77,6 +79,24 @@ describe('lore-escena', () => {
         // Above the subtitles, which take the bottom fifth.
         expect(y).toBeLessThan(ALTO * 0.72);
       }
+    });
+
+    it('stops at the facade for "Primero fue una ventana", then pulls back to the city', () => {
+      const fachada = visibilidadDeNiveles(camaraDeLaTierra(M.fachada + 300, M));
+      expect(fachada.edificio).toBe(1);
+      expect(fachada.planeta).toBe(false);
+      const ciudad = visibilidadDeNiveles(camaraDeLaTierra(M.ciudad + 1500, M));
+      expect(ciudad.ciudades).toBe(1);
+      // No stray room over the city: it is gone before the camera holds there.
+      expect(ciudad.cuarto).toBe(0);
+    });
+
+    it('the windows go cold one by one while the facade is on screen, not before', () => {
+      expect(frioDelEdificio(M.escapa, M)).toBe(0);
+      expect(frioDelEdificio(M.fachada, M)).toBeLessThan(0.3);
+      expect(frioDelEdificio(M.ciudad, M)).toBe(1);
+      for (const f of [0, 0.3, 0.7, 1])
+        expect(frioDelEdificio(cuandoSeEnfria(f, M), M)).toBeCloseTo(f, 5);
     });
 
     it('shows the room up close and the cities from far, never both', () => {

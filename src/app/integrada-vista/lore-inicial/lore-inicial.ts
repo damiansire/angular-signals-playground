@@ -6,7 +6,12 @@ import { musicaDeFondo } from '../musica-de-fondo';
 import { MUSICA_EMISORAS } from '../musica-emisoras';
 import { tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
-import { precargarEfectos, tocarEfecto, type EfectoGrabado } from '../efectos-grabados';
+import {
+  precargarEfectos,
+  tocarEfecto,
+  type ComoSuena,
+  type EfectoGrabado,
+} from '../efectos-grabados';
 import { r2 } from '../espacio-de-afuera';
 import {
   dibujarArca,
@@ -40,6 +45,7 @@ import {
   ciudadFria,
   codigoSolo,
   conRebote,
+  cuandoSeEnfria,
   cruzDePaso,
   cruzDelPlanetaMuerto,
   encuadreDelLore,
@@ -280,7 +286,25 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
 
   /* ── sounds: each one once, when the clock crosses it ─────────────────────────────────────── */
 
-  const golpes: readonly (readonly [string, number, EfectoGrabado])[] = [
+  // "Primero fue una ventana": a click per window going cold, faster as the cold spreads (the
+  // thresholds bunch up further out). One in five, so it is a wave and not a rattle.
+  const chasquidos = edificio.ventanas
+    .filter((v) => v.encendida)
+    .map((v) => v.frio)
+    .sort((a, b) => a - b)
+    .filter((_, i) => i % 5 === 0)
+    .slice(0, 7)
+    .map(
+      (f, i) =>
+        [
+          `frio-${i}`,
+          cuandoSeEnfria(f, M),
+          'chasquido',
+          { volumen: 0.55 - i * 0.05, tono: 1 + i * 0.06 },
+        ] as const,
+    );
+  const golpes: readonly (readonly [string, number, EfectoGrabado, ComoSuena?])[] = [
+    ...chasquidos,
     ['ensenan', M.ensenan + 200, 'pop'],
     ['skills', M.skills + 300, 'brillo'],
     ['acepta', M.acepta, 'toque'],
@@ -295,11 +319,11 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
 
   function sonar(tt: number): void {
     if (opts.congelado) return;
-    for (const [id, cuando, efecto] of golpes) {
+    for (const [id, cuando, efecto, como] of golpes) {
       if (tt >= cuando && !sonaron.has(id)) {
         sonaron.add(id);
         // A sound whose moment passed long ago (resuming, skipping ahead) does not fire late.
-        if (tt - cuando < 400) tocarEfecto(efecto);
+        if (tt - cuando < 400) tocarEfecto(efecto, como);
       }
     }
     if (tt >= M.vuelta && !sonaron.has('casa')) {
@@ -420,6 +444,15 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     const frio = frioDelEdificio(tt, M);
     edificio.ventanas.forEach((v, k) => {
       if (!v.encendida) return;
+      // Whoever was there gets up and leaves as the cold reaches the window; the AI's face stays.
+      const seVa = Math.min(1, Math.max(0, (frio - v.frio) / 0.07));
+      if (v.persona) {
+        fijar(v.persona, {
+          transform: `translate(${r2(-seVa * 46)} ${r2(Math.sin(seVa * Math.PI) * -6)})`,
+          opacity: r2(1 - seVa),
+        });
+      }
+      if (v.cara) fijar(v.cara, { opacity: frio >= v.frio ? 1 : 0 });
       const fria = frio >= v.frio;
       if (estadoDeVentanas.get(k) === fria) return;
       estadoDeVentanas.set(k, fria);
