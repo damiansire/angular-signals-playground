@@ -30,6 +30,8 @@ La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
    repite idéntica de forma que se note.
 9. **Entradas y salidas con fundido.** Ningún sonido sostenido entra ni se va de golpe: chasquea y
    sobresalta.
+10. **La voz siempre arriba de la música** (2026-12-18, [«La voz sobre la música»](#la-voz-sobre-la-música)):
+    mientras suena una voz grabada, la música se agacha 11 dB y vuelve despacio cuando termina.
 
 ## Por momento
 
@@ -158,6 +160,27 @@ prólogo ([lore-inicial](./historia/lore-inicial.md)).
       dice «Zone.js» y «skills».
 - [ ] **A revisar de oído:** si `colina-c` es la música del lore o hace falta una propia, y el
       volumen de los golpes contra la música.
+
+## La voz sobre la música
+
+Pedido (2026-12-18, con el sí de Damian a las propuestas de
+[lecciones de anime-what-if](./historia/lecciones-de-anime-what-if.md), L11): que la voz quede
+siempre 15 dB o más arriba de la música, y que la música se agache cuando alguien habla, con el
+perfil de charla de El Borrador (D-236: release de ~900 ms, para que no bombee en las pausas).
+
+- [x] (2026-12-18) **Medido con ebur128.** La música está masterizada a −20,5 LUFS y suena a 0,22–0,32
+      (−30 a −33,6); las voces grabadas van de −26,4 LUFS (los pensamientos de la colina) a −14 (el
+      prólogo), con +0,8 dB de `VOLUMEN_GRABADA`. Sin agachar, el narrador del lore quedaba ~8,5 dB
+      sobre `colina-c`, y la colina, ~5: por debajo de los 15 que pide L11.
+- [x] (2026-12-18) **La música tiene su bus** (`salidaDeMusica()` en `libs/sonido.ts`): la de fondo, la
+      de la colina, la del manual y la del lore. Los golpes musicales y los efectos siguen en la
+      salida común: no se agachan.
+- [x] (2026-12-18) **Cada voz grabada la agacha −11 dB** (entra en 120 ms, vuelve en ~900 ms desde que
+      termina la voz). Con eso, la voz más baja (la colina) queda ~16 dB arriba de la música, el
+      narrador ~19 y el prólogo 21 o más. Entre dos líneas seguidas casi no sube.
+- [ ] **A oír, Damian:** la colina con su radio y sus pensamientos, el lore entero y el acto «casa»
+      del prólogo. Si en el prólogo la música desaparece de más (sus voces son las más fuertes),
+      el agache puede ser por voz en vez de fijo.
 
 ## Para la revisión
 
