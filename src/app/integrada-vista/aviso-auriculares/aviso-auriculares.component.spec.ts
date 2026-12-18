@@ -70,6 +70,16 @@ describe('AvisoAuricularesComponent al retomar', () => {
     expect(desbloquear).not.toHaveBeenCalled();
   });
 
+  it('"Continuar sin sonido" la deja con su cara de guía, no de susto', async () => {
+    vi.spyOn(sonido(), 'alternar').mockReturnValue(false);
+
+    const host = await retomar((h) =>
+      h.querySelector<HTMLButtonElement>('.aa__sin-sonido')?.click(),
+    );
+
+    expect(host.querySelector<HTMLElement>('.aa__angie')?.dataset['expresion']).toBe('guia');
+  });
+
   it('al cargar, el foco va a los auriculares, sin anillo hasta que se use el teclado', async () => {
     const fixture = TestBed.createComponent(AvisoAuricularesComponent);
     pantalla.appendChild(fixture.nativeElement);

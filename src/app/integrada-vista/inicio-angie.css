@@ -437,12 +437,19 @@
   top: 15.5%;
   width: 16.5%;
   height: 28.5%;
-  transition: translate 0.5s ease-out;
+  transition:
+    translate 0.5s ease-out,
+    scale 0.5s ease-out;
 }
 /* Sentada en la piedra, la lamparita sube con ella: el halo y la entrada la siguen. */
 .ini--sentada .ini__foco,
 .ini--sentada .ini__aura {
   translate: 24% -4%;
+}
+/* In silence the lamp is at her chest: the entrance and its halo follow it. */
+.ini__angie:has(app-mascota-viva[data-expresion='silencio']) :is(.ini__foco, .ini__aura) {
+  translate: 207% 139%;
+  scale: 0.6;
 }
 /* El halo va DETRÁS del dibujo: delante, sobre el cielo claro, ningún modo de mezcla se notaba. */
 .ini__aura {

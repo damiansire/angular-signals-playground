@@ -1,4 +1,6 @@
+import type { Expresion } from '../components-draw/mascota-viva/expresiones';
 import { CENTRO_DE_LA_GEMA, CONTORNO_DE_LA_GEMA } from '../components-draw/mascota-viva/gema';
+import type { MomentoDeLaCara } from '../components-draw/mascota-viva/mascota-viva.component';
 import { emitirImpacto, sinMovimiento } from '../libs/muelle';
 import { chispas, onda } from '../libs/rastros';
 import { sonido, type Voz } from '../libs/sonido';
@@ -854,11 +856,44 @@ export interface InicioAngie {
 export interface AngieDeLaColina {
   /** `deUna`: ya sentada, sin la bajada. */
   sentarse(deUna?: boolean): void;
-  /** Sonríe: la cara de quien ya decidió. */
-  sonreir?(): void;
-  /** Closes her eyes (`false` opens them): she does it just before turning into light. */
-  cerrarOjos?(si?: boolean): void;
+  /** The face the scene keeps her in (`null` gives hers back): it says what each moment feels. */
+  expresar?(cara: Expresion | null): void;
+  /** The faces of her gestures while she waits on her own. */
+  darCaras?(caras: Partial<Record<MomentoDeLaCara, Expresion>>): void;
 }
+
+/** From the radio starting until it wakes her: its first ring has grown by then. */
+const LA_RADIO_LA_DESPIERTA_MS = 900;
+
+/**
+ * Her faces on the hill, moment by moment: she lands and waits in silence, her small gestures each
+ * with their own face, and the farewell goes from nostalgia to silence. The faces are the five of
+ * `expresiones.ts`; none is tied to her sitting (docs/historia, Angie's art direction).
+ */
+export const CARAS_DE_LA_COLINA = {
+  aterriza: 'silencio',
+  alba: 'neutral',
+  espera: 'silencio',
+  entrar: 'silencio',
+  radio: 'neutral',
+  presiente: 'nostalgia',
+  oye: 'no_intervenir',
+  responde: 'nostalgia',
+  luz: 'silencio',
+  decide: 'nostalgia',
+  anticipa: 'neutral',
+  disuelve: 'silencio',
+} as const satisfies Record<string, Expresion>;
+
+/** While she waits: what each of her gestures, your pointer and your touch make her face say. */
+export const CARAS_DE_LA_ESPERA: Partial<Record<MomentoDeLaCara, Expresion>> = {
+  mirarIdea: 'guia',
+  mirarAlrededor: 'neutral',
+  mirarLejos: 'nostalgia',
+  balancearPies: 'neutral',
+  mirarte: 'neutral',
+  tocada: 'neutral',
+};
 
 /**
  * Le da vida a la escena ya pintada: Angie sentada en la piedra del centro, tocar el
@@ -1131,6 +1166,8 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     if (yendose) return;
     yendose = true;
     escena.classList.add('ini--saliendo');
+    cuerpo?.darCaras?.({});
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.entrar);
     // Faded out with the farewell; only hidden by opacity, they stayed in the tab order. The lamp
     // too: pressed, it does nothing more, and kept focused its ring floated alone after she left.
     escena
@@ -1167,9 +1204,15 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     );
     const salidaDeRadio = sonido().salida();
     radio = salidaDeRadio ? tocarRadio(salidaDeRadio, planDeLaRadio()) : null;
-    await esperar(T.sintonizar);
+    // She stays in her silence a while after entering, and the radio wakes her from it: woken at
+    // once, the silence lasted a blink and read as a twitch.
+    await esperar(LA_RADIO_LA_DESPIERTA_MS);
+    if (cerrado) return;
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.radio);
+    await esperar(T.sintonizar - LA_RADIO_LA_DESPIERTA_MS);
     if (cerrado) return;
     escena.classList.add('ini--piensa');
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.presiente);
     // The radio goes on under her thought, but low: at full level it drowned her voice out.
     radio?.bajar(RADIO_DEBAJO_DE_LA_VOZ);
     sonar('presiente');
@@ -1180,23 +1223,26 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     // tripulación tiene en la cabina, oída del otro lado: suena con la voz del capitán.
     escena.classList.remove('ini--piensa');
     escena.classList.replace('ini--radio', 'ini--oye');
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.oye);
     radio?.apagar(0.5);
     radio = null;
     decir('cap', LO_QUE_DICE_EL_SOL);
     await pensamiento(LO_QUE_DICE_EL_SOL, T.oir);
     if (cerrado) return;
     escena.classList.replace('ini--oye', 'ini--responde');
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.responde);
     decir('mascota', LO_QUE_RESPONDE_ANGIE);
     await pensamiento(LO_QUE_RESPONDE_ANGIE, T.responder);
     if (cerrado) return;
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.luz);
     await enviarAlSol();
     if (cerrado) return;
     escena.classList.remove('ini--responde');
     // La luz se vuelve dorada antes de que caiga la noche: un día que se apaga de golpe no es un
     // atardecer, es un corte. Arranca con la decisión: "la hora" que llegó es la de este atardecer,
-    // y la dice sonriendo.
+    // a serene farewell and not a glad one.
     escena.classList.add('ini--atardecer', 'ini--piensa', 'ini--piensa-2');
-    cuerpo?.sonreir?.();
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.decide);
     sonar('decide');
     pensar(LO_QUE_DECIDE);
     await pensamiento(LO_QUE_DECIDE, T.pensar);
@@ -1206,6 +1252,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     await esperar(T.decidir);
     if (cerrado) return;
     // Anticipación: se agacha y se estira, como quien toma impulso.
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.anticipa);
     await animar(
       angie,
       [
@@ -1231,7 +1278,14 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
   async function disolverse(): Promise<void> {
     if (!angie || !luces) return;
     const mascota = angie.querySelector<HTMLElement>('app-mascota-viva') ?? angie;
-    const extremidades = [...angie.querySelectorAll<SVGElement>('.mv__extremidad')];
+    // In silence her arms hold the lamp to her chest: the hug goes with her limbs, and the arms it
+    // hides stay hidden (an opacity set here would win over the one that hides them).
+    const abrazada = cuerpo?.expresar !== undefined;
+    const extremidades = [
+      ...angie.querySelectorAll<SVGElement>(
+        abrazada ? '.mv__extremidad, .mv__abrazo' : '.mv__extremidad',
+      ),
+    ].filter((el) => !abrazada || !el.closest('.mv__brazo'));
     const aristas = angie.querySelector<SVGElement>('.mv__aristas');
     const lampara = angie.querySelector<SVGGraphicsElement>('.mv__lampara');
     const halo = angie.querySelector<SVGElement>('.mv__halo');
@@ -1265,7 +1319,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       mechonesAtras,
     ].filter((el) => el !== null);
     limpiarDisolucion = (): void => {
-      cuerpo?.cerrarOjos?.(false);
+      cuerpo?.expresar?.(null);
       for (const el of tocados) {
         for (const p of ['opacity', 'transform', 'transform-origin', 'filter', 'translate']) {
           el.style.removeProperty(p);
@@ -1280,7 +1334,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       haces?.remove();
     };
 
-    cuerpo?.cerrarOjos?.();
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.disuelve);
     // The stretch of the anticipation relaxes while she floats up.
     animar(angie, [{ transform: 'scale(0.94, 1.1)' }, { transform: 'scale(1, 1)' }], {
       duration: DISOLUCION_MS * FASES_DE_LA_DISOLUCION.resonancia,
@@ -1783,6 +1837,8 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
    */
   function aterrizar(llega: LuzQueLlega): void {
     if (cerrado || alba || !escena.classList.contains('ini--de-noche')) return;
+    cuerpo?.expresar?.(CARAS_DE_LA_COLINA.aterriza);
+    let despierta = false;
     const penumbra = escena.querySelector<HTMLElement>('.ini__penumbra');
     const estrellas = escena.querySelector<HTMLElement>('.ini__cielo-noche');
     const sol = escena.querySelector<HTMLElement>('.ini__sol');
@@ -1827,6 +1883,11 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       angie?.style.setProperty('opacity', Math.min(1, v * 4).toFixed(3));
       angie?.style.setProperty('scale', escala.toFixed(4));
       const p = Math.min(1, cielo / ALBA_MS);
+      // Halfway into the morning she opens her eyes to it.
+      if (!despierta && p >= 0.5) {
+        despierta = true;
+        cuerpo?.expresar?.(CARAS_DE_LA_COLINA.alba);
+      }
       if (p > 0) {
         penumbra?.style.setProperty('opacity', (1 - suave(p)).toFixed(3));
         estrellas?.style.setProperty('opacity', (1 - tramo(p, 0, 0.6)).toFixed(3));
@@ -1878,6 +1939,9 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     revelar(): void {
       if (cerrado || yendose || colina) return;
       escena.classList.add('ini--revelada');
+      // She waits in silence, and her small gestures, your pointer and your touch bring her out of it.
+      cuerpo?.expresar?.(CARAS_DE_LA_COLINA.espera);
+      cuerpo?.darCaras?.(CARAS_DE_LA_ESPERA);
       // Sin movimiento el llamado ya está a la vista: no hay animación que esperar.
       if (sinMovimiento()) listo = true;
       colina = tocarColina(() => sonido().salida());

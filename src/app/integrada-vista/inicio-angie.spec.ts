@@ -1,3 +1,4 @@
+import type { Expresion } from '../components-draw/mascota-viva/expresiones';
 import { IMPACTO } from '../libs/muelle';
 import {
   ANCHO,
@@ -639,15 +640,15 @@ describe('inicio-angie', () => {
       expect(escena.querySelector('.ini__luces')!.children.length).toBe(0);
     });
 
-    it('primero la radio y el presentimiento, después el sol, la respuesta y la decisión sonriendo', async () => {
+    it('primero la radio y el presentimiento, después el sol, la respuesta y la decisión, cada uno con su cara', async () => {
       const { host, escena } = montar();
       const dicho = document.createElement('p');
       dicho.className = 'ini__dicho';
       escena.appendChild(dicho);
-      const sonrisas: number[] = [];
+      const caras: (Expresion | null)[] = [];
       const inicio = initInicioAngie(host, {
         sentarse: () => undefined,
-        sonreir: () => sonrisas.push(Date.now()),
+        expresar: (cara) => caras.push(cara),
       });
       cerrar.push(inicio.dispose);
       const hasta = async (clase: string): Promise<void> => {
@@ -689,7 +690,8 @@ describe('inicio-angie', () => {
       await hasta('ini--responde');
       expect(escena.classList).not.toContain('ini--oye');
       expect(dicho.textContent).toBe(LO_QUE_RESPONDE_ANGIE.replace('\n', ' '));
-      expect(sonrisas).toEqual([]);
+      // Entering stills her, the radio wakes her, and she remembers, holds back and accepts.
+      expect(caras).toEqual(['silencio', 'neutral', 'nostalgia', 'no_intervenir', 'nostalgia']);
 
       // A medio escribir, el toque lo completa y no pasa: una ráfaga se llevaba dos globos juntos.
       await new Promise((ok) => setTimeout(ok, 1600));
@@ -705,7 +707,8 @@ describe('inicio-angie', () => {
       expect(escena.classList).toContain('ini--piensa');
       expect(escena.classList).not.toContain('ini--responde');
       expect(dicho.textContent).toBe('Así que… La hora ha llegado…');
-      expect(sonrisas.length).toBe(1);
+      // Her answer leaves in silence, and the hour that came is said with nostalgia, not glad.
+      expect(caras.slice(5)).toEqual(['silencio', 'nostalgia']);
       // Four balloons with their minimum reading times: longer than the default 5 s test timeout.
     }, 12000);
 

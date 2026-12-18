@@ -968,8 +968,8 @@ export class IntegradaVistaComponent {
     // there as light, the hill hides her until the light touches the stone (`aterrizar`).
     const inicio = initInicioAngie(this.host, {
       sentarse: (deUna) => this.angieInicio()?.sentarse(deUna),
-      sonreir: () => this.angieInicio()?.sonreir(),
-      cerrarOjos: (si) => this.angieInicio()?.cerrarOjos(si),
+      expresar: (cara) => this.angieInicio()?.expresar(cara),
+      darCaras: (caras) => this.angieInicio()?.darCaras(caras),
     });
     this.inicio = inicio;
     this.destroyRef.onDestroy(() => inicio.dispose());

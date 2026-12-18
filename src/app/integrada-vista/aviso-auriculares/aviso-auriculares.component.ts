@@ -68,6 +68,9 @@ const RESPIRO_DEL_TIENTO_MS = 1200;
 /** How long the cups take to fly from her hand to the edges of the screen, and to leave them. */
 const VUELO_MS = 520;
 const SALIDA_MS = 360;
+/** In the fall, when she starts to whiten and when she shrinks into the star (`aviso-auriculares.ts`). */
+const SE_ENCIENDE_MS = 420;
+const SE_VUELVE_ESTRELLA_MS = 520;
 
 /** The puffs of a passing cloud: x, y and radius, around its middle. */
 const BOLLOS_DE_NUBE = [
@@ -261,10 +264,12 @@ export class AvisoAuricularesComponent {
       // El primer tiempo llega con el timer y no al montar: si la vista se va enseguida, no queda
       // un cuadro pedido al motor.
       this.luego(TIEMPO_MS, () => this.marcarTiempo(0));
+      // Greeting is a kind gesture: she guides with it. Her other gestures keep her calm face.
+      this.angie().darCaras({ saludo: 'guia' });
       // She holds the headphones out as her bubble gets to "Te presto mis auriculares".
       this.luego(
         ENTRA_EL_DICHO_MS + this.letrasDelPrimero * TECLA_MS + PAUSA_DEL_DICHO_MS,
-        () => this.momento() === 'esperando' && this.angie().ofrecer(),
+        () => this.momento() === 'esperando' && this.ofrecer(),
       );
     });
   }
@@ -278,7 +283,7 @@ export class AvisoAuricularesComponent {
     const turno = constelacionDelTiempo(this.vuelta++, this.constelaciones.length);
     if (turno !== null) this.encenderConstelacion(turno);
     this.latirElCielo(tiempo);
-    if (tiempo > 0 && tiempo % TIEMPOS_ENTRE_OFRECER === 0) this.angie().ofrecer();
+    if (tiempo > 0 && tiempo % TIEMPOS_ENTRE_OFRECER === 0) this.ofrecer();
     this.luego(TIEMPO_MS, () => this.marcarTiempo(tiempo + 1));
   }
 
@@ -417,6 +422,12 @@ export class AvisoAuricularesComponent {
     const ahora = performance.now();
     if (this.momento() !== 'esperando' || ahora - this.ultimoTiento < RESPIRO_DEL_TIENTO_MS) return;
     this.ultimoTiento = ahora;
+    this.ofrecer();
+  }
+
+  /** She holds them out kindly: the warm face of guiding, and then the gesture on top of it. */
+  private ofrecer(): void {
+    this.angie().expresarUnRato('guia');
     this.angie().ofrecer();
   }
 
@@ -436,6 +447,8 @@ export class AvisoAuricularesComponent {
   private seguirSinSonido(): void {
     sonido().alternar(false);
     this.host.classList.add('aa--mudo');
+    // Going on without sound is fine by her: she says so with her warm face, not with a fright.
+    this.angie().expresar('guia');
     if (this.retoma()) this.seguirDondeQuedo();
     else this.caer();
   }
@@ -450,8 +463,8 @@ export class AvisoAuricularesComponent {
     // Lent for good: her hand stays empty from here on. On the element and not through a signal, in
     // the same frame the cups start flying from her hand.
     this.host.classList.add('aa--dados');
-    // Glad they were taken.
-    this.angie().sonreir();
+    // Calm while the sound is tried, side by side: her warm face is for when it works.
+    this.angie().expresar('neutral');
     if (this.retoma()) this.seguirDondeQuedo();
     else this.probar();
   }
@@ -506,7 +519,10 @@ export class AvisoAuricularesComponent {
     const vuelca: Record<Lado, () => void> = {
       izquierda: () => this.angie().inclinarse(-1),
       derecha: () => this.angie().inclinarse(1),
-      ambos: () => this.angie().saltar(0.7),
+      ambos: () => {
+        this.angie().expresar('guia');
+        this.angie().saltar(0.7);
+      },
     };
     for (const lado of ['izquierda', 'derecha', 'ambos'] as const) {
       this.luego(cuandoSuena(plan, lado) * 1000, () => {
@@ -603,6 +619,10 @@ export class AvisoAuricularesComponent {
     // morning would leave into silence.
     musicaDeFondo().precargar('colina');
     this.aquietarElAviso();
+    // She crouches calm, lights up warm and turns into a star in silence. Without sound she keeps
+    // the warm face she chose it with.
+    if (!this.host.classList.contains('aa--mudo')) this.angie().expresar('neutral');
+    let cara: 'guia' | 'silencio' | null = null;
     this.momento.set('cayendo');
     let reloj = 0;
     let anterior = performance.now();
@@ -635,6 +655,12 @@ export class AvisoAuricularesComponent {
         this.aterriza.emit({ x: caja.left + x, y: caja.top + y, r: RADIO_DE_LA_LUZ * escala });
         this.luego(EL_TITULO_ENTRA_MS - reloj, () => this.llegar());
         return;
+      }
+      const toca =
+        reloj >= SE_VUELVE_ESTRELLA_MS ? 'silencio' : reloj >= SE_ENCIENDE_MS ? 'guia' : null;
+      if (toca && toca !== cara) {
+        cara = toca;
+        this.angie().expresar(toca);
       }
       const cuadro = cuadroDeLaCaida(reloj, escenario);
       pintarLaCaida(piezas, cuadro, reloj, escenario.alto);
