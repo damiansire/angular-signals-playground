@@ -67,6 +67,31 @@ node scripts/voces.mjs --indice      # solo reescribe el índice con los mp3 que
 - Después de generar, correr `npm run format:check` (el script ya formatea el índice) y probar con
   sonido lo que cambió.
 
+## Tempo sin regenerar
+
+Una voz que suena lenta se acelera; no se regenera (lecciones L10: en El Borrador se pasó la misma
+toma a 1,35× y no costó crédito). Un grupo de `voces.json` puede declarar `tempo` (por ejemplo,
+`1.2`) y `pausaMaxima` (en segundos, `0.25` si falta):
+
+```bash
+node scripts/voces.mjs --tempo-muestras lore                      # 1, 1.15, 1.2 y 1.25, en pruebas/voces/
+node scripts/voces.mjs --tempo-muestras lore --tempos 1.1,1.3     # otros tempos
+node scripts/voces.mjs --indice                                   # con el tempo ya puesto en voces.json
+```
+
+- La toma de Gemini no se toca: es la fuente. La app toca una copia hecha a partir de ella,
+  `<toma>.t120.mp3`, con `atempo` (más rápida sin cambiar el tono) y con cada pausa interna de más
+  de `pausaMaxima` acortada a eso. Las pausas se buscan con `silencedetect` a −38 dB y se corta su
+  centro: el filtro `silenceremove` de ffmpeg 6 casi no las acortaba.
+- `--indice` hace la copia si falta y el índice apunta a ella, con su duración: el reloj de cada
+  escena se acorta solo. La toma y su copia se quedan las dos; la limpieza no borra ninguna.
+- `--tempo-muestras` junta todas las líneas del grupo en orden, a cada tempo, con 0,44 s entre una y
+  otra (el respiro del narrador desde el 2026-12-18), para comparar de oído en una sola escucha. No
+  pide nada a Gemini.
+- **El lore, 2026-12-18:** las muestras están en `pruebas/voces/lore-tempo-*.mp3` (32,7 s de voz a
+  1×; 28,0 a 1,15×; 26,9 a 1,2×; 25,8 a 1,25×). El tempo **no está puesto**: lo elige Damian de oído,
+  y queda en `"tempo"` del grupo `lore` en `voces.json`.
+
 ## Cómo suena en la app
 
 `sonido().precargar()` baja los mp3 antes de que hagan falta (si el sonido está apagado, recién
