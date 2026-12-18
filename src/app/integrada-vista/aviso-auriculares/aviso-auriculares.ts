@@ -468,14 +468,59 @@ export function letrasDelDicho(renglones: readonly string[]): LetraDelLlamado[][
  * it is a small SVG redrawn every frame, so no layer ever grows past the screen.
  */
 
-/** Moments of the fall, in ms from its start (the end of the sound test, or the touch without it). */
+/*
+ * Two clocks. The flight is drawn on its own clock (`vuelo`), as it was before the clouds got their
+ * slow-down; the screen's clock (`reloj`, what every export below counts) runs the same until the
+ * camera reaches the clouds, where the flight slows to `LENTO_EN_LAS_NUBES` of its pace and speeds up
+ * again by the crash. In 0.9 s the clouds were gone before they were seen (Damian, 2026-12-19: «las
+ * nubes duran muy poco tiempo, me gustaría que te metieras más ahí»).
+ */
+/** Where the flight starts slowing for the clouds, and the crash, on the flight's clock. */
+const FRENA_EN_VUELO = 2900;
+const CHOQUE_EN_VUELO = 4300;
+/** The slowest pace inside the clouds, against the flight's own. */
+const LENTO_EN_LAS_NUBES = 0.4;
+/** How long the slow-down lasts on the screen: the flight's stretch at the mean pace. */
+const DURA_EL_FRENO = (CHOQUE_EN_VUELO - FRENA_EN_VUELO) / ((1 + LENTO_EN_LAS_NUBES) / 2);
+
+/**
+ * The flight's clock at screen time `reloj`. The pace dips along a sine and comes back to 1 at the
+ * crash, so the star lands with the speed it had and nothing jerks at either end.
+ */
+export function vueloDeLaCaida(reloj: number): number {
+  if (reloj <= FRENA_EN_VUELO) return reloj;
+  const u = Math.min(1, (reloj - FRENA_EN_VUELO) / DURA_EL_FRENO);
+  // The integral of 1 - (1 - lento)·sin²(πu): u minus the part the dip takes away.
+  const freno = (1 - LENTO_EN_LAS_NUBES) * (u / 2 - Math.sin(2 * Math.PI * u) / (4 * Math.PI));
+  const dentro = FRENA_EN_VUELO + DURA_EL_FRENO * (u - freno);
+  return reloj <= FRENA_EN_VUELO + DURA_EL_FRENO
+    ? dentro
+    : CHOQUE_EN_VUELO + (reloj - FRENA_EN_VUELO - DURA_EL_FRENO);
+}
+
+/** The screen time at which the flight's clock reads `vuelo`: the inverse, by halving. */
+function relojDelVuelo(vuelo: number): number {
+  let a = 0;
+  let b = vuelo + DURA_EL_FRENO;
+  for (let i = 0; i < 60; i++) {
+    const m = (a + b) / 2;
+    if (vueloDeLaCaida(m) < vuelo) a = m;
+    else b = m;
+  }
+  return (a + b) / 2;
+}
+
+/** Moments of the fall, in ms of the screen from its start (the end of the sound test, or the touch without it). */
 export const SE_VUELVE_LUZ_MS = 600;
+/** On the flight's clock, the far layers fade from here to there. */
+const SE_VA_LO_LEJANO_EN_VUELO = [3900, 4200] as const;
 /** The hill is drawn again under the notice a moment before the far layers start to fade. */
-export const LA_COLINA_APARECE_MS = 3700;
-export const SE_VA_LO_LEJANO_DESDE_MS = 3900;
-export const SE_VA_LO_LEJANO_HASTA_MS = 4200;
+export const LA_COLINA_APARECE_MS = Math.round(relojDelVuelo(3700));
+// Whole ms, rounded outwards: the far layers are all there at the first and all gone at the second.
+export const SE_VA_LO_LEJANO_DESDE_MS = Math.floor(relojDelVuelo(SE_VA_LO_LEJANO_EN_VUELO[0]));
+export const SE_VA_LO_LEJANO_HASTA_MS = Math.ceil(relojDelVuelo(SE_VA_LO_LEJANO_EN_VUELO[1]));
 /** The star touches the stone. */
-export const CHOQUE_MS = 4300;
+export const CHOQUE_MS = FRENA_EN_VUELO + DURA_EL_FRENO;
 /**
  * The longest step of the clock from one frame to the next. A longer hitch is not skipped: the fall
  * goes on where it was. At 20 frames per second it still goes at its pace.
@@ -595,7 +640,11 @@ export function camaraDelPlaneta(
   t: number,
   e: EscenarioDeLaCaida,
 ): { x: number; y: number; k: number } {
-  const p = tramo(t, BUSCA_DESDE_MS, CHOQUE_MS);
+  return camaraEnVuelo(vueloDeLaCaida(t), e);
+}
+
+function camaraEnVuelo(t: number, e: EscenarioDeLaCaida): { x: number; y: number; k: number } {
+  const p = tramo(t, BUSCA_DESDE_MS, CHOQUE_EN_VUELO);
   const lejos = Math.min(Math.max(0.06 * e.alto, 36), 0.16 * e.ancho);
   const k = enEscala(
     lejos / RADIO_DEL_PLANETA,
@@ -611,15 +660,19 @@ export function camaraDelPlaneta(
 
 /** Where the star is at `t`: it rises from Angie, hangs a moment and falls onto the stone. */
 export function dondeVaLaEstrella(t: number, e: EscenarioDeLaCaida): PuntoDelAviso {
+  return estrellaEnVuelo(vueloDeLaCaida(t), e);
+}
+
+function estrellaEnVuelo(t: number, e: EscenarioDeLaCaida): PuntoDelAviso {
   const nace = { x: e.angie.x, y: e.angie.y - 0.11 * e.alto };
   const arriba = { x: 0.68 * e.ancho, y: 0.16 * e.alto };
   if (t < 1700) {
     return curva(nace, { x: 0.58 * e.ancho, y: 0.13 * e.alto }, arriba, frena(tramo(t, 600, 1700)));
   }
-  const c = camaraDelPlaneta(t, e);
+  const c = camaraEnVuelo(t, e);
   // Toward the middle of the stone, which moves as the camera gets closer.
   const piedra = { x: c.x, y: c.y + (SUELO_DE_LA_PIEDRA - 34) * c.k };
-  const u = tramo(t, 1700, CHOQUE_MS);
+  const u = tramo(t, 1700, CHOQUE_EN_VUELO);
   return curva(
     arriba,
     { x: 0.74 * e.ancho, y: 0.48 * e.alto },
@@ -628,18 +681,28 @@ export function dondeVaLaEstrella(t: number, e: EscenarioDeLaCaida): PuntoDelAvi
   );
 }
 
-/** The clouds the camera goes through, against the middle of the screen, and their size. */
+/**
+ * The clouds the camera goes through, against the middle of the screen, and their size. Seven, in
+ * two layers: with five the camera was through them at once.
+ */
 export const NUBES_DEL_PASO = [
   [-520, -160, 1.3],
   [480, -60, 1.6],
+  [-120, 340, 1.5],
   [-300, 260, 1.8],
+  [560, 200, 1.3],
   [340, 300, 1.4],
   [40, -320, 1.2],
 ] as const;
-const NUBES_DESDE_MS = 3450;
-const NUBES_HASTA_MS = 4350;
+/** On the flight's clock: the first cloud comes in as the camera starts slowing. */
+const NUBES_DESDE_EN_VUELO = 3100;
+const NUBES_HASTA_EN_VUELO = 4350;
 
 export function cuadroDeLaCaida(t: number, e: EscenarioDeLaCaida): CuadroDeLaCaida {
+  return cuadroEnVuelo(vueloDeLaCaida(t), e);
+}
+
+function cuadroEnVuelo(t: number, e: EscenarioDeLaCaida): CuadroDeLaCaida {
   const tam = tamano(e);
   const fuera = tramo(t, 0, 350);
 
@@ -667,8 +730,8 @@ export function cuadroDeLaCaida(t: number, e: EscenarioDeLaCaida): CuadroDeLaCai
   const inclina = suave(tramo(t, 700, 2100));
   const noche = { dy: 0.88 * e.alto * inclina, opacidad: 1 - tramo(t, 1300, 2100) };
 
-  const c = camaraDelPlaneta(t, e);
-  const p = tramo(t, BUSCA_DESDE_MS, CHOQUE_MS);
+  const c = camaraEnVuelo(t, e);
+  const p = tramo(t, BUSCA_DESDE_MS, CHOQUE_EN_VUELO);
   const aparece = tramo(t, BUSCA_DESDE_MS, 1700);
   const planeta = { ...c, opacidad: aparece, sombra: entre(200, 172, p) };
   const solLejano = {
@@ -678,18 +741,19 @@ export function cuadroDeLaCaida(t: number, e: EscenarioDeLaCaida): CuadroDeLaCai
     opacidad: aparece * (1 - tramo(t, 3000, 3700)),
   };
 
-  const viva = t >= SE_VUELVE_LUZ_MS && t < CHOQUE_MS + 80;
-  const donde = dondeVaLaEstrella(t, e);
-  const escala = (0.6 + 0.4 * tramo(t, 600, 800)) * (1 + 0.7 * tramo(t, 3300, CHOQUE_MS)) * tam;
+  const viva = t >= SE_VUELVE_LUZ_MS && t < CHOQUE_EN_VUELO + 80;
+  const donde = estrellaEnVuelo(t, e);
+  const escala =
+    (0.6 + 0.4 * tramo(t, 600, 800)) * (1 + 0.7 * tramo(t, 3300, CHOQUE_EN_VUELO)) * tam;
   const estrella = {
     ...donde,
     escala,
-    opacidad: viva ? 1 - tramo(t, CHOQUE_MS, CHOQUE_MS + 80) : 0,
+    opacidad: viva ? 1 - tramo(t, CHOQUE_EN_VUELO, CHOQUE_EN_VUELO + 80) : 0,
     giro: (t * 0.12) % 360,
   };
   const cola = Array.from({ length: LARGO_DE_LA_COLA }, (_, i) => {
     const antes = t - (i + 1) * 28;
-    const q = dondeVaLaEstrella(Math.max(SE_VUELVE_LUZ_MS, antes), e);
+    const q = estrellaEnVuelo(Math.max(SE_VUELVE_LUZ_MS, antes), e);
     const hay = viva && antes > SE_VUELVE_LUZ_MS;
     return {
       ...q,
@@ -699,9 +763,10 @@ export function cuadroDeLaCaida(t: number, e: EscenarioDeLaCaida): CuadroDeLaCai
   });
 
   const nubes = NUBES_DEL_PASO.map(([x, y, s], i) => {
-    const dura = (NUBES_HASTA_MS - NUBES_DESDE_MS) * 0.55;
+    const dura = (NUBES_HASTA_EN_VUELO - NUBES_DESDE_EN_VUELO) * 0.45;
     const desde =
-      NUBES_DESDE_MS + ((NUBES_HASTA_MS - NUBES_DESDE_MS - dura) * i) / (NUBES_DEL_PASO.length - 1);
+      NUBES_DESDE_EN_VUELO +
+      ((NUBES_HASTA_EN_VUELO - NUBES_DESDE_EN_VUELO - dura) * i) / (NUBES_DEL_PASO.length - 1);
     const v = tramo(t, desde, desde + dura);
     const lejos = enEscala(0.3, 6, acelera(v));
     return {
@@ -718,7 +783,7 @@ export function cuadroDeLaCaida(t: number, e: EscenarioDeLaCaida): CuadroDeLaCai
     noche,
     // Opaque before the night starts to slide: half there, the page showed through it.
     espacio: tramo(t, 300, 700),
-    lejos: 1 - tramo(t, SE_VA_LO_LEJANO_DESDE_MS, SE_VA_LO_LEJANO_HASTA_MS),
+    lejos: 1 - tramo(t, ...SE_VA_LO_LEJANO_EN_VUELO),
     planeta,
     solLejano,
     estrella,

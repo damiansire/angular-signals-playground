@@ -5,6 +5,7 @@ import {
   CHOQUE_MS,
   NUBES_DEL_PASO,
   SE_VUELVE_LUZ_MS,
+  vueloDeLaCaida,
   type CuadroDeLaCaida,
   type EscenarioDeLaCaida,
 } from './aviso-auriculares';
@@ -29,7 +30,7 @@ export type GolpeDeLaCaida =
 /** The star's sparkles, one every this many ms while it flies. */
 export const CADA_CHISPA_MS = 260;
 const PRIMERA_CHISPA_MS = 750;
-const ULTIMA_CHISPA_MS = 4200;
+const ULTIMA_CHISPA_MS = CHOQUE_MS - 100;
 
 /** The hits of the fall, in order, in ms of its clock. */
 export const GOLPES_DE_LA_CAIDA: readonly GolpeDeLaCaida[] = [
@@ -107,21 +108,23 @@ export function mezclaDeLaCaida(
   cuadro: CuadroDeLaCaida,
   e: EscenarioDeLaCaida,
 ): MezclaDeLaCaida {
+  // On the flight's clock, as the frame was drawn: through the clouds both slow down together.
+  const v = vueloDeLaCaida(t);
+  const choque = vueloDeLaCaida(CHOQUE_MS);
   // The notice is gone at the crash, clouds and all: what lasts leaves just before it.
-  const queda = 1 - tramo(t, CHOQUE_MS - 120, CHOQUE_MS);
-  const cae = tramo(t, 1700, CHOQUE_MS);
+  const queda = 1 - tramo(v, choque - 120, choque);
+  const cae = tramo(v, 1700, choque);
   const hz =
-    t < 1700
-      ? enEscala(SILBA_DESDE, SILBA_ARRIBA, frena(tramo(t, SE_VUELVE_LUZ_MS, 1700)))
+    v < 1700
+      ? enEscala(SILBA_DESDE, SILBA_ARRIBA, frena(tramo(v, SE_VUELVE_LUZ_MS, 1700)))
       : // The same ease as the star's fall (`dondeVaLaEstrella`): the whistle goes down with it.
         enEscala(SILBA_ARRIBA, SILBA_ABAJO, 0.5 * acelera(cae) + 0.5 * suave(cae));
   const radio = Math.hypot(e.ancho / 2, e.alto / 2);
   return {
-    fondo: FONDO * tramo(t, 700, 1700) * (1 - tramo(t, 3400, CHOQUE_MS)),
+    fondo: FONDO * tramo(v, 700, 1700) * (1 - tramo(v, 3400, choque)),
     silbido: {
       hz,
-      volumen:
-        SILBIDO * tramo(t, SE_VUELVE_LUZ_MS, 900) * (1 - tramo(t, CHOQUE_MS - 400, CHOQUE_MS)),
+      volumen: SILBIDO * tramo(v, SE_VUELVE_LUZ_MS, 900) * (1 - tramo(v, choque - 400, choque)),
       paneo: paneoEn(cuadro.estrella.x, e.ancho),
     },
     viento: cuadro.nubes.map((n) => {

@@ -34,6 +34,7 @@ import {
   letrasDelDicho,
   letrasDelLlamado,
   planDeLaPrueba,
+  vueloDeLaCaida,
   type EscenarioDeLaCaida,
 } from './aviso-auriculares';
 import { LUZ_DEL_CHOQUE_MS, luzDelChoque } from '../inicio-angie';
@@ -353,9 +354,38 @@ describe('la caída: Angie se vuelve luz y cae en la colina', () => {
     }
     const lejos = camaraDelPlaneta(0, ancha).k;
     const cerca = camaraDelPlaneta(CHOQUE_MS, ancha).k;
-    const mitad = camaraDelPlaneta((1100 + CHOQUE_MS) / 2, ancha).k;
+    // The middle of the dive on the flight's own clock: the slow-down in the clouds comes after it.
+    const mitad = camaraDelPlaneta((1100 + vueloDeLaCaida(CHOQUE_MS)) / 2, ancha).k;
     // In a straight line the middle would be at half the scale; even in scale it is far below.
     expect(mitad).toBeLessThan((lejos + cerca) / 4);
+  });
+
+  // Damian, 2026-12-19: «las nubes duran muy poco tiempo, me gustaría que te metieras más ahí».
+  it('la cámara se mete en las nubes: frena ahí y están en pantalla más de 1,6 s', () => {
+    let desde = Infinity;
+    let hasta = -Infinity;
+    for (let t = 0; t <= CHOQUE_MS + 400; t += 10) {
+      if (cuadroDeLaCaida(t, ancha).nubes.some((n) => n.opacidad > 0.05)) {
+        desde = Math.min(desde, t);
+        hasta = Math.max(hasta, t);
+      }
+    }
+    expect(hasta - desde).toBeGreaterThan(1600);
+    const ritmo = (t: number): number => (vueloDeLaCaida(t + 1) - vueloDeLaCaida(t - 1)) / 2;
+    expect(ritmo((desde + hasta) / 2)).toBeLessThan(0.6);
+    // Same pace before the clouds and at the crash: no jerk at either end.
+    expect(ritmo(1000)).toBeCloseTo(1, 3);
+    expect(ritmo(CHOQUE_MS - 1)).toBeCloseTo(1, 1);
+  });
+
+  it('el reloj del vuelo nunca vuelve atrás ni salta', () => {
+    let antes = vueloDeLaCaida(0);
+    for (let t = 5; t <= CHOQUE_MS + 500; t += 5) {
+      const v = vueloDeLaCaida(t);
+      expect(v).toBeGreaterThan(antes);
+      expect(v - antes).toBeLessThanOrEqual(5.001);
+      antes = v;
+    }
   });
 
   it('de lejos el planeta entra en la pantalla, también en un celular', () => {
