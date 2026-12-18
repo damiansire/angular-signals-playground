@@ -1,4 +1,4 @@
-import { problemasDeLinea } from '../../libs/guion';
+import { REGLAS_DE_LINEA, problemasDeLinea } from '../../libs/guion';
 import { armarReloj } from '../prologo-guion';
 import {
   COLA_DEL_LORE_MS,
@@ -11,6 +11,12 @@ import {
   relojDelLore,
 } from './lore-guion';
 
+/**
+ * The only line allowed past the word ceiling, and by how much: Damian wrote it this way and chose
+ * the exception over splitting it (2026-12-18). Any other line over the ceiling still fails.
+ */
+const CON_PALABRAS_DE_MAS: Readonly<Record<string, number>> = { 'lore-tierra': 10 };
+
 /** The narrator's lines as Damian approved them on 2026-12-18; only the line breaks are ours. */
 const APROBADAS = [
   'Al principio, la IA necesitaba a los programadores.',
@@ -18,7 +24,7 @@ const APROBADAS = [
   '…generando miles de skills en el proceso.',
   'Después, dejó de necesitarlos.',
   'Primero fue una ventana. Luego, la ciudad.',
-  'Y se quedó con la Tierra.',
+  'Y poco a poco se quedó con la Tierra entera.',
   'Ellos huyeron al desconocido espacio Zone.js.',
   'Desde entonces, viven en una flota…',
   '…buscando un planeta al que llamar hogar.',
@@ -30,8 +36,16 @@ describe('lore-guion', () => {
     expect(LORE_INICIAL.map((l) => l.txt.replace(/\n/g, ' '))).toEqual(APROBADAS);
   });
 
-  it('every line keeps the rules of a line on screen', () => {
-    for (const l of LORE_INICIAL) expect(problemasDeLinea(l.txt), l.id).toEqual([]);
+  it('every line keeps the rules of a line on screen, but for its one approved exception', () => {
+    for (const l of LORE_INICIAL) {
+      const permitidas = CON_PALABRAS_DE_MAS[l.id];
+      const excepcion =
+        permitidas && `${permitidas} palabras, el techo es ${REGLAS_DE_LINEA.palabras}`;
+      expect(
+        problemasDeLinea(l.txt).filter((p) => p !== excepcion),
+        l.id,
+      ).toEqual([]);
+    }
   });
 
   it('the narrator tells it from outside: never "we", so the crew is not speaking', () => {

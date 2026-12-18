@@ -46,7 +46,13 @@ export const LORE_INICIAL: readonly LineaDelLore[] = [
     txt: 'Primero fue una ventana.\nLuego, la ciudad.',
   },
   // The last stretch of the pull back, from the city to the whole planet: the line waits for it.
-  { id: 'lore-tierra', quien: 'narrador', txt: 'Y se quedó con la Tierra.', dur: 3600 },
+  // Damian's words as he wrote them (2026-12-18): two over the eight-word ceiling, on purpose.
+  {
+    id: 'lore-tierra',
+    quien: 'narrador',
+    txt: 'Y poco a poco se quedó\ncon la Tierra entera.',
+    dur: 3600,
+  },
   { id: 'lore-huyeron', quien: 'narrador', txt: 'Ellos huyeron al desconocido\nespacio Zone.js.' },
   { id: 'lore-flota', quien: 'narrador', txt: 'Desde entonces, viven en una flota…', dur: 3400 },
   { id: 'lore-hogar', quien: 'narrador', txt: '…buscando un planeta al que llamar hogar.' },

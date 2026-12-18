@@ -281,7 +281,7 @@ export const VOCES_GRABADAS: Readonly<Record<string, VozGrabada>> = {
   'lore-skills': { archivo: 'voces/lore/lore-skills.67806ac9.t115.mp3', ms: 3005 },
   'lore-dejo': { archivo: 'voces/lore/lore-dejo.c785790d.t115.mp3', ms: 2330 },
   'lore-ventana': { archivo: 'voces/lore/lore-ventana.b6ef094e.t115.mp3', ms: 3795 },
-  'lore-tierra': { archivo: 'voces/lore/lore-tierra.e51ee921.t115.mp3', ms: 1894 },
+  'lore-tierra': { archivo: 'voces/lore/lore-tierra.3e34fc53.t115.mp3', ms: 3852 },
   'lore-huyeron': { archivo: 'voces/lore/lore-huyeron.0463b3f0.t115.mp3', ms: 5148 },
   'lore-flota': { archivo: 'voces/lore/lore-flota.da2b20e0.t115.mp3', ms: 2847 },
   'lore-hogar': { archivo: 'voces/lore/lore-hogar.046f6c28.t115.mp3', ms: 3151 },
