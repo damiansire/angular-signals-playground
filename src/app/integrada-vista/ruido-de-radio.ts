@@ -128,13 +128,11 @@ function ruido(ctx: BaseAudioContext): AudioBuffer {
   return buf;
 }
 
-/** How loud the radio stays under Angie's thought: still there, never over her voice. */
-export const RADIO_DEBAJO_DE_LA_VOZ = 0.25;
-
-export interface Radio extends Musica {
-  /** Fades the whole radio to `nivel` (1 is how it came on) over `en` seconds; it keeps playing. */
-  bajar(nivel: number, en?: number): void;
-}
+/**
+ * The radio only fades out: no level under a voice. Lowered to a quarter under Angie's thought it
+ * was still heard over "Así que… Ellos ya están aquí" (Damian, 2026-12-18 and 2026-12-19).
+ */
+export type Radio = Musica;
 
 /**
  * Prende la radio en la salida común hasta que la apagan. Si algo del audio falla, queda en
@@ -235,16 +233,6 @@ export function tocarRadio(salida: SalidaDeAudio, plan: readonly GolpeDeRadio[])
     // Sin audio, la radio se ve en las ondas del sol y nada más.
   }
   return {
-    bajar(nivel, en = 0.4) {
-      try {
-        const ahora = ctx.currentTime;
-        maestro?.gain.cancelScheduledValues(ahora);
-        maestro?.gain.setValueAtTime(maestro.gain.value, ahora);
-        maestro?.gain.linearRampToValueAtTime(nivel, ahora + en);
-      } catch {
-        // Already off.
-      }
-    },
     apagar(sale = 0.6) {
       try {
         const ahora = ctx.currentTime;

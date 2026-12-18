@@ -15,14 +15,7 @@ import {
 import { tocarGolpeMusical } from './musica-de-fondo';
 import { tocarColina } from './musica-de-la-colina';
 import { VOCES_GRABADAS, type VozGrabada } from './voces-grabadas';
-import {
-  planDeLaRadio,
-  RADIO_DEBAJO_DE_LA_VOZ,
-  sonidoDeOnda,
-  tocarOnda,
-  tocarRadio,
-  type Radio,
-} from './ruido-de-radio';
+import { planDeLaRadio, sonidoDeOnda, tocarOnda, tocarRadio, type Radio } from './ruido-de-radio';
 import { queHaceElToque } from './toque-de-dialogo';
 
 /** A loop stilled while the hill waits at night: what to give back to it when the morning comes. */
@@ -1215,19 +1208,18 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     if (cerrado) return;
     escena.classList.add('ini--piensa');
     cuerpo?.expresar?.(CARAS_DE_LA_COLINA.presiente);
-    // The radio goes on under her thought, but low: at full level it drowned her voice out.
-    radio?.bajar(RADIO_DEBAJO_DE_LA_VOZ);
+    // Her thought comes in silence: even low, the static under it was still heard.
+    radio?.apagar(0.8);
+    radio = null;
     sonar('presiente');
     pensar(LO_QUE_PRESIENTE);
     await pensamiento(LO_QUE_PRESIENTE, T.presentir);
     if (cerrado) return;
-    // La señal entra: la estática se va y la voz del sol llega limpia. Es la charla que la
-    // tripulación tiene en la cabina, oída del otro lado: suena con la voz del capitán.
+    // The signal comes in: the sun's voice arrives clean. It is the crew's talk in the cockpit,
+    // heard from the other side: it sounds with the captain's voice.
     escena.classList.remove('ini--piensa');
     escena.classList.replace('ini--radio', 'ini--oye');
     cuerpo?.expresar?.(CARAS_DE_LA_COLINA.oye);
-    radio?.apagar(0.5);
-    radio = null;
     decir('cap', LO_QUE_DICE_EL_SOL);
     await pensamiento(LO_QUE_DICE_EL_SOL, T.oir);
     if (cerrado) return;

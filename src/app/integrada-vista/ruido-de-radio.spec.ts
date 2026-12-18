@@ -2,7 +2,6 @@ import type { SalidaDeAudio } from '../libs/sonido';
 import {
   DURA_LA_RADIO,
   planDeLaRadio,
-  RADIO_DEBAJO_DE_LA_VOZ,
   sonidoDeOnda,
   tocarRadio,
   type GolpeDeRadio,
@@ -76,7 +75,7 @@ describe('el ruido de la radio', () => {
   });
 });
 
-describe('la radio debajo del pensamiento de Angie', () => {
+describe('la radio cuando Angie piensa', () => {
   /** Root mean square of the rendered signal between two times, in seconds. */
   function rms(audio: AudioBuffer, desde: number, hasta: number): number {
     const datos = audio.getChannelData(0);
@@ -87,23 +86,24 @@ describe('la radio debajo del pensamiento de Angie', () => {
     return Math.sqrt(suma / (b - a));
   }
 
-  it('bajada, sigue sonando, pero a menos de la mitad', async () => {
+  // Lowered to a quarter, it was still heard under her thought (Damian, 2026-12-19): it goes out.
+  it('apagada, se va con su fundido y queda en silencio', async () => {
     const tasa = 22050;
     const ctx = new OfflineAudioContext(1, tasa * 8, tasa);
     const salida = { ctx, salida: ctx.destination } as unknown as SalidaDeAudio;
     // Only the static: crackles and whistles would make the two windows hard to compare.
     const radio = tocarRadio(salida, []);
     void ctx.suspend(3.5).then(() => {
-      radio.bajar(RADIO_DEBAJO_DE_LA_VOZ, 0.3);
+      radio.apagar(0.8);
       void ctx.resume();
     });
     const audio = await ctx.startRendering();
 
-    // Two whole cycles of the 0.7 Hz sway in each window, so it does not tilt the comparison.
+    // Two whole cycles of the 0.7 Hz sway, so it does not tilt the level.
     const antes = rms(audio, 0.6, 0.6 + 2 / 0.7);
-    const despues = rms(audio, 4, 4 + 2 / 0.7);
+    // Past its 0.8 s fade, nothing is left.
+    const despues = rms(audio, 4.5, 7.5);
     expect(antes).toBeGreaterThan(0);
-    expect(despues).toBeGreaterThan(0);
-    expect(despues / antes).toBeLessThan(0.5);
+    expect(despues).toBe(0);
   });
 });
