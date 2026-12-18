@@ -310,7 +310,8 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     ['acepta', M.acepta, 'toque'],
     ['vacia', M.vacia, 'chasquido'],
     ['despegan', M.despegan + 200, 'chispa'],
-    ['latigo', M.latigo - 300, 'viento'],
+    // A short gust for the whip, never the whole loop: that was ten seconds under the fleet.
+    ['latigo', M.latigo - 300, 'viento', { dura: 0.7, volumen: 0.5 }],
     ['flota', M.flota + 400, 'brillo'],
     ['hangar', M.hangar - 300, 'pop'],
     ['cruz', M.cruz, 'chasquido'],

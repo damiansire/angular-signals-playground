@@ -92,6 +92,28 @@ export interface ComoSuena {
   readonly paneo?: number;
   /** Playback rate: above 1 sounds higher and shorter. */
   readonly tono?: number;
+  /** Seconds it sounds before fading out; without it, the whole file. */
+  readonly dura?: number;
+}
+
+/**
+ * The effects recorded as loops for a scene to sustain and shape (`bufferDeEfecto`). Ten seconds of
+ * wind at full volume fired as a one-shot covered three whole lines of the lore (Damian,
+ * 2026-12-19: «un sonido horrible de fondo»): as a hit they always get a cut.
+ */
+export const EFECTOS_SOSTENIDOS = [
+  'zumbido',
+  'estatica',
+  'viento',
+] as const satisfies readonly EfectoGrabado[];
+
+/** How long a sustained effect lasts when a scene fires it as a hit and gives no `dura`. */
+export const GOLPE_DE_SOSTENIDO_S = 0.8;
+
+/** Seconds the effect sounds when played as a hit, or `null` for the whole recording. */
+export function cuantoSuena(cual: EfectoGrabado, como: ComoSuena = {}): number | null {
+  const sostenido = (EFECTOS_SOSTENIDOS as readonly EfectoGrabado[]).includes(cual);
+  return como.dura ?? (sostenido ? GOLPE_DE_SOSTENIDO_S : null);
 }
 
 /**
@@ -126,7 +148,19 @@ export function tocarEfecto(
     fuente.buffer = buffer;
     if (como.tono) fuente.playbackRate.value = como.tono;
     fuente.connect(g);
-    fuente.start();
+    const inicio = ctx.currentTime;
+    fuente.start(inicio);
+    const dura = cuantoSuena(cual, como);
+    if (dura !== null) {
+      // A cut that does not click: in and out with a fade.
+      const nivel = g.gain.value;
+      const fundido = Math.min(0.3, dura / 2);
+      g.gain.setValueAtTime(0, inicio);
+      g.gain.linearRampToValueAtTime(nivel, inicio + Math.min(0.08, dura / 4));
+      g.gain.setValueAtTime(nivel, inicio + dura - fundido);
+      g.gain.linearRampToValueAtTime(0, inicio + dura);
+      fuente.stop(inicio + dura + 0.02);
+    }
     return true;
   } catch {
     return false;
