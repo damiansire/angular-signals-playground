@@ -819,7 +819,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     musicaDeFondo().callar(1.2);
     if (pista && t < M.vuelta) {
       musica = tocarGrabada(
-        () => sonido().salida(),
+        () => sonido().salidaDeMusica(),
         { ...pista, volumen: MUSICA_EMISORAS.colina.volumen },
         1.6,
       );

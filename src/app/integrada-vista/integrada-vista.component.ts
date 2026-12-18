@@ -579,7 +579,7 @@ export class IntegradaVistaComponent {
       this.alAbrirPagina = alAbrir;
       this.alTaparLaEscena = alTapar;
       if (paginas === PAGINAS_DEL_MANUAL) {
-        this.musicaDelManual = tocarManual(() => sonido().salida());
+        this.musicaDelManual = tocarManual(() => sonido().salidaDeMusica());
       }
       this.terminarManual = (completo) => {
         this.callarMusicaDelManual(1.5);

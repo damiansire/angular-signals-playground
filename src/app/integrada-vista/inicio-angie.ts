@@ -1946,7 +1946,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       cuerpo?.darCaras?.(CARAS_DE_LA_ESPERA);
       // Sin movimiento el llamado ya está a la vista: no hay animación que esperar.
       if (sinMovimiento()) listo = true;
-      colina = tocarColina(() => sonido().salida());
+      colina = tocarColina(() => sonido().salidaDeMusica());
     },
     despedir,
     dispose(): void {

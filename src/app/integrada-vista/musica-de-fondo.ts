@@ -211,7 +211,7 @@ let unica: MusicaDeFondo | null = null;
  * The app's only background music, over the common sound output. `salida` only counts the first
  * time: every scene plays through the same output.
  */
-export function musicaDeFondo(salida = () => sonido().salida()): MusicaDeFondo {
+export function musicaDeFondo(salida = () => sonido().salidaDeMusica()): MusicaDeFondo {
   if (!unica) {
     const musica = crearMusicaDeFondo(salida, MUSICA_EMISORAS, almacenDelNavegador());
     // Whenever music is asked for, the stings get fetched too: one that has to download first
