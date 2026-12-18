@@ -2035,14 +2035,32 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       (`lore-destello-de-la-colina`) y brillo (`luzQueSeVa`, que multiplica la opacidad de la colina
       que se funde), y de ahí viaja al cursor (`luzQueNace`, con test) mientras se levanta la noche
       sobre el cuarto. La noche de la colina termina de caer cuando la trenza llega al sol y el sol se
-      funde en el destello antes del traspaso: el lore no dibuja ni el cielo ni el sol. El chunk del
-      lore se pide al empezar la despedida. Defecto resuelto (Damian: «como si pasáramos de Angular a
-      HTML»): el destello de la colina se apagaba a negro, ~100 ms después el lore prendía el suyo en
-      el centro con radio 1400 y en dos cuadros la pantalla pasaba de casi negro a un velo gris parejo
-      que se leía como una página sin estilo. Se revisa midiendo en el instante del corte
-      (`MutationObserver` sobre el `hidden` del lore) la luz de la colina contra la del lore: a 390,
-      1280 y 3440×1440 coinciden al píxel. A 3440 sin GPU, con un temporizador el lore entraba antes de
-      que el destello creciera. Las estrellitas de la colina se apagan en el corte.
+      funde en el destello antes del traspaso: el lore no dibuja ni el cielo ni el sol. Defecto
+      resuelto (Damian: «como si pasáramos de Angular a HTML»): el destello de la colina se apagaba a
+      negro, ~100 ms después el lore prendía el suyo en el centro con radio 1400 y en dos cuadros la
+      pantalla pasaba de casi negro a un velo gris parejo que se leía como una página sin estilo. Se
+      revisa midiendo en el instante del corte (`MutationObserver` sobre el `hidden` del lore) la luz
+      y las 70 estrellas de la colina contra las del lore, y grabando el brillo de la luz cuadro a
+      cuadro: después del pico solo puede bajar. A 390, 1280, 1663×875, 3396×1355 y 3440×1440
+      coinciden al píxel. Lo que cada defecto enseñó, para no repetirlo:
+      (1) La colina no se desvanece (`.gone`) hasta que el lore la tapa (`alEntrar` devuelve
+      `lore.abierto`): fundida al entrar, en los cuadros que el lore tardaba se veía el gris liso que
+      hay debajo, que era también parte del velo original.
+      (2) El lore se arma oculto durante la despedida, en un momento quieto (`momentoQuieto`, o antes
+      si llega el destello), y en el pico solo se muestra (`abrirCuando`). Armarlo en el corte
+      bloqueaba la página: el destello quedaba congelado hasta ~0,75 s en pantalla grande. Oculto no
+      escucha teclas ni corre su reloj.
+      (3) La luz y las estrellas se miden al mostrarse, no al armarse: el reloj de las animaciones de
+      la página va detrás del compositor, y medidas antes el lore las heredaba más brillantes.
+      (4) El destello se congela en su cresta (`luz.pause()`), y con `hastaElPico` cada tramo lleva
+      su propia curva para que la cresta caiga justo en su offset, sin pendiente: congelado en la
+      bajada, el atraso del reloj de la página se veía como un rebrote en el corte (+30 de brillo
+      medio; en la cresta, +6 a +8 sin GPU).
+      (5) Las estrellas heredadas son un punto blanco sin halo: un halo propio las hacía más grandes y
+      brillantes que el `box-shadow` de la colina, que casi no se ve.
+      Con un temporizador en vez del reloj de la animación, a 3440 sin GPU el lore entraba antes de
+      que el destello creciera. Sin probar con GPU de verdad: el rebrote que queda es del desfase de
+      un Chromium sin ventana (cuadros de 50 a 280 ms) y debería ser menor en la PC de Damian.
 - [ ] (2026-12-18) Frenadas frente al planeta muerto, las naves seguían con la llama a fondo: en
       reposo la llama se achica.
 - [ ] (2026-12-18) El reflejo del vidrio de la ventana, a ×10, eran dos bandas diagonales sobre el
