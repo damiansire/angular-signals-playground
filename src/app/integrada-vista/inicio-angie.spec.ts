@@ -20,6 +20,7 @@ import {
   FIN_DE_LA_DISOLUCION,
   faseDeLaDisolucion,
   hacesDeLuz,
+  type HacesDeLuz,
   estrellas,
   floresDeLadera,
   initInicioAngie,
@@ -342,6 +343,22 @@ describe('inicio-angie', () => {
         const h = hacesDeLuz(t, 300, 900);
         expect(Math.abs(h.base + h.largo - (antes.base + antes.largo)), `t=${t}`).toBeLessThan(80);
         antes = h;
+      }
+    });
+
+    it('the braid never jolts: tail and head change speed a little from one frame to the next', () => {
+      const cuadros = viaje
+        .filter((x) => x >= F.haces && x <= F.llegada)
+        .map((t) => ({
+          t,
+          h: hacesDeLuz(t, 300, 900),
+        }));
+      for (const extremo of [(h: HacesDeLuz) => h.base, (h: HacesDeLuz) => h.base + h.largo]) {
+        for (let i = 2; i < cuadros.length; i++) {
+          const antes = extremo(cuadros[i - 1].h) - extremo(cuadros[i - 2].h);
+          const ahora = extremo(cuadros[i].h) - extremo(cuadros[i - 1].h);
+          expect(Math.abs(ahora - antes), `t=${cuadros[i].t}`).toBeLessThan(300 * 0.015);
+        }
       }
     });
 

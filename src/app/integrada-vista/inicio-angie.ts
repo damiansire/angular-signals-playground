@@ -689,11 +689,14 @@ export function hacesDeLuz(t: number, alcance: number, recorrido: number): Haces
   // They stretch with the speed and gather again into the sun. Never more than 1/π of the trip:
   // past that the tail would go back while the head goes on.
   const estira = 0.25 * (meta - cabezaJuntos) * Math.sin(Math.PI * viaja);
-  const largo = (mezcla(largoJuntos, alcance * 0.55, juntan) + estira) * nace;
+  const largoNacidos = mezcla(largoJuntos, alcance * 0.55, juntan) + estira;
+  const largo = largoNacidos * nace;
   const queda = largo * (1 - entra);
   return {
-    // While they are being born they grow from her center; after, the tail follows the head.
-    base: (nace < 1 ? 0 : cabeza - largo) + (largo - queda),
+    // The tail sits where it will be once they are fully born, and they grow up from it: at her
+    // center until they start to rise. Pinned to her center until born, it caught up with the rise
+    // in a single frame, and the whole braid jolted.
+    base: cabeza - largoNacidos + (largo - queda),
     largo: queda,
     amplitud: alcance * 0.2 * (1 - 0.25 * juntan - 0.35 * viaja),
     grosor: alcance * 0.045 * (1 - 0.55 * viaja),
