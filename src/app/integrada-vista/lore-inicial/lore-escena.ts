@@ -125,6 +125,14 @@ export function viaje(a: Camara, b: Camara, u: number): Camara {
 const SOBRE_EL_CURSOR = 5;
 const EN_EL_CUARTO = 1.02;
 const ACERCADO = 1.1;
+/**
+ * Close on the AI: its face a fifth of the frame's height or more (lecciones L6), with the caret and
+ * its grey suggestion in the same shot, so the Tab and the smile it gets are seen together.
+ */
+export const CERCA_DE_LA_IA = 3.9;
+const MIRADA_A_LA_IA: Punto = { x: 1000, y: 470 };
+/** The AI's face, in the room's drawing (`dibujarCuarto`): its box is this tall. */
+export const ALTO_DE_LA_CARA_DE_LA_IA = 48;
 const PLANETA_ENTERO: Camara = { s: 1, x: PLANETA.x, y: PLANETA.y };
 /** Up and to the left, after the lights: where the fleet waits. */
 const ARRIBA: Camara = { s: 0.82, x: 520, y: -330 };
@@ -144,7 +152,17 @@ export function camaraDeLaTierra(t: number, M: MomentosDelLore): Camara {
       cuarto,
       suave(tramo(t, M.cursor, M.cuarto)),
     );
-  if (t < M.escapa) return viaje(cuarto, acercado, sale(tramo(t, M.cuarto, M.escapa)));
+  if (t < M.escapa) {
+    const enElCuartoAbierto = viaje(cuarto, acercado, sale(tramo(t, M.cuarto, M.escapa)));
+    // In to the face for the suggestion, the smile and the cut; out to the empty chair, back on
+    // the wide shot before the camera leaves through the window.
+    const cerca = enElCuarto(
+      CERCA_DE_LA_IA * (1 + 0.04 * tramo(t, M.espera, M.abre)),
+      MIRADA_A_LA_IA,
+    );
+    const k = suave(tramo(t, M.acerca, M.espera)) * (1 - suave(tramo(t, M.abre, M.escapa - 300)));
+    return viaje(enElCuartoAbierto, cerca, k);
+  }
   if (t < M.planeta) return viaje(acercado, PLANETA_ENTERO, suave(tramo(t, M.escapa, M.planeta)));
   const u = suave(tramo(t, M.planeta + 250, M.latigo - 200));
   const sube = viaje(PLANETA_ENTERO, ARRIBA, u);
@@ -350,7 +368,8 @@ export function frioDelEdificio(t: number, M: MomentosDelLore): number {
 export function giroDeLaSilla(t: number, M: MomentosDelLore): number {
   const u = t - M.vacia;
   if (u < 0) return 0;
-  return Math.exp(-u / 900) * Math.cos(u / 260) * 0.9;
+  // It still turns when the camera opens from the AI's face onto it.
+  return Math.exp(-u / 1500) * Math.cos(u / 260) * 0.9;
 }
 
 /** How far the self-writing code has scrolled, in room units. */
@@ -406,8 +425,10 @@ function horarioDeFicha(
   M: MomentosDelLore,
 ): { sale: number; dura: number } {
   if (tipo === 'skill') return { sale: M.ensenan + k * 1250, dura: 1900 };
-  if (tipo === 'tema') return { sale: M.skills - 300 + k * 150, dura: 1250 };
-  return { sale: M.skills + 200 + azar(k + 2500) * 2100, dura: 650 + azar(k + 2600) * 350 };
+  // All of them are in before the camera closes on the AI (`acerca`): up close, a card in flight
+  // would be as big as its face and cover it.
+  if (tipo === 'tema') return { sale: M.skills - 300 + k * 110, dura: 1000 };
+  return { sale: M.skills + 200 + azar(k + 2500) * 1300, dura: 650 + azar(k + 2600) * 350 };
 }
 
 /** A card in flight, or `null` before it leaves and after the AI swallowed it. */
@@ -644,9 +665,10 @@ export function instanteQuieto(t: number, M: MomentosDelLore): number {
   // The cards leave a moment after their line starts: the frame changes with the line.
   if (t < M.ensenan - 400) return M.cuarto + 600;
   if (t < M.skills) return M.ensenan + 900;
-  if (t < M.acepta) return M.skills + 1100;
+  if (t < M.acepta) return M.espera;
   if (t < M.vacia) return M.acepta + 500;
-  if (t < M.escapa) return M.vacia + 1100;
+  // The empty chair, once the camera has opened from the face to show it.
+  if (t < M.escapa) return M.escapa - 300;
   if (t < M.despegan) return M.planeta - 60;
   if (t < M.flota) return M.despegan + 1500;
   if (t < M.hangar) return M.flota + 2000;

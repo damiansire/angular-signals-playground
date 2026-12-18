@@ -1,5 +1,7 @@
 import { momentosDelLore, relojDelLore } from './lore-guion';
 import {
+  ALTO,
+  ALTO_DE_LA_CARA_DE_LA_IA,
   CENTRO,
   CURSOR_EN_EL_CUARTO,
   FICHAS_SIN_NOMBRE,
@@ -46,6 +48,37 @@ describe('lore-escena', () => {
       expect(c.y).toBeCloseTo(PLANETA.y, 1);
     });
 
+    it('closes in on the AI so its smile and its loss read: a fifth of the frame or more', () => {
+      const cara = (t: number): number =>
+        (matricesDe(camaraDeLaTierra(t, M)).cuarto.s * ALTO_DE_LA_CARA_DE_LA_IA) / ALTO;
+      for (const t of [M.espera, M.acepta, M.acepta + 400, M.vacia, M.vacia + 400])
+        expect(cara(t), `t=${t}`).toBeGreaterThanOrEqual(0.2);
+      // Wide while the narrator says who taught it, wide again for the empty chair.
+      expect(cara(M.skills)).toBeLessThan(0.1);
+      expect(cara(M.escapa - 200)).toBeLessThan(0.1);
+    });
+
+    it('is back on the wide room before it leaves through the window: no jump at the seam', () => {
+      const antes = camaraDeLaTierra(M.escapa - 1, M);
+      const despues = camaraDeLaTierra(M.escapa, M);
+      expect(antes.s / despues.s).toBeCloseTo(1, 2);
+      expect(Math.abs(antes.x - despues.x) * despues.s).toBeLessThan(2);
+      expect(Math.abs(antes.y - despues.y) * despues.s).toBeLessThan(2);
+    });
+
+    it('the close-up has the caret, its suggestion and the face in frame', () => {
+      const m = matricesDe(camaraDeLaTierra(M.espera, M)).cuarto;
+      for (const p of [CURSOR_EN_EL_CUARTO, { x: 1062, y: 484 }]) {
+        const x = m.tx + m.s * p.x;
+        const y = m.ty + m.s * p.y;
+        expect(x).toBeGreaterThan(80);
+        expect(x).toBeLessThan(1520);
+        expect(y).toBeGreaterThan(60);
+        // Above the subtitles, which take the bottom fifth.
+        expect(y).toBeLessThan(ALTO * 0.72);
+      }
+    });
+
     it('shows the room up close and the cities from far, never both', () => {
       const cerca = visibilidadDeNiveles(camaraDeLaTierra(M.acepta, M));
       expect(cerca.cuarto).toBe(1);
@@ -90,6 +123,9 @@ describe('lore-escena', () => {
         for (let k = 0; k < n; k++) {
           expect(fichaEnVuelo(tipo, k, M.cuarto, M), `${tipo} ${k} early`).toBeNull();
           expect(fichaEnVuelo(tipo, k, M.vacia, M), `${tipo} ${k} late`).toBeNull();
+          // Up close a card is as big as the AI's face: none flies once the camera is there.
+          for (let t = M.espera; t < M.vacia; t += 50)
+            expect(fichaEnVuelo(tipo, k, t, M), `${tipo} ${k} in the close-up`).toBeNull();
         }
       }
     });

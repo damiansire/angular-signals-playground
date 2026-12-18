@@ -36,7 +36,8 @@ export const LORE_INICIAL: readonly LineaDelLore[] = [
     txt: '…generando miles de skills\nen el proceso.',
     dur: 3200,
   },
-  { id: 'lore-dejo', quien: 'narrador', txt: 'Después, dejó de necesitarlos.' },
+  // A beat after the smile, before the turn: the smile has to be seen before it is lost.
+  { id: 'lore-dejo', quien: 'narrador', txt: 'Después, dejó de necesitarlos.', hueco: 500 },
   // The longest pull back of the film, from a room to the whole planet: the line waits for it.
   { id: 'lore-tierra', quien: 'narrador', txt: 'Y se quedó con la Tierra.', dur: 3600 },
   { id: 'lore-huyeron', quien: 'narrador', txt: 'Ellos huyeron al desconocido\nespacio Zone.js.' },
@@ -83,12 +84,21 @@ export interface MomentosDelLore {
   readonly ensenan: number;
   /** Thousands of them: the flurry of cards and topics. */
   readonly skills: number;
+  /** The camera starts closing in on the AI's face, so its smile and its loss can be read. */
+  readonly acerca: number;
   /** The AI's grey suggestion appears after the caret. */
   readonly sugiere: number;
+  /**
+   * The film holds here, the suggestion on screen, until whoever plays presses Tab (or clicks, or
+   * taps) or `ESPERA_DEL_TAB_MS` goes by: then the programmer takes it. It never blocks.
+   */
+  readonly espera: number;
   /** Tab: the suggestion is taken, and the AI smiles. */
   readonly acepta: number;
   /** The match cut: the same shot, the chair empty. */
   readonly vacia: number;
+  /** The camera starts opening again, from the AI's face to the empty chair. */
+  readonly abre: number;
   /** The camera leaves through the window, all the way to the planet. */
   readonly escapa: number;
   /** The planet fills the frame: the pull back is over. */
@@ -129,10 +139,14 @@ export function momentosDelLore(reloj: readonly LineaDelLoreEnReloj[]): Momentos
     cuarto: necesitaba.t0 + 1100,
     ensenan: ensenaban.t0 + 250,
     skills: skills.t0,
+    // Once the flurry of cards has gone into it: in close, a card would cover the face.
+    acerca: skills.t0 + 1400,
     // At the end of the skills the AI starts writing by itself: one suggestion, and a Tab.
-    sugiere: skills.t0 + 1500,
-    acepta: skills.t0 + 2500,
+    sugiere: skills.t0 + 2000,
+    espera: skills.t0 + 2600,
+    acepta: skills.t0 + 3100,
     vacia: dejo.t0,
+    abre: dejo.t0 + 800,
     escapa: tierra.t0,
     planeta: tierra.t0 + 3300,
     despegan: huyeron.t0 - 150,
@@ -144,6 +158,35 @@ export function momentosDelLore(reloj: readonly LineaDelLoreEnReloj[]): Momentos
     vuelta: tampoco.t1 - 400,
     fin: tampoco.t1 + COLA_DEL_LORE_MS,
   };
+}
+
+/**
+ * How long the suggestion waits for whoever plays before the programmer takes it. Long enough to
+ * find the key, short enough that nobody who does not know what to do is left waiting (ADR 0002).
+ */
+export const ESPERA_DEL_TAB_MS = 4000;
+
+/** Whoever plays may take the suggestion from the moment it shows until it is taken. */
+export function puedeAceptar(t: number, M: Pick<MomentosDelLore, 'sugiere' | 'acepta'>): boolean {
+  return t >= M.sugiere && t < M.acepta;
+}
+
+/**
+ * One step of the film's clock. Inside the wait the film holds at `espera` and the time goes to
+ * `retenido` instead, until the wait is used up; whatever is left of the step moves the film on.
+ * `retenido` also keeps the room alive while the film holds: the caret blinks on it.
+ */
+export function pasoDelReloj(
+  t: number,
+  dt: number,
+  retenido: number,
+  M: Pick<MomentosDelLore, 'espera' | 'acepta'>,
+): { readonly t: number; readonly retenido: number } {
+  const queda = ESPERA_DEL_TAB_MS - retenido;
+  if (t + dt < M.espera || t >= M.acepta || queda <= 0) return { t: t + dt, retenido };
+  const llega = Math.max(0, M.espera - t);
+  const usa = Math.min(dt - llega, queda);
+  return { t: t + dt - usa, retenido: retenido + usa };
 }
 
 /** How long the whole lore lasts, from opening to the cut into the prologue. */

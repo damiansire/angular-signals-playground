@@ -2,9 +2,12 @@ import { problemasDeLinea } from '../../libs/guion';
 import { armarReloj } from '../prologo-guion';
 import {
   COLA_DEL_LORE_MS,
+  ESPERA_DEL_TAB_MS,
   LORE_INICIAL,
   duracionDelLore,
   momentosDelLore,
+  pasoDelReloj,
+  puedeAceptar,
   relojDelLore,
 } from './lore-guion';
 
@@ -51,9 +54,12 @@ describe('lore-guion', () => {
       M.cuarto,
       M.ensenan,
       M.skills,
+      M.acerca,
       M.sugiere,
+      M.espera,
       M.acepta,
       M.vacia,
+      M.abre,
       M.escapa,
       M.planeta,
       M.despegan,
@@ -71,6 +77,49 @@ describe('lore-guion', () => {
   it('the programmer is still there when the AI takes its first suggestion', () => {
     const M = momentosDelLore(relojDelLore());
     expect(M.acepta).toBeLessThan(M.vacia);
+  });
+
+  describe('the first Tab', () => {
+    const M = momentosDelLore(relojDelLore());
+    const correr = (desde: number, hasta: number, dt = 16): { t: number; retenido: number } => {
+      let e = { t: desde, retenido: 0 };
+      for (let real = 0; real < hasta; real += dt) e = pasoDelReloj(e.t, dt, e.retenido, M);
+      return e;
+    };
+
+    it('the film holds on the suggestion while it waits for whoever plays', () => {
+      const e = correr(M.espera - 500, 2500);
+      expect(e.t).toBe(M.espera);
+      expect(e.retenido).toBeGreaterThan(1900);
+    });
+
+    it('never blocks: past the wait, the programmer takes it and the film goes on', () => {
+      const e = correr(M.espera - 500, ESPERA_DEL_TAB_MS + 2000);
+      expect(e.retenido).toBe(ESPERA_DEL_TAB_MS);
+      expect(e.t).toBeGreaterThan(M.acepta);
+    });
+
+    it('the wait adds at most its length to the film', () => {
+      const e = correr(0, duracionDelLore() + ESPERA_DEL_TAB_MS);
+      expect(e.t).toBeGreaterThanOrEqual(duracionDelLore());
+    });
+
+    it('does not hold a film that starts past the suggestion', () => {
+      expect(pasoDelReloj(M.acepta, 16, 0, M)).toEqual({ t: M.acepta + 16, retenido: 0 });
+    });
+
+    it('whoever plays can take it only while it is on screen', () => {
+      expect(puedeAceptar(M.sugiere - 1, M)).toBe(false);
+      expect(puedeAceptar(M.sugiere, M)).toBe(true);
+      expect(puedeAceptar(M.espera, M)).toBe(true);
+      expect(puedeAceptar(M.acepta, M)).toBe(false);
+    });
+
+    it('the Tab lands inside the narrator line about the skills, so no line is cut short', () => {
+      const skills = relojDelLore().find((l) => l.id === 'lore-skills')!;
+      expect(M.sugiere).toBeGreaterThan(skills.t0);
+      expect(M.acepta).toBeLessThan(skills.t1);
+    });
   });
 
   it('stays under 48 s with the narrator voice: it is skippable, but it is before the first challenge', () => {

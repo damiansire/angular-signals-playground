@@ -299,6 +299,9 @@ export interface Cuarto {
   /** The AI's suggestion, grey until Tab, then coloured. */
   readonly sugerencia: SVGGElement;
   readonly sugerenciaAceptada: SVGGElement;
+  /** The editor's own hint while the suggestion waits: a Tab key, or a tap ring on touch screens. */
+  readonly teclaTab: SVGGElement;
+  readonly anilloDeToque: SVGGElement;
   readonly caraIA: SVGGElement;
   readonly bocaIA: SVGPathElement;
   readonly ojosIA: SVGGElement;
@@ -562,6 +565,46 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
       );
     }
   }
+  // After the grey words, the key that takes them, the way an editor shows it.
+  const finDeLaSugerencia = finDelCursor + 4 + 30 + 9 + 56 + 9;
+  const teclaTab = el(codigo, 'g', {
+    transform: `translate(${r2(finDeLaSugerencia + 22)} ${yCursor})`,
+    opacity: 0,
+  });
+  el(teclaTab, 'rect', {
+    x: -20,
+    y: -11,
+    width: 40,
+    height: 22,
+    rx: 5,
+    fill: '#1a2142',
+    stroke: '#8fa3c8',
+    'stroke-width': 1.5,
+  });
+  el(teclaTab, 'rect', {
+    x: -20,
+    y: 8,
+    width: 40,
+    height: 3,
+    rx: 1.5,
+    fill: '#8fa3c8',
+    opacity: 0.6,
+  });
+  const tab = el(teclaTab, 'text', {
+    y: 4,
+    'text-anchor': 'middle',
+    fill: '#e8f4ff',
+    'font-size': 11,
+    'font-weight': 700,
+    'font-family': "'JetBrains Mono', ui-monospace, monospace",
+  });
+  tab.textContent = 'Tab';
+  const anilloDeToque = el(codigo, 'g', {
+    transform: `translate(${r2(finDeLaSugerencia + 22)} ${yCursor})`,
+    opacity: 0,
+  });
+  el(anilloDeToque, 'circle', { r: 12, fill: 'none', stroke: '#e8f4ff', 'stroke-width': 2 });
+  el(anilloDeToque, 'circle', { r: 4.5, fill: '#e8f4ff' });
   const cursor = el(codigo, 'rect', {
     x: CURSOR_EN_EL_CUARTO.x - 2,
     y: CURSOR_EN_EL_CUARTO.y - 9,
@@ -715,6 +758,8 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
     cursor,
     sugerencia,
     sugerenciaAceptada,
+    teclaTab,
+    anilloDeToque,
     caraIA,
     bocaIA,
     ojosIA,

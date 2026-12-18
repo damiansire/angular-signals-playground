@@ -23,7 +23,8 @@
   width: 100%;
   height: 100%;
   display: block;
-  /* Nothing in the film is touched: the flash and the blink cover it all, invisible most of the time. */
+  /* The drawing itself is never touched (the flash and the blink cover it all, invisible most of the
+     time): a tap lands on the film, which takes the suggestion while it waits. */
   pointer-events: none;
 }
 

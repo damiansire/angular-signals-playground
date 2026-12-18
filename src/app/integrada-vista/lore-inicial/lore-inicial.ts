@@ -61,7 +61,13 @@ import {
   visibilidadDeNiveles,
   type Matriz,
 } from './lore-escena';
-import { momentosDelLore, relojDelLore, type LineaDelLoreEnReloj } from './lore-guion';
+import {
+  momentosDelLore,
+  pasoDelReloj,
+  puedeAceptar,
+  relojDelLore,
+  type LineaDelLoreEnReloj,
+} from './lore-guion';
 
 /**
  * The opening lore: a narrated film between the hill and the prologue that says why the crew is in
@@ -214,6 +220,8 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   /* ── the clock ────────────────────────────────────────────────────────────────────────────── */
 
   let t = Math.max(0, opts.desde ?? 0);
+  /** Time the film spent holding for the player's Tab: the room stays alive on it. */
+  let retenido = 0;
   let raf = 0;
   let quietoTimer: ReturnType<typeof setTimeout> | undefined;
   let anterior: number | null = null;
@@ -224,6 +232,8 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   const sonaron = new Set<string>();
 
   const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+  /** On a touch screen the editor's hint is a tap, not a key nobody has. */
+  const tactil = matchMedia('(pointer: coarse)').matches;
   /** Reduced motion, or the journey's "pause the background life": the film does not travel. */
   const quieto = (): boolean => reducido.matches || contenedor.closest('.fondo-en-pausa') !== null;
 
@@ -306,19 +316,26 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   const estadoDeVentanas = new Map<number, boolean>();
   const estadoDeCiudades = new Map<number, string>();
 
-  function pintarCuarto(tt: number): void {
+  function pintarCuarto(tt: number, tv: number): void {
     const conGente = tt < M.vacia;
     // The caret blinks while nobody types; after Tab it jumps to the end of what the AI wrote.
     const acepto = tt >= M.acepta;
     // Solid while the hill's light turns into it, and while the hand types.
     const escribe = tt < M.cursor + 500 || (tt >= M.cuarto - 600 && tt < M.skills + 2600);
-    const prendido = escribe || Math.floor(tt / 530) % 2 === 0;
+    const prendido = escribe || Math.floor(tv / 530) % 2 === 0;
     fijar(cuarto.cursor, {
       opacity: conGente && prendido ? 1 : 0,
       transform: acepto ? 'translate(-104 48)' : 'translate(0 0)',
     });
     const sugiere = tramo(tt, M.sugiere, M.sugiere + 260) * (acepto ? 0 : 1);
     fijar(cuarto.sugerencia, { opacity: r2(sugiere) });
+    // The editor's hint: it only comes once the suggestion is waiting for whoever plays.
+    const pista =
+      tramo(tt, M.sugiere + 200, M.espera) *
+      (acepto ? 0 : 1) *
+      (0.72 + Math.sin(tv * 0.006) * 0.28);
+    fijar(cuarto.teclaTab, { opacity: tactil ? 0 : r2(pista) });
+    fijar(cuarto.anilloDeToque, { opacity: tactil ? r2(pista) : 0 });
     const destella = acepto ? 1 - tramo(tt, M.acepta, M.acepta + 400) : 0;
     fijar(cuarto.sugerenciaAceptada, {
       opacity: acepto ? 1 : 0,
@@ -330,7 +347,16 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     if (!conGente) sonrisa = 0;
     const boca = 4 + sonrisa * 9;
     fijar(cuarto.bocaIA, { d: `M-10 6Q0 ${r2(boca)} 10 6` });
-    const ojos = conGente ? (acepto ? 'scale(1 0.55)' : 'translate(0 0)') : 'translate(-4 3)';
+    // While it waits it looks from its suggestion to whoever plays, and back.
+    const esperando = tt >= M.espera && !acepto;
+    const aLaSugerencia = esperando && Math.floor(tv / 1100) % 2 === 0;
+    const ojos = conGente
+      ? acepto
+        ? 'scale(1 0.55)'
+        : aLaSugerencia
+          ? 'translate(-5 -2)'
+          : 'translate(0 0)'
+      : 'translate(-4 3)';
     fijar(cuarto.ojosIA, { transform: ojos });
     const salta = acepto && conGente ? Math.sin(Math.PI * tramo(tt, M.acepta, M.acepta + 360)) : 0;
     fijar(cuarto.caraIA, {
@@ -344,7 +370,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     const aprende = loQueAprendio(tt, M);
     fijar(cuarto.haloIA, {
       r: r2(46 * (1 + aprende * 0.9)),
-      opacity: r2(0.45 + Math.sin(tt * 0.004) * 0.12 + aprende * 0.3),
+      opacity: r2(0.45 + Math.sin(tv * 0.004) * 0.12 + aprende * 0.3),
     });
     for (const f of cuarto.fichas) {
       const v = conGente ? fichaEnVuelo(f.tipo, f.k, tt, M) : null;
@@ -362,22 +388,22 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     fijar(cuarto.programador, { opacity: conGente ? 1 : 0 });
     if (conGente) {
       const asiente = Math.sin(Math.PI * tramo(tt, M.acepta - 420, M.acepta + 80));
-      const respira = Math.sin(tt * 0.003) * 1.5;
+      const respira = Math.sin(tv * 0.003) * 1.5;
       fijar(cuarto.cabeza, { transform: `rotate(${r2(asiente * 7 + respira * 0.4)} 470 650)` });
-      const tecleo = escribe || tt > M.acepta + 600 ? Math.abs(Math.sin(tt * 0.028)) * 5 : 0;
+      const tecleo = escribe || tt > M.acepta + 600 ? Math.abs(Math.sin(tv * 0.028)) * 5 : 0;
       fijar(cuarto.mano, { transform: `translate(760 ${r2(676 - tecleo)})` });
-      const m = Math.sin(tt * 0.006) * 4 + asiente * 10;
+      const m = Math.sin(tv * 0.006) * 4 + asiente * 10;
       fijar(cuarto.mechon, { d: `M468 492C462 466 ${r2(474 + m)} 448 ${r2(492 + m)} 452` });
     }
     const giro = giroDeLaSilla(tt, M);
     fijar(cuarto.silla, {
       transform: `translate(${r2(470 + giro * 26)} 0) scale(${r2(1 - Math.abs(Math.sin(giro * 1.7)) * 0.32)} 1)`,
     });
-    fijar(cuarto.lampara, { opacity: conGente ? r2(0.92 + Math.sin(tt * 0.011) * 0.04) : 0 });
+    fijar(cuarto.lampara, { opacity: conGente ? r2(0.92 + Math.sin(tv * 0.011) * 0.04) : 0 });
     fijar(cuarto.calida, { opacity: conGente ? 1 : 0 });
     fijar(cuarto.fria, { opacity: conGente ? 0 : r2(0.32 * tramo(tt, M.vacia, M.vacia + 500)) });
     cuarto.vapor.forEach((v, k) => {
-      const f = tt * 0.004 + k * 2;
+      const f = tv * 0.004 + k * 2;
       fijar(v, {
         d: `M0 -2C${r2(-8 + Math.sin(f) * 6)} -18 ${r2(8 + Math.sin(f + 1) * 6)} -30 ${r2(Math.sin(f + 2) * 6)} -48`,
         opacity: conGente ? r2(0.5 + Math.sin(f) * 0.2) : 0,
@@ -447,7 +473,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     }
   }
 
-  function pintarTierra(tt: number): void {
+  function pintarTierra(tt: number, tv: number): void {
     const c = camaraDeLaTierra(tt, M);
     const m = matricesDe(c);
     const ver = visibilidadDeNiveles(c);
@@ -471,7 +497,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       opacity: r2(ver.cuarto),
       display: ver.cuarto > 0 ? 'inline' : 'none',
     });
-    if (ver.cuarto > 0) pintarCuarto(tt);
+    if (ver.cuarto > 0) pintarCuarto(tt, tv);
     if (ver.edificio > 0) pintarEdificio(tt);
     if (ver.planeta) {
       pintarPlaneta(tt, c.s);
@@ -635,7 +661,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       display: enRuta ? 'inline' : 'none',
       opacity: r2(tramo(tt, M.latigo - 220, M.latigo + 120)),
     });
-    if (enTierra) pintarTierra(tt);
+    if (enTierra) pintarTierra(tt, tt + retenido);
     if (enRuta) pintarRuta(tt);
     pintarLatigo(tt);
   }
@@ -664,7 +690,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     if (terminado) return;
     const dt = anterior === null ? 16 : Math.min(64, ahora - anterior);
     anterior = ahora;
-    t += dt;
+    ({ t, retenido } = pasoDelReloj(t, dt, retenido, M));
     avanzarA(t);
     if (!terminado) programar();
   }
@@ -673,7 +699,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     if (quieto()) {
       anterior = null;
       quietoTimer = setTimeout(() => {
-        t += 120;
+        ({ t, retenido } = pasoDelReloj(t, 120, retenido, M));
         avanzarA(t);
         if (!terminado) programar();
       }, 120);
@@ -708,11 +734,29 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   /* ── controls ─────────────────────────────────────────────────────────────────────────────── */
 
   const alSaltar = (): void => terminar('salteado');
+  /**
+   * The first Tab is the player's (lecciones L2, L3): while the suggestion waits, a Tab, a click or
+   * a tap takes it, the AI smiles at them, and "dejó de necesitarlos" is about them too.
+   */
+  function aceptarLaSugerencia(): boolean {
+    if (terminado || opts.congelado || !puedeAceptar(t, M)) return false;
+    t = M.acepta;
+    avanzarA(t);
+    return true;
+  }
+  const alTocar = (e: PointerEvent): void => {
+    if (e.target instanceof Element && e.target.closest('button')) return;
+    aceptarLaSugerencia();
+  };
   const alTeclear = (e: KeyboardEvent): void => {
     if (terminado) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       terminar('salteado');
+      return;
+    }
+    if (e.key === 'Tab' && aceptarLaSugerencia()) {
+      e.preventDefault();
       return;
     }
     // The journey scrolls underneath: `inert` does not reach the scroller that holds the film.
@@ -737,6 +781,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     programar();
   };
   saltar?.addEventListener('click', alSaltar);
+  contenedor.addEventListener('pointerdown', alTocar);
   document.addEventListener('keydown', alTeclear);
   contenedor.addEventListener('wheel', alDesplazar, { passive: false });
   contenedor.addEventListener('touchmove', alDesplazar, { passive: false });
@@ -798,6 +843,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       musica?.apagar(0.4);
       musica = null;
       saltar?.removeEventListener('click', alSaltar);
+      contenedor.removeEventListener('pointerdown', alTocar);
       document.removeEventListener('keydown', alTeclear);
       contenedor.removeEventListener('wheel', alDesplazar);
       contenedor.removeEventListener('touchmove', alDesplazar);
