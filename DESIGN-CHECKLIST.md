@@ -623,25 +623,31 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       encima de la cara. Con la pausa de fondo, con movimiento reducido o al entrar, no hace nada:
       cero animaciones infinitas y el brazo en `rotate(0)`. Agendar el próximo gesto no puede
       borrar los pasos del que corre: el brazo del saludo quedaba trabado arriba.
-- [ ] Esperando, Angie sonríe y se sonroja: la boquita en "o" sola es asombro y se leía seria. La
-      sonrisa vive en el grupo de la boca, así el muelle la abre (ríe al saludar, bosteza al
-      estirarse). Solo con vida propia: las mascotas del mapa y de las cards no cambian. La
-      sonrisa es ancha, con las comisuras redondeadas por un trazo del mismo color y la lengua
-      recortada con la misma forma (`sonrisa`): en punta y con la lengua suelta asomando por
-      debajo, se leía rara.
-- [ ] Sentada en la piedra, la cara es MELANCÓLICA: ni preocupada ni triste. Párpados apenas
-      caídos hacia afuera (un `clipPath` que baja el muelle `pena`), cejas con el lado de adentro
-      apenas arriba (±6-7°), el brillo del ojo abajo y una sonrisa chica cerrada. Con la "o" y
-      una ceja levantada se leía preocupada; con las cejas a ±16-18° y los párpados más
-      inclinados, triste. Mirarla con una lupa (la mascota clonada a 2000 px) Y a tamaño real.
+- [ ] (2026-12-18, ADR 0038) La cara de Angie la decide SU EXPRESIÓN, nunca la pose ni la vida
+      propia: sentada, parada, esperando o hablando, la misma expresión se ve igual. Son las cinco de
+      `expresiones.ts` y ninguna más: neutral (sonrisa chica cerrada, ojos abiertos), nostalgia
+      (párpados apenas caídos, media sonrisa, el brillo del ojo abajo), silencio (ojos cerrados y la
+      lamparita abrazada al pecho), no intervenir (cejas de empatía, boca chica preocupada, palmas
+      abiertas) y guía (la sonrisa ancha con lengua y rubor, la lamparita en alto). La escena la
+      elige con `expresar`, `expresarUnRato` y `darCaras`; en el inicio, momento por momento, está
+      en `CARAS_DE_LA_COLINA`, `CARAS_DE_LA_ESPERA` y en el aviso. Lo que la arruinaría: una cara
+      atada a una clase de pose (`mv--pensativa`, `mv--viva`). Defectos resueltos: (1) con «Continuar
+      sin sonido» y toda la charla con el sol quedaba con la boca en «o» y sin rubor, que se lee como
+      susto: al apagarse la vida propia la cara caía a la «o» por defecto (la «o» se borró); (2) al
+      tocar Entrar el silencio duraba 240 ms, hasta la radio, y se leía como un tic: la radio la
+      despierta a los 900 ms. Revisar con la hoja de 40 momentos
+      (`docs/guiones/angie-inicio-momentos-2026-12-18-direccion.jpg`), sacada con input real.
+- [ ] Abrazada en silencio en la colina, la entrada y su halo bajan con la lamparita al pecho
+      (`.ini__angie:has([data-expresion='silencio'])`), más chicos: medido a 390×844, 1920×1080 y
+      3396×1355, el centro de `.ini__foco` cae sobre la lamparita abrazada (±1 px). Defecto resuelto: el halo dorado quedaba
+      brillando en el aire donde estaba la mano.
 - [ ] Angie YA ESTÁ sentada en la piedra del CENTRO cuando aparece la colina: no camina hasta
       ella (desde el 2026-11-23 la colina aparece de noche sin ella y Angie vuelve de la luz que cae,
       ya sentada en la piedra; la caminata se sacó; `sentarse(deUna)` asienta los muelles sin animar la bajada, así no
       se ve que recién llega). Sentada es de frente (`mv--pensativa`), mirando al sol
       (`MIRA_AL_SOL`), con los brazos al costado y las piernas colgando del borde, balanceándose a
-      destiempo. La cara es MELANCÓLICA (2026-11-09): párpados apenas caídos y la boca casi recta,
-      con las puntas un poco caídas (`mv__boca-pena`); nada de sonrisa (la boca chica curvada hacia
-      arriba se leía contenta) ni de "o" (preocupada). Sonríe recién con "La hora ha llegado".
+      destiempo. La cara no es de la pose (ADR 0038): espera en silencio, y cada gesto suyo trae la
+      suya (ver el ítem de la expresión, arriba).
       NADA de mano en el mentón: le tapaba la cara (se sacó `mv__menton`). Lo que la
       arruinaría: sentada flotando o parada delante de la piedra (la piedra es paisaje,
       `.ini__piedra`, con la misma caja que Angie y en el centro, con la inclinación que tiene ella
@@ -666,7 +672,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       la bajada cortaba la portada sin terminar de leerla. Sin movimiento, se puede de entrada.
 - [ ] Angie lo piensa en dos tiempos, en la misma nube: "Así que… Ellos ya están aquí…" (lo
       presiente, con la radio, `T.presentir`) y, después de hablar con el sol y con el atardecer
-      empezando, "Así que… La hora ha llegado…" (lo decide, sonriendo). Cada pensamiento lo pasa QUIEN MIRA con un click (o Enter/Espacio en
+      empezando, "Así que… La hora ha llegado…" (lo decide, con nostalgia: una despedida serena). Cada pensamiento lo pasa QUIEN MIRA con un click (o Enter/Espacio en
       `document`), no un reloj; `T.presentir`/`T.pensar` son solo lo mínimo que tarda en entrar la
       nube. Un triangulito que late abajo a la derecha de la nube (como en un diálogo de juego)
       aparece cuando el toque ya pasa y dice "tocá para seguir". Sonido y pausa no pasan el
@@ -716,9 +722,14 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       pasaba, y una ráfaga se llevaba dos diálogos juntos sin leer ninguno; en la colina el toque a
       medio escribir quedaba guardado y el globo se iba solo al terminar de escribirse. Probado con
       una ráfaga real cada 60-90 ms: un diálogo por vez, cada uno entero unos 400 ms.
-- [ ] (2026-11-09) Con "Ellos ya están aquí" Angie tiene la boca en "o"; con "La hora ha llegado"
-      sonríe y se sonroja (`sonreir()` de `app-mascota-viva`, clase `mv--sonrie`, que le gana a la
-      boca chica pensativa y a la "o").
+- [ ] (2026-12-18, ADR 0038) En la despedida la cara sigue a la charla: silencio al entrar, neutral
+      cuando la despierta la radio, nostalgia al presentir, no intervenir al oír al sol, nostalgia al
+      responder, silencio mientras su luz viaja y nostalgia en "La hora ha llegado". Reemplaza a la
+      «o» de "Ellos ya están aquí" y a la sonrisa de la decisión (`sonreir()` se borró).
+- [ ] (2026-12-18) Al tocar Entrar la lamparita deja de ser un botón: queda `inert` como los
+      ajustes, así suelta el foco. Defecto resuelto: pasando los globos con Enter, el anillo de foco
+      rodeaba la lamparita toda la charla y, con el halo (`:focus-visible` le ganaba al apagado de
+      `ini--saliendo`), quedaba flotando solo en el cielo oscuro cuando ella ya se había ido.
 - [ ] (2026-11-08) Después del presentimiento, el sol habla y Angie le contesta: "Esto es demasiado
       caótico." y "Supongo que sí… Desde su perspectiva puede ser caótico.". Es el mismo texto que
       la línea `voz-supongo` del prólogo, y sale de un solo archivo (`intercambio-del-sol.ts`):
@@ -756,13 +767,14 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       e indicación comparten el eje (medido: desvío ≤ 2 px); (5) el charco ocre bajo sus pies no tenía la
       temperatura de la noche: ahora es una sombra de contacto fría; (6) mirando de frente con algo
       pegado en la mano se leía como un muñeco: al ofrecer, la cara y los ojos van a los auriculares.
-      Tomarlos prende el sonido y lo desbloquea DENTRO del toque, ella sonríe, las dos copas vuelan de su
+      Tomarlos prende el sonido y lo desbloquea DENTRO del toque, ella queda en neutral (guía al
+      saludar, al ofrecer, en el «¡Listo!» y al encenderse; silencio al volverse estrella: ADR 0038), las dos copas vuelan de su
       mano a los bordes de la pantalla en arco y creciendo (`ponerseLosAuriculares`), aterrizan con un
       anillo de luz y quedan un poco pasadas del borde, a media altura: la pantalla es la cabeza de quien
       juega. La prueba suena de un oído al otro (`planDeLaPrueba`): la copa que suena golpea y suelta
       ondas hacia el medio, Angie se vuelca hacia ese lado y en el acorde salta; al terminar, las copas
       salen por los bordes y sigue la caída. Su mano queda vacía (`aa--dados`). "Continuar sin sonido"
-      no desbloquea nada y ella se queda con los auriculares apagados (`aa--mudo`). El globo sigue a la
+      no desbloquea nada y ella se queda con los auriculares apagados (`aa--mudo`), con cara de guía. El globo sigue a la
       vista durante la prueba y se va con la caída, que pinta su opacidad cuadro a cuadro (su entrada va
       con `fill: backwards`, o la animación terminada le ganaba al estilo de la caída). Con movimiento
       reducido no hay vuelo y el globo ya está escrito. Más defectos resueltos: (7) el margen negativo de

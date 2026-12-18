@@ -94,7 +94,8 @@ try {
   await cdp('Runtime.evaluate', {
     expression: `{
       const angie = document.querySelector('.ini__angie app-mascota-viva');
-      angie.classList.add('mv--sonrie');
+      // Guiding is her open smile with blush (ADR 0038); waiting, she would be in silence.
+      angie.setAttribute('data-expresion', 'guia');
       const capa = new DOMParser().parseFromString(${JSON.stringify(capa)}, 'image/svg+xml');
       const respira = angie.querySelector('.mv__respira');
       respira.prepend(document.importNode(capa.getElementById('tarjeta-capa'), true));
