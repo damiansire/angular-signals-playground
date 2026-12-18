@@ -1,4 +1,4 @@
-import { GUION, anclajesDe, armarReloj } from './prologo-guion';
+import { GUION, anclajesDe, armarReloj, presagiosDe } from './prologo-guion';
 import {
   ANCHO,
   ANCHO_VERTICAL,
@@ -22,9 +22,11 @@ import {
   momentosDe,
   naveAdentro,
   opacidadDelRotulo,
+  presagio,
   proyectiles,
   saltoQuieto,
   sincronia,
+  tristezaDelRegreso,
   zoom,
 } from './prologo-escena';
 import { emergentCircleCenter } from './tusi-math';
@@ -48,6 +50,38 @@ const muestras = (t0: number, t1: number, paso = 50): number[] =>
   Array.from({ length: Math.floor((t1 - t0) / paso) + 1 }, (_, i) => t0 + i * paso);
 
 describe('prologo-escena', () => {
+  describe('after the lore', () => {
+    const P = presagiosDe(reloj);
+    const en = (id: string) => reloj.find((l) => l.id === id)!;
+
+    it('the anomaly first stirs during the wishes, ten seconds before the shaking starts', () => {
+      expect(P[0]).toBeGreaterThan(en('casa-helado').t0);
+      expect(P[0]).toBeLessThan(9000);
+      expect(P[P.length - 1]).toBeLessThan(T.temblor - 4000);
+    });
+
+    it('the explorer sees the last throb before she tells them to hurry', () => {
+      expect(presagio(en('casa-apuren').t0 - 400, P)).toBeGreaterThan(0.3);
+    });
+
+    it('each throb swells and fades, and never adds past 1', () => {
+      expect(presagio(P[0] - 500, P)).toBe(0);
+      expect(presagio(P[0], P)).toBe(1);
+      expect(presagio(P[0] + 3500, P)).toBeLessThan(0.01);
+      for (const t of muestras(0, T.temblor)) expect(presagio(t, P)).toBeLessThanOrEqual(1);
+    });
+
+    it("the crew opens as sad as the lore left them, and the captain's line lifts it, him first", () => {
+      const volver = en('casa-volver');
+      for (let i = 0; i < 4; i++) expect(tristezaDelRegreso(i, 0, volver)).toBe(1);
+      const alivio = (i: number): number =>
+        muestras(0, volver.t1 + 2000).find((t) => tristezaDelRegreso(i, t, volver) < 0.5)!;
+      expect(alivio(0)).toBeGreaterThan(volver.t0);
+      for (let i = 1; i < 4; i++) expect(alivio(i)).toBeGreaterThan(alivio(i - 1));
+      for (let i = 0; i < 4; i++) expect(tristezaDelRegreso(i, volver.t1 + 1000, volver)).toBe(0);
+    });
+  });
+
   describe('afuera', () => {
     it('el arrastre arranca donde terminó el crucero: la formación no salta', () => {
       const antes = formacionAfuera(T.anomalia - 1, T);

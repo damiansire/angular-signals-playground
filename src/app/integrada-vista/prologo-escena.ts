@@ -186,6 +186,31 @@ export function formacionAfuera(t: number, T: Anclajes): Formacion {
   };
 }
 
+/**
+ * One throb of the anomaly per instant of `presagiosDe`: a quick swell and a slow fade, 0 → 1 → 0.
+ * Never more than 1, even if two overlap.
+ */
+export function presagio(t: number, instantes: readonly number[]): number {
+  const suma = instantes.reduce((acc, p) => {
+    const u = t - p;
+    return acc + (u < 0 ? clamp01(1 + u / 140) : Math.exp(-u / 700));
+  }, 0);
+  return Math.min(1, suma);
+}
+
+/** Who lifts their face first when the captain says it is time to go home: him, then A, B, her. */
+const ORDEN_DEL_ALIVIO = [0, 1, 2, 3] as const;
+
+/**
+ * After the lore the crew opens with the dead planet's sadness still on (antennas and brows down,
+ * as the lore left them), and the captain's line lifts it: a face lasts as long as its cause
+ * (lecciones L17). 1 is sad, 0 is over it. `volver` is the captain's line.
+ */
+export function tristezaDelRegreso(i: number, t: number, volver: { readonly t0: number }): number {
+  const alza = volver.t0 + 900 + ORDEN_DEL_ALIVIO[i] * 280;
+  return 1 - suave(clamp01((t - alza) / 600));
+}
+
 /** Temblor determinista: la misma sacudida para el mismo instante. */
 export function temblor(t: number, amplitud: number, fase = 0): Punto {
   return {

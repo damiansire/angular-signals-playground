@@ -808,7 +808,11 @@ export class IntegradaVistaComponent {
   private pedidoPrologo = 0;
   private abrirPrologo(
     alTerminar: () => void,
-    historia: { desde: string | null; alPasarPunto: (linea: string) => void } | null = null,
+    historia: {
+      desde: string | null;
+      alPasarPunto: (linea: string) => void;
+      trasElLore?: boolean;
+    } | null = null,
   ): void {
     this.cerrarPrologo?.();
     this.cerrarPrologo = null;
@@ -837,6 +841,7 @@ export class IntegradaVistaComponent {
           fondoDelViaje: true,
           desde: (isDevMode() ? PROLOGO_PEDIDO : null) ?? historia?.desde ?? null,
           alPasarPunto: historia?.alPasarPunto,
+          trasElLore: historia?.trasElLore,
           alDecirLinea: (linea) => {
             const momento = momentoDelPrologo(linea);
             if (momento) musicaDeFondo().tocar(momento);
@@ -859,7 +864,7 @@ export class IntegradaVistaComponent {
    */
   private pedidoLore = 0;
   private abrirLore(
-    abrirPrologo: () => void,
+    abrirPrologo: (trasElLore: boolean) => void,
     dev: { desde: number; congelado: boolean } | null = null,
   ): void {
     this.cerrarLore?.();
@@ -872,8 +877,9 @@ export class IntegradaVistaComponent {
         const lore = initLoreInicial(this.host, {
           desde: dev?.desde,
           congelado: dev?.congelado,
-          alTerminar: () => {
-            abrirPrologo();
+          // Only a film seen to its end leaves the crew sad and the anomaly already stirring.
+          alTerminar: (fin) => {
+            abrirPrologo(fin === 'fin');
             this.cuandoSeVeaElPrologo(() => {
               lore.ocultar();
               lore.dispose();
@@ -890,7 +896,7 @@ export class IntegradaVistaComponent {
       (error: unknown) => {
         if (pedido !== this.pedidoLore) return;
         this.errorHandler.handleError(error);
-        abrirPrologo();
+        abrirPrologo(false);
       },
     );
   }
@@ -991,7 +997,7 @@ export class IntegradaVistaComponent {
           return;
         }
         const desde = entrada.desde;
-        const abrirPrologo = (): void =>
+        const abrirPrologo = (trasElLore = false): void =>
           this.abrirPrologo(
             () => {
               this.guardar(conPrologo(this.partida()));
@@ -1001,11 +1007,12 @@ export class IntegradaVistaComponent {
               desde,
               alPasarPunto: (linea) =>
                 this.guardar(conPunto(this.partida(), { lugar: 'prologo', linea })),
+              trasElLore,
             },
           );
         // The film comes only before the very beginning: resuming mid-prologue goes straight on.
         if (vaElLore(entrada) && !(isDevMode() && PROLOGO_PEDIDO)) this.abrirLore(abrirPrologo);
-        else abrirPrologo();
+        else abrirPrologo(false);
       },
     });
     this.landing = landing;
@@ -1020,10 +1027,11 @@ export class IntegradaVistaComponent {
     });
     if (isDevMode() && LORE_PEDIDO) {
       this.abrirLore(
-        () =>
+        (trasElLore) =>
           this.abrirPrologo(() => void this.viajar(), {
             desde: null,
             alPasarPunto: () => undefined,
+            trasElLore,
           }),
         LORE_PEDIDO,
       );

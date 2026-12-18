@@ -169,6 +169,10 @@ describe('lore-escena', () => {
       }
     });
 
+    it("turn home still sad: the sadness is lifted in the prologue, by the captain's line", () => {
+      for (let i = 0; i < 4; i++) expect(naveEnLaRuta(i, M.fin, M, alFinal).triste).toBe(1);
+    });
+
     it('the explorer turns back first: she is always in a hurry', () => {
       const t = M.vuelta + 300;
       expect(naveEnLaRuta(3, t, M, alFinal).mira).toBeGreaterThan(0);

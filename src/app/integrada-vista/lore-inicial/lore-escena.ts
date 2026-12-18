@@ -598,8 +598,9 @@ export function naveEnLaRuta(
   // Idling in front of the planet, the flame shrinks: they stopped wanting to go anywhere.
   let llama = 0.18 + clamp01(velocidad * 1.1);
   let mira = -1;
-  const triste =
-    tramo(t, M.muerto + 500, M.muerto + 1100) * (1 - tramo(t, M.vuelta - 100, M.vuelta + 400));
+  // They turn home still sad: it is the captain's line, already in the prologue, that lifts it
+  // (`tristezaDelRegreso`). Lifted here, the cut would come after the feeling was gone.
+  const triste = tramo(t, M.muerto + 500, M.muerto + 1100);
 
   // Home: each one turns (the explorer first) and flies to where the prologue opens.
   const vuelta0 = M.vuelta + ORDEN_DE_VUELTA[i] * 190;

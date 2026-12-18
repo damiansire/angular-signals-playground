@@ -34,6 +34,7 @@ import {
   GUION,
   PRESUPUESTO,
   anclajesDe,
+  presagiosDe,
   armarReloj,
   type Anclajes,
   type Hablante,
@@ -79,7 +80,9 @@ import {
   saltoQuieto,
   sincronia,
   suave,
+  presagio,
   temblor,
+  tristezaDelRegreso,
   warp,
   zoom,
   type Momentos,
@@ -119,6 +122,11 @@ export interface PrologoOpciones {
    * este módulo carga diferido, y para entonces la sincronía con la URL ya borró el parámetro.
    */
   readonly desde?: string | null | undefined;
+  /**
+   * The opening lore was just seen to its end: the crew opens with its sadness still on, and the
+   * anomaly throbs in the background during the wishes (`presagiosDe`).
+   */
+  readonly trasElLore?: boolean | undefined;
   /**
    * Avisa cada vez que la historia pasa por uno de `PUNTOS_DEL_PROLOGO`, para guardar desde dónde
    * se retoma al recargar. Los puntos anteriores al arranque no se avisan.
@@ -277,6 +285,16 @@ const ANIMOS = {
 } as const satisfies Record<string, Animo>;
 type NombreAnimo = keyof typeof ANIMOS;
 
+/** `a` turned `k` of the way into `b`: a face that changes over a moment, not between frames. */
+function mezclaDeAnimos(a: Animo, b: Animo, k: number): Animo {
+  if (k <= 0) return a;
+  return {
+    cejas: a.cejas + (b.cejas - a.cejas) * k,
+    ojos: a.ojos + (b.ojos - a.ojos) * k,
+    altura: a.altura + (b.altura - a.altura) * k,
+  };
+}
+
 /** Los botones de la barra son íconos: su nombre (y el globito al apuntarlos) cambia con el estado. */
 function nombrar(boton: HTMLButtonElement, nombre: string): void {
   boton.setAttribute('aria-label', nombre);
@@ -322,6 +340,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   );
   const T: Anclajes = anclajesDe(reloj);
   const M: Momentos = momentosDe(reloj);
+  const trasElLore = opts.trasElLore === true;
+  const presagios = trasElLore ? presagiosDe(reloj) : [];
   const linea = (id: string): LineaEnReloj => {
     const l = reloj.find((x) => x.id === id);
     if (!l) throw new Error(`prologo: falta la línea "${id}"`);
@@ -1062,6 +1082,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       const l = linea(id);
       return t >= l.t0 && t < l.t1 + extra;
     };
+    // The explorer is the one who sees the anomaly throb: she hurries them right after.
+    if (i === 3 && presagio(t, presagios) > 0.3) return 'sorprendida';
     if (i === 1 && en('linea-msxheigk')) return 'harta';
     if (i === 1 && en('leccion-tirados', 1400)) return 'triste';
     if (i === 0 && (en('reclamo-loco') || en('reclamo-armonioso') || en('reclamo-tranquilo')))
@@ -1155,8 +1177,9 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       transform: `translate(-66 0) scale(${r2(Math.max(0, fuego))} ${r2(0.8 + fuego * 0.2)}) translate(66 0)`,
     });
 
-    // La cara.
-    const an = ANIMOS[animoDe(i, t)];
+    // La cara. After the lore it opens sad and turns with the captain's line, not in one frame.
+    const tristeza = trasElLore ? tristezaDelRegreso(i, t, linea('casa-volver')) : 0;
+    const an = mezclaDeAnimos(ANIMOS[animoDe(i, t)], ANIMOS.triste, tristeza);
     const ojo = parpadeo(t, i) * an.ojos;
     fijar(n.ojos, {
       transform: `translate(0 -18) scale(${r2(an.ojos)} ${r2(Math.max(0.06, ojo))}) translate(0 18)`,
@@ -1178,7 +1201,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     });
 
     // La antena sigue al cuerpo con retraso; la luz titila si habla.
-    n.m.antena.destino = limitar(-n.m.rot.v * 0.1 - n.m.dy.v * 0.04, -40, 40);
+    n.m.antena.destino = limitar(-n.m.rot.v * 0.1 - n.m.dy.v * 0.04, -40, 40) - tristeza * 48;
     fijar(n.antena, { transform: `translate(-6 -30) rotate(${r2(n.m.antena.x)})` });
     if (n.bandera) {
       const flamea = Math.sin(t * 0.012) * 0.18 - n.m.antena.v * 0.002;
@@ -1356,6 +1379,14 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       // The recording has its own body: the filter only opens it up as the anomaly gets close.
       audio.filtro.frequency.value = audio.grabado ? 500 + cerca * 7000 : 110 + cerca * 700;
     }
+    presagios.forEach((p, k) => {
+      // A low pull, far away: the same sound the anomaly makes later, much softer.
+      if (t >= p)
+        unaVez(`presagio-${k}`, () => {
+          if (!tocarEfecto('tiron', { volumen: 0.3 + k * 0.12, tono: 0.72 }))
+            pip(44, 0.6, 'sine', 0.06 + k * 0.02);
+        });
+    });
     if (t >= M.vuelta.t0 + 300)
       unaVez('vuelta', () => {
         if (!tocarEfecto('vuelta')) ruido(0.7, 400, 2600, 0.12);
@@ -1553,9 +1584,11 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
         (acc, tt) => acc + clamp01(1 - Math.abs(t - tt - 120) / 420),
         0,
       );
+      // Before anyone sees it, after the lore: it throbs once or twice, far behind the wishes.
+      const late = presagio(t, presagios);
       fijar(anomalia, {
-        transform: `translate(${CX} ${CY}) scale(${r2(crece * (1 + tiron * 0.14))})`,
-        opacity: r2(clamp01(0.55 + crece)),
+        transform: `translate(${CX} ${CY}) scale(${r2(crece * (1 + tiron * 0.14 + late * 0.55))})`,
+        opacity: r2(clamp01(0.55 + crece + late * 0.4)),
       });
       // Al tragarlas la anomalía crece nueve veces: el disco y los anillos escalados así eran
       // rayas sueltas volando por la pantalla. Se apagan y queda solo la luz, que es el salto.
@@ -1573,7 +1606,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
           opacity: r2(disuelve),
         }),
       );
-      fijar(nucleo, { r: r2(30 + Math.sin(t * 0.004) * 4 + tiron * 10) });
+      fijar(nucleo, { r: r2(30 + Math.sin(t * 0.004) * 4 + tiron * 10 + late * 16) });
       fijar(estelas, { opacity: r2(w) });
       if (w > 0.01) {
         for (const r of rayos) {
@@ -1714,7 +1747,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       if (t < fueraHasta) {
         const f = formacionAfuera(t, T);
         const fo = FORMACION[i];
-        const sac = temblor(t, f.sacude, i * 1.7);
+        const sac = temblor(t, f.sacude + presagio(t, presagios) * 2.2, i * 1.7);
         const pos = { x: f.x + fo.dx * f.s + sac.x, y: f.y + fo.dy * f.s + sac.y };
         // Al tirón, todas se inclinan hacia el centro; con el grito, giran.
         const grito = clamp01((t - linea('anom-grito').t0) / 900);
