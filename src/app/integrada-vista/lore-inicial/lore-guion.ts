@@ -7,7 +7,7 @@
  * The narrator speaks from outside, in the third person ("ellos", never "huimos") and without
  * Angie's voice: whoever plays must not hear her in the crew's past before the revelation.
  */
-import { armarReloj, type LineaMedible } from '../prologo-guion';
+import { PRESUPUESTO, armarReloj, type LineaMedible, type Presupuesto } from '../prologo-guion';
 
 export interface LineaDelLore extends LineaMedible {
   readonly quien: 'narrador';
@@ -21,7 +21,7 @@ export const LORE_INICIAL: readonly LineaDelLore[] = [
     id: 'lore-necesitaba',
     quien: 'narrador',
     txt: 'Al principio, la IA necesitaba\na los programadores.',
-    hueco: 900,
+    hueco: 400,
   },
   // The two Angular agent skills fly from the keyboard into the AI (angular.dev/ai/agent-skills).
   {
@@ -46,13 +46,28 @@ export const LORE_INICIAL: readonly LineaDelLore[] = [
   { id: 'lore-tampoco', quien: 'narrador', txt: 'Esta vez tampoco lo encontraron.', hueco: 700 },
 ];
 
-/** After the last line: the four turn back home and the camera leaves them where the prologue opens. */
-export const COLA_DEL_LORE_MS = 2600;
+/**
+ * After the last line: the four turn back home and the camera leaves them where the prologue opens.
+ * Short on purpose: every second without a voice here is a second nobody plays (lecciones L9).
+ */
+export const COLA_DEL_LORE_MS = 1500;
+
+/**
+ * The narrator is one voice telling one story, not a cast taking turns: between its lines the
+ * subtitle fades quicker and the breath is shorter than in the prologue's dialogue. Pauses that
+ * build mystery are written as a line's `hueco` (the dead planet), never left to the budget.
+ */
+export const PRESUPUESTO_DEL_NARRADOR: Presupuesto = {
+  ...PRESUPUESTO,
+  entra: 160,
+  sale: 160,
+  respiro: 120,
+};
 
 export function relojDelLore(
   lineas: readonly LineaDelLore[] = LORE_INICIAL,
 ): readonly LineaDelLoreEnReloj[] {
-  return armarReloj(lineas);
+  return armarReloj(lineas, PRESUPUESTO_DEL_NARRADOR);
 }
 
 /**

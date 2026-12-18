@@ -1,4 +1,5 @@
 import { problemasDeLinea } from '../../libs/guion';
+import { armarReloj } from '../prologo-guion';
 import {
   COLA_DEL_LORE_MS,
   LORE_INICIAL,
@@ -74,5 +75,25 @@ describe('lore-guion', () => {
 
   it('stays under 48 s with the narrator voice: it is skippable, but it is before the first challenge', () => {
     expect(duracionDelLore()).toBeLessThan(48_000);
+  });
+
+  it('the narrator breathes shorter than the dialogue, but keeps the silence before the dead planet', () => {
+    const reloj = relojDelLore();
+    const lore = armarReloj(LORE_INICIAL);
+    // Same lines, the dialogue's budget: every gap between two lines is longer there.
+    for (let i = 1; i < reloj.length; i++) {
+      const aqui = reloj[i].t0 - reloj[i - 1].t1;
+      const enDialogo = lore[i].t0 - lore[i - 1].t1;
+      expect(aqui, reloj[i].id).toBeLessThan(enDialogo);
+    }
+    const tampoco = reloj.find((l) => l.id === 'lore-tampoco')!;
+    const previa = reloj[reloj.indexOf(tampoco) - 1];
+    expect(tampoco.t0 - previa.t1).toBeGreaterThanOrEqual(700);
+  });
+
+  it('the first word comes soon, and the film does not linger after the last one', () => {
+    const reloj = relojDelLore();
+    expect(reloj[0].t0).toBeLessThanOrEqual(1300);
+    expect(COLA_DEL_LORE_MS).toBeLessThanOrEqual(1600);
   });
 });

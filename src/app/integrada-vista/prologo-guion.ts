@@ -368,27 +368,30 @@ export function largoDe(linea: LineaMedible): number {
  * índice y no del navegador, así que el prólogo dura lo mismo con sonido o sin él, en cualquier
  * máquina; los blips se reparten en la ventana que les toque.
  */
-export function ventanaDe(linea: LineaMedible): number {
+export function ventanaDe(linea: LineaMedible, p: Presupuesto = PRESUPUESTO): number {
   const seguir = Math.max(
-    PRESUPUESTO.minimo,
-    Math.round((largoDe(linea) / PRESUPUESTO.cps) * 1000),
+    p.minimo,
+    Math.round((largoDe(linea) / p.cps) * 1000),
     VOCES_GRABADAS[linea.id]?.ms ?? 0,
   );
-  return Math.max(linea.dur ?? 0, seguir + PRESUPUESTO.entra + PRESUPUESTO.sale);
+  return Math.max(linea.dur ?? 0, seguir + p.entra + p.sale);
 }
+
+export type Presupuesto = { readonly [K in keyof typeof PRESUPUESTO]: number };
 
 /** Encadena el guion en una sola pasada y devuelve cada línea con su ventana ya resuelta. */
 export function armarReloj<L extends LineaMedible = LineaGuion>(
   guion: readonly L[] = GUION as readonly LineaMedible[] as readonly L[],
+  p: Presupuesto = PRESUPUESTO,
 ): readonly (L & { readonly t0: number; readonly t1: number })[] {
   const reloj: (L & { readonly t0: number; readonly t1: number })[] = [];
   let cursor = ARRANQUE;
   guion.forEach((linea, i) => {
     const previa = reloj[i - 1];
-    if (previa && !linea.junto && !linea.pisa) cursor += PRESUPUESTO.respiro;
+    if (previa && !linea.junto && !linea.pisa) cursor += p.respiro;
     cursor += linea.hueco ?? 0;
     const t0 = linea.junto && previa ? previa.t0 : cursor - (linea.pisa ?? 0);
-    const t1 = t0 + ventanaDe(linea);
+    const t1 = t0 + ventanaDe(linea, p);
     reloj.push({ ...linea, t0, t1 });
     cursor = Math.max(cursor, t1);
   });
