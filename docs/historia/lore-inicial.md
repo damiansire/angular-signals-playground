@@ -110,15 +110,13 @@ de la flota, y el programador de nuevo con su taza.
 - **No quema el twist:** el narrador habla en tercera persona, nunca "huimos", y no tiene la voz de
   Angie.
 
-## Dónde quedó (2026-12-18, se cortó a pedido)
+## Dónde quedó (2026-12-18)
 
 - **Hecho:** la voz del narrador (`es-419-csagent-9`) está generada y enlazada: 9 líneas, 8 pedidos
   pagos más una muestra reusada (claves `_2`, `_3`, `_4` y `GEMINI_API_KEY`). Con la voz, la cinemática
   dura 45,1 s; el despegue de las chispas se estira con la toma (`ritmoDelDespegue`). Las cuatro
   muestras de la elección están en `pruebas/voces/narrador/` (fuera de git).
-- **Sin verificar:** no se corrió la cadena completa de CI después de este cambio (sí `tsc`, `eslint`
-  del lore y sus tests), ni se oyeron las voces dentro de la cinemática.
-- **Próximo paso:** correr `npm run lint && npm run format:check && npm run gate:prosa && npm run
-test:scripts && npm test && npm run build`, oír la cinemática entera con sonido (sobre todo «Zone.js»
-  en `lore-huyeron`, 5,9 s) y decidir si 45 s está bien o se regeneran las voces con un estilo más
-  ágil (9 pedidos).
+- **Verificado:** el CI completo en verde, y un recorrido con input real y el sonido prendido baja
+  las nueve voces, `colina-c` y el tema de casa, y termina en el prólogo.
+- **Falta, de Damian:** oír la cinemática entera con sonido (sobre todo «Zone.js» en `lore-huyeron`,
+  5,9 s) y decidir si 45 s está bien o se regeneran las voces con un estilo más ágil (9 pedidos).
