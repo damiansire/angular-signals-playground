@@ -7,6 +7,9 @@
 //   node scripts/voces.mjs --muestras   las líneas de "muestras" con cada acento, en pruebas/voces/
 //   node scripts/voces.mjs --indice     solo reescribe el índice con los mp3 que ya están
 //   --grupo <g>                         con --go, genera y limpia solo ese grupo (p.ej. lore)
+//   node scripts/voces.mjs --tempo-muestras lore [--tempos 1.15,1.2,1.25]
+//                                       el grupo entero, seguido, a cada tempo, en pruebas/voces/
+//                                       (no gasta nada: usa las tomas que ya están)
 //
 // Necesita las claves de "claves" en voces.json (si no están en el entorno, las lee de las variables
 // de usuario de Windows) y FFMPEG con la ruta de un ffmpeg. Las claves nunca se imprimen ni se
@@ -14,7 +17,7 @@
 // demás.
 
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -121,6 +124,78 @@ function pedidoDe(linea, grupo, acento) {
 
 const rutaDe = (p) => join(VOCES, p.grupo, p.archivo);
 
+/**
+ * A group can be played faster without regenerating it (docs/voces.md, «Tempo sin regenerar»):
+ * `tempo` and `pausaMaxima` (seconds) in its entry of `grupos`. Gemini's take stays as it is, as the
+ * source; the app plays a copy made from it, `<take>.t120.mp3`, at that tempo without changing the
+ * pitch (`atempo`), and with every inner pause longer than `pausaMaxima` trimmed down to it.
+ */
+const ajusteDe = (grupo) => {
+  const g = config.grupos[grupo] ?? {};
+  return g.tempo && g.tempo !== 1 ? { tempo: g.tempo, pausaMaxima: g.pausaMaxima ?? 0.25 } : null;
+};
+/**
+ * The inner pauses longer than `max` seconds, as the stretch to cut from each so that `max` is left
+ * (half on each side). The ends were already trimmed when the take was made.
+ */
+function pausasLargas(ruta, max) {
+  const { stderr } = spawnSync(
+    FFMPEG,
+    [
+      '-hide_banner',
+      '-nostats',
+      '-i',
+      ruta,
+      '-af',
+      `silencedetect=noise=-38dB:d=${max}`,
+      '-f',
+      'null',
+      '-',
+    ],
+    { encoding: 'utf8' },
+  );
+  const inicios = [...stderr.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const fines = [...stderr.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
+  return inicios
+    .map((a, k) => ({ a, b: fines[k] }))
+    .filter((p) => p.b !== undefined && p.a > 0.01)
+    .map((p) => ({ a: p.a + max / 2, b: p.b - max / 2 }));
+}
+
+function filtroDeTempo(ruta, { tempo, pausaMaxima }) {
+  const cortes = pausasLargas(ruta, pausaMaxima);
+  const sinPausas = cortes.length
+    ? `aselect='not(${cortes.map((c) => `between(t,${c.a.toFixed(3)},${c.b.toFixed(3)})`).join('+')})',asetpts=N/SR/TB,`
+    : '';
+  return `${sinPausas}atempo=${tempo}`;
+}
+const conSufijo = (ruta, { tempo }) => ruta.replace(/\.mp3$/, `.t${Math.round(tempo * 100)}.mp3`);
+
+/** The file the app plays for a line: the take itself, or its copy at the group's tempo. */
+const rutaQueSuena = (p) => {
+  const ajuste = ajusteDe(p.grupo);
+  return ajuste ? conSufijo(rutaDe(p), ajuste) : rutaDe(p);
+};
+
+function aTempo(origen, destino, ajuste) {
+  execFileSync(FFMPEG, [
+    '-y',
+    '-loglevel',
+    'error',
+    '-i',
+    origen,
+    '-af',
+    filtroDeTempo(origen, ajuste),
+    '-ac',
+    '1',
+    '-ar',
+    '24000',
+    '-b:a',
+    '48k',
+    destino,
+  ]);
+}
+
 async function tts(pedido, wav, k) {
   const body = JSON.stringify({
     model: config.modelo,
@@ -209,10 +284,13 @@ function duracionMs(mp3) {
 function escribirIndice(pedidos) {
   const filas = pedidos
     .filter((p) => existsSync(rutaDe(p)))
-    .map(
-      (p) =>
-        `  '${p.id}': { archivo: 'voces/${p.grupo}/${p.archivo}', ms: ${duracionMs(rutaDe(p))} },`,
-    );
+    .map((p) => {
+      const suena = rutaQueSuena(p);
+      const ajuste = ajusteDe(p.grupo);
+      if (ajuste && !existsSync(suena)) aTempo(rutaDe(p), suena, ajuste);
+      const archivo = suena.slice(VOCES.length + 1).replace(/\\/g, '/');
+      return `  '${p.id}': { archivo: 'voces/${archivo}', ms: ${duracionMs(suena)} },`;
+    });
   const ts = `/**
  * Generado por \`scripts/voces.mjs\` (docs/voces.md): no se edita a mano.
  *
@@ -271,6 +349,80 @@ async function generar(faltan) {
 }
 
 const grupos = await lineasPorGrupo();
+
+if (args.includes('--tempo-muestras')) {
+  // Every line of the group in order, at each tempo, joined with the breath the app leaves between
+  // them, so the speeds are compared by ear on the same takes. Nothing is requested from Gemini.
+  const grupo = args[args.indexOf('--tempo-muestras') + 1];
+  if (!config.grupos[grupo]) throw new Error(`no existe el grupo "${grupo}"`);
+  const iTempos = args.indexOf('--tempos');
+  const tempos = (iTempos >= 0 ? args[iTempos + 1] : '1,1.15,1.2,1.25').split(',').map(Number);
+  const respiro = Number(args[args.indexOf('--respiro') + 1]) || 0.44;
+  const pausaMaxima = config.grupos[grupo].pausaMaxima ?? 0.25;
+  const dir = join(raiz, 'pruebas/voces');
+  mkdirSync(dir, { recursive: true });
+  const tomas = grupos[grupo]
+    .map((l) => pedidoDe(l, grupo, config.acento))
+    .filter((p) => p && existsSync(rutaDe(p)));
+  const silencio = join(TMP, 'respiro.mp3');
+  execFileSync(FFMPEG, [
+    '-y',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'anullsrc=r=24000:cl=mono',
+    '-t',
+    String(respiro),
+    '-b:a',
+    '48k',
+    silencio,
+  ]);
+  for (const tempo of tempos) {
+    const partes = tomas.map((p) => {
+      if (tempo === 1) return rutaDe(p);
+      const copia = join(TMP, `${p.id}.t${Math.round(tempo * 100)}.mp3`);
+      aTempo(rutaDe(p), copia, { tempo, pausaMaxima });
+      return copia;
+    });
+    const lista = join(TMP, `${grupo}-tempo.txt`);
+    writeFileSync(
+      lista,
+      partes
+        .flatMap((f) => [
+          `file '${f.replace(/\\/g, '/')}'`,
+          `file '${silencio.replace(/\\/g, '/')}'`,
+        ])
+        .join('\n'),
+    );
+    const salida = join(dir, `${grupo}-tempo-${tempo.toFixed(2)}.mp3`);
+    execFileSync(FFMPEG, [
+      '-y',
+      '-loglevel',
+      'error',
+      '-f',
+      'concat',
+      '-safe',
+      '0',
+      '-i',
+      lista,
+      '-ac',
+      '1',
+      '-ar',
+      '24000',
+      '-b:a',
+      '48k',
+      salida,
+    ]);
+    const voz = partes.reduce((s, f) => s + duracionMs(f), 0);
+    console.log(
+      `${tempo.toFixed(2)}×: ${(voz / 1000).toFixed(1)} s de voz en ${tomas.length} líneas ·`,
+      `pruebas/voces/${grupo}-tempo-${tempo.toFixed(2)}.mp3`,
+    );
+  }
+  process.exit(0);
+}
 
 if (args.includes('--muestras')) {
   const { k } = claves()[0];
@@ -365,7 +517,8 @@ if (args.includes('--go')) await generar(faltan);
 
 if (args.includes('--go') || args.includes('--indice')) {
   escribirIndice(pedidos);
-  const vigentes = new Set(pedidos.map((p) => rutaDe(p)));
+  // The take stays next to its copy at tempo: it is the source the copy is made from.
+  const vigentes = new Set(pedidos.flatMap((p) => [rutaDe(p), rutaQueSuena(p)]));
   for (const g of Object.keys(config.grupos).filter(enElGrupo)) {
     const dir = join(VOCES, g);
     if (!existsSync(dir)) continue;
