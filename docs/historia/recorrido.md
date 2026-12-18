@@ -19,8 +19,13 @@ sub-nivel, contando el sub-nivel desde 1.
   del guion, como el prólogo. Hoy no se cumple: hay que pasar el aviso (6 s), la caída de Angie hecha luz
   hasta que amanece (6,9 s), la colina (20 s) y 38,2 s del prólogo antes del primer desafío, la
   primera hoja del minijuego de operadores: unos 71 s (eran 62 hasta que la orden de cada hoja pasó
-  a ir después de la ráfaga, el 2026-12-18). La cinemática del lore (2026-12-18) suma 45,1 s más al
-  empezar de cero, con la voz del narrador, y por eso se puede saltear.
+  a ir después de la ráfaga, el 2026-12-18). La cinemática del lore (2026-12-18) suma 41,5 s más al
+  empezar de cero, con la voz del narrador, y por eso se puede saltear (eran 45,1 hasta que se
+  recortó el aire entre las líneas, el 2026-12-18). Desde ese día, a los ~13 s del lore quien juega
+  aprieta el primer Tab (o lo aprieta el programador a los 4 s): el tramo más largo sin tocar nada
+  baja de 83 s a ~66 (del Tab a la primera hoja), y con el narrador a 1,2× bajaría a ~63 y el lore a
+  36,5 s ([lecciones de anime-what-if](./lecciones-de-anime-what-if.md), §4). Con el lore, la primera
+  hoja llega a los ~112 s; sin él, a los 71.
   El prólogo entero son 77 líneas y 4 min 51 s de reloj, sin contar el minijuego, el manual ni el
   árbol.
 - **Siguen las reglas del guion** (`REGLAS_GUION` en `cinematica-guion.ts`): ocho palabras por línea
@@ -32,20 +37,20 @@ sub-nivel, contando el sub-nivel desde 1.
 
 ## Mapa
 
-| Etapa                    | Qué pasa                                                                                                                                                   | Desafíos       |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| La colina                | Una radio desde el sol: piensa "Así que… Ellos ya están aquí…", el sol dice "Esto es demasiado caótico.", contesta y decide "Así que… La hora ha llegado…" | —              |
-| El lore                  | Un narrador: la IA se queda con la Tierra y los programadores viven en una flota. Una sola cámara del cursor a la Tierra y al planeta muerto; corta a `casa-volver` | —              |
-| Volver a casa            | Las cuatro naves y sus deseos. La exploradora, ya con los colores de Angie, los apura                                                                      | —              |
+| Etapa                    | Qué pasa                                                                                                                                                                                          | Desafíos       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| La colina                | Una radio desde el sol: piensa "Así que… Ellos ya están aquí…", el sol dice "Esto es demasiado caótico.", contesta y decide "Así que… La hora ha llegado…"                                        | —              |
+| El lore                  | Un narrador: la IA se queda con la Tierra y los programadores viven en una flota. Una sola cámara del cursor a la Tierra y al planeta muerto; corta a `casa-volver`                               | —              |
+| Volver a casa            | Las cuatro naves y sus deseos. La exploradora, ya con los colores de Angie, los apura                                                                                                             | —              |
 | La anomalía              | Los atrae; la ráfaga de "¡Activen todos los operadores!" no alcanza y el capitán da una orden por nave: cada una abre su hoja. Funciona, pero el tirón es más rápido. La exploradora queda afuera | 3 nuevos       |
-| El manual de a bordo     | "¡Rápido, el manual de a bordo!": cinco páginas en la cabina                                                                                               | 0/1 a 0/5      |
-| Adentro                  | Caos y esquives, hasta "Esto es demasiado caótico."                                                                                                        | —              |
-| La voz y Angie           | El mismo intercambio de la colina, ahora desde la cabina. Llegan sus luces, "El caos es orden", el par de Tusi, el pacto, y Signal Space con su árbol      | 0/6            |
-| Arco I · Aprender a leer | La caja que avisa · La molécula punteada · La baliza · Las coordenadas gemelas                                                                             | 1/1 a 4/2 (15) |
-| Arco II · La banda vieja | El mapa de rutas · La transmisión · El repetidor · Los pipes se traducen                                                                                   | 5/1 a 8/4 (15) |
-| Arco III · La verdad     | La antena · La tormenta · Quien lee, avisa (penúltima etapa: la revelación)                                                                                | 9/1 a 11/1 (6) |
-| La salida                | Desafío final de signals y RxJS. La tripulación pone sus operadores, Angie pone signals                                                                    | nuevo          |
-| Epílogo                  | La colina, todos juntos, y la vuelta a casa                                                                                                                | —              |
+| El manual de a bordo     | "¡Rápido, el manual de a bordo!": cinco páginas en la cabina                                                                                                                                      | 0/1 a 0/5      |
+| Adentro                  | Caos y esquives, hasta "Esto es demasiado caótico."                                                                                                                                               | —              |
+| La voz y Angie           | El mismo intercambio de la colina, ahora desde la cabina. Llegan sus luces, "El caos es orden", el par de Tusi, el pacto, y Signal Space con su árbol                                             | 0/6            |
+| Arco I · Aprender a leer | La caja que avisa · La molécula punteada · La baliza · Las coordenadas gemelas                                                                                                                    | 1/1 a 4/2 (15) |
+| Arco II · La banda vieja | El mapa de rutas · La transmisión · El repetidor · Los pipes se traducen                                                                                                                          | 5/1 a 8/4 (15) |
+| Arco III · La verdad     | La antena · La tormenta · Quien lee, avisa (penúltima etapa: la revelación)                                                                                                                       | 9/1 a 11/1 (6) |
+| La salida                | Desafío final de signals y RxJS. La tripulación pone sus operadores, Angie pone signals                                                                                                           | nuevo          |
+| Epílogo                  | La colina, todos juntos, y la vuelta a casa                                                                                                                                                       | —              |
 
 ## La apertura
 

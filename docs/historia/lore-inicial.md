@@ -50,11 +50,15 @@ IA** (su cara en el monitor, las ventanas frías, la grilla sobre la Tierra).
    una lluvia: los temas que cubren (`signals`, `linkedSignal`, `resource`, `forms`, `DI`,
    `routing`, `SSR`, `ARIA`, `animations`, `styling`, `testing`, `CLI`) y decenas de hojas en
    blanco. Con cada una, la IA brilla más.
-4. **El primer Tab.** Al final la IA escribe sola: una sugerencia gris, el programador asiente y la
-   acepta, y la carita sonríe con chispas.
-5. **Corte en el parpadeo.** Un pestañeo negro y la misma toma: la silla vacía todavía gira, la
-   lámpara está apagada, la taza ya no humea, una nota se despega del monitor y el código se
-   escribe solo. La carita ya no sonríe: mira el código.
+4. **El primer Tab, de quien juega** (desde el 2026-12-18). Cuando la lluvia de hojas ya entró, la
+   cámara se acerca a la carita hasta que la cara mide un quinto del alto. La IA escribe sola: una
+   sugerencia gris con la tecla «Tab» del editor al lado (en pantalla táctil, un anillo de toque), y
+   la carita mira de la sugerencia a quien juega. La película espera: Tab, un clic o un toque la
+   aceptan, y si nadie hace nada, a los 4 s la acepta el programador (nunca traba). La carita
+   sonríe con chispas.
+5. **Corte en el parpadeo.** Un pestañeo negro y la misma toma, todavía de cerca: la carita ya no
+   sonríe, mira el código, que se escribe solo. La cámara se abre y se ve el resto: la silla vacía
+   todavía gira, la lámpara está apagada, la taza ya no humea y una nota se despega del monitor.
 6. **Sale por la ventana.** La cámara se aleja: el cuarto es una ventana del edificio, las
    ventanas cálidas se vuelven cian desde la del programador hacia afuera, el edificio se vuelve una
    ciudad de luces y la Tierra entera queda envuelta en una grilla fría. Quedan luces ámbar.
@@ -72,7 +76,9 @@ IA** (su cara en el monitor, las ventanas frías, la grilla sobre la Tierra).
 11. **La vuelta.** La exploradora gira primero y los pasa a todos; la cámara se adelanta y las deja
     exactamente donde abre el prólogo, mirando a casa: la flota, a lo lejos. Ahí corta a
     `casa-volver`, sin costura: el cielo, las piedras, las sombras de adelante y la flota lejana se
-    dibujan desde el mismo módulo que el prólogo (`espacio-de-afuera.ts`).
+    dibujan desde el mismo módulo que el prólogo (`espacio-de-afuera.ts`). Vuelven todavía tristes
+    (desde el 2026-12-18): el prólogo abre con las antenas y las cejas bajas, y las levanta la línea
+    del capitán, «Al fin es hora de volver a casa.», él primero.
 
 Lo que se recuerda: las luces ámbar que despegan de la Tierra fría y terminan siendo las ventanas
 de la flota, y el programador de nuevo con su taza.
@@ -85,8 +91,15 @@ de la flota, y el programador de nuevo con su taza.
 - **Con movimiento reducido** (o con la vida de fondo en pausa) no viaja: cada línea muestra un
   cuadro quieto de su toma, y el último es el primero del prólogo.
 - **Pestaña oculta:** se congela y sigue al volver.
-- **Dura 45,1 s** con la voz del narrador (35,8 s sin ella: cada línea dura lo que dura su voz),
-  antes de un primer desafío que ya pasaba la meta de 60 s (J8): por eso se puede saltear.
+- **Dura 41,5 s** con la voz del narrador, más la espera del Tab (hasta 4 s; si quien juega lo
+  aprieta en el acto, 1,1 s menos), antes de un primer desafío que ya pasaba la meta de 60 s (J8):
+  por eso se puede saltear. Eran 45,1 hasta el 2026-12-18, cuando el narrador pasó a respirar
+  menos entre líneas que un diálogo (`PRESUPUESTO_DEL_NARRADOR`), la cola bajó de 2,6 a 1,5 s y el
+  cursor solo, de 0,9 a 0,4 s. El silencio antes del planeta muerto se quedó: crea misterio.
+- **Después del lore**, si se vio entero, la anomalía late dos veces de fondo mientras piden sus
+  deseos en el acto «casa» (a los 7,9 y 11,5 s del prólogo), con un tirón lejano, y la exploradora
+  la ve justo antes de decir «apúrense» (`presagiosDe`).
+- **La música se agacha** 11 dB bajo cada voz grabada ([sonido](../sonido.md)).
 - **La voz del narrador** es `es-419-csagent-9`, que Damian eligió de oído entre cuatro muestras el
   2026-12-18: un hombre de unos 57 años, calmo, que no se parece a ninguna voz de la tripulación ni
   a la de Angie. Se dice con `decirGrabada`, sin blips.
@@ -97,6 +110,9 @@ de la flota, y el programador de nuevo con su taza.
 
 - **Oír las nueve voces dentro de la cinemática**, sobre todo «Zone.js» (`lore-huyeron` dura 5,9 s,
   la más larga) y «skills».
+- **Elegir el tempo del narrador, de oído** (sin regenerar ni gastar): `pruebas/voces/lore-tempo-*.mp3`
+  a 1, 1,15, 1,2 y 1,25×. A 1,2× el lore dura 36,5 s. Se pone en `"tempo"` del grupo `lore` en
+  `scripts/voces.json` y se corre `node scripts/voces.mjs --indice` ([voces](../voces.md)).
 - **La música, de oído.** Suena `colina-c` («Orquesta del atardecer», que Damian escuchó para la
   colina) y, cuando giran hacia casa, entra el tema de casa del prólogo, que sigue sin corte en
   `casa-volver`.
