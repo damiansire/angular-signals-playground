@@ -2008,6 +2008,20 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       entran a la vez.
 - [ ] (2026-12-18) El primer cuadro tenía el cursor apagado (parpadeaba): ahora queda fijo mientras
       el destello de la colina se encoge hasta ser él, y mientras la mano escribe.
+- [ ] (2026-12-19) La luz de Angie pasa de la colina al lore sin soltarse: el lore abre en el pico
+      del destello del sol (`despedir({ hastaElPico })`, medido en el reloj de la animación y no con
+      un temporizador) y su luz nace donde está la de la colina, del mismo tamaño, color
+      (`lore-destello-de-la-colina`) y brillo (`luzQueSeVa`, que multiplica la opacidad de la colina
+      que se funde), y de ahí viaja al cursor (`luzQueNace`, con test) mientras se levanta la noche
+      sobre el cuarto. La noche de la colina termina de caer cuando la trenza llega al sol y el sol se
+      funde en el destello antes del traspaso: el lore no dibuja ni el cielo ni el sol. El chunk del
+      lore se pide al empezar la despedida. Defecto resuelto (Damian: «como si pasáramos de Angular a
+      HTML»): el destello de la colina se apagaba a negro, ~100 ms después el lore prendía el suyo en
+      el centro con radio 1400 y en dos cuadros la pantalla pasaba de casi negro a un velo gris parejo
+      que se leía como una página sin estilo. Se revisa midiendo en el instante del corte
+      (`MutationObserver` sobre el `hidden` del lore) la luz de la colina contra la del lore: a 390,
+      1280 y 3440×1440 coinciden al píxel. A 3440 sin GPU, con un temporizador el lore entraba antes de
+      que el destello creciera. Las estrellitas de la colina se apagan en el corte.
 - [ ] (2026-12-18) Frenadas frente al planeta muerto, las naves seguían con la llama a fondo: en
       reposo la llama se achica.
 - [ ] (2026-12-18) El reflejo del vidrio de la ventana, a ×10, eran dos bandas diagonales sobre el
