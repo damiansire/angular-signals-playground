@@ -89,7 +89,7 @@ node scripts/voces.mjs --indice                                   # con el tempo
   otra (el respiro del narrador desde el 2026-12-18), para comparar de oído en una sola escucha. No
   pide nada a Gemini.
 - **El lore, 2026-12-18:** las muestras están en `pruebas/voces/lore-tempo-*.mp3` (32,7 s de voz a
-  1×; 28,0 a 1,15×; 26,9 a 1,2×; 25,8 a 1,25×). El tempo **no está puesto**: lo elige Damian de oído,
+  1×; 28,0 a 1,15×; 26,9 a 1,2×; 25,8 a 1,25×). El tempo puesto es **1,15×**, elegido de oído por Damian el 2026-12-18,
   y queda en `"tempo"` del grupo `lore` en `voces.json`.
 
 ## Cómo suena en la app

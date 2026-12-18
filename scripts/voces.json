@@ -14,7 +14,8 @@
       "estilo": "this is an inner thought she says to herself, soft and slow, almost a whisper, with a long pause after 'Así que'"
     },
     "lore": {
-      "estilo": "a narrator telling the opening of an animated film, warm and unhurried, in the third person; programming words such as skills are said in English"
+      "estilo": "a narrator telling the opening of an animated film, warm and unhurried, in the third person; programming words such as skills are said in English",
+      "tempo": 1.15
     }
   },
   "acento": "neutro",

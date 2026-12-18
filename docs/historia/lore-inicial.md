@@ -98,8 +98,8 @@ de la flota, y el programador de nuevo con su taza.
 - **Con movimiento reducido** (o con la vida de fondo en pausa) no viaja: cada línea muestra un
   cuadro quieto de su toma, y el último es el primero del prólogo.
 - **Pestaña oculta:** se congela y sigue al volver.
-- **Dura 47,2 s** con la voz del narrador (41,5 hasta que se sumó «Primero fue una ventana. Luego, la
-  ciudad.», que dura 5,2 s con sus pausas), más la espera del Tab (hasta 4 s; si quien juega lo
+- **Dura 41,6 s** con la voz del narrador a 1,15×, la velocidad que Damian eligió de oído el
+  2026-12-18 (47,2 s a 1×, con «Primero fue una ventana. Luego, la ciudad.»), más la espera del Tab (hasta 4 s; si quien juega lo
   aprieta en el acto, 1,1 s menos), antes de un primer desafío que ya pasaba la meta de 60 s (J8):
   por eso se puede saltear. Eran 45,1 hasta el 2026-12-18, cuando el narrador pasó a respirar
   menos entre líneas que un diálogo (`PRESUPUESTO_DEL_NARRADOR`), la cola bajó de 2,6 a 1,5 s y el
@@ -110,17 +110,15 @@ de la flota, y el programador de nuevo con su taza.
 - **La música se agacha** 11 dB bajo cada voz grabada ([sonido](../sonido.md)).
 - **La voz del narrador** es `es-419-csagent-9`, que Damian eligió de oído entre cuatro muestras el
   2026-12-18: un hombre de unos 57 años, calmo, que no se parece a ninguna voz de la tripulación ni
-  a la de Angie. Se dice con `decirGrabada`, sin blips.
+  a la de Angie. Se dice con `decirGrabada`, sin blips. Suena a 1,15× (`"tempo"` del grupo `lore`
+  en `scripts/voces.json`): la app toca una copia `.t115.mp3` de cada toma, sin regenerar nada.
 - **Para revisarla** (solo en desarrollo): `?lore=<ms>` la abre en ese milisegundo y `&quieto`
   congela el cuadro.
 
 ## Qué falta
 
-- **Oír las nueve voces dentro de la cinemática**, sobre todo «Zone.js» (`lore-huyeron` dura 5,9 s,
-  la más larga) y «skills».
-- **Elegir el tempo del narrador, de oído** (sin regenerar ni gastar): `pruebas/voces/lore-tempo-*.mp3`
-  a 1, 1,15, 1,2 y 1,25×. A 1,2× el lore dura 36,5 s. Se pone en `"tempo"` del grupo `lore` en
-  `scripts/voces.json` y se corre `node scripts/voces.mjs --indice` ([voces](../voces.md)).
+- **Oír las diez voces a 1,15× dentro de la cinemática**, sobre todo «Zone.js» (`lore-huyeron`,
+  5,1 s, la más larga) y «skills».
 - **La música, de oído.** Suena `colina-c` («Orquesta del atardecer», que Damian escuchó para la
   colina) y, cuando giran hacia casa, entra el tema de casa del prólogo, que sigue sin corte en
   `casa-volver`.
@@ -136,11 +134,7 @@ de la flota, y el programador de nuevo con su taza.
 
 ## Dónde quedó (2026-12-18)
 
-- **Hecho:** la voz del narrador (`es-419-csagent-9`) está generada y enlazada: 9 líneas, 8 pedidos
-  pagos más una muestra reusada (claves `_2`, `_3`, `_4` y `GEMINI_API_KEY`). Con la voz, la cinemática
-  dura 45,1 s; el despegue de las chispas se estira con la toma (`ritmoDelDespegue`). Las cuatro
-  muestras de la elección están en `pruebas/voces/narrador/` (fuera de git).
-- **Verificado:** el CI completo en verde, y un recorrido con input real y el sonido prendido baja
-  las nueve voces, `colina-c` y el tema de casa, y termina en el prólogo.
-- **Falta, de Damian:** oír la cinemática entera con sonido (sobre todo «Zone.js» en `lore-huyeron`,
-  5,9 s) y decidir si 45 s está bien o se regeneran las voces con un estilo más ágil (9 pedidos).
+- **Hecho:** las diez líneas del narrador (`es-419-csagent-9`) suenan a 1,15×, la velocidad que
+  eligió Damian, con copias aceleradas de las tomas: no se regeneró ni se gastó nada. El lore pasó de
+  47,2 a 41,6 s (más la espera del Tab).
+- **Falta, de Damian:** oír la cinemática entera con sonido.
