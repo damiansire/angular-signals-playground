@@ -449,7 +449,7 @@
   z-index: -1;
   pointer-events: none;
 }
-/* Al salir la lamparita se va volando: el halo no puede quedarse brillando en el aire. */
+/* Once she leaves, the halo goes out: her lamp's light flies into her. */
 .ini--saliendo .ini__aura::before {
   animation: none;
   opacity: 0;
@@ -477,7 +477,8 @@
     scale: 1.15;
   }
 }
-.ini__angie:has(.ini__foco:is(:hover, :focus-visible)) .ini__aura::before {
+/* Not once she leaves: a keyboard focus kept the halo lit after she was gone. */
+.ini:not(.ini--saliendo) .ini__angie:has(.ini__foco:is(:hover, :focus-visible)) .ini__aura::before {
   animation: none;
   opacity: 1;
   scale: 1.4;

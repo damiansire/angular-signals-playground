@@ -1131,9 +1131,10 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     if (yendose) return;
     yendose = true;
     escena.classList.add('ini--saliendo');
-    // Faded out with the farewell; only hidden by opacity, they stayed in the tab order.
+    // Faded out with the farewell; only hidden by opacity, they stayed in the tab order. The lamp
+    // too: pressed, it does nothing more, and kept focused its ring floated alone after she left.
     escena
-      .querySelectorAll<HTMLElement>('.ini__ajustes, .tusi__ov-capbar')
+      .querySelectorAll<HTMLElement>('.ini__ajustes, .tusi__ov-capbar, .ini__foco')
       .forEach((x) => (x.inert = true));
     // La de la colina se va mientras entra la de la despedida: las dos en re, se funden.
     colina?.apagar(2.4);
