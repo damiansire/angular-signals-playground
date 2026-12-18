@@ -646,7 +646,8 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       ya sentada en la piedra; la caminata se sacó; `sentarse(deUna)` asienta los muelles sin animar la bajada, así no
       se ve que recién llega). Sentada es de frente (`mv--pensativa`), mirando al sol
       (`MIRA_AL_SOL`), con los brazos al costado y las piernas colgando del borde, balanceándose a
-      destiempo. La cara no es de la pose (ADR 0038): espera en silencio, y cada gesto suyo trae la
+      destiempo. La cara no es de la pose (ADR 0038): espera en silencio, que aguanta aunque se mueva
+      el mouse (lo sigue con la cara, no la abre), y cada gesto suyo trae la
       suya (ver el ítem de la expresión, arriba).
       NADA de mano en el mentón: le tapaba la cara (se sacó `mv__menton`). Lo que la
       arruinaría: sentada flotando o parada delante de la piedra (la piedra es paisaje,

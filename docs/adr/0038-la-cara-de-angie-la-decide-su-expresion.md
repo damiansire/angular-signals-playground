@@ -45,8 +45,9 @@ cuál va en cada momento.
   auriculares, en el «¡Listo!» y al encenderse de rosa; neutral en la prueba de cada lado y al
   aplastarse; silencio al volverse estrella. «Continuar sin sonido»: guía.
 - **Colina (contemplación):** silencio al aterrizar y neutral a mitad del alba. Espera en silencio;
-  mirar su lamparita es guía, mirar lejos es nostalgia, y mirar alrededor, balancear los pies,
-  seguir al puntero o que la toquen la vuelven a neutral.
+  mirar su lamparita es guía, mirar lejos es nostalgia, y mirar alrededor, balancear los pies o que
+  la toquen la vuelven a neutral. Seguir al puntero no la saca del silencio (Damian, 2026-12-18):
+  con mouse, si no, casi nunca estaba en él.
 - **Despedida (nostalgia):** silencio al tocar Entrar, neutral con la radio, nostalgia al presentir,
   no intervenir al oír al sol, nostalgia al responder, silencio mientras su luz viaja y nostalgia en
   «La hora ha llegado…».
