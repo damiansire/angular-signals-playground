@@ -485,42 +485,17 @@
   transform-origin: 50% 50%;
 }
 
-/* Without sound she keeps them, switched off: cups without colour, and no more music leaking. */
+/* Without sound she keeps them, switched off: cups without colour, and no sparkle. */
 :host(.aa--mudo) .aa__copa {
   filter: saturate(0.2) brightness(0.75);
 }
-:host(.aa--mudo) :is(.aa__nota, .aa__chispas-mano, .aa__brillo-mano) {
+:host(.aa--mudo) :is(.aa__chispas-mano, .aa__brillo-mano) {
   visibility: hidden;
 }
 
 /* Taken: they leave her hand in the same frame the cups start flying from it, and do not come back. */
 :host(.aa--dados) .aa__auriculares-mano {
   opacity: 0;
-}
-
-/* Her music leaks out of them while she waits: a note per bar, from one cup and then the other. */
-.aa__nota {
-  opacity: 0;
-}
-:host(:not(.aa--probando, .aa--cayendo)) .aa__nota {
-  animation: aa-nota-escucha 6.4s ease-out infinite;
-}
-:host(:not(.aa--probando, .aa--cayendo)) .aa__nota + .aa__nota {
-  animation-delay: 3.2s;
-}
-@keyframes aa-nota-escucha {
-  0% {
-    opacity: 0;
-    translate: 0 20px;
-  }
-  8% {
-    opacity: 0.75;
-  }
-  40%,
-  100% {
-    opacity: 0;
-    translate: 0 -120px;
-  }
 }
 
 /* ─── The headphones on: one cup at each edge of the screen ─────────────────────────────────────── */
@@ -868,11 +843,7 @@
   .aa__cortina,
   .aa__calco,
   .aa__halo,
-  .aa__chispas-mano path,
-  .aa__nota,
-  /* Las notas se prenden con una regla de estado, más específica que `.aa__nota`: nombrada igual
-     acá, o le ganaba a este bloque y seguían saliendo. */
-  :host(:not(.aa--probando, .aa--cayendo)) .aa__nota {
+  .aa__chispas-mano path {
     animation: none;
   }
   .aa__dicho,
