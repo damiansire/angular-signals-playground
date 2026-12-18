@@ -362,11 +362,6 @@ export class MascotaVivaComponent {
     this.despertar();
   }
 
-  /** Closes her eyes whatever the expression: she does it just before turning into light. */
-  cerrarOjos(si = true): void {
-    this.host.classList.toggle('mv--ojos-cerrados', si);
-  }
-
   private arrancar(): void {
     const motor = motorDeMuelles();
     const sacar = motor.agregar((dt) => this.cuadro(dt));
@@ -448,18 +443,6 @@ export class MascotaVivaComponent {
     this.m.aplastar.v = Math.min(this.m.aplastar.v + 2.4, 6.5);
     this.m.boca.v += 18;
     this.m.cejas.v -= 120;
-    this.despertar();
-  }
-
-  /**
-   * Sonríe aunque esté pensativa: la sonrisa le gana a la boca chica y a la "o". Es la cara de quien
-   * ya decidió. `false` la devuelve a la boca de su postura.
-   */
-  sonreir(si = true): void {
-    this.host.classList.toggle('mv--sonrie', si);
-    if (!si || sinMovimiento() || this.agarre) return;
-    this.m.boca.v += 10;
-    this.m.cejas.v -= 140;
     this.despertar();
   }
 
