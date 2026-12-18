@@ -15,6 +15,24 @@
   -webkit-user-select: none;
 }
 
+/* The key moment, close (lecciones L6): from "La hora ha llegado" the camera moves in on her face,
+   slowly, and opens again in the gathering before she turns into light (inicio-angie.ts). `.tusi`
+   clips what grows past the screen. */
+.ini.ini--de-cerca {
+  scale: 1.28;
+  transform-origin: var(--acerca-x, 50%) var(--acerca-y, 70%);
+  transition: scale 4.5s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+.ini.ini--se-abre {
+  transform-origin: var(--acerca-x, 50%) var(--acerca-y, 70%);
+  transition: scale 0.6s cubic-bezier(0.6, 0, 0.35, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ini.ini--de-cerca {
+    scale: none;
+  }
+}
+
 .ini__paisaje {
   position: absolute;
   inset: 0;

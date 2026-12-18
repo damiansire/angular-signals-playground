@@ -1245,11 +1245,13 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     // a serene farewell and not a glad one.
     escena.classList.add('ini--atardecer', 'ini--piensa', 'ini--piensa-2');
     cuerpo?.expresar?.(CARAS_DE_LA_COLINA.decide);
+    acercarse();
     sonar('decide');
     pensar(LO_QUE_DECIDE);
     await pensamiento(LO_QUE_DECIDE, T.pensar);
     if (cerrado) return;
     escena.classList.remove('ini--piensa', 'ini--piensa-2');
+    abrirse();
     sonar('luz');
     await esperar(T.decidir);
     if (cerrado) return;
@@ -1270,6 +1272,34 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
   }
 
   /**
+   * The key moment, close (lecciones L6): from "Así que… La hora ha llegado…" the camera moves in on
+   * her slowly, centred on her face. Not with reduced motion, where nothing travels.
+   */
+  function acercarse(): void {
+    if (sinMovimiento() || !angie) return;
+    const r = escena.getBoundingClientRect();
+    const a = angie.getBoundingClientRect();
+    escena.style.setProperty('--acerca-x', `${Math.round(a.left + a.width / 2 - r.left)}px`);
+    escena.style.setProperty('--acerca-y', `${Math.round(a.top + a.height * 0.4 - r.top)}px`);
+    escena.classList.add('ini--de-cerca');
+  }
+
+  /** As she gathers herself to leave, it opens again: her light needs the whole sky to reach the sun. */
+  function abrirse(): void {
+    if (!escena.classList.contains('ini--de-cerca')) return;
+    escena.classList.add('ini--se-abre');
+    escena.classList.remove('ini--de-cerca');
+  }
+
+  async function camaraAbierta(): Promise<void> {
+    const viajes = escena
+      .getAnimations()
+      .filter((a) => a instanceof CSSTransition && a.transitionProperty === 'scale');
+    await Promise.all(viajes.map((a) => a.finished.catch(() => undefined)));
+    escena.classList.remove('ini--se-abre');
+  }
+
+  /**
    * She turns into light without coming apart: eyes closed, she floats up, her gem resonates, the
    * body dissolves while three ribbons of light are born from her center and braid upwards, and
    * they cross the sky to the sun, lighting the clouds and waking the stars on their way, and go
@@ -1279,6 +1309,9 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
    */
   async function disolverse(): Promise<void> {
     if (!angie || !luces) return;
+    // Everything below measures the screen to send her light to the sun: the camera has to be back.
+    await camaraAbierta();
+    if (cerrado) return;
     const mascota = angie.querySelector<HTMLElement>('app-mascota-viva') ?? angie;
     // In silence her arms hold the lamp to her chest: the hug goes with her limbs, and the arms it
     // hides stay hidden (an opacity set here would win over the one that hides them).
