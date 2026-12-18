@@ -17,11 +17,11 @@ sub-nivel, contando el sub-nivel desde 1.
   caja, una baliza, un repetidor), no un ejercicio suelto.
 - **La primera interacción llega antes de los 60 segundos** (J8, 2026-11-22), medidos con el reloj
   del guion, como el prólogo. Hoy no se cumple: hay que pasar el aviso (6 s), la caída de Angie hecha luz
-  hasta que amanece (6,9 s), la colina (20 s) y 38,3 s del prólogo antes del primer desafío, la
+  hasta que amanece (6,9 s), la colina (20 s) y 38,2 s del prólogo antes del primer desafío, la
   primera hoja del minijuego de operadores: unos 71 s (eran 62 hasta que la orden de cada hoja pasó
   a ir después de la ráfaga, el 2026-12-18). La cinemática del lore (2026-12-18) suma 45,1 s más al
   empezar de cero, con la voz del narrador, y por eso se puede saltear.
-  El prólogo entero son 77 líneas y 4 min 47 s de reloj, sin contar el minijuego, el manual ni el
+  El prólogo entero son 77 líneas y 4 min 51 s de reloj, sin contar el minijuego, el manual ni el
   árbol.
 - **Siguen las reglas del guion** (`REGLAS_GUION` en `cinematica-guion.ts`): ocho palabras por línea
   en pantalla, sin raya, y el reloj derivado del texto (`armarReloj` en `prologo-guion.ts`).
@@ -104,7 +104,7 @@ frena el tirón. Después el capitán da una orden por nave, y cada orden abre u
 tres huecos cortos, uno por nave, para **completar el hueco** eligiendo el operador (J2).
 
 Entre hueco y hueco la tripulación dice lo que nota, para que cada operador tenga su porqué
-(aprobadas por Damian el 2026-12-18; todavía sin voz grabada, suenan con blips):
+(aprobadas por Damian el 2026-12-18, con su voz grabada el mismo día):
 
 | Línea            | Quién   | Texto                                                  | Qué pasa                  |
 | ---------------- | ------- | ------------------------------------------------------ | ------------------------- |
