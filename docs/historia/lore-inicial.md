@@ -25,13 +25,16 @@ texto con esta tabla: solo se cortan en renglones.
 | 2   | Los programadores le enseñaban a entender el mundo… |
 | 3   | …generando miles de skills en el proceso.           |
 | 4   | Después, dejó de necesitarlos.                      |
-| 5   | Y se quedó con la Tierra.                           |
-| 6   | Ellos huyeron al desconocido espacio Zone.js.       |
-| 7   | Desde entonces, viven en una flota…                 |
-| 8   | …buscando un planeta al que llamar hogar.           |
-| 9   | Esta vez tampoco lo encontraron.                    |
+| 5   | Primero fue una ventana. Luego, la ciudad.          |
+| 6   | Y se quedó con la Tierra.                           |
+| 7   | Ellos huyeron al desconocido espacio Zone.js.       |
+| 8   | Desde entonces, viven en una flota…                 |
+| 9   | …buscando un planeta al que llamar hogar.           |
+| 10  | Esta vez tampoco lo encontraron.                    |
 
-La 1 decía "ayudaba"; con "necesitaba" queda en espejo con la 4. La 2 dice "entender" y no
+La 5 la eligió Damian el 2026-12-18 entre dos propuestas, para que el salto del cuarto a la Tierra
+tuviera un paso en el medio: ventana, ciudad, Tierra. La 1 decía "ayudaba"; con "necesitaba" queda
+en espejo con la 4. La 2 dice "entender" y no
 "comprender" para entrar en el techo de ocho palabras por línea del juego.
 
 ## La puesta
@@ -59,21 +62,25 @@ IA** (su cara en el monitor, las ventanas frías, la grilla sobre la Tierra).
 5. **Corte en el parpadeo.** Un pestañeo negro y la misma toma, todavía de cerca: la carita ya no
    sonríe, mira el código, que se escribe solo. La cámara se abre y se ve el resto: la silla vacía
    todavía gira, la lámpara está apagada, la taza ya no humea y una nota se despega del monitor.
-6. **Sale por la ventana.** La cámara se aleja: el cuarto es una ventana del edificio, las
-   ventanas cálidas se vuelven cian desde la del programador hacia afuera, el edificio se vuelve una
-   ciudad de luces y la Tierra entera queda envuelta en una grilla fría. Quedan luces ámbar.
-7. **Las luces que quedan despegan.** Cada una se infla como quien se levanta y sube como chispa;
+6. **Primero fue una ventana.** La cámara sale por la ventana y se frena frente a la fachada: en
+   las ventanas cálidas hay gente en su escritorio, un gato, una planta. Desde la del programador
+   hacia afuera, cada ventana se enfría con un chasquido (cada vez más seguidos): quien estaba se
+   levanta y se va, y en su pantalla se prende la carita cian de la IA.
+7. **Luego, la ciudad. Y se quedó con la Tierra.** Con «Luego» la cámara se aleja: el edificio es un
+   parche frío entre vecinos todavía cálidos, las luces de la ciudad se vuelven cian, y la Tierra
+   entera queda envuelta en una grilla fría. Quedan luces ámbar.
+8. **Las luces que quedan despegan.** Cada una se infla como quien se levanta y sube como chispa;
    la cámara las sigue hacia la nebulosa violeta del espacio Zone.js, se acelera en un latigazo y
    las chispas aterrizan en las ventanas de la flota, que se prenden de a una.
-8. **La flota.** Un arca larga con alas solares, un anillo de hábitat, un invernadero con un árbol,
+9. **La flota.** Un arca larga con alas solares, un anillo de hábitat, un invernadero con un árbol,
    ropa tendida, un nene que saluda desde un ojo de buey y, en una ventana, el programador del
    cuarto: el mismo buzo, la misma taza, humeando otra vez.
-9. **Las cuatro naves.** Se abre el hangar de la proa y salen las cuatro del prólogo; la
-   exploradora primero, con un rulo, porque no puede esperar. Pasan dos planetas (uno de lava, uno
-   de hielo) y a cada uno le cae una cruz de tiza, como en un mapa.
-10. **El planeta muerto.** Frenan delante de un planeta gris con cráteres, una grieta y un árbol
+10. **Las cuatro naves.** Se abre el hangar de la proa y salen las cuatro del prólogo; la
+    exploradora primero, con un rulo, porque no puede esperar. Pasan dos planetas (uno de lava, uno
+    de hielo) y a cada uno le cae una cruz de tiza, como en un mapa.
+11. **El planeta muerto.** Frenan delante de un planeta gris con cráteres, una grieta y un árbol
     seco. Silencio; bajan las antenas y las cejas. La cruz de tiza cae sobre él.
-11. **La vuelta.** La exploradora gira primero y los pasa a todos; la cámara se adelanta y las deja
+12. **La vuelta.** La exploradora gira primero y los pasa a todos; la cámara se adelanta y las deja
     exactamente donde abre el prólogo, mirando a casa: la flota, a lo lejos. Ahí corta a
     `casa-volver`, sin costura: el cielo, las piedras, las sombras de adelante y la flota lejana se
     dibujan desde el mismo módulo que el prólogo (`espacio-de-afuera.ts`). Vuelven todavía tristes
@@ -91,7 +98,8 @@ de la flota, y el programador de nuevo con su taza.
 - **Con movimiento reducido** (o con la vida de fondo en pausa) no viaja: cada línea muestra un
   cuadro quieto de su toma, y el último es el primero del prólogo.
 - **Pestaña oculta:** se congela y sigue al volver.
-- **Dura 41,5 s** con la voz del narrador, más la espera del Tab (hasta 4 s; si quien juega lo
+- **Dura 47,2 s** con la voz del narrador (41,5 hasta que se sumó «Primero fue una ventana. Luego, la
+  ciudad.», que dura 5,2 s con sus pausas), más la espera del Tab (hasta 4 s; si quien juega lo
   aprieta en el acto, 1,1 s menos), antes de un primer desafío que ya pasaba la meta de 60 s (J8):
   por eso se puede saltear. Eran 45,1 hasta el 2026-12-18, cuando el narrador pasó a respirar
   menos entre líneas que un diálogo (`PRESUPUESTO_DEL_NARRADOR`), la cola bajó de 2,6 a 1,5 s y el

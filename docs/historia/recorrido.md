@@ -19,13 +19,14 @@ sub-nivel, contando el sub-nivel desde 1.
   del guion, como el prólogo. Hoy no se cumple: hay que pasar el aviso (6 s), la caída de Angie hecha luz
   hasta que amanece (6,9 s), la colina (20 s) y 38,2 s del prólogo antes del primer desafío, la
   primera hoja del minijuego de operadores: unos 71 s (eran 62 hasta que la orden de cada hoja pasó
-  a ir después de la ráfaga, el 2026-12-18). La cinemática del lore (2026-12-18) suma 41,5 s más al
-  empezar de cero, con la voz del narrador, y por eso se puede saltear (eran 45,1 hasta que se
-  recortó el aire entre las líneas, el 2026-12-18). Desde ese día, a los ~13 s del lore quien juega
-  aprieta el primer Tab (o lo aprieta el programador a los 4 s): el tramo más largo sin tocar nada
-  baja de 83 s a ~66 (del Tab a la primera hoja), y con el narrador a 1,2× bajaría a ~63 y el lore a
-  36,5 s ([lecciones de anime-what-if](./lecciones-de-anime-what-if.md), §4). Con el lore, la primera
-  hoja llega a los ~112 s; sin él, a los 71.
+  a ir después de la ráfaga, el 2026-12-18). La cinemática del lore (2026-12-18) suma 47,2 s más al
+  empezar de cero, con la voz del narrador, y por eso se puede saltear (eran 45,1; bajó a 41,5 al
+  recortar el aire entre las líneas y subió a 47,2 con el puente «Primero fue una ventana. Luego, la
+  ciudad.», todo el 2026-12-18). A los ~13 s del lore quien juega aprieta el primer Tab (o lo
+  aprieta el programador a los 4 s): el tramo más largo sin tocar nada es de ~72 s (del Tab a la
+  primera hoja; eran 83 antes del Tab). Con el narrador más rápido (`tempo` en `voces.json`, a
+  elegir de oído) bajaría ([lecciones de anime-what-if](./lecciones-de-anime-what-if.md), §4). Con
+  el lore, la primera hoja llega a los ~118 s; sin él, a los 71.
   El prólogo entero son 77 líneas y 4 min 51 s de reloj, sin contar el minijuego, el manual ni el
   árbol.
 - **Siguen las reglas del guion** (`REGLAS_GUION` en `cinematica-guion.ts`): ocho palabras por línea

@@ -2024,6 +2024,15 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       temas que todavía volaban hacia la IA eran tan grandes como su cara y la tapaban; ahora toda la
       lluvia de fichas entra antes de que la cámara se acerque (test: ninguna ficha en vuelo entre
       `espera` y `vacia`). En vertical la cara es un 18 % del ancho (el plano es apaisado).
+- [ ] (2026-12-18) Del cuarto a la Tierra hay un paso en el medio («Primero fue una ventana. Luego,
+      la ciudad.», elegida por Damian). Defecto resuelto: la fachada se veía menos de un segundo, ya
+      fría, y en ~0,5 s la cámara pasaba a la Tierra; el salto de un cuarto al planeta quedaba sin
+      contar. Ahora la cámara se frena frente a la fachada (`fachada`), cada ventana se enfría a la
+      vista con un chasquido (uno de cada cinco, cada vez más seguidos), la persona se va y queda la
+      carita de la IA; con «Luego» se aleja a la ciudad (`ciudad`, el 58 % de la línea, donde arranca
+      «Luego» en la toma) y recién después a la Tierra. El cuarto se oculta antes de ser un punto: de
+      10 px, quieto sobre la ciudad, era un cuadrado suelto. Movimiento reducido: la fachada casi fría,
+      la ciudad fría y la Tierra con la grilla, un cuadro cada uno. Revisado a 1663×875 y 390×844.
 - [ ] (2026-12-18) La tristeza del planeta muerto dura lo que su causa (L17): las cuatro giran a casa
       todavía tristes y el prólogo abre igual (antenas y cejas bajas); las levanta la línea del
       capitán, él primero (`tristezaDelRegreso`). Defecto resuelto: se levantaba sola al girar, 1,5 s
