@@ -687,58 +687,170 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
   for (let k = 0; k < 12; k++) {
     el(teclado, 'rect', { x: 716 + k * 24, y: 681, width: 18, height: 6, rx: 2, fill: '#5a4a80' });
   }
+  // The programmer, from behind and a little to the side, turned to the screen. Drawn again on
+  // 2026-12-19 (Damian: «se ve extraña la persona… hacerlo más cool»): before, a smooth oval of a
+  // head, headphones that read as a collar and a straight tube of an arm.
   const programador = el(raiz, 'g');
+  // The hoodie, leaning a little toward the keyboard on the right.
   el(programador, 'path', {
-    d: 'M318 930C318 760 360 668 470 656C580 668 622 760 622 930Z',
+    d: 'M300 930C296 820 318 730 372 694C404 674 438 664 470 664C514 664 562 676 596 702C642 736 654 830 650 930Z',
     fill: `url(#${P}-buzo)`,
     stroke: TINTA,
     'stroke-width': 4,
   });
+  // The fold down the back and the shoulder blade, so it is a body and not a sheet.
   el(programador, 'path', {
-    d: 'M402 676C420 720 520 720 538 676C520 700 420 700 402 676Z',
-    fill: '#2e2350',
-  });
-  // Headphones round the neck: the only accessory, the one that says who this is.
-  el(programador, 'path', {
-    d: 'M390 650C400 700 540 700 550 650',
+    d: 'M470 724C466 790 468 860 474 930',
     fill: 'none',
-    stroke: '#eb9b3c',
-    'stroke-width': 9,
+    stroke: '#2e2350',
+    'stroke-width': 5,
     'stroke-linecap': 'round',
+    opacity: 0.55,
   });
-  // The arm reaching for the keyboard.
   el(programador, 'path', {
-    d: 'M588 712C640 700 700 690 742 680',
+    d: 'M362 760C382 800 420 820 450 818',
+    fill: 'none',
+    stroke: '#2e2350',
+    'stroke-width': 4,
+    'stroke-linecap': 'round',
+    opacity: 0.45,
+  });
+  // The monitor's cold light along the edge that faces it.
+  el(programador, 'path', {
+    d: 'M560 682C606 696 640 730 648 806',
+    fill: 'none',
+    stroke: '#a9c4ff',
+    'stroke-width': 5,
+    'stroke-linecap': 'round',
+    opacity: 0.5,
+  });
+  // A sticker on the back: someone who teaches Angular.
+  const escudo = el(programador, 'g', { transform: 'translate(470 806) rotate(-4)' });
+  el(escudo, 'path', {
+    d: 'M0-40L34-28 28 20 0 36-28 20-34-28Z',
+    fill: '#dd0031',
+    stroke: TINTA,
+    'stroke-width': 3,
+  });
+  el(escudo, 'path', { d: 'M0-40L34-28 28 20 0 36Z', fill: '#c3002f' });
+  el(escudo, 'path', {
+    d: 'M-14 16L0-22 14 16M-8 2H8',
+    fill: 'none',
+    stroke: '#fff',
+    'stroke-width': 6,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+  });
+  // The nape, under the hair.
+  el(programador, 'path', {
+    d: 'M438 630L502 630 506 690 434 690Z',
+    fill: '#d99f7a',
+    stroke: TINTA,
+    'stroke-width': 3,
+  });
+  // The hood, down, bunched round the neck.
+  el(programador, 'path', {
+    d: 'M380 694C384 656 428 640 470 640C514 640 554 656 560 694C546 722 504 734 470 734C436 734 394 722 380 694Z',
+    fill: '#5a4690',
+    stroke: TINTA,
+    'stroke-width': 3.5,
+  });
+  el(programador, 'path', {
+    d: 'M424 690C440 676 500 676 516 690C498 700 442 700 424 690Z',
+    fill: '#3f3170',
+  });
+  el(programador, 'path', {
+    d: 'M396 684C410 662 440 652 466 650',
+    fill: 'none',
+    stroke: '#8f7acf',
+    'stroke-width': 4,
+    'stroke-linecap': 'round',
+    opacity: 0.7,
+  });
+  // The arm reaching for the keyboard: shoulder, elbow out, the forearm up to the wrist.
+  const brazo = 'M598 716C636 728 664 762 664 790C696 762 720 718 740 690';
+  el(programador, 'path', {
+    d: brazo,
+    fill: 'none',
+    stroke: TINTA,
+    'stroke-width': 52,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+  });
+  el(programador, 'path', {
+    d: brazo,
     fill: 'none',
     stroke: '#5a4a8a',
-    'stroke-width': 46,
+    'stroke-width': 44,
     'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+  });
+  // The cuff, a darker band before the hand.
+  el(programador, 'path', {
+    d: 'M728 704L740 689',
+    fill: 'none',
+    stroke: '#3a2d66',
+    'stroke-width': 40,
+    'stroke-linecap': 'butt',
   });
   const mano = el(programador, 'g', { transform: 'translate(760 676)' });
-  el(mano, 'ellipse', { rx: 22, ry: 15, fill: '#e9b48f', stroke: TINTA, 'stroke-width': 3 });
-  const cabeza = el(programador, 'g');
-  el(cabeza, 'ellipse', {
-    cx: 560,
-    cy: 588,
-    rx: 14,
-    ry: 20,
+  el(mano, 'path', {
+    d: 'M-22 4C-24-10-12-16 0-15C10-14 18-10 22-4C26 2 24 10 16 12L-12 14C-18 14-21 10-22 4Z',
     fill: '#e9b48f',
     stroke: TINTA,
     'stroke-width': 3,
   });
+  // Knuckles on the keys.
+  el(mano, 'path', {
+    d: 'M-6 12V6M4 12V5M13 10V4',
+    fill: 'none',
+    stroke: '#b9775a',
+    'stroke-width': 2.5,
+    'stroke-linecap': 'round',
+  });
+
+  const cabeza = el(programador, 'g');
+  // The head's shadow on the hood.
+  el(cabeza, 'ellipse', { cx: 470, cy: 664, rx: 66, ry: 12, fill: '#1c1436', opacity: 0.5 });
+  // A bit of cheek and jaw on the screen side: three quarters from behind, not a ball.
   el(cabeza, 'path', {
-    d: 'M470 486C530 486 556 530 556 580C556 630 520 660 470 660C420 660 384 630 384 580C384 530 410 486 470 486Z',
+    d: 'M530 600C556 612 560 640 540 664C526 670 512 668 506 660Z',
+    fill: '#e9b48f',
+    stroke: TINTA,
+    'stroke-width': 3,
+  });
+  // The hair: rounder at the crown, messy at the edges, short at the nape.
+  el(cabeza, 'path', {
+    d: 'M400 640C380 614 378 566 388 534C398 500 432 480 470 480C512 480 548 502 558 540C566 570 562 606 548 630L540 650 528 642 520 660 506 648 494 666 482 652 470 668 458 652 446 664 436 648 424 658 418 640 406 650Z',
     fill: `url(#${P}-pelo)`,
     stroke: TINTA,
     'stroke-width': 4,
+    'stroke-linejoin': 'round',
+  });
+  // Tufts sticking out where the headphones press the hair, short and lying down.
+  el(cabeza, 'path', {
+    d: 'M390 548C378 546 372 538 372 528C382 534 392 534 398 532ZM552 528C562 518 574 516 582 520C574 526 566 534 560 542Z',
+    fill: '#3a2438',
+    stroke: TINTA,
+    'stroke-width': 3,
+    'stroke-linejoin': 'round',
+  });
+  // Locks drawn into it, and the screen's light on the side that faces it.
+  el(cabeza, 'path', {
+    d: 'M424 520C444 502 486 498 512 512M410 576C420 600 418 620 408 634M500 600C508 622 506 640 498 652',
+    fill: 'none',
+    stroke: '#6b4462',
+    'stroke-width': 4,
+    'stroke-linecap': 'round',
+    opacity: 0.8,
   });
   el(cabeza, 'path', {
-    d: 'M420 520C440 500 490 498 516 516',
+    d: 'M520 498C548 514 562 548 560 584',
     fill: 'none',
-    stroke: '#8a5a7a',
+    stroke: '#9fc0ff',
     'stroke-width': 5,
     'stroke-linecap': 'round',
-    opacity: 0.7,
+    opacity: 0.45,
   });
   const mechon = el(cabeza, 'path', {
     fill: 'none',
@@ -746,6 +858,56 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
     'stroke-width': 7,
     'stroke-linecap': 'round',
   });
+  // The headphones on, in the people's amber: the band over the crown, a cup on each ear.
+  el(cabeza, 'path', {
+    d: 'M392 584C380 510 424 470 474 470C530 470 568 510 562 590',
+    fill: 'none',
+    stroke: TINTA,
+    'stroke-width': 15,
+    'stroke-linecap': 'round',
+  });
+  el(cabeza, 'path', {
+    d: 'M392 584C380 510 424 470 474 470C530 470 568 510 562 590',
+    fill: 'none',
+    stroke: '#eb9b3c',
+    'stroke-width': 9,
+    'stroke-linecap': 'round',
+  });
+  el(cabeza, 'path', {
+    d: 'M412 512C432 486 462 478 488 478',
+    fill: 'none',
+    stroke: '#ffd08a',
+    'stroke-width': 3,
+    'stroke-linecap': 'round',
+  });
+  el(cabeza, 'rect', {
+    x: 374,
+    y: 572,
+    width: 26,
+    height: 44,
+    rx: 12,
+    fill: '#c87a2a',
+    stroke: TINTA,
+    'stroke-width': 3,
+  });
+  el(cabeza, 'rect', {
+    x: 548,
+    y: 570,
+    width: 32,
+    height: 50,
+    rx: 14,
+    fill: '#eb9b3c',
+    stroke: TINTA,
+    'stroke-width': 3,
+  });
+  el(cabeza, 'path', {
+    d: 'M560 580V610',
+    stroke: '#ffd08a',
+    'stroke-width': 4,
+    'stroke-linecap': 'round',
+  });
+  // A light on the cup, warm: cyan is the AI's colour, never the people's.
+  el(cabeza, 'circle', { cx: 570, cy: 612, r: 3, fill: CALIDO_CLARO });
 
   const fichas = dibujarFichas(raiz);
 
