@@ -1343,7 +1343,10 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       ),
     ].filter((el) => !abrazada || !el.closest('.mv__brazo'));
     const aristas = angie.querySelector<SVGElement>('.mv__aristas');
-    const lampara = angie.querySelector<SVGGraphicsElement>('.mv__lampara');
+    // The lamp in sight: in the hug, the one she holds to her chest; the raised arm's is hidden.
+    const lampara = angie.querySelector<SVGGraphicsElement>(
+      abrazada ? '.mv__abrazo-lampara' : '.mv__lampara',
+    );
     const halo = angie.querySelector<SVGElement>('.mv__halo');
     const sombra = angie.querySelector<SVGElement>('.mv__sombra');
     const de = (clase: string): SVGElement | null => angie.querySelector<SVGElement>(clase);
@@ -1423,12 +1426,16 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     const llegada = eje.en(eje.largo);
     // The lamp's light goes into her center, where the ribbons are born. As a light of the scene
     // and not the lamp itself: the lamp hangs behind the gem, and moved there it went out of sight.
-    const b = lampara?.getBoundingClientRect();
-    const deLaLampara = b && {
-      x: b.left + b.width / 2 - origen.left,
-      y: b.top + b.height * 0.35 - origen.top,
+    // Measured when it leaves, from the bulb: measured here, the hug had not yet taken the lamp, and
+    // the light was born in the air where the raised arm had been.
+    const deLaLampara = (): Punto | null => {
+      const ctm = lampara?.getScreenCTM();
+      if (!ctm) return null;
+      const foco = new DOMPoint(184, 320).matrixTransform(ctm);
+      return { x: foco.x - origen.left, y: foco.y - origen.top };
     };
     let absorbida = false;
+    let abrazoQuieto = false;
 
     const ns = 'http://www.w3.org/2000/svg';
     const svg = (nombre: string): SVGElement => document.createElementNS(ns, nombre);
@@ -1610,6 +1617,12 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
         mascota.style.transform = `translateY(${n(-c.levita)}px) scaleY(${c.estira.toFixed(3)})`;
         const opacidad = (el: SVGElement | null, v: number): void =>
           el?.style.setProperty('opacity', v.toFixed(3));
+        // The hug comes in on its own CSS fade, after her arm has tucked the lamp away; once in,
+        // that fade would trail this clock and leave her hands on the stone after she is gone.
+        if (!abrazoQuieto && t >= F.resonancia + 0.15) {
+          abrazoQuieto = true;
+          for (const e of extremidades) e.style.setProperty('transition', 'none');
+        }
         for (const e of extremidades) opacidad(e, c.extremidades);
         opacidad(aristas, c.aristas);
         opacidad(cristal, c.cristal);
@@ -1657,9 +1670,10 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
         // The lamp flares, its light leaves it, and it goes out.
         lampara?.style.setProperty('opacity', (1 - suave(tramo(c.lampara, 0.2, 0.6))).toFixed(3));
         halo?.style.setProperty('opacity', Math.min(1, c.lampara * 3).toFixed(3));
-        if (deLaLampara && !absorbida && t >= FASES_DE_LA_DISOLUCION.disolucion) {
+        if (!absorbida && t >= FASES_DE_LA_DISOLUCION.disolucion) {
           absorbida = true;
-          absorber(deLaLampara, centro);
+          const desde = deLaLampara();
+          if (desde) absorber(desde, centro);
         }
 
         const h = hacesDeLuz(t, alcance, eje.largo);
