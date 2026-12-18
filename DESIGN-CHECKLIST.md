@@ -568,6 +568,15 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       flotando un segundo al lado, sin viajar: el manojo y el arco alto le dan recorrido; (3) con el
       techo del arco al 2 % la trenza se cortaba contra el borde de arriba en el ultrawide. A 390 el
       sol queda casi encima de Angie: sube, espera un instante junto al sol y entra.
+- [ ] (2026-12-18) El momento clave de la colina va de cerca (lecciones L6): desde «Así que… La
+      hora ha llegado…» la escena entera se acerca despacio a la cara de Angie (`.ini--de-cerca`,
+      `scale` 1,28 en 4,5 s, con origen en su cara) y se abre en el impulso, antes de volverse luz
+      (`.ini--se-abre`, 0,6 s). La disolución mide la pantalla para llevar la luz al sol, así que
+      espera a que la cámara termine de abrirse (`camaraAbierta`) antes de medir: medida con la
+      escena a 1,28, la trenza nacía corrida y apuntaba a un sol que no estaba ahí. `.tusi` recorta
+      lo que crece. Con movimiento reducido no hay acercamiento. Grabado con clicks reales a
+      1663×875 y 3396×1355: el sol sigue adentro en el primer plano y la luz llega a él. Sin probar
+      en Opera Neon con poca memoria de video.
 - [ ] Manos y pies se van antes que la gema, y la gema antes que la cara, en todo instante
       (`cuerpoQueSeDisuelve`, tests): si la gema se fuera primero, quedarían flotando solos.
 - [ ] Al disolverse no queda nada en el piso: la sombra de contacto se apaga mientras sube, o
@@ -2003,6 +2012,22 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       cuarto: más fino y casi transparente.
 - [ ] Revisado a 1600×900, 3440×1440 (la pantalla de Damian) y 390×844: el narrador se lee sobre
       todo el recorrido (sombra abajo) y en vertical la cámara se acerca hasta ×1,5.
+- [ ] (2026-12-18) El primer Tab es de quien juega (lecciones L2, L3): la sugerencia gris espera Tab,
+      un clic o un toque (`puedeAceptar`), con la tecla «Tab» del editor al lado (en pantalla táctil,
+      un anillo de toque), y a los 4 s la acepta el programador: nunca traba (ADR 0002). Mientras
+      espera, la película se queda en `espera` y el tiempo va a `retenido`, que mantiene vivo el
+      cuarto (cursor, halo, la carita que mira la sugerencia y a quien juega). Con movimiento
+      reducido también espera y acepta. Probado con Tab, clic y toque reales.
+- [ ] (2026-12-18) Las caras del cuarto se leen (L6): la cámara entra hasta la IA para la sugerencia,
+      la sonrisa y el corte (la cara, un quinto del alto o más, con test) y se abre a la silla
+      vacía antes de salir por la ventana. Defecto resuelto: en el primer plano, las fichas de los
+      temas que todavía volaban hacia la IA eran tan grandes como su cara y la tapaban; ahora toda la
+      lluvia de fichas entra antes de que la cámara se acerque (test: ninguna ficha en vuelo entre
+      `espera` y `vacia`). En vertical la cara es un 18 % del ancho (el plano es apaisado).
+- [ ] (2026-12-18) La tristeza del planeta muerto dura lo que su causa (L17): las cuatro giran a casa
+      todavía tristes y el prólogo abre igual (antenas y cejas bajas); las levanta la línea del
+      capitán, él primero (`tristezaDelRegreso`). Defecto resuelto: se levantaba sola al girar, 1,5 s
+      antes del corte, y el prólogo abría con caras tranquilas. Solo si la película se vio entera.
 
 ## La práctica (`/practica/carrito`)
 
