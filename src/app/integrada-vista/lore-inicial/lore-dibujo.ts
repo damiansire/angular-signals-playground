@@ -287,6 +287,13 @@ function gradientes(defs: SVGDefsElement): void {
     [0.3, '#fff4de', 0.6],
     [1, '#fff4de', 0],
   ]);
+  // The hill's last flash (`.ini__destello`) in the film's terms: the film opens on it, so it must
+  // be the same light, cream at the heart and pink around it, fading at its visible edge.
+  radial('destello-de-la-colina', [
+    [0, '#fff4e2', 0.95],
+    [0.47, '#ff8cc8', 0.35],
+    [1, '#ff8cc8', 0],
+  ]);
   gradientesDeNaves(defs, P);
 }
 

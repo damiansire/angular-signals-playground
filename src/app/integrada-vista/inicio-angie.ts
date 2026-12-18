@@ -44,6 +44,23 @@ export interface LuzQueLlega {
   readonly r: number;
 }
 
+/** The hill's last flash as it goes: where it is in the window, how big and how bright it looks. */
+export interface LuzQueSeVa extends LuzQueLlega {
+  readonly opacidad: number;
+}
+
+/**
+ * How far the last flash reaches, in widths of its box: its gradient (`.ini__destello`) is a circle
+ * sized to the corner, so it fades out at 64% of the half diagonal, past the box's own edge.
+ */
+export const ALCANCE_DEL_DESTELLO = (0.64 * Math.SQRT2) / 2;
+
+/**
+ * Where the last flash is brightest in its keyframes. Its ease-out puts that moment earlier in time,
+ * so the film, which comes at this share of `T.destello`, takes it just past its peak, as it opens.
+ */
+export const PICO_DEL_DESTELLO = 0.3;
+
 /**
  * The light that opens where the star touched the stone, `ms` after the touch, on a screen of
  * `ancho` × `alto` px: its radius and how bright it is. It starts as the star's own light, at its
@@ -840,8 +857,14 @@ export interface InicioAngie {
    * back out of it and the sun rises (`ALBA_MS`).
    */
   aterrizar(luz: LuzQueLlega): void;
-  /** Angie se desarma en luz y el cielo se hace noche. Resuelve cuando se puede pasar al prólogo. */
-  despedir(): Promise<void>;
+  /**
+   * Angie se desarma en luz y el cielo se hace noche. Resuelve cuando se puede pasar al prólogo or,
+   * with `hastaElPico`, at the brightest of the last flash: the film that follows takes that light
+   * and turns it into its cursor, so it has to come before the light is gone.
+   */
+  despedir(opciones?: { readonly hastaElPico?: boolean }): Promise<void>;
+  /** The last flash as it is right now, or `null` if there was none (reduced motion, not yet). */
+  luzQueSeVa(): LuzQueSeVa | null;
   dispose(): void;
 }
 
@@ -915,6 +938,8 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
   let disolucion = 0;
   let haces: SVGSVGElement | null = null;
   let limpiarDisolucion: (() => void) | null = null;
+  let destelloFinal: HTMLElement | null = null;
+  let soltarEnElPico = false;
   // Lo que se crea a mano no lleva el atributo de encapsulación de Angular: sin él, el CSS del
   // componente no lo alcanza y la luz quedaba como un span sin estilo.
   const enc = escena.getAttributeNames().find((a) => a.startsWith('_ngcontent'));
@@ -1157,9 +1182,10 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     musica?.apagar(HASTA_LA_NOCHE);
   };
 
-  async function despedir(): Promise<void> {
+  async function despedir(opciones?: { readonly hastaElPico?: boolean }): Promise<void> {
     if (yendose) return;
     yendose = true;
+    soltarEnElPico = opciones?.hastaElPico ?? false;
     escena.classList.add('ini--saliendo');
     cuerpo?.darCaras?.({});
     cuerpo?.expresar?.(CARAS_DE_LA_COLINA.entrar);
@@ -1695,6 +1721,9 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
         if (t >= F.llegada && !recibida) {
           recibida = true;
           recibir(llegada, sol);
+          // The film takes the last flash at its brightest, and only the light: by then the hill
+          // has to be the same night the film is born in, or it would vanish under the light.
+          if (soltarEnElPico) escena.classList.add('ini--oscuro');
         }
         if (t >= FIN_DE_LA_DISOLUCION) {
           destello = destellar(llegada, sol);
@@ -1756,16 +1785,55 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     destello.style.left = `${donde.x}px`;
     destello.style.top = `${donde.y}px`;
     luces.appendChild(destello);
-    if (sol) animar(sol, [{ opacity: 1 }, { opacity: 0 }], { duration: T.destello });
-    return animar(
-      destello,
+    destelloFinal = destello;
+    // Handed to the film, the sun goes into the flash before it is taken: the film draws no sun.
+    const sinSol = soltarEnElPico ? T.destello * PICO_DEL_DESTELLO : T.destello;
+    if (sol) animar(sol, [{ opacity: 1 }, { opacity: 0 }], { duration: sinSol });
+    const luz = destello.animate(
       [
         { opacity: 0, transform: 'translate(-50%, -50%) scale(0.2)' },
-        { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.3 },
+        { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: PICO_DEL_DESTELLO },
         { opacity: 0, transform: 'translate(-50%, -50%) scale(1.6)' },
       ],
-      { duration: T.destello, easing: 'ease-out' },
+      { duration: T.destello, easing: 'ease-out', fill: 'forwards' },
     );
+    animaciones.add(luz);
+    const apagado = luz.finished.then(
+      () => undefined,
+      () => undefined,
+    );
+    if (!soltarEnElPico) return apagado;
+    // On the animation's own clock, not a timer: with slow frames (a huge screen) a timer fired
+    // before the flash had even grown, and the film took a light that was not there yet.
+    return new Promise<void>((listo) => {
+      const mirar = (): void => {
+        const ms = Number(luz.currentTime ?? 0);
+        if (cerrado || luz.playState !== 'running' || ms >= T.destello * PICO_DEL_DESTELLO) {
+          listo();
+          return;
+        }
+        requestAnimationFrame(mirar);
+      };
+      requestAnimationFrame(mirar);
+    });
+  }
+
+  /** Measured, not computed: the film may come late, and then it takes what is left of the light. */
+  function luzQueSeVa(): LuzQueSeVa | null {
+    if (!destelloFinal?.isConnected) return null;
+    const caja = destelloFinal.getBoundingClientRect();
+    // The hill fades out as a whole once entered: the flash is as bright as all its parents let it.
+    let opacidad = 1;
+    for (let x: Element | null = destelloFinal; x; x = x.parentElement) {
+      opacidad *= Number(getComputedStyle(x).opacity);
+      if (x === escena) break;
+    }
+    return {
+      x: caja.left + caja.width / 2,
+      y: caja.top + caja.height / 2,
+      r: caja.width * ALCANCE_DEL_DESTELLO,
+      opacidad,
+    };
   }
 
   /**
@@ -1974,6 +2042,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       colina = tocarColina(() => sonido().salidaDeMusica());
     },
     despedir,
+    luzQueSeVa,
     dispose(): void {
       cerrado = true;
       cancelAnimationFrame(alba);

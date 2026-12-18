@@ -21,7 +21,10 @@ import {
   fichaEnVuelo,
   frioDelEdificio,
   instanteQuieto,
+  luzQueNace,
   matricesDe,
+  NACE_MS,
+  NACIMIENTO_SIN_COLINA,
   naveEnLaRuta,
   posicionesDelPrologo,
   viaje,
@@ -221,6 +224,47 @@ describe('lore-escena', () => {
       expect(encuadreDelLore(2.39)).toBe(1);
       expect(encuadreDelLore(390 / 844)).toBeGreaterThan(1);
       expect(encuadreDelLore(0.2)).toBeLessThanOrEqual(1.8);
+    });
+  });
+
+  describe('the light it is born from', () => {
+    // The hill's flash, up in its sun and smaller than the screen.
+    const colina = { x: 1500, y: 180, r: 600, opacidad: 0.8 };
+
+    it('starts as the hill left it, with the room still under its night', () => {
+      const luz = luzQueNace(0, colina);
+      expect(luz).toEqual({ ...colina, velo: 1 });
+    });
+
+    it('ends in the caret, gone, with the room in sight', () => {
+      const luz = luzQueNace(NACE_MS, colina);
+      expect(luz.x).toBeCloseTo(CENTRO.x, 6);
+      expect(luz.y).toBeCloseTo(CENTRO.y, 6);
+      expect(luz.r).toBeCloseTo(30, 6);
+      expect(luz.opacidad).toBe(0);
+      expect(luz.velo).toBe(0);
+    });
+
+    it('travels without a jump: no frame moves, grows or flares much past the one before', () => {
+      let antes = luzQueNace(0, colina);
+      for (let t = 16; t <= NACE_MS; t += 16) {
+        const luz = luzQueNace(t, colina);
+        expect(Math.hypot(luz.x - antes.x, luz.y - antes.y), `t=${t}`).toBeLessThan(60);
+        expect(Math.abs(luz.r - antes.r), `t=${t}`).toBeLessThan(30);
+        expect(Math.abs(luz.opacidad - antes.opacidad), `t=${t}`).toBeLessThan(0.05);
+        expect(Math.abs(luz.velo - antes.velo), `t=${t}`).toBeLessThan(0.1);
+        antes = luz;
+      }
+    });
+
+    it('keeps the old flash when there is no hill: from the caret, covering the screen', () => {
+      for (const t of [0, 200, 500]) {
+        const luz = luzQueNace(t, NACIMIENTO_SIN_COLINA);
+        const nace = t / NACE_MS;
+        expect(luz.x).toBe(CENTRO.x);
+        expect(luz.r).toBeCloseTo(1400 * Math.pow(1 - nace, 2) + 30, 6);
+        expect(luz.opacidad).toBeCloseTo(Math.pow(1 - nace, 1.5) * 0.95, 6);
+      }
     });
   });
 });

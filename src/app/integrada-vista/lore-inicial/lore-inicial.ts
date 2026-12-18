@@ -50,6 +50,10 @@ import {
   cruzDelPlanetaMuerto,
   encuadreDelLore,
   enPantalla,
+  luzQueNace,
+  NACE_MS,
+  NACIMIENTO_SIN_COLINA,
+  type LuzDelNacimiento,
   frioDelEdificio,
   giroDeLaSilla,
   grillaDelPlaneta,
@@ -93,6 +97,16 @@ export interface LoreOpciones {
   readonly desde?: number | undefined;
   /** Development only: hold the frame at `desde`, with no clock and no sound. */
   readonly congelado?: boolean | undefined;
+  /**
+   * The hill's last flash as the film opens, in px of the window: the film is born from that light
+   * and takes it into its cursor. Without it, a flash of its own fills the screen.
+   */
+  readonly luzDeEntrada?: {
+    readonly x: number;
+    readonly y: number;
+    readonly r: number;
+    readonly opacidad: number;
+  } | null;
 }
 
 export interface Lore {
@@ -207,6 +221,16 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   const afuera = dibujarCasaYPiedras(casaYPiedras, frente, defs);
 
   const estelas = dibujarEstelas(el(encuadre, 'g'));
+  // The hill's night over the room while its light becomes the cursor: under the light, over all.
+  // Its colour is the hill's last night (`.ini__noche::before`), so the cut does not show.
+  const veloDelNacimiento = el(encuadre, 'rect', {
+    x: -2000,
+    y: -2000,
+    width: 5600,
+    height: 5000,
+    fill: '#07080c',
+    opacity: 0,
+  });
   const destello = el(encuadre, 'circle', {
     cx: CENTRO.x,
     cy: CENTRO.y,
@@ -249,6 +273,14 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     fijar(encuadre, {
       transform: `translate(${CENTRO.x} ${CENTRO.y}) scale(${r2(k)}) translate(${-CENTRO.x} ${-CENTRO.y})`,
     });
+  }
+
+  /** The hill's light, from px of the window to the film's drawing, where the cursor lives. */
+  function nacimientoDesde(luz: LoreOpciones['luzDeEntrada']): LuzDelNacimiento {
+    const ctm = luz ? encuadre.getScreenCTM() : null;
+    if (!luz || !ctm || ctm.a === 0) return NACIMIENTO_SIN_COLINA;
+    const p = new DOMPoint(luz.x, luz.y).matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y, r: luz.r / ctm.a, opacidad: luz.opacidad };
   }
 
   /* ── the narrator ─────────────────────────────────────────────────────────────────────────── */
@@ -675,15 +707,20 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
         opacity: r2(fuerza * 0.85),
       });
     });
-    // At the very start, the hill's last flash shrinks into the caret: the light becomes the cursor.
-    const nace = tramo(tt, 0, 750);
-    if (nace < 1) {
-      fijar(destello, {
-        r: r2(1400 * Math.pow(1 - nace, 2) + 30),
-        opacity: r2(Math.pow(1 - nace, 1.5) * 0.95),
-      });
+    // At the very start, the hill's last flash goes into the caret: the light becomes the cursor.
+    if (tt < NACE_MS) {
+      const luz = luzQueNace(tt, nacimiento);
+      fijar(destello, { cx: r2(luz.x), cy: r2(luz.y), r: r2(luz.r), opacity: r2(luz.opacidad) });
+      fijar(veloDelNacimiento, { opacity: r2(luz.velo) });
     } else {
-      fijar(destello, { r: 1400, opacity: r2(Math.max(0, fuerza - 0.6) * 0.5) });
+      fijar(destello, {
+        cx: CENTRO.x,
+        cy: CENTRO.y,
+        r: 1400,
+        opacity: r2(Math.max(0, fuerza - 0.6) * 0.5),
+        fill: 'url(#lore-destello)',
+      });
+      fijar(veloDelNacimiento, { opacity: 0 });
     }
   }
 
@@ -843,6 +880,10 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   contenedor.classList.remove('lore--terminado');
   detras().forEach((x) => (x.inert = true));
   aplicarEncuadre();
+  const nacimiento = nacimientoDesde(opts.luzDeEntrada ?? null);
+  if (nacimiento !== NACIMIENTO_SIN_COLINA) {
+    fijar(destello, { fill: 'url(#lore-destello-de-la-colina)' });
+  }
   saltar?.focus({ preventScroll: true });
   if (!opts.congelado) {
     precargarEfectos();

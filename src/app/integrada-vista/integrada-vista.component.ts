@@ -52,6 +52,7 @@ import {
   rayosDelSol,
   type InicioAngie,
   type LuzQueLlega,
+  type LuzQueSeVa,
 } from './inicio-angie';
 import { LO_QUE_DICE_EL_SOL, LO_QUE_RESPONDE_ANGIE } from './intercambio-del-sol';
 import { LO_QUE_DECIDE, LO_QUE_PRESIENTE } from './pensamientos-de-la-colina';
@@ -866,6 +867,7 @@ export class IntegradaVistaComponent {
   private abrirLore(
     abrirPrologo: (trasElLore: boolean) => void,
     dev: { desde: number; congelado: boolean } | null = null,
+    luzDeLaColina: (() => LuzQueSeVa | null) | null = null,
   ): void {
     this.cerrarLore?.();
     this.cerrarLore = null;
@@ -877,6 +879,7 @@ export class IntegradaVistaComponent {
         const lore = initLoreInicial(this.host, {
           desde: dev?.desde,
           congelado: dev?.congelado,
+          luzDeEntrada: luzDeLaColina?.() ?? null,
           // Only a film seen to its end leaves the crew sad and the anomaly already stirring.
           alTerminar: (fin) => {
             abrirPrologo(fin === 'fin');
@@ -899,6 +902,13 @@ export class IntegradaVistaComponent {
         abrirPrologo(false);
       },
     );
+  }
+
+  /** Whether entering from the hill plays the opening film: only before the very beginning. */
+  private vaElLoreAlEntrar(): boolean {
+    const { punto, prologo } = this.partida();
+    const entrada = entradaDeLaHistoria(punto, PUNTOS_DEL_PROLOGO, prologo);
+    return vaElLore(entrada) && !(isDevMode() && PROLOGO_PEDIDO);
   }
 
   /** Waits for the prologue to be painted (or gives up after a few seconds) before running `luego`. */
@@ -982,7 +992,10 @@ export class IntegradaVistaComponent {
     const landing = initIntroTusi(this.host, {
       despedida: () => {
         this.angieEsperando.set(false);
-        return inicio.despedir();
+        const conLore = this.vaElLoreAlEntrar();
+        // Asked for now, while she becomes light: it has to be ready when her last flash is.
+        if (conLore) import('./lore-inicial/lore-inicial').catch(() => undefined);
+        return inicio.despedir({ hastaElPico: conLore });
       },
       // La preferencia de sonido se elige en el overlay del intro pero quien suena después es el
       // prólogo: viaja con el gatillo para que silenciar antes de entrar valga para los dos.
@@ -1011,8 +1024,9 @@ export class IntegradaVistaComponent {
             },
           );
         // The film comes only before the very beginning: resuming mid-prologue goes straight on.
-        if (vaElLore(entrada) && !(isDevMode() && PROLOGO_PEDIDO)) this.abrirLore(abrirPrologo);
-        else abrirPrologo(false);
+        if (this.vaElLoreAlEntrar()) {
+          this.abrirLore(abrirPrologo, null, () => this.inicio?.luzQueSeVa() ?? null);
+        } else abrirPrologo(false);
       },
     });
     this.landing = landing;

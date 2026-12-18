@@ -730,3 +730,46 @@ export function instanteQuieto(t: number, M: MomentosDelLore): number {
 export function encuadreDelLore(aspecto: number): number {
   return Math.min(1.5, Math.max(1, ANCHO / ALTO / aspecto));
 }
+
+/* ── the light the film is born from ──────────────────────────────────────────────────────────── */
+
+/** A light in the film's own drawing: its centre, radius and brightness. */
+export interface LuzDelNacimiento {
+  readonly x: number;
+  readonly y: number;
+  readonly r: number;
+  readonly opacidad: number;
+}
+
+/** With no hill before it (development), the flash covers the screen from the cursor itself. */
+export const NACIMIENTO_SIN_COLINA: LuzDelNacimiento = {
+  x: CENTRO.x,
+  y: CENTRO.y,
+  r: 1430,
+  opacidad: 0.95,
+};
+
+/** How long the light takes to become the cursor. */
+export const NACE_MS = 750;
+
+/**
+ * The film's first light at `t`: it starts as the light the hill left (`desde`) and goes into the
+ * cursor, shrinking and fading on the way. `velo` is the night over the room, lifting as the light
+ * arrives: the room is born from the light. Without it, the room was cut in around a light that
+ * did not cover it, and before that the light was a second flash that filled the screen flat.
+ */
+export function luzQueNace(
+  t: number,
+  desde: LuzDelNacimiento,
+): LuzDelNacimiento & { velo: number } {
+  const v = tramo(t, 0, NACE_MS);
+  const queda = 1 - v;
+  const va = suave(v);
+  return {
+    x: mezcla(desde.x, CENTRO.x, va),
+    y: mezcla(desde.y, CENTRO.y, va),
+    r: 30 + (desde.r - 30) * queda * queda,
+    opacidad: desde.opacidad * Math.pow(queda, 1.5),
+    velo: 1 - suave(tramo(t, NACE_MS * 0.2, NACE_MS)),
+  };
+}
