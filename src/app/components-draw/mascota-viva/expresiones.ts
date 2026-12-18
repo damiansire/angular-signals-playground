@@ -26,8 +26,10 @@ export const EXPRESIONES: readonly Expresion[] = [
 export const POSE_DE_EXPRESION: Readonly<Record<Expresion, Readonly<Record<string, number>>>> = {
   neutral: {},
   nostalgia: { pena: 1, mirarY: 8, mirarX: -5, cara: -4, cejas: 2 },
-  // The arms are hidden here: the hug in front of her chest is drawn on its own.
-  silencio: { cejas: 3, mirarY: 0 },
+  // The hug in front of her chest is drawn on its own. The lamp arm turns until the gem hides the
+  // lamp (it is gone past 60) and the other one folds in along the hug's own arm; only then the hug
+  // comes in. Swapped in place, two pairs of arms and two lamps showed at once.
+  silencio: { cejas: 3, mirarY: 0, brazoL: 70, brazoR: 65 },
   no_intervenir: { empatia: 1, cejas: -3, brazoL: -16, brazoR: -84 },
   // Higher, the lamp went behind her head: raised beside it, it is seen whole.
   guia: { cejas: -12, mirarY: -4, brazoL: 16 },

@@ -275,6 +275,36 @@
 :host([data-expresion='guia']) .mv__halo {
   opacity: 1;
 }
+/* Into silence the lamp arm swings behind the gem first (`POSE_DE_EXPRESION`): the hug comes in
+   once the lamp is hidden, about 150ms in, and the arm only fades after. The eyes close after the
+   open ones have mostly gone. Crossfaded together, two arms, two lamps and two pairs of eyes showed
+   at once. */
+@media (prefers-reduced-motion: no-preference) {
+  :host([data-expresion='silencio']) .mv__abrazo {
+    transition: opacity 150ms ease-out 120ms;
+  }
+  :host([data-expresion='silencio']) .mv__brazo {
+    transition: opacity 100ms linear 180ms;
+  }
+  :host([data-expresion='silencio']) .mv__ojos-abiertos {
+    transition: opacity 90ms ease-in;
+  }
+  :host([data-expresion='silencio']) .mv__ojos-cerrados {
+    transition: opacity 120ms ease-out 60ms;
+  }
+  /* Out of silence the arm comes back from behind the gem, and the lamp shows again ~80ms in: the
+     hug has to be gone by then. The eyes open the same way they closed, one pair after the other
+     (only silence hides the open ones, so these rules only act on the way out). */
+  .mv__abrazo {
+    transition-duration: 80ms;
+  }
+  .mv__ojos-cerrados {
+    transition: opacity 90ms ease-in;
+  }
+  .mv__ojos-abiertos {
+    transition: opacity 120ms ease-out 60ms;
+  }
+}
 /* In silence her arms are hidden in the hug: their loops (the lamp's rays, the sway) wait unseen. */
 :host([data-expresion='silencio']) .mv__brazo * {
   animation-play-state: paused;
