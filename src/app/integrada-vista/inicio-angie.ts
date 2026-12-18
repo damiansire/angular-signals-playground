@@ -885,13 +885,15 @@ export const CARAS_DE_LA_COLINA = {
   disuelve: 'silencio',
 } as const satisfies Record<string, Expresion>;
 
-/** While she waits: what each of her gestures, your pointer and your touch make her face say. */
+/**
+ * While she waits: what each of her gestures and your touch make her face say. Not your pointer:
+ * her silence holds while it moves (Damian, 2026-12-18), or with a mouse she was almost never in it.
+ */
 export const CARAS_DE_LA_ESPERA: Partial<Record<MomentoDeLaCara, Expresion>> = {
   mirarIdea: 'guia',
   mirarAlrededor: 'neutral',
   mirarLejos: 'nostalgia',
   balancearPies: 'neutral',
-  mirarte: 'neutral',
   tocada: 'neutral',
 };
 

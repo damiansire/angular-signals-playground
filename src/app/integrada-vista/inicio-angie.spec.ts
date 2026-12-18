@@ -2,6 +2,7 @@ import type { Expresion } from '../components-draw/mascota-viva/expresiones';
 import { IMPACTO } from '../libs/muelle';
 import {
   ANCHO,
+  CARAS_DE_LA_ESPERA,
   alturaDeColina,
   azar,
   caidaDeLaColina,
@@ -638,6 +639,11 @@ describe('inicio-angie', () => {
       expect(escena.classList).toContain('ini--saliendo');
       expect(escena.classList).not.toContain('ini--noche');
       expect(escena.querySelector('.ini__luces')!.children.length).toBe(0);
+    });
+
+    it('mientras espera, mover el puntero no la saca del silencio: solo sus gestos y el toque', () => {
+      expect(CARAS_DE_LA_ESPERA.mirarte).toBeUndefined();
+      expect(CARAS_DE_LA_ESPERA.tocada).toBe('neutral');
     });
 
     it('primero la radio y el presentimiento, después el sol, la respuesta y la decisión, cada uno con su cara', async () => {
