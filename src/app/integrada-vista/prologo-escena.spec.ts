@@ -1,4 +1,4 @@
-import { GUION, anclajesDe, armarReloj, presagiosDe } from './prologo-guion';
+import { GUION, anclajesDe, armarReloj } from './prologo-guion';
 import {
   ANCHO,
   ANCHO_VERTICAL,
@@ -23,6 +23,7 @@ import {
   naveAdentro,
   opacidadDelRotulo,
   presagio,
+  presagiosDe,
   proyectiles,
   saltoQuieto,
   sincronia,

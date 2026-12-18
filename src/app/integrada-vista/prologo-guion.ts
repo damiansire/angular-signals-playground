@@ -412,21 +412,6 @@ export interface Anclajes {
 
 const COLA = 8000;
 
-/**
- * After the opening lore, the anomaly shows itself long before anyone names it: it throbs twice in
- * the background while they make their wishes (lecciones L2: after a minute of film, something has
- * to happen to someone). No line moves. Without the lore the prologue opens right after the hill's
- * own taps, and keeps its first signal at `temblor`.
- */
-export function presagiosDe(reloj: readonly LineaEnReloj[]): readonly number[] {
-  const en = (id: string): LineaEnReloj => {
-    const linea = reloj.find((l) => l.id === id);
-    if (!linea) throw new Error(`prologo: el presagio apunta a "${id}", que no está en el guion`);
-    return linea;
-  };
-  return [en('casa-helado').t0 + 900, en('casa-unas').t0 + 1400];
-}
-
 export function anclajesDe(reloj: readonly LineaEnReloj[]): Anclajes {
   const en = (id: string): LineaEnReloj => {
     const linea = reloj.find((l) => l.id === id);
