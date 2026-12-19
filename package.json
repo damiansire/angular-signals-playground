@@ -50,8 +50,8 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@angular/build": "^22.2.0",
-    "@angular/cli": "^22.2.0",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.2.1",
     "@eslint/js": "^10.0.1",
     "@vitest/browser-playwright": "^5.1.2",
