@@ -17,7 +17,7 @@ import { azar } from '../../libs/azar';
 import { el } from '../../libs/svg';
 import { equipoDeLaTripulacion } from './hangar';
 import { VOZ_DE_NAVE, gradientesDeNaves } from './nave-del-prologo';
-import { dibujarObjeto, type EtapaDelMundo, type ObjetoDelMundo } from './objetos-del-mundo';
+import type { EtapaDelMundo, ObjetoDelMundo } from './objetos-del-mundo';
 import { Tripulante } from './tripulante';
 
 /** Quién habla en el viaje: las tres naves que entraron en la anomalía. */
@@ -113,6 +113,7 @@ export class TripulacionComponent {
   private disposicion: Disposicion = DISPOSICIONES.ancho;
   private observador: ResizeObserver | null = null;
   private toques = 0;
+  private pedidoObjeto = 0;
   private montado = false;
   private vigiaDeLaPausa: MutationObserver | null = null;
   private movimiento: MediaQueryList | null = null;
@@ -179,6 +180,8 @@ export class TripulacionComponent {
   }
 
   private apagar(): void {
+    // Whatever was on its way has nowhere to be drawn.
+    this.pedidoObjeto++;
     for (const n of this.naves) n.apagar();
     this.naves = [];
     this.objeto?.apagar();
@@ -241,10 +244,22 @@ export class TripulacionComponent {
     this.sincronizarVida();
   }
 
+  /** The objects come in their own chunk: only a sheet of the journey or the practice shows one. */
   private dibujarObjeto(): void {
+    const pedido = ++this.pedidoObjeto;
+    import('./objetos-del-mundo').then(
+      ({ dibujarObjeto }) => {
+        if (pedido === this.pedidoObjeto) this.ponerObjeto(dibujarObjeto);
+      },
+      // Offline, the sheet goes on without it.
+      () => undefined,
+    );
+  }
+
+  private ponerObjeto(dibujar: typeof import('./objetos-del-mundo').dibujarObjeto): void {
     if (!this.grupoObjeto || !this.defs) return;
     this.objeto?.apagar();
-    this.objeto = dibujarObjeto(
+    this.objeto = dibujar(
       this.capitulo(),
       this.grupoObjeto,
       this.defs,
