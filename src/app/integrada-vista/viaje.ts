@@ -15,7 +15,7 @@ export interface EtapaDelViaje {
 }
 
 export const ETAPAS_DEL_VIAJE: readonly EtapaDelViaje[] = [
-  { capitulo: 1, nombre: 'La caja que avisa', arco: 'I' },
+  { capitulo: 1, nombre: 'La moneda que avisa', arco: 'I' },
   { capitulo: 2, nombre: 'La molécula punteada', arco: 'I' },
   { capitulo: 3, nombre: 'La baliza', arco: 'I' },
   { capitulo: 4, nombre: 'Las coordenadas gemelas', arco: 'I' },

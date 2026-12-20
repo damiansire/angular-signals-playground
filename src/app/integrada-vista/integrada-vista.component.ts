@@ -34,8 +34,25 @@ import {
   type QuienDelViaje,
 } from '../components-draw/tripulacion/tripulacion.component';
 import { RetratoDeNaveComponent } from '../components-draw/tripulacion/retrato-de-nave.component';
+import { RemacheComponent } from '../components-draw/remache/remache.component';
 import { acentoDe } from './cinematicas/escenas/acentos';
-import { guionDe, idDeLineaDelViaje } from './guion-del-viaje';
+import {
+  conGuiaDeAngie,
+  guionDe,
+  idDeLineaDelViaje,
+  type LineaDeLaHoja,
+  type MomentoDeLaPagina,
+  type QuienDeLaHoja,
+} from './guion-del-viaje';
+import { manoALaVista, siguienteDeLaGuia, type EventoDeLaGuia } from './guia-del-viaje';
+import { GUIA_DE_LA_PAGINA } from '../components-atom/guia-de-la-pagina/guia-de-la-pagina';
+import {
+  ManoGuiaComponent,
+  type Punta,
+} from '../signals/level-0-introduction/manual/mano-guia.component';
+// Only for the type: the hand is queried by its name, so its code stays in its deferred chunk.
+type ManoDelViaje = ManoGuiaComponent;
+import { puntaDeLaMano, sigueMostrando } from '../signals/level-0-introduction/manual/guia.logica';
 import { guionDelManual, idDeLineaDelManual, type MomentoDelManual } from './guion-del-manual';
 import { palabrasDeLinea } from '../libs/guion';
 import { VOCES_GRABADAS } from './voces-grabadas';
@@ -124,6 +141,23 @@ import {
   paginasDeEtapa,
   siguienteEtapa,
 } from './viaje';
+
+/** The most touches "Muéstrame" makes on a page of the journey: 1/2 wraps five values. */
+const TOQUES_DE_MUESTRAME = 12;
+
+/** The color of each voice over a page: the crew's, Angie's as in the cinematics, Remache's teal. */
+const LUZ_DE_LA_HOJA: Readonly<Record<QuienDeLaHoja, string>> = {
+  ...LUZ_DE,
+  mascota: '#f4ece0',
+  remache: '#8fd3c4',
+};
+const NOMBRE_EN_LA_HOJA: Readonly<Record<QuienDeLaHoja, string>> = {
+  cap: 'Capitán',
+  naveA: 'Nave A',
+  naveB: 'Nave B',
+  mascota: 'Angie',
+  remache: 'Remache',
+};
 
 /** Cuánto dura el "¿seguro?" de "Empezar de cero" antes de volver a su estado normal. */
 const CONFIRMACION_DE_BORRADO_MS = 4000;
@@ -217,6 +251,8 @@ function esDelEpilogo(capitulo: number): boolean {
     HojaDelHuecoComponent,
     TripulacionComponent,
     RetratoDeNaveComponent,
+    RemacheComponent,
+    ManoGuiaComponent,
     ContadorDeMonedasComponent,
     TallerComponent,
   ],
@@ -232,6 +268,7 @@ function esDelEpilogo(capitulo: number): boolean {
     './angosto.css',
     './viaje-cine.css',
     './viaje-angosto.css',
+    './viaje-guia.css',
     './radio/radio.css',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -564,22 +601,156 @@ export class IntegradaVistaComponent {
     return concepto === undefined ? 0 : (CAPITULO_DE_CONCEPTO[concepto] ?? 0);
   });
   protected readonly acentoDeEtapa = computed(() => acentoDe(this.capituloDeEtapa()));
-  protected readonly lineaDeEtapa = signal<LineaDelViaje | null>(null);
+  /**
+   * The line on the sheet, with how many times something was said on it: Angie repeats a line word
+   * for word when tapped, and the box tracks by that count so the words come in again.
+   */
+  protected readonly lineaDeEtapa = signal<(LineaDeLaHoja & { readonly vez: number }) | null>(null);
+  private vecesDicho = 0;
   protected readonly palabrasDeLinea = palabrasDeLinea;
-  protected readonly naveDe = (quien: QuienDelViaje): number => NAVE_DEL_VIAJE[quien];
-  protected readonly luzDe = (quien: QuienDelViaje): string => LUZ_DE[quien];
-  protected nombreDeNave(quien: QuienDelViaje): string {
-    return quien === 'cap' ? 'Capitán' : quien === 'naveA' ? 'Nave A' : 'Nave B';
+  protected readonly naveDe = (quien: QuienDeLaHoja): number =>
+    NAVE_DEL_VIAJE[quien as QuienDelViaje] ?? 0;
+  protected readonly luzDe = (quien: QuienDeLaHoja): string => LUZ_DE_LA_HOJA[quien];
+  protected nombreDeNave(quien: QuienDeLaHoja): string {
+    return NOMBRE_EN_LA_HOJA[quien];
   }
   /** La tripulación ya salió volando: "Siguiente" no se toca dos veces. */
   private volando = false;
   private mirada: number | null = null;
 
   /** Con `id`, la línea suena con su voz grabada si la tiene; sin voz, se lee callada como antes. */
-  private decir(linea: LineaDelViaje | null, id?: string): void {
-    this.lineaDeEtapa.set(linea);
-    if (linea) this.tripulacion()?.hablar(linea.quien);
+  private decir(linea: LineaDeLaHoja | null, id?: string): void {
+    this.lineaDeEtapa.set(linea && { ...linea, vez: ++this.vecesDicho });
+    // Only a ship of the crew blinks its antenna: Angie and Remache are not in the formation.
+    if (linea) this.tripulacion()?.hablar(linea.quien as QuienDelViaje);
     sonido().decirGrabada((linea && id && VOCES_GRABADAS[id]?.archivo) || null);
+  }
+
+  /**
+   * Angie guides the page (J9, ADR 0043): what the page says next follows what the player does, as
+   * `siguienteDeLaGuia` decides. These are the state of the page on screen; a new page resets them.
+   */
+  protected readonly momentoDeLaHoja = signal<MomentoDeLaPagina | null>(null);
+  private dichosEnLaHoja = new Set<MomentoDeLaPagina>();
+  private ultimaDeAngie: MomentoDeLaPagina | null = null;
+  private charlaDeLaHoja: ReturnType<typeof setTimeout> | null = null;
+  /** What the page asks to touch next, as a selector inside it (`guiarConLaMano`). */
+  private readonly objetivoDeLaPagina = signal<string | null>(null);
+  private huboObjetivo = false;
+  protected readonly conGuia = computed(() => {
+    const id = this.paginaActual()?.id;
+    return this.libro().concepto !== undefined && !!id && conGuiaDeAngie(id);
+  });
+  protected readonly manoDelViaje = viewChild<ManoDelViaje>('manoDelViaje');
+  protected readonly puntaDelViaje = signal<Punta | null>(null);
+  protected readonly mostrandoEnLaHoja = signal(false);
+  protected readonly muestraLaMano = computed(
+    () =>
+      this.conGuia() && manoALaVista(this.momentoDeLaHoja(), this.objetivoDeLaPagina() !== null),
+  );
+
+  private decirEnLaHoja(momento: MomentoDeLaPagina): void {
+    const id = this.paginaActual()?.id;
+    const linea = id ? (guionDe(id)?.[momento] ?? null) : null;
+    if (!id || !linea) return;
+    const vozId = idDeLineaDelViaje(id, momento);
+    this.decir(linea, vozId);
+    this.momentoDeLaHoja.set(momento);
+    this.dichosEnLaHoja.add(momento);
+    if (linea.quien === 'mascota') this.ultimaDeAngie = momento;
+    if (this.charlaDeLaHoja !== null) clearTimeout(this.charlaDeLaHoja);
+    const dura = VOCES_GRABADAS[vozId]?.ms ?? 700 + palabrasDeLinea(linea.txt).length * 330;
+    this.charlaDeLaHoja = setTimeout(() => this.seguirLaGuia('termino'), dura + 450);
+  }
+
+  private seguirLaGuia(evento: EventoDeLaGuia): void {
+    const id = this.paginaActual()?.id;
+    const guion = id ? guionDe(id) : null;
+    if (!guion || this.libro().concepto === undefined) return;
+    const siguiente = siguienteDeLaGuia(
+      guion,
+      {
+        momento: this.momentoDeLaHoja(),
+        ultimaDeAngie: this.ultimaDeAngie,
+        faltaTocar: this.objetivoDeLaPagina() !== null,
+        dichos: this.dichosEnLaHoja,
+      },
+      evento,
+    );
+    if (siguiente) this.decirEnLaHoja(siguiente);
+  }
+
+  private empezarLaGuia(): void {
+    if (this.charlaDeLaHoja !== null) clearTimeout(this.charlaDeLaHoja);
+    this.charlaDeLaHoja = null;
+    this.momentoDeLaHoja.set(null);
+    this.dichosEnLaHoja = new Set();
+    this.ultimaDeAngie = null;
+    this.huboObjetivo = false;
+    this.objetivoDeLaPagina.set(null);
+    this.puntaDelViaje.set(null);
+    this.decirEnLaHoja('llegada');
+  }
+
+  /** Tapping Angie repeats what she said last, or says now what she was about to. */
+  protected tocarAngie(): void {
+    this.seguirLaGuia('toco-a-angie');
+  }
+
+  /** Once the page asked for something and has nothing left to ask, Angie says what to look at. */
+  private readonly alTocarTodo = effect(() => {
+    const objetivo = this.objetivoDeLaPagina();
+    if (objetivo !== null) this.huboObjetivo = true;
+    else if (this.huboObjetivo) untracked(() => this.seguirLaGuia('toco-todo'));
+  });
+
+  /** The hand is measured after the page paints: the target may be something it just drew. */
+  private readonly alMoverLaGuia = effect(() => {
+    this.objetivoDeLaPagina();
+    this.muestraLaMano();
+    afterNextRender(() => this.medirLaMano(), { injector: this.injector });
+  });
+
+  private objetivoEnLaHoja(): HTMLElement | null {
+    const selector = this.objetivoDeLaPagina();
+    const pantalla = this.pantallaDelManual()?.nativeElement;
+    return selector && pantalla ? pantalla.querySelector<HTMLElement>(selector) : null;
+  }
+
+  private medirLaMano(): void {
+    const objetivo = this.muestraLaMano() ? this.objetivoEnLaHoja() : null;
+    const marco = this.cuerpoDelManual()?.nativeElement;
+    const caja = objetivo?.getBoundingClientRect();
+    // A target without a box (hidden, or in a row not built yet) is not pointed at.
+    if (!objetivo || !marco || !caja || caja.width === 0) {
+      this.puntaDelViaje.set(null);
+      return;
+    }
+    const punta = puntaDeLaMano(caja, marco.getBoundingClientRect());
+    const antes = this.puntaDelViaje();
+    if (antes?.x !== punta.x || antes?.y !== punta.y) this.puntaDelViaje.set(punta);
+  }
+
+  /** "Muéstrame": the hand touches what the page points at, one by one, as in the manual. */
+  protected async mostrarEnLaHoja(): Promise<void> {
+    const mano = this.manoDelViaje();
+    const marco = this.cuerpoDelManual()?.nativeElement;
+    const concepto = this.libro().concepto;
+    const pagina = this.pagina();
+    if (this.mostrandoEnLaHoja() || !mano || !marco) return;
+    if (concepto !== undefined && pagina !== null) this.medicion.alMostrar({ concepto, pagina });
+    this.mostrandoEnLaHoja.set(true);
+    let antes: string | null = null;
+    for (let pasos = 0; ; pasos++) {
+      const ahora = this.objetivoDeLaPagina();
+      const objetivo = this.objetivoEnLaHoja();
+      if (!sigueMostrando(antes, ahora, pasos, TOQUES_DE_MUESTRAME) || !objetivo) break;
+      const punta = puntaDeLaMano(objetivo.getBoundingClientRect(), marco.getBoundingClientRect());
+      await mano.tocar(punta, () => objetivo.click());
+      antes = ahora;
+      await new Promise((listo) => setTimeout(listo, 320));
+    }
+    this.mostrandoEnLaHoja.set(false);
   }
 
   /** What the crew is saying over a page of the manual, in the same box as the journey. */
@@ -628,6 +799,9 @@ export class IntegradaVistaComponent {
   /** Cada toque de la pantalla tiene una consecuencia en el cielo: lo miran y una se entera. */
   protected tocarLaEtapa(e: PointerEvent): void {
     this.tripulacion()?.seTocoAlgo(e.clientX, e.clientY);
+    if (e.target instanceof Element && e.target.closest('app-manipulable-system')) {
+      this.seguirLaGuia('toco-el-desafio');
+    }
   }
 
   /** Con el mouse, la tripulación sigue al puntero con la mirada: un cuadro, una mirada. */
@@ -693,11 +867,7 @@ export class IntegradaVistaComponent {
     if (concepto !== undefined && i !== null) {
       this.alEstablecer(concepto, i);
       this.tripulacion()?.festejar();
-      const id = this.paginaActual()?.id;
-      this.decir(
-        id ? (guionDe(id)?.resuelta ?? null) : null,
-        id ? idDeLineaDelViaje(id, 'resuelta') : undefined,
-      );
+      this.seguirLaGuia('resolvio');
     }
   }
 
@@ -805,6 +975,7 @@ export class IntegradaVistaComponent {
       pagina.cargar,
       [
         { provide: AYUDA_DE_ANGIE, useValue: this.libro().ayuda ?? false },
+        { provide: GUIA_DE_LA_PAGINA, useValue: this.objetivoDeLaPagina },
         {
           provide: PAGINA_DEL_MANUAL,
           useValue: {
@@ -837,6 +1008,10 @@ export class IntegradaVistaComponent {
       },
     );
     const vigia = this.enc ? vigilarEstampado(host, this.enc) : null;
+    // The page grows and moves as it is touched, and the hand follows its target.
+    const cuerpoDeLaHoja = this.cuerpoDelManual()?.nativeElement;
+    const observador = new ResizeObserver(() => this.medirLaMano());
+    if (cuerpoDeLaHoja) observador.observe(cuerpoDeLaHoja);
     // Cada página arranca arriba, y el foco va a la hoja: con teclado, se lee sin buscarla.
     hoja.scrollTop = 0;
     hoja.focus({ preventScroll: true });
@@ -845,13 +1020,16 @@ export class IntegradaVistaComponent {
     if (this.libro().concepto !== undefined) {
       untracked(() => {
         this.precargarVocesDelViaje();
-        this.decir(guionDe(pagina.id)?.llegada ?? null, idDeLineaDelViaje(pagina.id, 'llegada'));
+        this.empezarLaGuia();
         // Llegan volando a la página nueva: venían de irse por la derecha.
         if (previa !== null && i > previa) this.tripulacion()?.llegar();
       });
     }
     onCleanup(() => {
       this.callarElManual();
+      observador.disconnect();
+      if (this.charlaDeLaHoja !== null) clearTimeout(this.charlaDeLaHoja);
+      this.charlaDeLaHoja = null;
       tele?.cancelar();
       vigia?.();
       montada.dispose();

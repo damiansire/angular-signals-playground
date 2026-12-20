@@ -36,8 +36,10 @@ export interface MedicionDelRecorrido {
   alPasarElAviso(): void;
   /** On every save of the game: what it reached for the first time is counted. */
   alGuardar(antes: Partida, despues: Partida): void;
-  /** Angie's hint opened on a page of the journey. */
+  /** Angie's hint opened on a page of the journey that still has her card. */
   alAbrirPista(lugar: LugarDelViaje): void;
+  /** "Muéstrame" pressed on a page where Angie guides with the hand (J9, ADR 0043). */
+  alMostrar(lugar: LugarDelViaje): void;
   /** Stops counting the visible minutes. */
   detener(): void;
 }
@@ -143,6 +145,10 @@ export function medirElRecorrido(
     alAbrirPista(lugar) {
       const pagina = nombreDePagina(lugar, FORMA);
       if (pagina) contar([`pista-${pagina}`]);
+    },
+    alMostrar(lugar) {
+      const pagina = nombreDePagina(lugar, FORMA);
+      if (pagina) contar([`mostrame-${pagina}`]);
     },
     detener() {
       if (reloj === null) return;

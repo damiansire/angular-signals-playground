@@ -1,0 +1,135 @@
+/* Angie guides each page of the journey (J9, ADR 0043): her face and Remache's in the dialogue box,
+   and Angie herself in the corner where her card used to float, with "Muéstrame" beside her. A file
+   of its own because the style budget is measured per file. */
+
+.etapa__retrato app-mascota-viva {
+  width: 96%;
+  translate: 0 12%;
+}
+/* Remache's cabin fills the circle, with her nose cut by the border. */
+.etapa__retrato app-remache {
+  width: 132%;
+  translate: 10% 8%;
+}
+/* Angie talks as in the cinematics: in italics, with a book's letter. */
+.etapa__linea[data-quien='mascota'] .etapa__frase {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* The corner above the foot of the sheet, like the card it replaces: it starts hidden and shows once
+   the page settled, because while the page slides in it is the containing block of this `fixed`. */
+.etapa__angie {
+  position: fixed;
+  right: clamp(14px, 3vw, 30px);
+  bottom: 5.5rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  gap: 12px;
+  animation: prologo-pista 0.9s both;
+}
+@media (min-width: 760.02px) and (min-height: 500.02px) {
+  .manual-suelto--viaje .etapa__angie {
+    bottom: calc(var(--barra-abajo) + 0.75rem);
+  }
+}
+.etapa__angie-boton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.etapa__angie-boton:focus-visible {
+  outline: 2px solid var(--focus-ink, #2b2230);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #eb9b3c;
+}
+.etapa__angie-viva {
+  display: block;
+  width: 96px;
+}
+
+/* "Muéstrame" as in the manual: a paper sign with a dashed seam, a little tilted. */
+.etapa__mostrar {
+  margin-bottom: 1.4rem;
+  padding: 0.45rem 1rem 0.5rem;
+  border: 2px solid #5d4a5e;
+  border-radius: 10px;
+  outline: 1.4px dashed #b8791f;
+  outline-offset: -6px;
+  background: #ffd27a;
+  box-shadow: 3px 4px 0 rgb(43 34 48 / 22%);
+  rotate: -1.5deg;
+  font:
+    800 1rem / 1.2 'Baloo 2',
+    var(--font-display, system-ui, sans-serif);
+  letter-spacing: 0.01em;
+  color: #2b2230;
+  cursor: pointer;
+  animation: etapa-mostrar 0.32s cubic-bezier(0.34, 1.6, 0.64, 1) both;
+  transition:
+    rotate 0.2s,
+    translate 0.2s,
+    box-shadow 0.2s;
+}
+.etapa__mostrar:hover:not(:disabled) {
+  rotate: 0deg;
+  translate: 2px -2px;
+  background: #ffdc94;
+}
+.etapa__mostrar:active:not(:disabled) {
+  translate: 1px 2px;
+  box-shadow: 1px 2px 0 rgb(43 34 48 / 22%);
+}
+.etapa__mostrar:disabled {
+  cursor: default;
+  rotate: 0deg;
+  opacity: 0.75;
+}
+.etapa__mostrar:focus-visible {
+  outline: 3px solid #2b2230;
+  outline-offset: 2px;
+}
+@keyframes etapa-mostrar {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* On a phone the foot is a console fixed at the bottom: Angie goes small in its middle column, and
+   "Muéstrame" floats over the bottom right of the page, just above the console. */
+@media (max-width: 760px), (max-height: 500px) {
+  .prologo__manual.prologo__manual--viaje .etapa__angie {
+    inset: auto 0 0.25rem;
+    width: fit-content;
+    margin-inline: auto;
+  }
+  .etapa__angie-viva {
+    width: 2.6rem;
+  }
+  /* Above "más abajo", which sits centered on the console's edge: at 390 px they overlapped. */
+  .prologo__manual--viaje .etapa__mostrar {
+    position: fixed;
+    right: 0.75rem;
+    bottom: calc(var(--consola) + 2.4rem);
+    margin: 0;
+    padding: 0.35rem 0.8rem 0.4rem;
+    font-size: 0.9rem;
+  }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  .prologo__manual.prologo__manual--viaje .etapa__angie {
+    inset: auto auto 0.5rem 0.75rem;
+    margin-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etapa__mostrar {
+    animation: none;
+  }
+}

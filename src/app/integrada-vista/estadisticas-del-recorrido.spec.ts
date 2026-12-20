@@ -83,6 +83,7 @@ describe('medirElRecorrido', () => {
     s.pasar(45_000);
     s.medicion.alGuardar(enLaPagina, { ...enLaPagina, establecidos: ['0/0'] });
     s.medicion.alAbrirPista({ concepto: 0, pagina: 0 });
+    s.medicion.alMostrar({ concepto: 0, pagina: 0 });
 
     const p = pagina(0, 0);
     await vi.waitFor(() =>
@@ -92,6 +93,7 @@ describe('medirElRecorrido', () => {
         `pagina-${p}/nada`,
         `resuelto-${p}/nada`,
         `pista-${p}/nada`,
+        `mostrame-${p}/nada`,
       ]),
     );
     expect(s.titulo(`resuelto-${p}/nada`)).toBe('30-60 s');

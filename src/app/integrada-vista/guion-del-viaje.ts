@@ -1,41 +1,86 @@
-import type { LineaDelViaje } from '../components-draw/tripulacion/tripulacion.component';
+import type { QuienDelViaje } from '../components-draw/tripulacion/tripulacion.component';
+
+/** Who talks over a page: the crew, Angie (`mascota`, as in the cinematics) and Remache (H15). */
+export type QuienDeLaHoja = QuienDelViaje | 'mascota' | 'remache';
+
+export interface LineaDeLaHoja {
+  readonly quien: QuienDeLaHoja;
+  readonly txt: string;
+}
+
+/**
+ * The moments of a page, in the order they are said. `toca`, `mira` and `desafio` are the guide of
+ * J9 (ADR 0043): Angie says what to touch when the page settles and what to look at once it was
+ * touched, and someone brings the challenge up. A page without them still has its card.
+ */
+export interface GuionDeLaPagina {
+  readonly llegada: LineaDeLaHoja;
+  readonly toca?: LineaDeLaHoja;
+  readonly mira?: LineaDeLaHoja;
+  readonly desafio?: LineaDeLaHoja;
+  readonly resuelta: LineaDeLaHoja;
+}
+
+export type MomentoDeLaPagina = keyof GuionDeLaPagina;
 
 /**
  * Lo que dice la tripulación en cada página del viaje: al llegar, qué encontraron (el problema de la
  * pantalla, dicho en su nave y en su apuro), y al resolver el desafío, qué entendieron. Así cada
  * ejercicio es un momento de la historia y no una pantalla suelta, y pasar de uno al otro se siente
  * como seguir viaje. Las claves son los ids de página: capítulo y sub-nivel (`paginasDeEtapa`).
+ *
+ * Chapter 1 is the society of the stranded (docs/historia/propuesta-la-sociedad.md), approved word
+ * for word by Damian on 2026-12-21: what is broken in each challenge is Remache's habit.
  */
-export const GUION_DEL_VIAJE: Readonly<
-  Record<string, { readonly llegada: LineaDelViaje; readonly resuelta: LineaDelViaje }>
-> = {
-  // 1 · La caja que avisa
+export const GUION_DEL_VIAJE: Readonly<Record<string, GuionDeLaPagina>> = {
+  // 1 · La moneda que avisa
   '1/1': {
-    llegada: { quien: 'naveB', txt: 'Una caja común:\nguarda un número y calla.' },
-    resuelta: { quien: 'cap', txt: 'Con signal, la caja ya avisa.' },
+    llegada: { quien: 'remache', txt: 'Mi pizarra. Ahí anoto todo lo mío.' },
+    toca: { quien: 'mascota', txt: 'Elige qué guardar. Después, un valor.' },
+    mira: { quien: 'mascota', txt: 'El nombre no cambia. Las monedas, sí.' },
+    desafio: { quien: 'remache', txt: 'Me pagaron uno.\n¿Por qué nadie aplaudió?' },
+    resuelta: { quien: 'cap', txt: 'En una caja que avisa,\ntodos se enteran.' },
   },
   '1/2': {
-    llegada: { quien: 'naveA', txt: 'Esta caja avisa cuando cambia.' },
-    resuelta: { quien: 'naveB', txt: '¡Me avisó!\nY no le pregunté nada.' },
+    llegada: { quien: 'naveA', txt: 'Pasemos la pizarra a cajas que avisen.' },
+    toca: { quien: 'mascota', txt: 'Toca cada valor. Guárdalo en una caja.' },
+    mira: { quien: 'mascota', txt: 'Número, texto o lista: todo entra.' },
+    desafio: { quien: 'remache', txt: 'Mi tablero copia el número.\n¿Está mal?' },
+    resuelta: { quien: 'naveB', txt: '¡El tablero se enteró solo!' },
   },
   '1/3': {
-    llegada: { quien: 'cap', txt: '¿Qué cosas entran en la caja?' },
-    resuelta: { quien: 'naveA', txt: 'Número, texto o lista.\nTodas avisan igual.' },
+    llegada: { quien: 'cap', txt: '¿Todas las cajas se pueden escribir?' },
+    toca: { quien: 'mascota', txt: 'Toca cada caja. Mira cómo nace.' },
+    mira: { quien: 'mascota', txt: 'Solo la billetera se escribe.\nLas otras, se leen.' },
+    desafio: { quien: 'naveB', txt: 'Voy a escribir el total de todos.' },
+    resuelta: { quien: 'naveA', txt: 'El total no se escribe. Se calcula.' },
   },
   '1/4': {
-    llegada: { quien: 'cap', txt: 'Nunca la leí.\n¿Cómo se lee una caja?' },
+    llegada: { quien: 'remache', txt: '¿Y cómo cuento lo que hay adentro?' },
+    toca: { quien: 'mascota', txt: 'Llama a la caja:\nabre y cierra paréntesis.' },
+    mira: { quien: 'mascota', txt: 'Sin paréntesis, tienes la caja.\nCon ellos, monedas.' },
+    desafio: { quien: 'remache', txt: 'Quiero el doble,\npero me sale cualquier cosa.' },
     resuelta: { quien: 'naveB', txt: 'Con paréntesis.\nAsí sabe quién la lee.' },
   },
   '1/5': {
-    llegada: { quien: 'naveA', txt: 'Esta caja la puedo escribir yo.' },
+    llegada: { quien: 'cap', txt: 'Cada nave arranca con 10.' },
+    toca: { quien: 'mascota', txt: 'Escribe cuánto.\nToca set en cada billetera.' },
+    mira: { quien: 'mascota', txt: 'Mira: la billetera toma justo ese número.' },
+    desafio: { quien: 'remache', txt: 'Le sumo uno y se rompe.' },
     resuelta: { quien: 'cap', txt: 'Con set cambia,\ny todos se enteran.' },
   },
   '1/6': {
-    llegada: { quien: 'naveB', txt: '¿Y si sumo a lo que había?' },
+    llegada: { quien: 'remache', txt: 'Arreglé tu motor.\nSon tres monedas.' },
+    toca: { quien: 'mascota', txt: 'Toca cobrar varias veces.' },
+    mira: { quien: 'mascota', txt: 'Cada cobro parte de lo que había.' },
+    desafio: { quien: 'naveA', txt: '¡Me borraste los ahorros!' },
     resuelta: { quien: 'naveA', txt: 'update parte del valor de antes.' },
   },
   '1/7': {
-    llegada: { quien: 'cap', txt: 'Que la lean todos.\nQue la escriba uno.' },
+    llegada: { quien: 'naveB', txt: 'Me di mil monedas. ¿Soy rica?' },
+    toca: { quien: 'mascota', txt: 'Suma desde la tesorería.\nDespués, desde afuera.' },
+    mira: { quien: 'mascota', txt: 'Afuera se lee.\nSolo la tesorería escribe.' },
+    desafio: { quien: 'cap', txt: 'Que la lean todos.\nQue la escriba uno.' },
     resuelta: { quien: 'naveB', txt: 'asReadonly: se mira, no se toca.' },
   },
   // 2 · La molécula punteada
@@ -167,10 +212,13 @@ export const GUION_DEL_VIAJE: Readonly<
 };
 
 /** Las líneas de una página; `null` si la página no tiene guion (una pantalla nueva sin escribir). */
-export function guionDe(
-  id: string,
-): { readonly llegada: LineaDelViaje; readonly resuelta: LineaDelViaje } | null {
+export function guionDe(id: string): GuionDeLaPagina | null {
   return GUION_DEL_VIAJE[id] ?? null;
+}
+
+/** Whether Angie guides the page herself (J9): it has her lines, and its card is gone. */
+export function conGuiaDeAngie(id: string): boolean {
+  return !!GUION_DEL_VIAJE[id]?.toca;
 }
 
 /**

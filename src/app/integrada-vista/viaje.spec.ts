@@ -22,7 +22,7 @@ describe('el viaje', () => {
     expect(conceptoDeCapitulo(11)).toBe(ETAPAS_DEL_VIAJE.length - 1);
     expect(conceptoDeCapitulo(0)).toBeNull();
     expect(conceptoDeCapitulo(12)).toBeNull();
-    expect(etapaDe(1)?.nombre).toBe('La caja que avisa');
+    expect(etapaDe(1)?.nombre).toBe('La moneda que avisa');
     expect(etapaDe(11)?.nombre).toBe('Quien lee, avisa');
     expect(etapaDe(0)).toBeNull();
   });
