@@ -56,11 +56,12 @@ Queda como idea el brote de baobab: un yuyo que aparece en el huerto y arranca a
 Pedido de Damian (2026-12-20): un botón para hacer llover; cuando empieza, Angie entra a su casa y mira
 caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de fondo.
 
-- La nube de la barra la prende y la apaga. Angie deja lo que hacía, se tapa con una hoja y corre a su
-  casa por el camino más corto; la cámara se mete por su ventana (`ventana-con-lluvia.component.ts`).
+- El botón de la nube, arriba de todo a la derecha (Damian, 2026-12-21), la prende y la apaga. Angie deja lo que
+  hacía, se tapa con una hoja y corre a su casa por el camino más corto; la cámara se mete por su ventana
+  (`ventana-con-lluvia.component.ts`).
 - El día espera: la hora no avanza mientras llueve. Al parar sale, hay arcoíris (si es de día), el
   huerto creció una etapa y ella vuelve a lo que estaba haciendo. De noche, de la ventana va a la cama.
-- **El crédito:** mientras suena ese tema, un cuadradito arriba a la derecha dice de quién es y lleva al
+- **El crédito:** mientras suena ese tema, un cuadradito debajo de ese botón dice de quién es y lleva al
   video original. No se va con los controles.
 - **El tema está afuera del repositorio.** Es «Tokyo Rain Lofi», de RainZen Lofi
   ([el video](https://www.youtube.com/watch?v=DvfSPb8VWC4)), 3 horas en un bucket de Cloudflare R2 de
@@ -77,6 +78,27 @@ caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de 
 
 `/planeta?llueve` abre ya lloviendo.
 
+## La Navidad
+
+Pedido de Damian (2026-12-21): «es Navidad, así que esto tiene que tener su versión navideña».
+
+- **Cuándo:** del 1 de diciembre al 6 de enero, con el calendario de quien juega (`navidad.ts`).
+  `?navidad` la trae en cualquier fecha y `?navidad=no` la saca. Se decide una vez al cargar, para que
+  la elección y el planeta muestren lo mismo.
+- **Qué cambia:** Angie lleva gorro, en la elección y en su planeta (se le apaga cuando se vuelve luz,
+  camino a la colina). La casa tiene luces en el alero, que de noche brillan, y coronas en la puerta y
+  en las ventanas. En su ventana, el marco es la corona, con moño y luces, y su idea corona el
+  arbolito. Hay luces bajo el techo, flores de Pascua en el cantero y chocolate con malvaviscos y un
+  bastón de caramelo en la taza.
+- **La nieve:** en Navidad hay un copo al lado de la nube. Angie corre a casa sin la hoja y contenta,
+  la nieve se queda en el techo y en el planeta, y en su ventana, en el marco, las persianas y el
+  cantero, con escarcha en el vidrio. Suena el lo-fi del manual, porque el tema de la lluvia trae
+  lluvia, y al parar no hay arcoíris. Se puede pasar de la lluvia a la nieve sin que pare.
+- **La lluvia no cambia:** su tema, su crédito y su arcoíris son los de siempre.
+- Las capturas del README salen con `?navidad=no`: duran todo el año.
+
+`/planeta?nieva&navidad` abre ya nevando.
+
 ## Falta decidir o hacer
 
 - **Qué temas suenan:** hoy, los 12 de la colina, el manual, el arco I y la vuelta a casa. Los de más
@@ -84,3 +106,7 @@ caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de 
 - Un botón para pausar el movimiento (WCAG 2.2.2); con movimiento reducido ya queda quieto.
 - El huerto no se guarda: cada visita empieza el mismo día.
 - Sin efectos de sonido (regar, masticar, la manzana).
+- **Al cerrarse la ventana en una pantalla ultra ancha faltan pedazos unos cuadros** (cielo, techo):
+  ya pasaba antes de la nieve. Es memoria de video: con `--force-gpu-mem-available-mb=2000` no pasa.
+  Se recortó lo que las capas dibujaban fuera de la pantalla (lluvia de 394 a 329 MB, nieve 279 MB),
+  pero no alcanzó. Falta medirlo en Opera Neon.

@@ -784,6 +784,17 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       500×900, 800×737, 820×1180, 1280×720, 1440×900 y 1920×1080: nada afuera; los únicos
       cruces son la cola contra el sol y el globo sobre la caja de Angie, igual que la nube.
 
+- [ ] (2026-12-21) La Navidad del planeta (`docs/planeta.md`): la elección y `/planeta` la deciden igual
+      (`NAVIDAD`, una vez por visita); si una sola la tuviera, la casa cambiaría en el corte entre las dos.
+      Mirar el gorro contra el globo de «¿Qué hacemos hoy?» en ancho y en celular (sube con
+      `aa--navidad`). Defectos resueltos: (1) cada luz titilaba con `opacity` y se volvía una capa: con
+      el centenar de la ventana eran 321 capas; titila con `fill-opacity`. Contar las capas con
+      `LayerTree` de CDP después de sumar algo que se anima dentro de un SVG. (2) Los focos de la casa
+      colgaban sobre su número: van sobre la sombra del alero, más chicos. (3) La nieve del alero y del
+      cantero, hecha con `T` encadenadas, se iba en picos: sale de `nieveEnElBorde`, que no se pasa de
+      sus puntos. (4) La escarcha tapaba las cortinas y las manos: empieza en el borde del vidrio.
+      Las capas fuera de pantalla se recortaron: con 2000 MB de video el cierre de la ventana en
+      3396×1355 no pierde cuadros y con el límite normal sí; queda pendiente (`docs/planeta.md`).
 - [ ] Antes que nada, la elección en el planeta de Angie (`app-aviso-auriculares`, ADR 0040, 2026-12-21;
       reemplaza a la pantalla donde solo ofrecía los auriculares, ADR 0037): ella parada donde el día se
       encuentra con la noche, con los auriculares en una mano y la lamparita en la otra
