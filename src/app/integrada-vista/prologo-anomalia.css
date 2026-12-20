@@ -104,7 +104,8 @@
   left: 50%;
   bottom: 5.5%;
   z-index: 3;
-  width: min(94%, 1320px);
+  /* The button that skips the line has its place at the right, and the box never reaches it. */
+  width: min(94%, 1320px, 100% - 9rem);
   transform: translateX(-50%);
   display: flex;
   justify-content: center;
@@ -257,6 +258,22 @@
   right: 1rem;
 }
 
+/* At the height of the box and right past its widest (1320px), where the eyes already are: at the edge
+   of an ultrawide screen it was a thousand pixels away. */
+.prologo__hud--adelanta {
+  top: auto;
+  right: max(1rem, 50% - 660px - 44px - 1rem);
+  bottom: 5.5%;
+}
+
+/* On a narrow screen the box needs the whole width: the button goes under it. */
+@media (max-width: 700px) {
+  .prologo__dialogo {
+    bottom: calc(5.5% + 44px + 0.7rem);
+    width: 94%;
+  }
+}
+
 .prologo__hud button {
   font-family: var(--mono, ui-monospace, monospace);
   font-size: 0.74rem;
@@ -291,6 +308,9 @@
   padding: 0;
   display: grid;
   place-items: center;
+}
+.prologo__hud .prologo__icono[hidden] {
+  display: none;
 }
 .prologo__hud .ico {
   width: 20px;

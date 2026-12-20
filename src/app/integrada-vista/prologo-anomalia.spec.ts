@@ -89,6 +89,7 @@ describe('initPrologoAnomalia', () => {
           <button class="prologo__speed" type="button"></button>
           <button class="prologo__full" type="button"></button>
           <button class="prologo__skip" type="button"></button>
+          <button class="prologo__adelanta" type="button"></button>
         </div>
       </div>`;
     document.body.appendChild(host);
@@ -227,6 +228,116 @@ describe('initPrologoAnomalia', () => {
       expect(sonido().activo()).toBe(false);
       expect(callar).toHaveBeenCalled();
       expect(p.host.querySelector('.prologo__voice')).toBeNull();
+    });
+  });
+
+  describe('skipping the current line', () => {
+    const fraseEnPantalla = (host: HTMLElement): string =>
+      [...host.querySelectorAll<HTMLElement>('.prologo__globo')]
+        .filter((g) => g.dataset['quien'] !== '')
+        .map((g) => g.querySelector('.prologo__frase')!.textContent)
+        .join(' / ');
+    /** Frames that the fast run needs at most: 350 ms, and some to spare. */
+    const ADELANTO = 26;
+
+    function conLaPrimeraLinea() {
+      const habla = vi.spyOn(sonido(), 'hablar').mockReturnValue(undefined);
+      const callar = vi.spyOn(sonido(), 'callar').mockReturnValue(undefined);
+      const cuadros = cuadrosFalsos();
+      const p = arrancar();
+      const boton = p.host.querySelector<HTMLButtonElement>('.prologo__adelanta')!;
+      cuadros.avanzar(60);
+      expect(fraseEnPantalla(p.host)).toContain(GUION[0].txt);
+      return { ...p, habla, callar, cuadros, boton };
+    }
+    const dichas = (habla: Mock): unknown[] => habla.mock.calls.map((c) => c[1]);
+
+    it('goes to the next line in a moment, cuts the voice and says the new one', () => {
+      const p = conLaPrimeraLinea();
+      p.callar.mockClear();
+
+      p.boton.click();
+      expect(p.callar).toHaveBeenCalled();
+      p.cuadros.avanzar(ADELANTO);
+
+      expect(fraseEnPantalla(p.host)).toContain(GUION[1].txt);
+      expect(dichas(p.habla)).toEqual([GUION[0].txt, GUION[1].txt]);
+    });
+
+    it('then the story goes on at its own pace', () => {
+      const p = conLaPrimeraLinea();
+      p.boton.click();
+      p.cuadros.avanzar(ADELANTO * 2);
+
+      expect(dichas(p.habla)).toHaveLength(2);
+    });
+
+    it('pressed twice in a row skips two lines, and the one in between is not heard', () => {
+      const p = conLaPrimeraLinea();
+      p.boton.click();
+      p.boton.click();
+      p.cuadros.avanzar(ADELANTO);
+
+      expect(dichas(p.habla)).toEqual([GUION[0].txt, GUION[2].txt]);
+    });
+
+    it('the right arrow does the same, and a held key counts once', () => {
+      const p = conLaPrimeraLinea();
+      const flecha = (repeat: boolean) =>
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, repeat }),
+        );
+      flecha(false);
+      flecha(true);
+      p.cuadros.avanzar(ADELANTO);
+
+      expect(dichas(p.habla)).toEqual([GUION[0].txt, GUION[1].txt]);
+    });
+
+    it('while paused, it resumes the story', () => {
+      const p = conLaPrimeraLinea();
+      const pausa = p.host.querySelector<HTMLButtonElement>('.prologo__pause')!;
+      pausa.click();
+      p.boton.click();
+      p.cuadros.avanzar(ADELANTO);
+
+      expect(pausa.getAttribute('aria-pressed')).toBe('false');
+      expect(fraseEnPantalla(p.host)).toContain(GUION[1].txt);
+    });
+
+    it('never skips the minigame: it stops there, and the button goes while the sheet is open', () => {
+      vi.spyOn(sonido(), 'hablar').mockReturnValue(undefined);
+      const cuadros = cuadrosFalsos();
+      const host = hostCompleto();
+      hosts.push(host);
+      const pedidos: number[] = [];
+      cerrar.push(
+        initPrologoAnomalia(host, {
+          alTerminar: () => undefined,
+          operadores: (_huecos, cual) => {
+            pedidos.push(cual);
+            return new Promise<void>(() => undefined);
+          },
+        }),
+      );
+      const boton = host.querySelector<HTMLButtonElement>('.prologo__adelanta')!;
+      for (let i = 0; i < GUION.length + 5; i++) {
+        boton.click();
+        cuadros.avanzar(ADELANTO);
+      }
+
+      expect(pedidos).toEqual([0]);
+      expect(boton.hidden).toBe(true);
+    });
+
+    it('pressed until the end, the story ends once', () => {
+      const p = conLaPrimeraLinea();
+      for (let i = 0; i < GUION.length + 5; i++) {
+        p.boton.click();
+        p.cuadros.avanzar(ADELANTO);
+      }
+
+      expect(p.veces()).toBe(1);
     });
   });
 

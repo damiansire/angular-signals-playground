@@ -229,6 +229,9 @@ const ALREDEDOR_DEL_CENTRO = 200;
 const QUEJAS = ['¡ey!', '¡piloto a bordo!', '¡la pintura!', '¡estoy manejando!'];
 const HARTA = ['¡basta!', '¡ya va!', '¡uf!'];
 
+/** How long the story takes to reach the next line when the current one is skipped. */
+const ADELANTO_MS = 350;
+
 interface Nave extends NaveDibujada {
   /** Muelles: lo que responde a golpes y toques. `mira` es hacia dónde apunta la nariz (±1). */
   readonly m: {
@@ -309,6 +312,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   const suena = contenedor?.querySelector<HTMLButtonElement>('.prologo__sound');
   const pantalla = contenedor?.querySelector<HTMLButtonElement>('.prologo__full');
   const veloz = contenedor?.querySelector<HTMLButtonElement>('.prologo__speed');
+  const adelanta = contenedor?.querySelector<HTMLButtonElement>('.prologo__adelanta');
   if (!contenedor || !lienzo || !pausa || !suena || !pantalla) {
     // Sin prólogo hay que seguir igual: `alTerminar` es el empalme que arranca la construcción de
     // Tusi. Devolver un no-op sin llamarlo dejaba la landing congelada para siempre.
@@ -984,6 +988,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   }
 
   function pip(freq: number, dur: number, tipo: OscillatorType, vol: number, hasta?: number): void {
+    // The hits of a skipped line would all land within a third of a second.
+    if (meta !== null) return;
     const r = abrirAudio();
     if (!r) return;
     const ac = r.master.context;
@@ -1006,6 +1012,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
 
   /** Ráfaga de ruido filtrado: el salto, el viento de una pasada, el choque. */
   function ruido(dur: number, desde: number, hasta: number, vol: number): void {
+    if (meta !== null) return;
     const r = abrirAudio();
     if (!r) return;
     const ac = r.master.context;
@@ -1440,6 +1447,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       if (d.quien === 'mascota') opts.alCambiarCara?.(caraDeAngie(d.id));
       opts.alDecirLinea?.(d.id);
       if (retomando && d.t0 < t) continue;
+      // Skipped twice in a row: the line in between goes by without a voice.
+      if (meta !== null) continue;
       sonido().hablar(
         d.quien,
         textoVisible(d),
@@ -1909,6 +1918,14 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   let raf = 0;
   let tAhora = 0;
 
+  /**
+   * Skipping a line runs the clock fast to where the next one starts, instead of jumping there: the
+   * ships travel what they had left and nothing cuts. `meta` is that instant, while it runs.
+   */
+  let meta: number | null = null;
+  /** Story milliseconds per real one, so that a long wait takes the same as a short line. */
+  let apuro = 1;
+
   /** Los puntos de retomar con su instante, y el próximo que todavía no se avisó. */
   const puntos = PUNTOS_DEL_PROLOGO.flatMap((id) => {
     const linea = reloj.find((l) => l.id === id);
@@ -1964,6 +1981,23 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
    * Con el árbol no se va, pero con la historia quieta tampoco cambia, y sigue sonando sin cuadros.
    */
   const enReposo = (): boolean => tapada && (!red || zumbidoLibre === metaDelZumbido());
+
+  /** A sheet is open over the story: there is no line to skip, and the way on is the sheet's own. */
+  const enUnaHoja = (): boolean =>
+    operadores.includes('jugando') || manual === 'leyendo' || arbol === 'mirando';
+
+  function pintarAdelanto(): void {
+    if (adelanta) adelanta.hidden = quieto || enUnaHoja();
+  }
+
+  function adelantar(): void {
+    if (terminado || raiz.hidden || quieto || enUnaHoja()) return;
+    const desde = meta ?? tAhora;
+    meta = Math.min(T.fin, ...reloj.map((l) => l.t0).filter((t0) => t0 > desde));
+    apuro = Math.max(1, (meta - tAhora) / ADELANTO_MS);
+    sonido().callar();
+    if (pausado) alternarPausa();
+  }
 
   function pedirArbol(): void {
     arbol = 'mirando';
@@ -2059,7 +2093,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     anterior = ts;
     let t = quieto
       ? saltoQuieto(tAhora, paradasPendientes(), T.fin)
-      : Math.min(tAhora + dt * velocidad, T.fin);
+      : Math.min(tAhora + dt * (meta === null ? velocidad : apuro), meta ?? T.fin, T.fin);
     // Mientras se juega, la historia no avanza pero los muelles sí: las naves tiemblan y responden.
     for (const [k, espera] of ESPERA_HUECOS.entries()) {
       if (operadores[k] === 'despues' || t < espera) continue;
@@ -2075,6 +2109,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       t = ESPERA_ARBOL;
       if (arbol === 'antes') pedirArbol();
     }
+    if (meta !== null && (t >= meta || enUnaHoja())) meta = null;
+    pintarAdelanto();
     tAhora = t;
     // El índice avanza afuera de la llamada: con `?.` y sin quien escuche, el argumento no se
     // evalúa, el índice no se mueve y el bucle no termina nunca.
@@ -2231,6 +2267,12 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       e.preventDefault();
       return;
     }
+    // As in the cinematics, the right arrow goes on to the next line.
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (!e.repeat) adelantar();
+      return;
+    }
     if (e.code !== 'Space' || (e.target as HTMLElement | null)?.closest('button')) return;
     e.preventDefault();
     alternarPausa();
@@ -2311,6 +2353,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   btnSonido.addEventListener('click', alCambiarSonido);
   btnPantalla.addEventListener('click', alCambiarPantalla);
   btnVelocidad?.addEventListener('click', alCambiarVelocidad);
+  adelanta?.addEventListener('click', adelantar);
   svg.addEventListener('pointerdown', alTocar);
   document.addEventListener('fullscreenchange', pintarPantalla);
   document.addEventListener('keydown', alTeclado);
@@ -2346,6 +2389,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     btnSonido.removeEventListener('click', alCambiarSonido);
     btnPantalla.removeEventListener('click', alCambiarPantalla);
     btnVelocidad?.removeEventListener('click', alCambiarVelocidad);
+    adelanta?.removeEventListener('click', adelantar);
     svg.removeEventListener('pointerdown', alTocar);
     document.removeEventListener('fullscreenchange', pintarPantalla);
     if (document.fullscreenElement === raiz) void document.exitFullscreen().catch(() => undefined);
