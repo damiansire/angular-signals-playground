@@ -24,6 +24,27 @@ está en `integrada-vista/planeta/rutina.ts`, sin DOM y con tests; `planeta.comp
 
 `/planeta?desde=comer` abre el día en ese momento, para revisarlo sin esperar la vuelta.
 
+## La lluvia
+
+Pedido de Damian (2026-12-20): un botón para hacer llover; cuando empieza, Angie entra a su casa y mira
+caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de fondo.
+
+- La nube de la barra la prende y la apaga. Angie deja lo que hacía, se tapa con una hoja y corre a su
+  casa por el camino más corto; la cámara se mete por su ventana (`ventana-con-lluvia.component.ts`).
+- El día espera: la hora no avanza mientras llueve. Al parar sale, hay arcoíris (si es de día), el
+  huerto creció una etapa y ella vuelve a lo que estaba haciendo. De noche, de la ventana va a la cama.
+- **El tema no se publica.** Es de un video de internet, sin licencia conocida, y este repo es público:
+  vive solo en la PC de Damian, en `public/musica/local/lluvia.mp3`, que git ignora. En el sitio
+  publicado llueve con el lo-fi del manual. Ya trae la lluvia de fondo, por eso no hay otra encima.
+  Es el tramo 3:00 a 5:25 del original (una canción entera entre dos silencios), hecho así:
+
+  ```bash
+  ffmpeg -ss 180 -t 145 -i tema.webm -ss 180 -t 2 -i tema.webm \
+    -filter_complex "[0][1]acrossfade=d=1:c1=qsin:c2=qsin[o]" -map "[o]" -b:a 160k lluvia.mp3
+  ```
+
+`/planeta?llueve` abre ya lloviendo.
+
 ## Falta decidir o hacer
 
 - **Desde dónde se entra.**
@@ -31,4 +52,5 @@ está en `integrada-vista/planeta/rutina.ts`, sin DOM y con tests; `planeta.comp
   adelante tienen nombres que cuentan el final («Siempre fuiste tú»).
 - Un botón para pausar el movimiento (WCAG 2.2.2); con movimiento reducido ya queda quieto.
 - El huerto no se guarda: cada visita empieza el mismo día.
+- Un tema de lluvia que se pueda publicar: hacerlo con Lyria o conseguir el permiso del actual.
 - Sin efectos de sonido (regar, masticar, la manzana).
