@@ -1,0 +1,47 @@
+/**
+ * A deploy replaces every chunk on GitHub Pages: a tab opened before it keeps the old `main`, and the
+ * first lazy `import()` after the deploy asks for a file that is gone. Nothing waits for that error,
+ * so the scene that needed the chunk froze on its last frame (the prologue's title, with no film
+ * after it). Reloading loads the new version, and the saved game puts the player back where they were.
+ */
+
+/** What each engine says when a dynamic import's file does not load. */
+const SIN_EL_ARCHIVO = [
+  'Failed to fetch dynamically imported module', // Chromium
+  'error loading dynamically imported module', // Firefox
+  'Importing a module script failed', // Safari
+];
+
+export function esArchivoDeOtraVersion(error: unknown): boolean {
+  const mensaje =
+    error instanceof Error ? error.message : typeof error === 'string' ? error : undefined;
+  return mensaje !== undefined && SIN_EL_ARCHIVO.some((m) => mensaje.includes(m));
+}
+
+/**
+ * Below this, a reload already happened and the chunk is still missing: the network, not a deploy.
+ * Reloading again would loop forever.
+ */
+export const ENTRE_RECARGAS_MS = 30_000;
+
+export function puedeRecargar(ahora: number, ultimaRecarga: number | null): boolean {
+  return ultimaRecarga === null || ahora - ultimaRecarga >= ENTRE_RECARGAS_MS;
+}
+
+const CLAVE = 'version-nueva:recarga';
+
+/** Reloads once if `error` is a chunk of a version that is no longer published. */
+export function recargarSiEsOtraVersion(error: unknown, ventana: Window): boolean {
+  if (!esArchivoDeOtraVersion(error)) return false;
+  const ahora = Date.now();
+  try {
+    const guardada = ventana.sessionStorage.getItem(CLAVE);
+    if (!puedeRecargar(ahora, guardada === null ? null : Number(guardada))) return false;
+    ventana.sessionStorage.setItem(CLAVE, String(ahora));
+  } catch {
+    // Without storage there is no loop guard: better a frozen scene than endless reloads.
+    return false;
+  }
+  ventana.location.reload();
+  return true;
+}
