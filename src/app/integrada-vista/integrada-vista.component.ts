@@ -292,7 +292,7 @@ export class IntegradaVistaComponent {
 
   /** They chose the music: the planet's screen takes over the notice's, in the same picture. */
   protected irAlPlaneta(): void {
-    void this.router.navigateByUrl('/planeta', { info: LLEGA_DE_LA_ELECCION });
+    void this.router.navigateByUrl('/music', { info: LLEGA_DE_LA_ELECCION });
   }
 
   /** El título, la bajada y el llamado de la colina, en letras: entran y se mueven de a una. */

@@ -19,11 +19,13 @@ export const routes: Routes = [
   },
   {
     // Angie's life on her little planet, to leave on with music. The first screen goes to it (ADR 0040).
-    path: 'planeta',
+    path: 'music',
     loadComponent: () =>
       import('./integrada-vista/planeta/planeta.component').then((m) => m.PlanetaComponent),
     title: 'El planeta de Angie · Angular Signals',
   },
+  // Its first address: bookmarks and the `?desde=` / `?llueve` links keep working (the query stays).
+  { path: 'planeta', redirectTo: 'music' },
   // La vista integrada ES la raíz `/`: es la entrada.
   { path: '', component: IntegradaVistaComponent },
   // Cualquier URL desconocida (incluidos bookmarks viejos como /signals/level/..., /lab o /poc)

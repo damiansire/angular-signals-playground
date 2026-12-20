@@ -58,7 +58,7 @@ describe('IntegradaVistaComponent', () => {
     const fixture = await montar();
     const ir = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     (fixture.componentInstance as unknown as { irAlPlaneta(): void }).irAlPlaneta();
-    expect(ir).toHaveBeenCalledWith('/planeta', { info: LLEGA_DE_LA_ELECCION });
+    expect(ir).toHaveBeenCalledWith('/music', { info: LLEGA_DE_LA_ELECCION });
   });
 
   it('arranca sin tirar, en la colina, y sin nada de la molécula (ADR 0021)', async () => {

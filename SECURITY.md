@@ -15,7 +15,7 @@ answered how much they knew about signals, when the opening notice asked it
 which journey pages are reached and solved, which hints are opened, how many
 minutes the tab stays visible and whether a saved game is picked up; nothing new
 is stored in the browser, and a single visit is followed only through
-GoatCounter's own server-side session (ADR 0035). When it rains on `/planeta`,
+GoatCounter's own server-side session (ADR 0035). When it rains on `/music`,
 the browser also streams one music file from a Cloudflare R2 bucket. That keeps
 the realistic attack surface small, and worth being explicit about rather than
 implying more than there is.

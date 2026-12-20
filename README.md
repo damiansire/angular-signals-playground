@@ -99,7 +99,7 @@ Teaching a class, or looking for one thing? Any page opens from its URL, and you
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | A page of the trip              | [`/?nivel=2&sub-nivel=1`](https://damiansire.github.io/angular-signals-playground/?nivel=2&sub-nivel=1) (chapter 2, page 1) |
 | The cinematic of a chapter      | `/cine/6`, or frozen on one frame with `/cine/6?cuadro=cruce`                                                               |
-| Angie's planet, with music      | `/planeta`                                                                                                                  |
+| Angie's planet, with music      | `/music`                                                                                                                    |
 | A shopping cart made of signals | `/practica/carrito`                                                                                                         |
 
 ## Run it on your machine
@@ -156,7 +156,7 @@ lives in signals, and nothing calls `markForCheck()`.
 src/app/
 ├── integrada-vista/  # The game (/): the first screen, the hill, the lore, the prologue, the trip and the workshop
 │   ├── cinematicas/  # The chapter cinematics: player, scripts and one lazy scene per chapter
-│   └── planeta/      # Angie's day on her planet, with music (/planeta)
+│   └── planeta/      # Angie's day on her planet, with music (/music)
 ├── signals/          # The chapters: one real component per page, and the concept tree
 ├── practice/         # Applied examples (/practica/*)
 ├── components/       # Feature components (histories, forms, dependency trackers)
