@@ -1338,6 +1338,13 @@ Del minijuego de operadores (2026-11-08):
       `inert`, y al volver se prende antes de devolverle el foco a "Bitácora", que se reabre.
 - [ ] Las teclas de leer las atiende la vista (`pasoEnElManual`, función pura), no el motor del
       prólogo: suelto, el motor no está, y sin `preventDefault` ↓ movía la molécula de atrás.
+- [x] (2026-12-21) Un hilo que une dos columnas (el selector y su nodo, en la ley 2) no cruza texto
+      ni a los vecinos de su destino: sale hacia el costado hasta pasar el borde del bloque de código,
+      corre por debajo del árbol y sube al nodo. Con un selector corto, salía en diagonal por encima
+      del renglón de abajo. Lo que viaja por el hilo va por encima de él (el SVG que dibuja va
+      `position: relative`, después del hilo): si no, su propia línea lo tachaba. Se mide sobre el
+      layout (`offsetLeft`), no con `getBoundingClientRect`: las columnas entran creciendo, y medido
+      a mitad de la entrada el hilo quedaba corrido. Mirarlo a 1663×875, 3396×1355 y 390×844.
 - [ ] La hoja es una columna flex con el cuerpo estirado: en una página corta el pie flotaba a
       mitad de la hoja, con media hoja vacía debajo.
 - [ ] Cada página lee igual (`app-pagina-del-manual`, en `signals/level-0-introduction/manual/`):
