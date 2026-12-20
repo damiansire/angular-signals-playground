@@ -337,6 +337,22 @@ export class MascotaVivaComponent {
     this.aplicarCara();
   }
 
+  /** Her eyes and face go to a point of the screen for a while, and back to where they rest. */
+  mirar(x: number, y: number, ms = UN_RATO_MS): void {
+    const r = this.rectVisible();
+    if (!r || sinMovimiento() || this.agarre) return;
+    this.mirarHacia(x, y, r);
+    // Only her eyes moving is not seen from far away: her face turns with them.
+    const lado = limitar((x - (r.left + r.width / 2)) / (r.width * 1.5), -1, 1);
+    this.m.cara.destino = lado * 14;
+    this.m.giro.destino = lado * 2;
+    this.despues(() => {
+      this.calmar();
+      this.despertar();
+    }, ms);
+    this.despertar();
+  }
+
   /** A face for a moment, over the scene's, back to it after `ms`. */
   expresarUnRato(cara: Expresion, ms = UN_RATO_MS): void {
     if (this.finDelRato !== null) clearTimeout(this.finDelRato);
