@@ -57,20 +57,23 @@ IA** (su cara en el monitor, las ventanas frías, la grilla sobre la Tierra).
    blanco. Con cada una, la IA brilla más.
 4. **El primer Tab, de quien juega** (desde el 2026-12-18). Cuando la lluvia de hojas ya entró, la
    cámara se acerca a la carita hasta que la cara mide un quinto del alto. La IA escribe sola: una
-   sugerencia gris con la tecla «Tab» del editor al lado (en pantalla táctil, un anillo de toque), y
-   la carita mira de la sugerencia a quien juega. La película espera: Tab, un clic o un toque la
+   sugerencia gris, y encima un cartel con la tecla que se hunde sola: «Presiona Tab para completar
+   el código» (en pantalla táctil, «Toca la pantalla para completar el código»; 2026-12-20: la tecla
+   sola no decía que era para quien juega), y la carita mira de la sugerencia a quien juega. La película espera: Tab, un clic o un toque la
    aceptan, y si nadie hace nada, a los 4 s la acepta el programador (nunca traba). La carita
    sonríe con chispas.
 5. **Corte en el parpadeo.** Un pestañeo negro y la misma toma, todavía de cerca: la carita ya no
    sonríe, mira el código, que se escribe solo. La cámara se abre y se ve el resto: la silla vacía
    todavía gira, la lámpara está apagada, la taza ya no humea y una nota se despega del monitor.
-6. **Primero fue una ventana.** La cámara sale por la ventana y se frena frente a la fachada: en
-   las ventanas cálidas hay gente en su escritorio, un gato, una planta. Desde la del programador
-   hacia afuera, cada ventana se enfría con un chasquido (cada vez más seguidos): quien estaba se
-   levanta y se va, y en su pantalla se prende la carita cian de la IA.
-7. **Luego, la ciudad. Y poco a poco se quedó con la Tierra entera.** Con «Luego» la cámara se aleja: el edificio es un
-   parche frío entre vecinos todavía cálidos, las luces de la ciudad se vuelven cian, y la Tierra
-   entera queda envuelta en una grilla fría. Quedan luces ámbar.
+6. **Primero fue una ventana.** La cámara sale por la ventana y se frena frente a ella: es la única
+   en pantalla, y su luz fría se derrama en la pared (Damian, 2026-12-20).
+7. **Luego, la ciudad.** Con «Luego» la cámara se aleja, y al terminar «ciudad» están los edificios:
+   el del programador en el medio, otros cerca y lejos, la calle (`lore-ciudad.ts`). En las ventanas
+   cálidas hay gente en su escritorio, un gato, una planta. Desde la del programador hacia afuera,
+   cada una se enfría con un chasquido (cada vez más seguidos): quien estaba se levanta y se va, y en
+   su pantalla se prende la carita cian de la IA. Después, el resto de la ciudad. **Y poco a poco se
+   quedó con la Tierra entera:** recién ahí se aleja al planeta, que queda envuelto en una grilla
+   fría. Quedan luces ámbar.
 8. **Las luces que quedan despegan.** Cada una se infla como quien se levanta y sube como chispa;
    la cámara las sigue hacia la nebulosa violeta del espacio Zone.js, se acelera en un latigazo y
    las chispas aterrizan en las ventanas de la flota, que se prenden de a una.
@@ -79,9 +82,11 @@ IA** (su cara en el monitor, las ventanas frías, la grilla sobre la Tierra).
    cuarto: el mismo buzo, la misma taza, humeando otra vez.
 10. **Las cuatro naves.** Se abre el hangar de la proa y salen las cuatro del prólogo; la
     exploradora primero, con un rulo, porque no puede esperar. Pasan dos planetas (uno de lava, uno
-    de hielo) y a cada uno le cae una cruz de tiza, como en un mapa.
+    de hielo): en cada uno se dibuja la casa que podría haber sido, y se tacha (`lore-marca.ts`).
 11. **El planeta muerto.** Frenan delante de un planeta gris con cráteres, una grieta y un árbol
-    seco. Silencio; bajan las antenas y las cejas. La cruz de tiza cae sobre él.
+    seco. Silencio: sobre él se dibuja una casa, con luz adentro. Dos brochazos rojos la tachan y la
+    parten, y recién ahí bajan las antenas y las cejas (2026-12-20: la cruz sola decía «no», no qué
+    era lo que no habían encontrado).
 12. **La vuelta.** La exploradora gira primero y los pasa a todos; la cámara se adelanta y las deja
     exactamente donde abre el prólogo, mirando a casa: la flota, a lo lejos. Ahí corta a
     `casa-volver`, sin costura: el cielo, las piedras, las sombras de adelante y la flota lejana se

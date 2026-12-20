@@ -56,6 +56,16 @@ cuál va en cada momento.
 Las caras de la colina están en `CARAS_DE_LA_COLINA` y `CARAS_DE_LA_ESPERA` (`inicio-angie.ts`), y
 las del aviso en `aviso-auriculares.component.ts`.
 
+**Cambio del 2026-12-20: la lamparita no sube y baja con cada cara.** Damian, sobre la colina: «hay
+saltos en la animación y no entiendo por qué juega con la lamparita de esa forma». En cuatro segundos
+pasaba del pecho a la mano en alto y de vuelta cuatro veces, y cada vez eran dos dibujos fundidos.
+
+- El abrazo es ahora un resorte más: los brazos llevan la lamparita todo el camino
+  (`mascota-viva/abrazo.ts`), en todas las escenas.
+- La escena puede decir dónde la tiene, aparte de la cara (`guardarLaIdea`). En la colina la espera
+  entera es con la lamparita en el pecho; la levanta una sola vez, al presentir que llegaron, y la
+  trae al pecho al irse. Las caras siguen siendo las de arriba.
+
 ## Consecuencias
 
 - En el prólogo, las cinemáticas y el viaje, toda línea sin cara asignada (`caras-de-angie.ts`) y

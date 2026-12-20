@@ -668,7 +668,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       despierta a los 900 ms. Revisar con la hoja de 40 momentos
       (`docs/guiones/angie-inicio-momentos-2026-12-18-direccion.jpg`), sacada con input real.
 - [ ] Abrazada en silencio en la colina, la entrada y su halo bajan con la lamparita al pecho
-      (`.ini__angie:has([data-expresion='silencio'])`), más chicos: medido a 390×844, 1920×1080 y
+      (`.ini__angie:has(.mv--abraza)`), más chicos: medido a 390×844, 1920×1080 y
       3396×1355, el centro de `.ini__foco` cae sobre la lamparita abrazada (±1 px). Defecto resuelto: el halo dorado quedaba
       brillando en el aire donde estaba la mano.
 - [ ] Angie YA ESTÁ sentada en la piedra del CENTRO cuando aparece la colina: no camina hasta
@@ -1896,11 +1896,9 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
       empatía, boca triste, palmas abiertas) cuando dice que no puede intervenir; el resto, neutral.
       Al cambiar, el cuerpo da un rebote de 3 px en 180 ms y lo que entra o sale (ojos, boca, el
       abrazo, el halo) se funde en 180 ms; cejas, mirada y brazos viajan en sus resortes. Salvo
-      el silencio (2026-12-19): el brazo de la lamparita gira 70° hasta que la gema la tapa, el
-      otro se pliega sobre el brazo del abrazo, y recién ahí entra el abrazo (a los 120 ms). Al
-      salir, el abrazo se va en 80 ms, antes de que la lamparita reaparezca. Los ojos se cierran y
-      se abren de a un par por vez. Fundidos en el lugar se veían dos pares de brazos, dos
-      lamparitas y dos pares de ojos al mismo tiempo. Con una
+      el silencio (2026-12-20): los brazos del abrazo toman el lugar de los otros justo donde están y
+      llevan la lamparita al pecho por afuera de la gema, sin fundidos (`abrazo.ts`): siempre hay una
+      lamparita y un par de brazos. Los ojos se cierran y se abren de a un par por vez. Con una
       cara puesta no hace gestos propios (taparían lo que dice). Defectos resueltos: (1) en `guia`
       la lamparita subía detrás de la cabeza y no se veía: el brazo sube 16°, no 38°; (2) en
       `silencio` la lamparita abrazada era chica y quedaba entre las piernas: va al 64 % y más arriba,
@@ -2003,6 +2001,14 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
       nacen así. Era naranja y verde agua, y Angie salía de un choque que no tenía sus colores.
       Mirar `?prologo=voz-supongo` y `?prologo=reclamo-loco`.
 
+- [ ] (2026-12-20) La lamparita de Angie no cambia de lugar sin que se vea el viaje, y en la espera de
+      la colina no se mueve del pecho: se mira con una hoja de cuadros a 14 por segundo del aterrizaje
+      al título y del «Así que… Ellos ya están aquí…». Defecto resuelto: saltaba cuatro veces en cuatro
+      segundos entre la mano en alto y el pecho.
+- [ ] (2026-12-20) Una luz que viaja va en arco y su cola es el camino que hizo, más fina cuanto más
+      vieja (`estela-de-luz.ts`). Defecto resuelto: la respuesta de Angie iba al sol en línea recta con
+      una barra de punta cortada detrás.
+
 ## La cinemática del lore (`lore-inicial/`, 2026-12-18)
 
 Una película con narrador entre la colina y el prólogo ([lore-inicial](./docs/historia/lore-inicial.md)).
@@ -2034,6 +2040,17 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       entran a la vez.
 - [ ] (2026-12-18) El primer cuadro tenía el cursor apagado (parpadeaba): ahora queda fijo mientras
       el destello de la colina se encoge hasta ser él, y mientras la mano escribe.
+- [ ] (2026-12-20) Cada toma muestra lo que el narrador nombra cuando termina de nombrarlo, medido en la
+      voz grabada y no en el largo de la línea: en «una ventana» hay una sola en pantalla (también en
+      ultrawide y en vertical), y en «la ciudad» están los edificios. Con test sobre la cámara. Defecto
+      resuelto: en «ventana» ya se veía la fachada entera y en «ciudad», el planeta.
+- [ ] (2026-12-20) Lo que se le pide a quien juega se dice con palabras y con la tecla, y la tecla se
+      hunde sola. Una tecla gris al lado del código se leía como parte del dibujo.
+- [ ] (2026-12-20) El cuarto se mira de cerca: el escudo del buzo es una estampa (sin contorno, con los
+      pliegues por encima), la mano tiene dedos que teclean de a uno, el café se ve en la taza y el
+      póster es el que mandó Damian (`poster-del-cuarto.ts`).
+- [ ] (2026-12-20) Lo que queda tapado o mide pocos píxeles no se dibuja en el alejamiento: ni el
+      planeta detrás de la noche de la ciudad ni el cuarto adentro de su ventana.
 - [ ] (2026-12-19) La luz de Angie pasa de la colina al lore sin soltarse: el lore abre en el pico
       del destello del sol (`despedir({ hastaElPico })`, medido en el reloj de la animación y no con
       un temporizador) y su luz nace donde está la de la colina, del mismo tamaño, color
