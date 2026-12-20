@@ -195,6 +195,12 @@ desafíos 1 a 5 de la Introducción de hoy, con la estética de la cabina y a mo
 La página 5 desemboca en "Debería ser imposible. Esto contradice todas las leyes del espacio
 Zone.js." (`anom-leyes`).
 
+En cada página habla la tripulación (2026-12-21): la Nave B es la novata, y el capitán y la Nave A
+le explican la ley. Dicen algo al abrirse la página y algo la primera vez que su demo falla, en la
+caja de diálogo del viaje. Las líneas están en `src/app/integrada-vista/guion-del-manual.ts`; la de
+la página 5 ("requestIdleCallback no está parcheado. Zone.js no lo ve.") deja lista la de
+`anom-leyes`, porque la anomalía tampoco está parcheada.
+
 Está hecho (2026-11-09), en `src/app/integrada-vista/manual-de-a-bordo.ts`. La línea nueva es
 `anom-manual`, entre `anom-velocidad` y `anom-leyes`. La historia se frena al final de la orden, con
 la escena viva, y el manual se prende en la pantalla de la nave, a pantalla entera. Cada página monta

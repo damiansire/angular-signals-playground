@@ -1345,6 +1345,13 @@ Del minijuego de operadores (2026-11-08):
       `position: relative`, después del hilo): si no, su propia línea lo tachaba. Se mide sobre el
       layout (`offsetLeft`), no con `getBoundingClientRect`: las columnas entran creciendo, y medido
       a mitad de la entrada el hilo quedaba corrido. Mirarlo a 1663×875, 3396×1355 y 390×844.
+- [x] (2026-12-21) La tripulación habla sobre el libro (`manual__charla`) sin mover nada: la caja va en
+      un contenedor sticky de alto cero al pie de la hoja, sobre las estrellas de abajo, y no alarga la
+      página (scroll 0 medido a 1280×720, 1663×875 y 3396×1355). Habla recién con la pantalla ya
+      crecida: dicha junto con "Leer", la primera línea quedaba sobre el borde de la portada. En el
+      celular tapa la página mientras habla (por eso se va a los 2,6 s de la última línea) y va por
+      encima de "más abajo", que la tapaba. El retrato va sobre el violeta de la pantalla, no sobre el
+      marrón del papel del viaje.
 - [ ] La hoja es una columna flex con el cuerpo estirado: en una página corta el pie flotaba a
       mitad de la hoja, con media hoja vacía debajo.
 - [ ] Cada página lee igual (`app-pagina-del-manual`, en `signals/level-0-introduction/manual/`):

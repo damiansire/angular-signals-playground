@@ -16,13 +16,14 @@ por qué hay varias claves: [ADR 0023](./adr/0023-toda-la-app-habla-con-voces-gr
 
 Los grupos y de dónde sale su texto (no se copia a mano):
 
-| Grupo     | Guion                                                      | Id de cada línea                     |
-| --------- | ---------------------------------------------------------- | ------------------------------------ |
-| `prologo` | `src/app/integrada-vista/prologo-guion.ts`                 | el `id` de la línea                  |
-| `cine`    | `src/app/integrada-vista/cinematicas/cinematicas-datos.ts` | el `id` de la línea                  |
-| `viaje`   | `src/app/integrada-vista/guion-del-viaje.ts`               | `idDeLineaDelViaje(pagina, momento)` |
-| `colina`  | `src/app/integrada-vista/pensamientos-de-la-colina.ts`     | el `id` de la línea                  |
-| `lore`    | `src/app/integrada-vista/lore-inicial/lore-guion.ts`       | el `id` de la línea                  |
+| Grupo     | Guion                                                      | Id de cada línea                         |
+| --------- | ---------------------------------------------------------- | ---------------------------------------- |
+| `prologo` | `src/app/integrada-vista/prologo-guion.ts`                 | el `id` de la línea                      |
+| `cine`    | `src/app/integrada-vista/cinematicas/cinematicas-datos.ts` | el `id` de la línea                      |
+| `viaje`   | `src/app/integrada-vista/guion-del-viaje.ts`               | `idDeLineaDelViaje(pagina, momento)`     |
+| `manual`  | `src/app/integrada-vista/guion-del-manual.ts`              | `idDeLineaDelManual(pagina, momento, i)` |
+| `colina`  | `src/app/integrada-vista/pensamientos-de-la-colina.ts`     | el `id` de la línea                      |
+| `lore`    | `src/app/integrada-vista/lore-inicial/lore-guion.ts`       | el `id` de la línea                      |
 
 Un grupo puede sumarle un estilo a todas sus líneas (`grupos` en `voces.json`): las cinemáticas y el
 viaje dicen en inglés las palabras de programación, y los pensamientos de la colina se dicen para
