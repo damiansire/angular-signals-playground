@@ -110,6 +110,7 @@ import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from './piedra-de-la-colina'
 import {
   CAPITULO_FINAL,
   CAPITULO_REVELACION,
+  EPILOGO,
   type Cinematica,
 } from './cinematicas/cinematica-guion';
 import {
@@ -188,6 +189,13 @@ function momentoQuieto(): Promise<void> {
       else listo();
     }, 600),
   );
+}
+
+/** The cinematic whose last frame closes the story: the last one of the epilogue. */
+const ULTIMO_CUADRO = EPILOGO[EPILOGO.length - 1];
+
+function esDelEpilogo(capitulo: number): boolean {
+  return (EPILOGO as readonly number[]).includes(capitulo);
 }
 
 /**
@@ -1233,13 +1241,15 @@ export class IntegradaVistaComponent {
    */
   private async verEntera(capitulo: number): Promise<void> {
     // A chapter's cinematic already plays its arc's theme, so the music runs on into its sheet; the
-    // revelation and the escape have their own.
+    // revelation and the escape have their own, and the epilogue is the hill's (docs/sonido.md).
     musicaDeFondo().tocar(
       capitulo === CAPITULO_FINAL
         ? 'salida'
         : capitulo === CAPITULO_REVELACION
           ? 'revelacion'
-          : momentoDelArco(etapaDe(capitulo)?.arco ?? 'I'),
+          : esDelEpilogo(capitulo)
+            ? 'colina'
+            : momentoDelArco(etapaDe(capitulo)?.arco ?? 'I'),
     );
     await this.abrirCinematica(capitulo);
     if (this.cinematica()?.capitulo !== capitulo) return;
@@ -1278,6 +1288,9 @@ export class IntegradaVistaComponent {
         this.sacarDeLaBarra();
         await this.verEntera(CAPITULO_REVELACION);
         await this.verEntera(CAPITULO_FINAL);
+        // In both branches of the ending (ADR 0041): the incomplete one stays on the hill a while
+        // longer ("Todavía no." … "Sin apuro."), and then goes home too.
+        for (const capitulo of EPILOGO) await this.verEntera(capitulo);
       }
       this.guardar(conViaje(conPunto(this.partida(), { lugar: 'viaje' }), finDelViaje(subs)));
       await this.mostrarElFin();
@@ -1305,8 +1318,8 @@ export class IntegradaVistaComponent {
   }
 
   /**
-   * El último cuadro de la historia: el final congelado, con su última línea, y arriba la única
-   * acción que queda, empezar de cero. Recargar vuelve acá.
+   * The story's last frame: the epilogue's fleet, frozen on its last line (the kid's window already
+   * changed to signals), and above it the only action left, starting over. Reloading comes back here.
    */
   protected readonly enElFin = signal(false);
   private async mostrarElFin(): Promise<void> {
@@ -1314,7 +1327,7 @@ export class IntegradaVistaComponent {
     this.sacarDeLaBarra();
     // The epilogue is the hill again, all of them together: Angie's theme comes back.
     musicaDeFondo().tocar('colina');
-    await this.abrirCinematica(CAPITULO_FINAL);
+    await this.abrirCinematica(ULTIMO_CUADRO);
   }
 
   /**
@@ -1349,7 +1362,7 @@ export class IntegradaVistaComponent {
     if (this.tallerAbierto()) return;
     this.cinematica.set(null);
     await this.abrirElTaller();
-    await this.abrirCinematica(CAPITULO_FINAL);
+    await this.abrirCinematica(ULTIMO_CUADRO);
   }
 
   /** La hoja de una etapa, desde la página donde quedó; cada página que se abre queda guardada. */

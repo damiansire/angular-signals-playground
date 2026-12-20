@@ -3,6 +3,7 @@ import {
   CAPITULO_FINAL,
   CAPITULO_REVELACION,
   COLA_MS,
+  EPILOGO,
   duracionDe,
   lineasPara,
   problemasDe,
@@ -158,9 +159,33 @@ describe('cinematica-guion', () => {
   });
 
   describe('los guiones reales', () => {
-    it('hay una cinemática por capítulo del recorrido, la revelación y un final, sin repetir', () => {
+    it('hay una cinemática por capítulo del recorrido, la revelación, un final y el epílogo, sin repetir', () => {
       const capitulos = CINEMATICAS.map((c) => c.capitulo).sort((a, b) => a - b);
-      expect(capitulos).toEqual([...CAPITULO_DE_CONCEPTO, CAPITULO_FINAL, CAPITULO_REVELACION]);
+      expect(capitulos).toEqual([
+        ...CAPITULO_DE_CONCEPTO,
+        CAPITULO_FINAL,
+        CAPITULO_REVELACION,
+        ...EPILOGO,
+      ]);
+    });
+
+    it('el epílogo va después del final, en su orden: la colina y después la flota', () => {
+      const orden = CINEMATICAS.map((c) => c.capitulo);
+      expect(orden.slice(orden.indexOf(CAPITULO_FINAL) + 1)).toEqual([...EPILOGO]);
+    });
+
+    it('the epilogue is the same in both branches of the ending: none of its lines has "si"', () => {
+      const epilogo = CINEMATICAS.filter((c) =>
+        (EPILOGO as readonly number[]).includes(c.capitulo),
+      );
+      expect(epilogo.flatMap((c) => c.lineas).filter((l) => l.si)).toEqual([]);
+    });
+
+    it('the kid of the fleet only speaks in the fleet, once, and is not left without a name', () => {
+      const delNino = CINEMATICAS.flatMap((c) =>
+        c.lineas.filter((l) => l.quien === 'nino').map((l) => ({ c: c.capitulo, id: l.id })),
+      );
+      expect(delNino).toEqual([{ c: EPILOGO[1], id: 'ep-manual' }]);
     });
 
     it('la revelación va antes del final en el orden de la lista', () => {

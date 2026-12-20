@@ -1,4 +1,9 @@
-import { CAPITULO_REVELACION, type Cinematica } from './cinematica-guion';
+import {
+  CAPITULO_EPILOGO_COLINA,
+  CAPITULO_EPILOGO_FLOTA,
+  CAPITULO_REVELACION,
+  type Cinematica,
+} from './cinematica-guion';
 
 /**
  * Los guiones de los capítulos 1 a 11 y el final. El capítulo 0 se fue con la Introducción: su
@@ -10,7 +15,8 @@ import { CAPITULO_REVELACION, type Cinematica } from './cinematica-guion';
  * El arco: la tripulación deja atrás, capítulo a capítulo, sus reflejos de RxJS y Zone.js. En el 6
  * (el pico) llega la primera transmisión de la exploradora desde afuera; en el 11 contestan la
  * pregunta del viaje; en la revelación (13, que va antes del final) Angie dice quién es; el final se
- * abre entero o a medias según lo que quedó establecido.
+ * abre entero o a medias según lo que quedó establecido. The epilogue (14 and 15) comes after the
+ * ending in both of its branches.
  */
 export const CINEMATICAS: readonly Cinematica[] = [
   {
@@ -542,6 +548,78 @@ export const CINEMATICAS: readonly Cinematica[] = [
         txt: 'Este mundo sigue reglas.\nAhora son suyas.',
         beat: 'mascota',
         hueco: 600,
+      },
+    ],
+  },
+  // The epilogue (H12, approved by Damian on 2026-12-21, word for word: docs/historia/recorrido.md,
+  // "Epílogo"). It tells how Angular changed without naming it: first the attitude, then the API.
+  {
+    capitulo: CAPITULO_EPILOGO_COLINA,
+    titulo: 'La colina, todos juntos',
+    ley: 'Lo que se entiende, se lleva a casa.',
+    apertura: ['titulo', 'naves', 'mascota'],
+    beats: ['helado', 'papas', 'sol-puerta', 'sin-apuro'],
+    lineas: [
+      {
+        id: 'ep-helado',
+        quien: 'naveB',
+        txt: 'Helado de chocolate. Lo prometido.',
+        beat: 'helado',
+      },
+      { id: 'ep-papas', quien: 'naveA', txt: '¿Y mis papas fritas?', beat: 'papas' },
+      { id: 'ep-interrumpe', quien: 'mascota', txt: 'Esta vez nadie te interrumpe.' },
+      {
+        id: 'ep-volvamos',
+        quien: 'cap',
+        txt: 'Allá nos esperan.\nVolvamos a casa.',
+        beat: 'sol-puerta',
+        hueco: 500,
+      },
+      { id: 'ep-entienden', quien: 'naveB', txt: '¿Y si en casa no entienden signals?' },
+      { id: 'ep-aprendieron', quien: 'mascota', txt: 'Ustedes tampoco entendían.\nY aprendieron.' },
+      {
+        id: 'ep-sin-apuro',
+        quien: 'mascota',
+        txt: 'Vamos. Sin apuro.',
+        beat: 'sin-apuro',
+        hueco: 400,
+      },
+    ],
+  },
+  // The fleet from the lore: heavy and far away, a huge manual nobody opens and a bridge behind
+  // closed doors. The kid is the one who waved from a porthole; that window is the first to change.
+  {
+    capitulo: CAPITULO_EPILOGO_FLOTA,
+    titulo: 'La flota',
+    ley: 'Un cambio se adopta cuando deja de dar miedo.',
+    apertura: ['titulo', 'arca', 'naves'],
+    beats: ['arca', 'nino', 'tocable', 'una-nave', 'ventana-signal'],
+    lineas: [
+      { id: 'ep-convencemos', quien: 'cap', txt: 'Traemos signals.\n¿Cómo los convencemos?' },
+      {
+        id: 'ep-pesa',
+        quien: 'mascota',
+        txt: 'No los convenzan.\nPregunten qué les pesa.',
+        beat: 'mascota',
+        hueco: 400,
+      },
+      {
+        id: 'ep-manual',
+        quien: 'nino',
+        txt: 'El manual.\nMe da miedo abrirlo.',
+        beat: 'nino',
+        hueco: 500,
+      },
+      { id: 'ep-miedo', quien: 'naveB', txt: 'A mí también me daba miedo.' },
+      { id: 'ep-tocar', quien: 'naveA', txt: 'Entonces, uno que se pueda tocar.', beat: 'tocable' },
+      { id: 'ep-toda', quien: 'cap', txt: '¿Cambiamos toda la flota hoy?', hueco: 400 },
+      { id: 'ep-una-nave', quien: 'mascota', txt: 'Una nave a la vez.', beat: 'una-nave' },
+      {
+        id: 'ep-la-tuya',
+        quien: 'cap',
+        txt: 'Empecemos por la tuya.',
+        beat: 'ventana-signal',
+        hueco: 500,
       },
     ],
   },

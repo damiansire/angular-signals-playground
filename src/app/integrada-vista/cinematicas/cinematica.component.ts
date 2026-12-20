@@ -27,6 +27,7 @@ import { variablesDeResorteSiSoporta } from '../../libs/resorte';
 import {
   CAPITULO_FINAL,
   CAPITULO_REVELACION,
+  EPILOGO,
   PASO_APERTURA_MS,
   duracionDe,
   relojDe,
@@ -51,6 +52,7 @@ const NOMBRES: Readonly<Record<Hablante, string>> = {
   nave4: 'Exploradora',
   mascota: 'Angie',
   todos: 'Todos',
+  nino: 'Niño de la flota',
 };
 
 /** La tarjeta del capítulo se lee en el centro y después se corre a un rincón, sin irse. */
@@ -147,6 +149,7 @@ export class CinematicaComponent {
     const c = this.cinematica().capitulo;
     if (c === CAPITULO_REVELACION) return 'La revelación';
     if (c === CAPITULO_FINAL) return 'Final';
+    if ((EPILOGO as readonly number[]).includes(c)) return 'Epílogo';
     // El nombre de la etapa y no "Capítulo N": la historia no numera sus lugares (viaje.ts).
     return etapaDe(c)?.nombre ?? `Capítulo ${c}`;
   });

@@ -9,9 +9,11 @@
 import { REGLAS_DE_LINEA, palabrasDe, problemasDeLinea } from '../../libs/guion';
 import { armarReloj, type LineaGuion } from '../prologo-guion';
 
-export type Hablante = 'cap' | 'naveA' | 'naveB' | 'nave4' | 'mascota' | 'todos';
+/** `nino` is the kid of the fleet who waves from a porthole in the lore; only speaks in the epilogue. */
+export type Hablante = 'cap' | 'naveA' | 'naveB' | 'nave4' | 'mascota' | 'todos' | 'nino';
 
-export interface LineaCine extends LineaGuion {
+/** The prologue's line with the cinematics' cast, which has the kid of the fleet too. */
+export interface LineaCine extends Omit<LineaGuion, 'quien'> {
   readonly quien: Hablante;
   /** Beat visual que se enciende cuando entra la línea. Los beats se acumulan: son estados. */
   readonly beat?: string;
@@ -20,7 +22,7 @@ export interface LineaCine extends LineaGuion {
 }
 
 export interface Cinematica {
-  /** 0..11 son los capítulos (uno por concepto); 12 es el final. */
+  /** 1..11 are the chapters (one per concept); 12 is the ending, 13 the revelation, 14-15 the epilogue. */
   readonly capitulo: number;
   /** El tagline del concepto: el mismo título que ya tiene en el recorrido. */
   readonly titulo: string;
@@ -42,6 +44,17 @@ export const CAPITULO_FINAL = 12;
  * la penúltima etapa del recorrido (`docs/historia/recorrido.md`), y en el capítulo 11 no entraba.
  */
 export const CAPITULO_REVELACION = 13;
+
+/**
+ * The epilogue, after the ending and in both of its branches (ADR 0041): the hill with all of them
+ * together, then the fleet. With the exit half open the captain says "Todavía no." (`c12-casa`):
+ * the hill is still this world, and "Sin apuro." is what that "not yet" becomes.
+ */
+export const CAPITULO_EPILOGO_COLINA = 14;
+export const CAPITULO_EPILOGO_FLOTA = 15;
+
+/** What plays after the ending, in order. The last one is also the story's last frame. */
+export const EPILOGO = [CAPITULO_EPILOGO_COLINA, CAPITULO_EPILOGO_FLOTA] as const;
 
 /** Beats que dibuja el kit común de todas las escenas. */
 export const BEATS_COMUNES = ['titulo', 'naves', 'mascota', 'transmision'] as const;

@@ -4,12 +4,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
 import { CinematicaComponent } from './cinematica.component';
-import { CAPITULO_FINAL } from './cinematica-guion';
+import { CAPITULO_FINAL, CAPITULO_REVELACION, EPILOGO } from './cinematica-guion';
 import { CINEMATICAS, cinematicaDe } from './cinematicas-datos';
 
 /**
  * Sala de proyección: reproduce la cinemática de un capítulo sin tener que recorrer el juego hasta
- * ahí (`/cine/6`, `/cine/12?completo=0` para la variante incompleta del final, y `?cuadro=<beat>`
+ * ahí (`/cine/6`, `/cine/12?completo=0` para la variante incompleta del final, `/cine/14` y
+ * `/cine/15` para el epílogo, y `?cuadro=<beat>`
  * para congelar un fotograma). Sirve para escribir y revisar escenas, y no toca la partida
  * guardada: mirar acá no marca nada como visto.
  */
@@ -37,9 +38,7 @@ import { CINEMATICAS, cinematicaDe } from './cinematicas-datos';
       </button>
       <nav class="sala__capitulos" aria-label="Capítulos">
         @for (c of capitulos; track c) {
-          <a [routerLink]="['/cine', c]" [class.actual]="c === numero()">{{
-            c === final ? 'Final' : c
-          }}</a>
+          <a [routerLink]="['/cine', c]" [class.actual]="c === numero()">{{ rotuloDe(c) }}</a>
         }
       </nav>
     </main>
@@ -87,8 +86,8 @@ import { CINEMATICAS, cinematicaDe } from './cinematicas-datos';
 export class CinePreviewComponent {
   private readonly ruta = inject(ActivatedRoute);
 
-  protected readonly final = CAPITULO_FINAL;
-  protected readonly capitulos = CINEMATICAS.map((c) => c.capitulo).sort((a, b) => a - b);
+  /** In play order, as the list has them: the revelation before the ending, the epilogue after. */
+  protected readonly capitulos = CINEMATICAS.map((c) => c.capitulo);
   protected readonly numero = toSignal(
     this.ruta.paramMap.pipe(map((p) => Number(p.get('capitulo')))),
     { initialValue: NaN },
@@ -117,5 +116,12 @@ export class CinePreviewComponent {
     { initialValue: [] as number[] },
   );
   protected readonly cine = computed(() => cinematicaDe(this.numero()));
+
+  protected rotuloDe(capitulo: number): string {
+    if (capitulo === CAPITULO_FINAL) return 'Final';
+    if (capitulo === CAPITULO_REVELACION) return 'Revelación';
+    const epilogo = (EPILOGO as readonly number[]).indexOf(capitulo);
+    return epilogo >= 0 ? `Epílogo ${epilogo + 1}` : String(capitulo);
+  }
   protected readonly jugando = signal(true);
 }

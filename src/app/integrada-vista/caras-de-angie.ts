@@ -57,6 +57,12 @@ export const CARAS_DE_ANGIE: Readonly<Record<string, Expresion>> = {
   'c12-intervenir': 'guia',
   'c12-medias': 'nostalgia',
   'c12-suyas': 'guia',
+  // Epilogue. She no longer looks at the sun with longing: she interrupted the fries herself, and
+  // now she tells them how to bring signals home without fear.
+  'ep-interrumpe': 'nostalgia',
+  'ep-aprendieron': 'guia',
+  'ep-pesa': 'guia',
+  'ep-una-nave': 'guia',
 };
 
 export function caraDeAngie(linea: string): Expresion {

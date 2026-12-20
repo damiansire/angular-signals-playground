@@ -42,6 +42,8 @@
   --c-nave4: #ff8ac9;
   --c-mascota: #f4ece0;
   --c-todos: #f6d9c0;
+  /* The kid of the fleet: the light of the ark's windows, the amber that is people in the lore. */
+  --c-nino: #ffe08a;
   --barra-arriba: clamp(40px, 7vh, 60px);
   --barra-abajo: clamp(108px, 21vh, 176px);
   /* El cielo del prólogo (`prologo-anomalia.ts`), quieto: las escenas pasan en la misma noche
@@ -330,6 +332,9 @@
 }
 .cine__linea[data-quien='todos'] {
   --c: var(--c-todos);
+}
+.cine__linea[data-quien='nino'] {
+  --c: var(--c-nino);
 }
 
 .cine__retrato {
