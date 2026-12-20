@@ -19,18 +19,23 @@ Las dice un narrador de afuera, después de la colina. La última corta directo 
 ("Al fin es hora de volver a casa."). Viven en `lore-inicial/lore-guion.ts`, y un test compara el
 texto con esta tabla: solo se cortan en renglones.
 
-|     | Narrador                                            |
-| --- | --------------------------------------------------- |
-| 1   | Al principio, la IA necesitaba a los programadores. |
-| 2   | Los programadores le enseñaban a entender el mundo… |
-| 3   | …generando miles de skills en el proceso.           |
-| 4   | Después, dejó de necesitarlos.                      |
-| 5   | Primero fue una ventana. Luego, la ciudad.          |
-| 6   | Y poco a poco se quedó con la Tierra entera.        |
-| 7   | Ellos huyeron al desconocido espacio Zone.js.       |
-| 8   | Desde entonces, viven en una flota…                 |
-| 9   | …buscando un planeta al que llamar hogar.           |
-| 10  | Esta vez tampoco lo encontraron.                    |
+|     | Narrador                                                   |
+| --- | ---------------------------------------------------------- |
+| 1   | Al principio, la IA necesitaba a los programadores.        |
+| 2   | Los programadores le enseñaban a entender el mundo…        |
+| 3   | …generando miles de skills en el proceso.                  |
+| 4   | Después, dejó de necesitarlos.                             |
+| 5   | Primero fue una ventana. Luego, la ciudad.                 |
+| 6   | Y poco a poco se quedó con la Tierra entera.               |
+| 7   | Entonces la humanidad se vio obligada a huir               |
+| 8   | al espacio Zone.js, un espacio lento y difícil de navegar. |
+| 9   | Desde entonces, viven en una flota…                        |
+| 10  | …buscando un planeta al que llamar hogar.                  |
+| 11  | Esta vez tampoco lo encontraron.                           |
+
+La 7 y la 8 son una sola frase de Damian, aprobada el 2026-12-20 (antes: «Ellos huyeron al desconocido
+espacio Zone.js.»): va en dos líneas para que entre en pantalla, y la 8 también pasa el techo de
+palabras. Desde entonces huye la humanidad, no sólo los programadores.
 
 La 6 la escribió Damian el 2026-12-18 (antes: «Y se quedó con la Tierra.»). Tiene 10 palabras, dos
 más que el techo del juego, y él eligió dejarla así antes que partirla: el test la permite por
@@ -75,8 +80,11 @@ IA** (su cara en el monitor, las ventanas frías, la grilla sobre la Tierra).
    quedó con la Tierra entera:** recién ahí se aleja al planeta, que queda envuelto en una grilla
    fría. Quedan luces ámbar.
 8. **Las luces que quedan despegan.** Cada una se infla como quien se levanta y sube como chispa;
-   la cámara las sigue hacia la nebulosa violeta del espacio Zone.js, se acelera en un latigazo y
-   las chispas aterrizan en las ventanas de la flota, que se prenden de a una.
+   se van todas mientras el narrador dice que tuvieron que huir. La cámara sube con ellas y, con «al
+   espacio Zone.js», ya está adentro (`lore-huida.ts`, `lore-zone.ts`): violeta, con corrientes que
+   se enroscan y piedras por todos lados. Las luces pierden la velocidad y avanzan despacio, a la
+   deriva. Después se acelera en un latigazo y las chispas aterrizan en las ventanas de la flota,
+   que se prenden de a una.
 9. **La flota.** Un arca larga con alas solares, un anillo de hábitat, un invernadero con un árbol,
    ropa tendida, un nene que saluda desde un ojo de buey y, en una ventana, el programador del
    cuarto: el mismo buzo, la misma taza, humeando otra vez.
@@ -105,7 +113,7 @@ de la flota, y el programador de nuevo con su taza.
 - **Con movimiento reducido** (o con la vida de fondo en pausa) no viaja: cada línea muestra un
   cuadro quieto de su toma, y el último es el primero del prólogo.
 - **Pestaña oculta:** se congela y sigue al volver.
-- **Dura 42,2 s** con la voz del narrador a 1,15×, la velocidad que Damian eligió de oído el
+- **Dura 46,7 s** (42,2 hasta el 2026-12-20, cuando la huida pasó a dos líneas) con la voz del narrador a 1,15×, la velocidad que Damian eligió de oído el
   2026-12-18 (47,2 s a 1×, con «Primero fue una ventana. Luego, la ciudad.»), más la espera del Tab (hasta 4 s; si quien juega lo
   aprieta en el acto, 1,1 s menos), antes de un primer desafío que ya pasaba la meta de 60 s (J8):
   por eso se puede saltear. Eran 45,1 hasta el 2026-12-18, cuando el narrador pasó a respirar
@@ -124,8 +132,8 @@ de la flota, y el programador de nuevo con su taza.
 
 ## Qué falta
 
-- **Oír las diez voces a 1,15× dentro de la cinemática**, sobre todo «Zone.js» (`lore-huyeron`,
-  5,1 s, la más larga) y «skills».
+- **Oír las once voces a 1,15× dentro de la cinemática**, sobre todo «Zone.js» (`lore-zone`,
+  5,5 s, la más larga, nueva del 2026-12-20 igual que `lore-huyeron`) y «skills».
 - **La música, de oído.** Suena `colina-c` («Orquesta del atardecer», que Damian escuchó para la
   colina) y, cuando giran hacia casa, entra el tema de casa del prólogo, que sigue sin corte en
   `casa-volver`.

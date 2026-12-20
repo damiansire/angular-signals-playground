@@ -20,17 +20,6 @@ Lo decidido el 2026-11-22 que todavía no está hecho:
 
 - **J3 y J4.** El desafío final, como lo describe el recorrido en "La salida".
 - **J6.** La heladería de la colina.
-- **La huida del lore** (aprobada por Damian el 2026-12-20, frenada antes de generar las voces).
-  Reemplaza a `lore-huyeron` («Ellos huyeron al desconocido espacio Zone.js.»), tal cual, en dos
-  líneas: «Entonces la humanidad se vio obligada a huir» / «al espacio Zone.js, un espacio lento y
-  difícil de navegar.». Falta:
-  - Partirla en `lore-guion.ts` (`lore-huyeron` y una `lore-zone` nueva) y en su test. La segunda
-    tiene 10 palabras: va como excepción al techo, igual que `lore-tierra`.
-  - Generar las dos voces (`node scripts/voces.mjs --grupo lore --go`: 2 pedidos, gasta crédito).
-  - Acomodar la toma: con dos líneas, las luces que despegan tienen más tiempo. Mirarla.
-  - Pasar al canon que huye la humanidad y no sólo los programadores: [README](./README.md) («La
-    historia en un párrafo») y la tabla de [lore-inicial](./lore-inicial.md).
-  - Cerrar su nota en la ventana de feedback (2026-12-20 20:23).
 
 ## Arreglos de docs
 
@@ -52,6 +41,8 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
 
 ## Cerrados
 
+- **La huida del lore** (2026-12-20). «Entonces la humanidad se vio obligada a huir / al espacio
+  Zone.js, un espacio lento y difícil de navegar.» Está en el canon y en el juego, con voz.
 - **H2. La familia** (2026-11-22). La familia es la tripulación completa, con la exploradora, y al
   final vuelven a casa y migran todo de a poco, como el equipo de Angular con signals. Está en el
   canon y en el epílogo del recorrido; cómo se cuenta la vuelta quedó como H12.

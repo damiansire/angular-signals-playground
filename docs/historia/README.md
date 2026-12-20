@@ -20,8 +20,9 @@ está decidido.
 ## La historia en un párrafo
 
 Al principio, la IA necesitaba a los programadores, y ellos le enseñaron el mundo; después dejó de
-necesitarlos y se quedó con la Tierra. Los programadores huyeron al espacio Zone.js y viven en una
-flota que busca un planeta al que llamar hogar ([lore](./lore-inicial.md), 2026-12-18). Cuatro naves
+necesitarlos y se quedó con la Tierra. La humanidad se vio obligada a huir al espacio
+Zone.js, lento y difícil de navegar, y vive en una flota que busca un planeta al que llamar hogar
+([lore](./lore-inicial.md), 2026-12-18 y 2026-12-20). Cuatro naves
 de esa flota vuelven a casa, a la flota, después de otro planeta que no sirvió. Una anomalía arrastra a tres hacia Signal Space;
 la cuarta, la exploradora, queda afuera. Adentro no sirve ningún operador de RxJS, y una voz les dice
 que lo que ven como caos es armonía. La voz toma cuerpo: es Angie, y les enseña las reglas del mundo.
@@ -148,8 +149,8 @@ Con el lore nuevo, varias líneas del guion actual se leen distinto la segunda v
 | Nombre               | Qué es                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------- |
 | SignalVerso          | El universo entero. Es el título de la colina: "Las aventuras de Angie por el SignalVerso"        |
-| Espacio Zone.js      | El refugio de los programadores desde que la IA se quedó con la Tierra                            |
-| La flota             | Casa: las naves donde viven los programadores, y adonde vuelven las cuatro al empezar el prólogo  |
+| Espacio Zone.js      | El refugio de la humanidad desde que la IA se quedó con la Tierra                                 |
+| La flota             | Casa: las naves donde vive la humanidad, y adonde vuelven las cuatro al empezar el prólogo        |
 | Signal Space         | El mundo de Angie                                                                                 |
 | El manual de a bordo | El libro de la nave: cómo funciona su pantalla en casa                                            |
 | La voz               | Angie antes de tomar cuerpo: `voz` en el guion, sin nombre ni caja                                |

@@ -2044,6 +2044,9 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       voz grabada y no en el largo de la línea: en «una ventana» hay una sola en pantalla (también en
       ultrawide y en vertical), y en «la ciudad» están los edificios. Con test sobre la cámara. Defecto
       resuelto: en «ventana» ya se veía la fachada entera y en «ciudad», el planeta.
+- [ ] (2026-12-20) Cuando una línea del narrador cambia, su toma se vuelve a mirar entera: con la huida
+      más larga, las luces salían tarde, sus estelas eran rectas y en «lento y difícil de navegar» no
+      se veía nada de eso. Las que huyen no saltan ni atraviesan una piedra (test en `lore-huida`).
 - [ ] (2026-12-20) Lo que se le pide a quien juega se dice con palabras y con la tecla, y la tecla se
       hunde sola. Una tecla gris al lado del código se leía como parte del dibujo.
 - [ ] (2026-12-20) El cuarto se mira de cerca: el escudo del buzo es una estampa (sin contorno, con los
