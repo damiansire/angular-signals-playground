@@ -437,6 +437,32 @@ que nadie abre y un puente de mando a puertas cerradas.
 - **"Empecemos por la tuya"** se lo dice al niño: su ventana es la primera que pasa a signals, y ahí
   empieza la mejora de la flota.
 
+### El cierre del narrador
+
+Aprobado por Damian el 2026-12-21 (versión A): así termina la historia. Lo dice el narrador del
+[lore](./lore-inicial.md), la voz que la abrió, sobre el último cuadro, con la flota llegando al
+hogar que fundaron (H14). No nombra a Angie: el narrador no la conoce, y quien jugó ya sabe quién es
+"una amiga".
+
+| #   | Narrador                                  |
+| --- | ----------------------------------------- |
+| 1   | Al final, la humanidad dejó atrás         |
+| 2   | aquello sobre lo que se había construido. |
+| 3   | Y en ese mundo que parecía caos           |
+| 4   | encontró un hogar mejor que el que tenía. |
+| 5   | No lo encontró por ser más rápida.        |
+| 6   | Lo encontró porque alguien la esperó.     |
+| 7   | Porque una amiga esperó toda una vida     |
+| 8   | a los suyos, sin apurarlos.               |
+| 9   | Eso nunca lo tuvo la IA.                  |
+| 10  | Eso era la familia.                       |
+
+- **"Eso nunca lo tuvo la IA."** cierra el círculo con el lore, donde la IA dejó de necesitarlos.
+- **"Sin apurarlos"** retoma a la exploradora que se volvió paciente ("Lo suficiente para dejar de
+  apurarlos.").
+- **"No por ser más rápida"** contesta los "lentos" de la exploradora: no ganaron por velocidad.
+- Falta en el juego y falta su voz (la del narrador del lore).
+
 ### La mejora de la flota
 
 Después del epílogo, la flota se migra por partes. Cada mejora es un desafío chico, de migrar algo a
