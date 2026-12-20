@@ -11,6 +11,10 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
 - **H13. La IA en el epílogo.** En el lore la IA se queda con la Tierra; en el Angular de hoy es una
   ayuda más. **Propuesta:** en la flota vuelve la carita cian del lore, esta vez preguntando. Cambia
   el sentido del comienzo, por eso se decide aparte del epílogo (2026-12-21).
+- **H17. Cómo traen a la sociedad al hogar** (2026-12-21). Está decidido adónde llegan (H14), pero
+  no cómo: el epílogo aprobado no menciona a los varados ni la mudanza, y "una nave a la vez" se
+  usa para migrar a signals y para trasladar naves al hogar sin que nada lo explique. Para después.
+  Está en la [propuesta](./propuesta-la-sociedad.md#pendiente-cómo-traen-a-la-sociedad-al-hogar-h17).
 - **J9. Angie guía en cada página** (2026-12-21). En lugar de la pista que se abre tocándola, Angie
   dice qué tocar y qué mirar en la barra de diálogo, y la mano del manual señala. Está en la
   [propuesta](./propuesta-la-sociedad.md#angie-guía-en-cada-página-j9).

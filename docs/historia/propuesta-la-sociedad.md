@@ -11,7 +11,7 @@ dinero inicial por nave, y después una red de mercado entre planetas, con preci
 La meta de fondo es construir la sociedad interplanetaria y traer después a todos sus amigos. Son
 naves que recién llegan a un espacio desconocido y solo conocían Zone.js.
 
-El punto abierto tiene id en [pendientes](./pendientes.md): J9. H14, H15 y H16 se cerraron el 2026-12-21.
+Los puntos abiertos tienen id en [pendientes](./pendientes.md): J9 y H17. H14, H15 y H16 se cerraron el 2026-12-21.
 
 ## Cómo encaja en el canon
 
@@ -191,6 +191,27 @@ el camino principal: tocar a Angie repite su última línea. Cada línea va en o
 así que `gate:prosa` baja en lugar de subir. El evento `pista-NN-P`
 ([ADR 0035](../adr/0035-el-recorrido-de-cada-visita-se-sigue-por-la-sesion-de-goatcounter.md))
 pierde sentido y pasaría a contar cuándo alguien usa "Mostrame".
+
+## Pendiente: cómo traen a la sociedad al hogar (H17)
+
+Anotado el 2026-12-21, **para después**. Sin propuesta ni líneas todavía.
+
+Está decidido adónde llegan (H14): la sociedad es el hogar que buscaba la flota, y el epílogo la trae
+"de a poco, una nave a la vez". Falta cómo:
+
+- **El epílogo aprobado no la nombra.** Sus dos escenas (la colina y la flota) no mencionan a los
+  varados ni la mudanza. En la colina el capitán dice "Allá nos esperan. Volvamos a casa.", y en la
+  flota empiezan por migrar la ventana del niño a signals. El cierre del narrador ya la da por hecha
+  ("la flota llegando al hogar que fundaron").
+- **"Una nave a la vez" tiene dos sentidos.** Migrar cada nave a signals (epílogo y "La mejora de la
+  flota") y trasladar cada nave al hogar (H14) se funden sin que nada lo explique. Hay que decidir si
+  son el mismo gesto o dos.
+- **No está dicho quién se mueve.** Si la flota vuelve a Signal Space, o si la sociedad sale a
+  buscarla. Tampoco qué hace cada varado más allá de Remache.
+- **Depende del capítulo 2.** Su cinemática y sus páginas siguen sin aprobar, y las etapas 3 y 4 del
+  arco I quedan para después.
+
+Cuando se retome, se le muestra a Damian el texto exacto de cada línea antes de que entre a un guion.
 
 ## Lo que cuesta
 
