@@ -122,6 +122,7 @@ export const ESCENAS = [
     espera: 3500,
     ver: '.pl__escena',
   })),
+  { id: 'planeta-lluvia', url: 'planeta?llueve', espera: 6000, ver: '.pl__escena' },
   { id: 'practica-carrito', url: 'practica/carrito', espera: 2000, ver: 'app-cart-example' },
 ];
 
