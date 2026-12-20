@@ -71,6 +71,7 @@ async function lineasPorGrupo() {
   const prologo = await modulo('src/app/integrada-vista/prologo-guion.ts', 'prologo');
   const cine = await modulo('src/app/integrada-vista/cinematicas/cinematicas-datos.ts', 'cine');
   const viaje = await modulo('src/app/integrada-vista/guion-del-viaje.ts', 'viaje');
+  const manual = await modulo('src/app/integrada-vista/guion-del-manual.ts', 'manual');
   const colina = await modulo('src/app/integrada-vista/pensamientos-de-la-colina.ts', 'colina');
   const lore = await modulo('src/app/integrada-vista/lore-inicial/lore-guion.ts', 'lore');
   return {
@@ -81,6 +82,11 @@ async function lineasPorGrupo() {
         ...l,
         id: viaje.idDeLineaDelViaje(pagina, momento),
       })),
+    ),
+    manual: Object.entries(manual.GUION_DEL_MANUAL).flatMap(([pagina, momentos]) =>
+      Object.entries(momentos).flatMap(([momento, lineas]) =>
+        lineas.map((l, i) => ({ ...l, id: manual.idDeLineaDelManual(pagina, momento, i) })),
+      ),
     ),
     colina: colina.PENSAMIENTOS_DE_LA_COLINA,
     lore: lore.LORE_INICIAL,
