@@ -18,11 +18,11 @@ si dos de tres hacen lo mismo, es un patrón.
 
 ## Mientras juega: qué anotar y en qué segundo
 
-Arrancar el cronómetro cuando toca el aviso de auriculares.
+Arrancar el cronómetro cuando elige la aventura en la primera pantalla.
 
 | Momento                         | Qué mirar                                                                                        |
 | ------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Aviso de auriculares            | ¿Toma los auriculares o sigue sin sonido?                                                        |
+| La elección en el planeta       | ¿Qué elige y cuánto tarda? ¿Entiende que los títulos se tocan?                                   |
 | La colina                       | ¿Entiende que tiene que tocar? ¿Lee los globos o los pasa rápido? ¿Dice algo cuando Angie se va? |
 | El lore                         | ¿Aprieta «Saltar»? ¿En qué segundo y en qué toma?                                                |
 | La sugerencia del cuarto        | ¿Aprieta Tab, hace clic, o espera a que el programador la acepte? ¿Se ríe, dice algo?            |

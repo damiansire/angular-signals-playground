@@ -588,10 +588,16 @@
   border-radius: 999px;
   box-shadow: 0 4px 14px rgba(30, 30, 70, 0.22);
   transition: opacity 0.5s;
+  animation: pl-control 0.5s ease-out backwards;
   font:
     700 16px/1 'Baloo 2',
     system-ui,
     sans-serif;
+}
+@keyframes pl-control {
+  from {
+    opacity: 0;
+  }
 }
 .pl__volver {
   left: 24px;

@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { sonido } from '../../libs/sonido';
+import { LLEGA_DE_LA_ELECCION } from './llegada';
 import { PlanetaComponent } from './planeta.component';
 
-async function abrir(desde?: string): Promise<HTMLElement> {
+async function abrir(desde?: string, info?: string): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -13,6 +15,12 @@ async function abrir(desde?: string): Promise<HTMLElement> {
       },
     ],
   });
+  if (info) {
+    // The screen reads it while the navigation that brings it is still going on.
+    Object.defineProperty(TestBed.inject(Router), 'currentNavigation', {
+      value: signal({ extras: { info } }),
+    });
+  }
   const f = TestBed.createComponent(PlanetaComponent);
   document.body.appendChild(f.nativeElement);
   await f.whenStable();
@@ -69,6 +77,17 @@ describe('PlanetaComponent', () => {
   it('la música no arranca sola: espera el botón', async () => {
     const el = await abrir();
     expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Escuchar la música');
+  });
+
+  it('viniendo de elegirla, la música ya suena y ella va camino a su rosa', async () => {
+    const el = await abrir(undefined, LLEGA_DE_LA_ELECCION);
+    await vi.waitFor(() =>
+      expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Pausar la música'),
+    );
+    const giro = el.querySelector<HTMLElement>('.pl__mundo')!.style.transform;
+    const grados = Number(/rotate\((-?[\d.]+)deg\)/.exec(giro)![1]);
+    expect(grados).toBeGreaterThanOrEqual(-37);
+    expect(grados).toBeLessThan(-11);
   });
 
   it('el botón hace llover y para: el día se nubla, suena su tema y el arcoíris sale al final', async () => {

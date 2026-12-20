@@ -22,7 +22,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Location, NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { MascotaVivaComponent } from '../components-draw/mascota-viva/mascota-viva.component';
 import type { Expresion } from '../components-draw/mascota-viva/expresiones';
@@ -104,6 +104,7 @@ import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
 import { despuesDelAviso, entradaDeLaHistoria, vaElLore } from './retomar';
 import { medirElRecorrido } from './estadisticas-del-recorrido';
 import { AvisoAuricularesComponent } from './aviso-auriculares/aviso-auriculares.component';
+import { LLEGA_DE_LA_ELECCION } from './planeta/llegada';
 import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from './piedra-de-la-colina';
 import {
   CAPITULO_FINAL,
@@ -275,6 +276,13 @@ export class IntegradaVistaComponent {
     this.medicion.alPasarElAviso();
     this.angieEsperando.set(false);
     this.landing?.entrarSinDespedida();
+  }
+
+  private readonly router = inject(Router);
+
+  /** They chose the music: the planet's screen takes over the notice's, in the same picture. */
+  protected irAlPlaneta(): void {
+    void this.router.navigateByUrl('/planeta', { info: LLEGA_DE_LA_ELECCION });
   }
 
   /** El título, la bajada y el llamado de la colina, en letras: entran y se mueven de a una. */

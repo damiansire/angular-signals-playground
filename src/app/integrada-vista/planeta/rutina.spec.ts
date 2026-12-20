@@ -1,6 +1,7 @@
 import {
   ALCANCE,
   BANQUITO,
+  DESDE_LA_ELECCION,
   DURA,
   HUERTO_INICIAL,
   LADO_DE_ANGIE,
@@ -45,6 +46,21 @@ function vivir(dias: number): { momentos: Momento[]; huertos: (readonly Cantero[
 describe('la rutina de Angie en su planeta', () => {
   /** The only two things she goes back for: the rose, and one more sunset. */
   const VUELVE: readonly Accion[] = ['destapar', 'atardecer'];
+
+  it('si llega ya en camino, camina desde ahí hasta su rosa y el día sigue como siempre', () => {
+    const rutina = crearRutina(() => HUERTO_INICIAL, 'destapar', DESDE_LA_ELECCION);
+    const primero = rutina.avanzar(0);
+    expect(primero.grados).toBeCloseTo(DESDE_LA_ELECCION.grados - 360);
+    expect(primero.hora).toBeCloseTo(DESDE_LA_ELECCION.hora);
+    expect(primero.caminata).not.toBeNull();
+    // To the left, as the day goes.
+    expect(primero.rumbo).toBe(-1);
+    let m = primero;
+    while (m.caminata) m = rutina.avanzar(CUADRO);
+    expect(m.paso.accion).toBe('destapar');
+    while (m.paso.accion === 'destapar') m = rutina.avanzar(CUADRO);
+    expect(m.paso.accion).toBe('deshollinar');
+  });
 
   it('el plan va hacia adelante, menos para la rosa y para repetir el atardecer', () => {
     const plan = planDelDia(HUERTO_INICIAL);

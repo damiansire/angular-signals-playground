@@ -120,7 +120,7 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       que tapa en `.tusi__overlay` (la colina: lamparita, sonido, pausa, "Entrar") va `inert`, y se
       suelta recién cuando la cámara llega a la colina. Defecto resuelto (2026-11-11): Tab salía de
       la invitación a la lamparita y a las fichas de la colina, invisibles detrás del aviso. Tabular
-      con teclas reales: con el aviso el ciclo es los auriculares, "Continuar sin sonido", skip-link y
+      con teclas reales: con el aviso el ciclo es la música, la aventura, "Aventura sin sonido", skip-link y
       "Empezar de cero" (si hay partida); en la colina vuelve a la lamparita.
 
 - [ ] (2026-11-13) El skip-link se ve cuando toma el foco, también sobre la hoja del viaje y sobre
@@ -784,48 +784,40 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       500×900, 800×737, 820×1180, 1280×720, 1440×900 y 1920×1080: nada afuera; los únicos
       cruces son la cola contra el sol y el globo sobre la caja de Angie, igual que la nube.
 
-- [ ] Antes que nada, de noche, el aviso de auriculares (`app-aviso-auriculares`, ADR 0037): Angie
-      le OFRECE sus auriculares a quien juega, y habla solo ella (2026-12-18; reemplaza a Angie con
-      los auriculares puestos y lentes de sol). Los sostiene en alto por la vincha en la mano de la
-      lamparita, sin la lamparita (`[conLamparita]="false"`, y los auriculares en `mvEnLaMano`, dentro
-      del grupo que pivota en el puño): se mecen con el brazo, con un brillo suave y destellos de a uno.
-      Arriba, un globo corto en su voz, escrito de a una letra (`TECLA_MS`): "Esto se escucha." en peso
-      regular y, tras una pausa, "¿Te presto mis auriculares?" en negrita y rosa hondo; con ese renglón
-      los alza y los mira (`ofrecer`). Los auriculares SON el botón: un blanco invisible sobre los de su
-      mano (`.aa__tomar`, medido para cubrir las copas con su vaivén), que al pasarle el puntero o el foco
-      los hace brillar y que ella los acerque (`tentar`, con un respiro de 1,2 s); tocar en cualquier
-      lado hace lo mismo. Debajo, una sola indicación: "Haz click en ellos para activar el sonido"
-      ("Tócalos…" en táctil), y la salida callada "Continuar sin sonido". El globo es el nombre del
-      diálogo y no tiene voz: antes del toque no puede sonar nada. Defectos resueltos (crítica de la
-      pantalla, 2026-12-18): (1) no se decidía si hablaba el personaje o el sistema, y los auriculares
-      aparecían tres veces (texto, dibujo, botón con ícono): se fue el botón rosa con su ícono; (2) el
-      anillo blanco del foco de teclado al cargar se leía como un borde de diseño o un estado roto: el
-      foco sigue llegando a los auriculares para Enter, pero su anillo (dorado, punteado) aparece recién
-      con la primera tecla (`aa--sin-anillo`); (3) el globo blanco puro con borde pesaba sobre la noche:
-      crema lila, sin borde, sombra de noche, angosto para no aplastarla; (4) el cuerpo de Angie quedaba
-      corrido a la derecha del pico y de lo de abajo: sus piezas se corren (`--escena-x`) y globo, cabeza
-      e indicación comparten el eje (medido: desvío ≤ 2 px); (5) el charco ocre bajo sus pies no tenía la
-      temperatura de la noche: ahora es una sombra de contacto fría; (6) mirando de frente con algo
-      pegado en la mano se leía como un muñeco: al ofrecer, la cara y los ojos van a los auriculares.
-      Tomarlos prende el sonido y lo desbloquea DENTRO del toque, ella queda en neutral (guía al
+- [ ] Antes que nada, la elección en el planeta de Angie (`app-aviso-auriculares`, ADR 0040, 2026-12-21;
+      reemplaza a la pantalla donde solo ofrecía los auriculares, ADR 0037): ella parada donde el día se
+      encuentra con la noche, con los auriculares en una mano y la lamparita en la otra
+      (`lamparitaALaDerecha`), y un título a cada lado, en el cielo del suyo: son los botones, sin caja.
+      En pantallas de menos de 3:2 el planeta sube y los títulos van sobre él, cada uno con su cielo de
+      fondo. El globo, escrito de a una letra, es el nombre del diálogo y no tiene voz: antes del toque no
+      puede sonar nada. Al mirar un lado (puntero sobre el título o lo que tiene en la mano, o el foco) su
+      cielo avanza, lo que sale de esa mano se mueve y ella lo ofrece. El foco llega a la aventura para
+      Enter, y su anillo aparece recién con la primera tecla (`aa--sin-anillo`). Al elegir la música, el
+      último cuadro de acá y el primero de `/planeta` son el mismo: filmarlo en ancho y en celular después
+      de tocar cualquiera de las dos. Defectos resueltos: (1) el borde de la noche como propiedad heredada
+      volvía a calcular el estilo de toda la escena y el barrido iba a 25 cuadros por segundo: va en las
+      tres capas que la usan (`inherits: false`); (2) la noche con máscara arriba del día eran 174 MB de
+      capas a 3440×1300, y con 192 MB de memoria de video faltaban pedazos, hasta el cuerpo de Angie: la
+      noche es el fondo y el día va encima, el sol, la mañana y el giro del planeta viajan como números
+      (`--llega`, `--giro`) y no como `opacity` y `transform`, y el cielo se aquieta al elegir
+      (74 MB en reposo, unos 60 en el cambio; con `--force-gpu-mem-available-mb=192`, sin cuadros vacíos;
+      con 128 falta una franja un instante al tocar); (3) al saludar, la lamparita en alto le tapaba la
+      cara: con ella en esa mano el saludo es chico; (4) en un celular el globo saltaba al suelo nuevo
+      mientras el planeta bajaba: `--suelo` y `--lado` viajan y todo lo que cuelga de ellos va junto;
+      (5) los destellos de los auriculares giraban alrededor de otro punto y caían lejos, sobre el título.
+      Medido a 375×553, 390×844, 768×1024, 844×390, 1024×768, 1280×720, 1280×800, 1920×1008 y 3440×1355.
+      Elegir prende el sonido y lo desbloquea DENTRO del toque. En la aventura el planeta gira hacia la
+      noche y ella queda en neutral (guía al
       saludar, al ofrecer, en el «¡Listo!» y al encenderse; silencio al volverse estrella: ADR 0038), las dos copas vuelan de su
       mano a los bordes de la pantalla en arco y creciendo (`ponerseLosAuriculares`), aterrizan con un
       anillo de luz y quedan un poco pasadas del borde, a media altura: la pantalla es la cabeza de quien
       juega. La prueba suena de un oído al otro (`planDeLaPrueba`): la copa que suena golpea y suelta
       ondas hacia el medio, Angie se vuelca hacia ese lado y en el acorde salta; al terminar, las copas
-      salen por los bordes y sigue la caída. Su mano queda vacía (`aa--dados`). "Continuar sin sonido"
-      no desbloquea nada y ella se queda con los auriculares apagados (`aa--mudo`), con cara de guía. El globo sigue a la
-      vista durante la prueba y se va con la caída, que pinta su opacidad cuadro a cuadro (su entrada va
-      con `fill: backwards`, o la animación terminada le ganaba al estilo de la caída). Con movimiento
-      reducido no hay vuelo y el globo ya está escrito. Más defectos resueltos: (7) el margen negativo de
-      arriba de Angie iba en %, que es del ancho del bloque: a 3396 px la subía 200 px debajo del globo
-      (va en su propio lado, `--lado`); (8) el capitán se medía contra el globo mientras entraba escalado
-      a 0,6 y nunca se achicaba: se mide su lugar de layout (`offsetTop`). Tamaño: Angie llega a
-      `min(620px, 76vw, 40vh)` y desde 460 px de alto a 34vh, con la indicación y la salida en un
-      renglón. Medir contra todos los vecinos (globo, Angie, copas, indicación, salida, "Empezar de
-      cero", capitán) a 360×640, 375×667, 390×844, 412×915, 750×342, 844×390, 1024×768, 1280×600,
-      1280×720, 1663×875, 1920×1080 y 3396×1355: cero cruces, todo arriba de la cresta y el blanco
-      cubriendo las copas. Verificar con un click real (CDP) que el `AudioContext` queda `running`.
+      salen por los bordes y sigue la caída. Su mano queda vacía (`aa--dados`). "Aventura sin sonido"
+      no desbloquea nada y ella se queda con los auriculares apagados (`aa--mudo`), con cara de guía. El globo y
+      los títulos se van al elegir: ya están contestados. Con movimiento reducido no hay vuelo ni giro, y
+      la música abre el planeta de una. Verificar con un click real (CDP) que el `AudioContext` queda
+      `running`.
       Después Angie SE VUELVE LUZ y CAE EN SU PLANETITA (2026-11-23, `cuadroDeLaCaida`; reemplaza
       la cámara que se alejaba desde su ojo, que a Damian le parecía rara): se aplasta sobre los
       pies, salta y estalla en una estrella rosa con cola; la cámara sube detrás de ella, la noche
@@ -862,15 +854,6 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       abajo. Colores: un velo de noche oscurece bordes y alba (el rosado de abajo competía con Angie);
       el globo es crema con el segundo renglón en el rosa de ella. La vincha que sostiene es lila
       clara: la oscura de cuando la tenía puesta se perdía contra la noche.
-- [ ] El cielo del aviso tiene planos, no solo puntos: lomas en silueta abajo (la de lejos con el
-      filo rosa del alba, debajo del velo), las estrellas más grandes brillan en cruz y cada 11 s
-      cruza una fugaz que termina antes de llegar a Angie. Defectos resueltos: (1) la mitad de abajo
-      era un vacío y la escena se leía como una calcomanía en el medio de la noche; (2) las lomas
-      recortadas (`slice`) perdían el filo en ventanas bajas: van estiradas (`none`, con el borde
-      `non-scaling-stroke`); (3) en un celular una cruz caía sobre el control de sonido: no hay
-      destellos en la franja de arriba (`y >= 110`). Medir el aire entre la invitación y la cresta
-      de lejos en 375×667, 800×737, 1280×600, 1600×610 y 1920×1080: siempre positivo (ver el tamaño
-      de Angie en el ítem de arriba).
 - [ ] Mientras espera, Angie PRESTA (2026-12-18; antes ESCUCHABA y bailaba con los auriculares
       puestos): con vida propia, mira alrededor, mira lo que tiene en la mano, saluda, y cada 6,4 s
       (`TIEMPOS_ENTRE_OFRECER` tiempos de `TIEMPO_MS`) alza los auriculares hacia quien mira, con las
@@ -880,7 +863,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       montar: si la vista se destruye enseguida, no queda un cuadro pedido al motor (lo vigila el
       contrato de teardown).
 - [ ] (2026-12-17) La música de Angie se ve en el cielo del aviso: dos cortinas de aurora
-      (`CORTINAS_DE_LA_AURORA`, verde arriba y rosa más abajo) debajo del velo, que se mecen lentas y
+      (`CORTINAS_DE_LA_AURORA`, verde arriba y rosa más abajo), que se mecen lentas en una sola capa y
       se encienden en cada tiempo (más en el primero del compás), y en cada tiempo destella una de las
       estrellas grandes (tres en el primero, `destellosDelTiempo`). Con el mouse, las estrellas por donde pasa el
       cursor chispean (`estrellasQueSeEncienden`, cada una descansa 1,4 s) y Angie lo sigue con los
@@ -897,21 +880,17 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       3396×1355 y 3440×1300; la caída sigue igual (la aurora se va con la noche y al final no queda
       ninguna infinita corriendo). Falta medirlo en Opera Neon con poca memoria de video.
 - [ ] (2026-12-17) En el cielo del aviso vuela la tripulación que Angie espera, en constelaciones
-      (`CONSTELACIONES`): el capitán sobre su cabeza y las naves A y B a los costados, subiendo hacia la
-      derecha como en el prólogo. La exploradora NO está: es Angie, y verla arriba adelantaría la
+      (`CONSTELACIONES`): las tres del lado de la noche (2026-12-21), con el capitán más cerca de ella,
+      subiendo hacia la derecha como en el prólogo. La exploradora NO está: es Angie, y verla arriba adelantaría la
       revelación. Cada una es la silueta de su nave (`SILUETA_DE_NAVE`, la misma del prólogo) en pocas
       estrellas con trazos punteados tenues, y su calco es una estrella del color de su nombre
       (`VOZ_DE_NAVE`). Por turno, una cada 9 tiempos (7,2 s) y la primera a los ~3 s
       (`constelacionDelTiempo`), y también cuando el mouse pasa cerca, la constelación se enciende y la
       nave aparece dibujada en luz unos 3 s. Defectos resueltos: (1) solo con estrellas y líneas no se
       leía como nave (era un polígono): el dibujo en luz es lo que la nombra, y sin ese turno solo un
-      mouse la encontraba; (2) el cielo crece con el ancho y Angie con el alto, y en una ventana ancha y
-      baja el capitán caía sobre la vincha y la lamparita (−12 px a 1920×800): ningún lugar fijo sirve,
-      así que se mide (`hacerLugarAlCapitan`, con `ResizeObserver`) y, si no entra sobre
-      `AIRE_SOBRE_ANGIE`, se achica desde su borde de arriba. Medir el aire mínimo durante un compás
-      (Angie salta), contra cada forma de ella: ≥ 10 px en 375×667, 390×844, 1024×768, 1280×600,
-      1366×640, 1440×600, 1600×900, 1920×700, 1920×800, 2560×1080, 3396×1355 y 3440×1300; ninguna toca la
-      ficha de sonido ni se sale por arriba. En un celular se ve solo el capitán, entero.
+      mouse la encontraba. Van medidas desde los pies de Angie (`eleccion.ts`),
+      así que guardan su distancia al globo y al camino en cualquier pantalla, y su nave se ve siempre,
+      más tenue que cuando le toca.
 - [ ] (2026-12-17) El aviso preguntaba una sola vez "¿Qué tanto sabes de signals?" con cuatro
       niveles (ADR 0033). Se quitó el 2026-12-18 (ADR 0037, Damian): tomados los auriculares, la
       pantalla pasa sola a la colina. Que no vuelva: sin respuesta guardada, ningún nivel en pantalla

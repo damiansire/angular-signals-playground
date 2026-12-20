@@ -150,140 +150,205 @@
   <!-- El aire del planeta: la cámara entra en él antes de las nubes. -->
   <div class="aa__atmosfera"></div>
 </div>
+<!-- Angie's little planet while she waits: day on one side and night on the other, and she stands
+     where they meet. It is the one of `planeta/`, at its size; leaving, all of it goes down with the
+     camera. -->
 <div class="aa__cielo" aria-hidden="true">
-  <!-- The music Angie hears, seen in the sky: two curtains of aurora that sway slowly and get brighter
-       on every beat. Without it, the bright colour was all in a small island in the middle and most
-       of the screen was flat night. Blurred once: what moves is the whole curtain, never its drawing. -->
-  <div #aurora class="aa__aurora">
-    @for (c of cortinas; track c.clase) {
-      <div class="aa__cortina" [class]="c.clase">
-        <svg viewBox="0 0 1920 520" preserveAspectRatio="none">
-          <defs>
-            <linearGradient [attr.id]="'aa-cortina-' + c.clase" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" [attr.stop-color]="c.arriba" stop-opacity="0" />
-              <stop offset="0.6" [attr.stop-color]="c.arriba" stop-opacity="0.12" />
-              <stop offset="1" [attr.stop-color]="c.abajo" stop-opacity="1" />
-            </linearGradient>
-            <filter [attr.id]="'aa-difusa-' + c.clase" x="-10%" y="-30%" width="120%" height="160%">
-              <feGaussianBlur stdDeviation="7" />
-            </filter>
-          </defs>
-          <g [attr.filter]="'url(#aa-difusa-' + c.clase + ')'">
-            <path [attr.d]="c.d" [attr.fill]="'url(#aa-cortina-' + c.clase + ')'" />
-            <!-- The rays of the curtain: what makes it an aurora and not a coloured cloud. -->
-            <g [attr.fill]="'url(#aa-cortina-' + c.clase + ')'" opacity="0.75">
-              @for (r of c.rayos; track $index) {
-                <rect [attr.x]="r.x" [attr.y]="r.y" [attr.width]="r.ancho" [attr.height]="r.alto" />
-              }
-            </g>
+  <div class="aa__noche">
+    <svg #naves class="aa__naves" viewBox="0 0 1000 1000">
+      <!-- The crew Angie waits for, as constellations: the ships of the prologue before anyone has met
+           them. Their lines are faint; passing the pointer over a ship brings them out. -->
+      @for (c of constelaciones; track c.nave) {
+        <g class="aa__constelacion">
+          <!-- The ship itself, drawn in light: it shows for a moment when the constellation lights up. -->
+          <g class="aa__dibujo" [attr.transform]="c.transform" [attr.stroke]="colorDeNave[c.nave]">
+            <path [attr.d]="silueta.casco" vector-effect="non-scaling-stroke" />
+            <path [attr.d]="silueta.aletaDeAbajo" vector-effect="non-scaling-stroke" />
+            <path [attr.d]="silueta.aletaDeArriba" vector-effect="non-scaling-stroke" />
+            <ellipse
+              [attr.cx]="silueta.cabina.cx"
+              [attr.cy]="silueta.cabina.cy"
+              [attr.rx]="silueta.cabina.rx"
+              [attr.ry]="silueta.cabina.ry"
+              vector-effect="non-scaling-stroke"
+            />
+            <path d="M-6 -30Q-9 -46 -8 -62" vector-effect="non-scaling-stroke" />
+            <path
+              class="aa__llama"
+              d="M-66 -8C-90 -10 -112 -4 -126 0C-112 4 -90 10 -66 8"
+              vector-effect="non-scaling-stroke"
+            />
           </g>
-        </svg>
-      </div>
-    }
-  </div>
-  <svg #cielo class="aa__estrellas" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMin slice">
-    @for (e of estrellas; track $index) {
-      <circle
-        class="aa__estrella"
-        [attr.cx]="e.x"
-        [attr.cy]="e.y"
-        [attr.r]="e.r"
-        [style.animation-delay.s]="-e.retraso"
-      />
-    }
-    <!-- Las más grandes brillan en cruz, como en un dibujo animado: los puntos solos eran un cielo de
-         planetario. -->
-    @for (e of destellos; track $index) {
-      <g [attr.transform]="'translate(' + e.x + ' ' + e.y + ') scale(' + e.r * 3.4 + ')'">
-        <path
-          class="aa__destello-estrella"
+          <path class="aa__trazos" [attr.d]="c.trazos" />
+          @for (e of c.estrellas; track $index) {
+            <circle [attr.cx]="e.x" [attr.cy]="e.y" [attr.r]="e.r" />
+          }
+          @for (e of c.estela; track $index) {
+            <circle class="aa__estela" [attr.cx]="e.x" [attr.cy]="e.y" [attr.r]="e.r" />
+          }
+          <g [attr.transform]="'translate(' + c.calco.x + ' ' + c.calco.y + ') scale(9)'">
+            <path
+              class="aa__calco"
+              [attr.fill]="colorDeNave[c.nave]"
+              d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z"
+            />
+          </g>
+        </g>
+      }
+    </svg>
+    <svg #cielo class="aa__estrellas" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMin slice">
+      @for (e of estrellas; track $index) {
+        <circle
+          class="aa__estrella"
+          [attr.cx]="e.x"
+          [attr.cy]="e.y"
+          [attr.r]="e.r"
           [style.animation-delay.s]="-e.retraso"
-          d="M0-1Q.1-.1 1 0Q.1 .1 0 1Q-.1 .1-1 0Q-.1-.1 0-1Z"
         />
-        <!-- On the beat of her music it flashes (`latirElCielo`). -->
-        <path
-          class="aa__pulso-estrella"
-          d="M0-1.6Q.12-.12 1.6 0Q.12 .12 0 1.6Q-.12 .12-1.6 0Q-.12-.12 0-1.6Z"
-        />
-      </g>
-    }
-    <!-- The crew Angie waits for, as constellations: the ships of the prologue before anyone has met
-         them. Their lines are faint; passing the pointer over a ship brings them out. -->
-    @for (c of constelaciones; track c.nave) {
-      <g class="aa__constelacion">
-        <!-- The ship itself, drawn in light: it shows for a moment when the constellation lights up. -->
-        <g class="aa__dibujo" [attr.transform]="c.transform" [attr.stroke]="colorDeNave[c.nave]">
-          <path [attr.d]="silueta.casco" vector-effect="non-scaling-stroke" />
-          <path [attr.d]="silueta.aletaDeAbajo" vector-effect="non-scaling-stroke" />
-          <path [attr.d]="silueta.aletaDeArriba" vector-effect="non-scaling-stroke" />
-          <ellipse
-            [attr.cx]="silueta.cabina.cx"
-            [attr.cy]="silueta.cabina.cy"
-            [attr.rx]="silueta.cabina.rx"
-            [attr.ry]="silueta.cabina.ry"
-            vector-effect="non-scaling-stroke"
-          />
-          <path d="M-6 -30Q-9 -46 -8 -62" vector-effect="non-scaling-stroke" />
+      }
+      <!-- Las más grandes brillan en cruz, como en un dibujo animado: los puntos solos eran un cielo de
+           planetario. -->
+      @for (e of destellos; track $index) {
+        <g [attr.transform]="'translate(' + e.x + ' ' + e.y + ') scale(' + e.r * 3.4 + ')'">
           <path
-            class="aa__llama"
-            d="M-66 -8C-90 -10 -112 -4 -126 0C-112 4 -90 10 -66 8"
-            vector-effect="non-scaling-stroke"
+            class="aa__destello-estrella"
+            [style.animation-delay.s]="-e.retraso"
+            d="M0-1Q.1-.1 1 0Q.1 .1 0 1Q-.1 .1-1 0Q-.1-.1 0-1Z"
+          />
+          <!-- On the beat of her music it flashes (`latirElCielo`). -->
+          <path
+            class="aa__pulso-estrella"
+            d="M0-1.6Q.12-.12 1.6 0Q.12 .12 0 1.6Q-.12 .12-1.6 0Q-.12-.12 0-1.6Z"
           />
         </g>
-        <path class="aa__trazos" [attr.d]="c.trazos" />
-        @for (e of c.estrellas; track $index) {
-          <circle [attr.cx]="e.x" [attr.cy]="e.y" [attr.r]="e.r" />
+      }
+      <!-- The sparks the pointer leaves on the stars it passes over: a few, reused. -->
+      <g class="aa__chispas">
+        @for (c of chispas; track $index) {
+          <g>
+            <path d="M0-1Q.1-.1 1 0Q.1 .1 0 1Q-.1 .1-1 0Q-.1-.1 0-1Z" />
+          </g>
         }
-        @for (e of c.estela; track $index) {
-          <circle class="aa__estela" [attr.cx]="e.x" [attr.cy]="e.y" [attr.r]="e.r" />
-        }
-        <g [attr.transform]="'translate(' + c.calco.x + ' ' + c.calco.y + ') scale(9)'">
-          <path
-            class="aa__calco"
-            [attr.fill]="colorDeNave[c.nave]"
-            [style.animation-delay.s]="-c.nave * 1.3"
-            d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z"
-          />
-        </g>
       </g>
-    }
-    <!-- The sparks the pointer leaves on the stars it passes over: a few, reused. -->
-    <g class="aa__chispas">
-      @for (c of chispas; track $index) {
-        <g>
-          <path d="M0-1Q.1-.1 1 0Q.1 .1 0 1Q-.1 .1-1 0Q-.1-.1 0-1Z" />
+      <defs>
+        <linearGradient id="aa-estela" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0" stop-color="#fff8ec" />
+          <stop offset="1" stop-color="#fff8ec" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <!-- Cada tanto cruza una fugaz: el cielo vive mientras se espera, sin pedir atención. -->
+      <g class="aa__fugaz">
+        <path d="M0 0L-170-46" stroke="url(#aa-estela)" stroke-width="3" stroke-linecap="round" />
+        <circle r="3.2" fill="#fff8ec" />
+      </g>
+    </svg>
+    <!-- The music Angie hears, seen in the sky: two curtains of aurora that sway slowly and get brighter
+         on every beat. Without it, the bright colour was all in a small island in the middle and most
+         of the screen was flat night. Blurred once: what moves is the whole curtain, never its drawing. -->
+    <div #aurora class="aa__aurora">
+      @for (c of cortinas; track c.clase) {
+        <div class="aa__cortina" [class]="c.clase">
+          <svg viewBox="0 0 1920 520" preserveAspectRatio="none">
+            <defs>
+              <linearGradient [attr.id]="'aa-cortina-' + c.clase" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" [attr.stop-color]="c.arriba" stop-opacity="0" />
+                <stop offset="0.6" [attr.stop-color]="c.arriba" stop-opacity="0.12" />
+                <stop offset="1" [attr.stop-color]="c.abajo" stop-opacity="1" />
+              </linearGradient>
+              <filter
+                [attr.id]="'aa-difusa-' + c.clase"
+                x="-10%"
+                y="-30%"
+                width="120%"
+                height="160%"
+              >
+                <feGaussianBlur stdDeviation="7" />
+              </filter>
+            </defs>
+            <g [attr.filter]="'url(#aa-difusa-' + c.clase + ')'">
+              <path [attr.d]="c.d" [attr.fill]="'url(#aa-cortina-' + c.clase + ')'" />
+              <!-- The rays of the curtain: what makes it an aurora and not a coloured cloud. -->
+              <g [attr.fill]="'url(#aa-cortina-' + c.clase + ')'" opacity="0.75">
+                @for (r of c.rayos; track $index) {
+                  <rect
+                    [attr.x]="r.x"
+                    [attr.y]="r.y"
+                    [attr.width]="r.ancho"
+                    [attr.height]="r.alto"
+                  />
+                }
+              </g>
+            </g>
+          </svg>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="aa__ocaso"></div>
+  <div class="aa__dia"></div>
+  <!-- The morning of the planet's own screen, on choosing the music: that screen opens on this sky. -->
+  <div class="aa__manana"></div>
+  <div class="aa__sol" [style.--sol-x]="sol.x" [style.--sol-y]="sol.y"><app-sol /></div>
+  @for (n of [1, 2, 3]; track n) {
+    <div [class]="'aa__nube aa__nube--' + n"><app-nube /></div>
+  }
+  <div class="aa__mundo" [style.--giro]="grados() + 'deg'"><app-mundo /></div>
+  <div class="aa__volumen"></div>
+  <div class="aa__tinte"></div>
+  <!-- What comes out of her hands: the song of her headphones toward the day, and toward the night a
+       path with a little planet for each chapter. -->
+  <svg class="aa__cintas" viewBox="0 0 1000 1000">
+    <defs>
+      <radialGradient id="aa-bola" cx=".32" cy=".28" r=".8">
+        <stop offset="0" stop-color="#fff" stop-opacity=".75" />
+        <stop offset=".45" stop-color="#fff" stop-opacity="0" />
+        <stop offset="1" stop-color="#1b1140" stop-opacity=".45" />
+      </radialGradient>
+    </defs>
+    <g class="aa__cancion">
+      <g class="aa__pentagrama">
+        @for (d of pentagrama; track $index) {
+          <path [attr.d]="d" />
+        }
+      </g>
+      @for (nota of notas; track nota.i) {
+        <g [attr.transform]="nota.transform">
+          <g class="aa__nota" [class.aa__nota--rosa]="nota.rosa" [style.--i]="nota.i">
+            @if (nota.doble) {
+              <path d="M-7 9V-17L15 -22V4M-7 -13L15 -18" />
+              <ellipse cx="-12" cy="10" rx="8" ry="6" />
+              <ellipse cx="10" cy="5" rx="8" ry="6" />
+            } @else {
+              <path d="M1 9V-20Q3 -11 13 -8" />
+              <ellipse cx="-5" cy="10" rx="8.5" ry="6.4" transform="rotate(-18 -5 10)" />
+            }
+          </g>
         </g>
       }
     </g>
-    <defs>
-      <linearGradient id="aa-estela" x1="1" y1="0" x2="0" y2="0">
-        <stop offset="0" stop-color="#fff8ec" />
-        <stop offset="1" stop-color="#fff8ec" stop-opacity="0" />
-      </linearGradient>
-    </defs>
-    <!-- Cada tanto cruza una fugaz: el cielo vive mientras se espera, sin pedir atención. -->
-    <g class="aa__fugaz">
-      <path d="M0 0L-170-46" stroke="url(#aa-estela)" stroke-width="3" stroke-linecap="round" />
-      <circle r="3.2" fill="#fff8ec" />
+    <g class="aa__camino">
+      <path class="aa__camino-luz" [attr.d]="camino" />
+      <path class="aa__camino-puntos" [attr.d]="camino" />
+      @for (p of planetitas; track $index) {
+        <g [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'">
+          <g class="aa__planetita" [style.--i]="$index">
+            <circle class="aa__planetita-aura" [attr.r]="p.r * 2.4" [attr.fill]="p.color" />
+            <circle [attr.r]="p.r" [attr.fill]="p.color" />
+            <circle [attr.r]="p.r" fill="url(#aa-bola)" />
+            @if (p.anillo) {
+              <ellipse
+                [attr.rx]="p.r * 1.75"
+                [attr.ry]="p.r * 0.5"
+                fill="none"
+                stroke="#fff6e3"
+                stroke-width="2.5"
+                transform="rotate(-20)"
+              />
+            }
+          </g>
+        </g>
+      }
     </g>
-  </svg>
-  <!-- Las lomas de lejos, en silueta contra el alba: dan un horizonte, y la de adelante anuncia la
-       colina adonde va la cámara. Se estiran con la pantalla: recortadas, en una ventana baja
-       perdían el filo. -->
-  <svg class="aa__lomas" viewBox="0 0 1920 300" preserveAspectRatio="none">
-    <path
-      class="aa__loma-lejos"
-      d="M0 170C240 120 420 110 640 140S1040 92 1300 122S1700 150 1920 108V300H0Z"
-    />
-    <path
-      class="aa__loma-borde"
-      vector-effect="non-scaling-stroke"
-      d="M0 170C240 120 420 110 640 140S1040 92 1300 122S1700 150 1920 108"
-    />
-    <path
-      class="aa__loma-cerca"
-      d="M0 236C300 186 560 180 820 208S1240 252 1500 204S1800 174 1920 194V300H0Z"
-    />
   </svg>
 </div>
 <!-- Las nubes que la cámara atraviesa: tapan el paso del planeta a la colina. -->
@@ -313,168 +378,192 @@
   </button>
 }
 
-<div class="aa__centro">
-  <!-- What Angie says, in the same dialogue bubble as on the hill: it is written one letter at a time,
-       and the second line comes as she holds the headphones out. It names the dialog. -->
-  <p id="aa-titulo" class="aa__dicho">
-    <span class="sr-only">{{ dicho[0] }} {{ dicho[1] }}</span>
-    @for (renglon of renglones; track $index; let r = $index) {
-      <span class="aa__renglon" aria-hidden="true" [style.--r]="r">
-        @for (palabra of renglon; track $index) {
-          <span class="aa__palabra-dicha">
-            @for (l of palabra; track $index) {
-              <span class="aa__tecla" [style.--i]="l.i">{{ l.c }}</span>
-            }
-          </span>
-        }
-      </span>
-    }
-  </p>
-  <div class="aa__escena">
-    <div class="aa__halo" aria-hidden="true"></div>
-    <div class="aa__piso" aria-hidden="true"></div>
-    <app-mascota-viva
-      #angie
-      class="aa__angie"
-      [vidaPropia]="momento() === 'esperando'"
-      [conLamparita]="false"
-    >
-      <!-- Her headphones, held up by the band where the bulb usually is: they hang from her fist and
-           swing with her arm. Taking them is the touch that lets the page sound. -->
-      <svg:g mvEnLaMano class="aa__auriculares-mano">
-        <defs>
-          <!-- Lighter than on her head: against the night a dark band was lost. -->
-          <linearGradient
-            id="aa-banda"
-            x1="0"
-            y1="440"
-            x2="0"
-            y2="600"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0" stop-color="#a48ad0" />
-            <stop offset="1" stop-color="#5a4280" />
-          </linearGradient>
-          <!-- The glow of something precious being lent: warm at the heart, pink at the edge. -->
-          <radialGradient id="aa-brillo-mano">
-            <stop offset="0" stop-color="#fff3c4" stop-opacity=".7" />
-            <stop offset=".45" stop-color="#ff8ac9" stop-opacity=".35" />
-            <stop offset="1" stop-color="#ff5fa8" stop-opacity="0" />
-          </radialGradient>
-          <linearGradient
-            id="aa-copa"
-            x1="0"
-            y1="-58"
-            x2="0"
-            y2="58"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0" stop-color="#ff5fa8" />
-            <stop offset="1" stop-color="#b0004f" />
-          </linearGradient>
-        </defs>
-        <!-- Bigger than on her head and tilted out from her body: they are what is being offered, and
-             hanging straight, the right cup went behind her. -->
-        <g transform="translate(188 470) rotate(12) scale(1.35) translate(-188 -470)">
-          <circle class="aa__brillo-mano" cx="188" cy="610" r="170" fill="url(#aa-brillo-mano)" />
-          <path
-            d="M110 596C96 510 140 468 188 468C236 468 278 510 264 596"
-            fill="none"
-            stroke="url(#aa-banda)"
-            stroke-width="26"
-            stroke-linecap="round"
-          />
-          <path
-            d="M128 532Q150 486 188 482"
-            fill="none"
-            stroke="#fff"
-            stroke-opacity=".22"
-            stroke-width="7"
-            stroke-linecap="round"
-          />
-          <g transform="translate(108 644) rotate(8)">
-            <g class="aa__copa aa__copa-mano aa__copa-mano--izquierda">
-              <rect x="-37" y="-58" width="74" height="116" rx="34" fill="url(#aa-copa)" />
-              <rect x="22" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
-              <path
-                d="M-22 -32Q-21 -46 -8 -49"
-                fill="none"
-                stroke="#fff"
-                stroke-opacity=".55"
-                stroke-width="7"
-                stroke-linecap="round"
-              />
-              <text class="aa__letra" x="-4" y="16">L</text>
-            </g>
+<!-- What Angie says, in the same dialogue bubble as on the hill: it is written one letter at a time,
+     and the second line is the question. It names the dialog. -->
+<p id="aa-titulo" class="aa__dicho">
+  <span class="sr-only">{{ dicho[0] }} {{ dicho[1] }}</span>
+  @for (renglon of renglones; track $index; let r = $index) {
+    <span class="aa__renglon" aria-hidden="true" [style.--r]="r">
+      @for (palabra of renglon; track $index) {
+        <span class="aa__palabra-dicha">
+          @for (l of palabra; track $index) {
+            <span class="aa__tecla" [style.--i]="l.i">{{ l.c }}</span>
+          }
+        </span>
+      }
+    </span>
+  }
+</p>
+<div class="aa__escena" [class.aa__escena--en-su-planeta]="enSuPlaneta()">
+  <div class="aa__halo" aria-hidden="true"></div>
+  <app-mascota-viva
+    #angie
+    class="aa__angie"
+    [vidaPropia]="momento() === 'esperando'"
+    [conLamparita]="enSuPlaneta()"
+    [lamparitaALaDerecha]="!enSuPlaneta()"
+  >
+    <!-- Her headphones, held up by the band where the bulb usually is: they hang from her fist and
+         swing with her arm. Taking them is the touch that lets the page sound. -->
+    <svg:g mvEnLaMano class="aa__auriculares-mano">
+      <defs>
+        <!-- Lighter than on her head: against the night a dark band was lost. -->
+        <linearGradient
+          id="aa-banda"
+          x1="0"
+          y1="440"
+          x2="0"
+          y2="600"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stop-color="#a48ad0" />
+          <stop offset="1" stop-color="#5a4280" />
+        </linearGradient>
+        <!-- The glow of something precious being lent: warm at the heart, pink at the edge. -->
+        <radialGradient id="aa-brillo-mano">
+          <stop offset="0" stop-color="#fff3c4" stop-opacity=".7" />
+          <stop offset=".45" stop-color="#ff8ac9" stop-opacity=".35" />
+          <stop offset="1" stop-color="#ff5fa8" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="aa-copa" x1="0" y1="-58" x2="0" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#ff5fa8" />
+          <stop offset="1" stop-color="#b0004f" />
+        </linearGradient>
+      </defs>
+      <!-- Bigger than on her head and tilted out from her body: they are what is being offered, and
+           hanging straight, the right cup went behind her. -->
+      <g transform="translate(188 470) rotate(12) scale(1.35) translate(-188 -470)">
+        <circle class="aa__brillo-mano" cx="188" cy="610" r="170" fill="url(#aa-brillo-mano)" />
+        <path
+          d="M110 596C96 510 140 468 188 468C236 468 278 510 264 596"
+          fill="none"
+          stroke="url(#aa-banda)"
+          stroke-width="26"
+          stroke-linecap="round"
+        />
+        <path
+          d="M128 532Q150 486 188 482"
+          fill="none"
+          stroke="#fff"
+          stroke-opacity=".22"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+        <g transform="translate(108 644) rotate(8)">
+          <g class="aa__copa aa__copa-mano aa__copa-mano--izquierda">
+            <rect x="-37" y="-58" width="74" height="116" rx="34" fill="url(#aa-copa)" />
+            <rect x="22" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
+            <path
+              d="M-22 -32Q-21 -46 -8 -49"
+              fill="none"
+              stroke="#fff"
+              stroke-opacity=".55"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+            <text class="aa__letra" x="-4" y="16">L</text>
           </g>
-          <g transform="translate(268 644) rotate(-8)">
-            <g class="aa__copa aa__copa-mano aa__copa-mano--derecha">
-              <rect x="-37" y="-58" width="74" height="116" rx="34" fill="url(#aa-copa)" />
-              <rect x="-42" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
-              <path
-                d="M-18 -32Q-17 -46 -4 -49"
-                fill="none"
-                stroke="#fff"
-                stroke-opacity=".55"
-                stroke-width="7"
-                stroke-linecap="round"
-              />
-              <text class="aa__letra" x="4" y="16">R</text>
-            </g>
+        </g>
+        <g transform="translate(268 644) rotate(-8)">
+          <g class="aa__copa aa__copa-mano aa__copa-mano--derecha">
+            <rect x="-37" y="-58" width="74" height="116" rx="34" fill="url(#aa-copa)" />
+            <rect x="-42" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
+            <path
+              d="M-18 -32Q-17 -46 -4 -49"
+              fill="none"
+              stroke="#fff"
+              stroke-opacity=".55"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+            <text class="aa__letra" x="4" y="16">R</text>
           </g>
-          <!-- Sparkles around them, one after the other: what is lent shines. -->
-          <g class="aa__chispas-mano" fill="#fff3c4">
-            @for (c of chispasDeLaMano; track $index) {
+        </g>
+        <!-- Sparkles around them, one after the other: what is lent shines. -->
+        <g class="aa__chispas-mano" fill="#fff3c4">
+          @for (c of chispasDeLaMano; track $index) {
+            <!-- In a group of its own: the turn and the size of the spark go around its middle. -->
+            <g [attr.transform]="'translate(' + c.x + ' ' + c.y + ') scale(' + c.k + ')'">
               <path
-                [attr.transform]="'translate(' + c.x + ' ' + c.y + ') scale(' + c.k + ')'"
                 [style.animation-delay.s]="c.retraso"
                 d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z"
               />
-            }
-          </g>
+            </g>
+          }
         </g>
-      </svg:g>
-    </app-mascota-viva>
-    <!-- The headphones in her hand are the button: what is offered is what is touched, without a
-         second drawing of them in a button. Invisible, over them, for the keyboard and the reader; a
-         touch anywhere else takes them too. -->
-    <button
-      #tomar
-      class="aa__tomar"
-      type="button"
-      aria-label="Ponerte los auriculares de Angie y activar el sonido"
-      (pointerenter)="tentar()"
-      (focus)="tentar()"
-    ></button>
-  </div>
+      </g>
+    </svg:g>
+  </app-mascota-viva>
+  <!-- What she holds is also what is touched: over each thing, the same as its title. Only for the
+       pointer; the keyboard and the reader have the titles. -->
+  <button
+    type="button"
+    tabindex="-1"
+    aria-hidden="true"
+    class="aa__en-su-mano aa__en-su-mano--musica"
+    (click)="elegirMusica()"
+    (pointerenter)="mirar('musica')"
+    (pointerleave)="mirar(null)"
+  ></button>
+  <button
+    type="button"
+    tabindex="-1"
+    aria-hidden="true"
+    class="aa__en-su-mano aa__en-su-mano--aventura"
+    (click)="elegirAventura()"
+    (pointerenter)="mirar('aventura')"
+    (pointerleave)="mirar(null)"
+  ></button>
+</div>
 
-  <!-- The hint and the side that sounds share a place: one goes when the other comes, and the block
-       does not carry an empty line that throws it off centre. -->
-  <div class="aa__pie">
-    <div class="aa__eleccion">
-      <!-- What the touch does, said plainly: it is not a scene step, it turns the sound on. -->
-      <p class="aa__pista" aria-hidden="true">
-        <span class="aa__con-mouse">{{ pista }}</span>
-        <span class="aa__tactil">{{ pistaTactil }}</span>
-      </p>
-      <!-- The way out, small and quiet: she keeps her headphones. -->
-      <button class="aa__sin-sonido" type="button">Continuar sin sonido</button>
-    </div>
-    <p class="aa__lado" aria-live="polite">
-      @switch (suena()) {
-        @case ('izquierda') {
-          Izquierda…
-        }
-        @case ('derecha') {
-          …derecha
-        }
-        @case ('ambos') {
-          ¡Listo!
-        }
-      }
-    </p>
+<div class="aa__opciones">
+  <button
+    class="aa__opcion aa__opcion--musica"
+    type="button"
+    (click)="elegirMusica()"
+    (pointerenter)="mirar('musica')"
+    (pointerleave)="mirar(null)"
+    (focus)="enfocar('musica')"
+    (blur)="mirar(null)"
+  >
+    <span class="aa__titulo">{{ titulos.musica[0] }} <br />{{ titulos.musica[1] }}</span>
+    <span class="aa__bajada">{{ bajadas.musica }}</span>
+  </button>
+  <div class="aa__aventura">
+    <button
+      #aventura
+      class="aa__opcion aa__opcion--aventura"
+      type="button"
+      (click)="elegirAventura()"
+      (pointerenter)="mirar('aventura')"
+      (pointerleave)="mirar(null)"
+      (focus)="enfocar('aventura')"
+      (blur)="mirar(null)"
+    >
+      <span class="aa__titulo"
+        >{{ tituloDeLaAventura()[0] }} <br />{{ tituloDeLaAventura()[1] }}</span
+      >
+      <span class="aa__bajada">{{ bajadas.aventura }}</span>
+    </button>
+    <!-- The way out, small and quiet: she keeps her headphones. -->
+    <button class="aa__sin-sonido" type="button" (click)="elegirAventura(false)">
+      {{ sinSonido }}
+    </button>
   </div>
 </div>
+<p class="aa__lado" aria-live="polite">
+  @switch (suena()) {
+    @case ('izquierda') {
+      Izquierda…
+    }
+    @case ('derecha') {
+      …derecha
+    }
+    @case ('ambos') {
+      ¡Listo!
+    }
+  }
+</p>
 
 <!-- The cups once they are on: each one at its edge of the screen, as if the screen were the head of
      whoever plays. They fly there from Angie's hand (`ponerseLosAuriculares`) and light up when their

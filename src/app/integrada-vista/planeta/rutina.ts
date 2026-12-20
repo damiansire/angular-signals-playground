@@ -236,11 +236,27 @@ export const SALE_A_LOS = 0.9;
 /** Seconds into going to bed when she is already inside with the light off. */
 const YA_ADENTRO = 3.7;
 
+/** Where she stands and what time it is when she arrives already on her way. */
+export interface DeDondeViene {
+  readonly grados: number;
+  readonly hora: number;
+}
+
+/**
+ * Where she is while she waits for whoever plays to choose (`aviso-auriculares/`): between the lookout
+ * and her rose, with her house ahead. From there she goes to see the rose, and the day starts.
+ */
+export const DESDE_LA_ELECCION: DeDondeViene = { grados: 323, hora: 6.9 };
+
 /**
  * The clock of her days. `huerto` is read again every morning: what she did yesterday decides what
  * there is to do today.
  */
-export function crearRutina(huerto: () => readonly Cantero[], empiezaEn?: Accion): Rutina {
+export function crearRutina(
+  huerto: () => readonly Cantero[],
+  empiezaEn?: Accion,
+  viene?: DeDondeViene,
+): Rutina {
   let plan = planDelDia(huerto());
   let i = Math.max(
     0,
@@ -250,8 +266,8 @@ export function crearRutina(huerto: () => readonly Cantero[], empiezaEn?: Accion
   let recorrido = 0;
   let hace = 0;
   // Opened in the middle of the day she is already there: the walk before it did not happen.
-  let grados = plan[i].grados;
-  let hora = plan[i].desde;
+  let grados = viene ? viene.grados - (plan[i].grados < 0 ? 360 : 0) : plan[i].grados;
+  let hora = viene?.hora ?? plan[i].desde;
   let tramo: Tramo = { paso: plan[i], sale: grados, desde: hora };
   /** How far into the night the rain found her, to go back to it. */
   let dormia = YA_ADENTRO;
@@ -303,6 +319,7 @@ export function crearRutina(huerto: () => readonly Cantero[], empiezaEn?: Accion
   };
 
   const momento = (caminata: Caminata | null): Momento => ({
+    // The rose is a little before the door: there the day's degrees are below 0.
     grados: grados % 360,
     hora: hora % 24,
     caminata,

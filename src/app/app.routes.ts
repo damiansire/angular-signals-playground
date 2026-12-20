@@ -18,7 +18,7 @@ export const routes: Routes = [
     title: 'Sala de proyección · Angular Signals',
   },
   {
-    // Angie's life on her little planet, to leave on with music. Nothing in the game links to it yet.
+    // Angie's life on her little planet, to leave on with music. The first screen goes to it (ADR 0040).
     path: 'planeta',
     loadComponent: () =>
       import('./integrada-vista/planeta/planeta.component').then((m) => m.PlanetaComponent),

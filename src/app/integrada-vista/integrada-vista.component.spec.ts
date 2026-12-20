@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { Location } from '@angular/common';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { IntegradaVistaComponent } from './integrada-vista.component';
 import { cuadrosFalsos, hasta } from './testing/cuadros';
+import { LLEGA_DE_LA_ELECCION } from './planeta/llegada';
 import { parseWhereQuery } from './url-sync';
 import { CLAVE_PARTIDA } from '../libs/partida';
 import { sonido } from '../libs/sonido';
@@ -52,6 +53,13 @@ describe('IntegradaVistaComponent', () => {
   // La vista guarda dónde quedó la historia: sin esto, cada test le dejaba su lugar al siguiente.
   beforeEach(() => localStorage.removeItem(CLAVE_PARTIDA));
   afterEach(() => localStorage.removeItem(CLAVE_PARTIDA));
+
+  it('elegida la música, va a la pantalla del planeta y le dice de dónde viene', async () => {
+    const fixture = await montar();
+    const ir = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    (fixture.componentInstance as unknown as { irAlPlaneta(): void }).irAlPlaneta();
+    expect(ir).toHaveBeenCalledWith('/planeta', { info: LLEGA_DE_LA_ELECCION });
+  });
 
   it('arranca sin tirar, en la colina, y sin nada de la molécula (ADR 0021)', async () => {
     const fixture = await montar();

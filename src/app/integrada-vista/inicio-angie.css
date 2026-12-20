@@ -1223,19 +1223,14 @@
   );
 }
 
-/* El telón del aviso de auriculares mientras su código llega: el mismo cielo de antes del alba. */
+/* The curtain while the choice on Angie's planet arrives: its two skies, the day and the night. */
 .ini__telon {
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: linear-gradient(
-    to bottom,
-    #121732 0%,
-    #1f2a52 42%,
-    #3d3c68 70%,
-    #7a587a 88%,
-    #c98a86 100%
-  );
+  background:
+    linear-gradient(97deg, transparent 34%, rgba(34, 31, 88, 0.55) 56%, #221f58 70%),
+    linear-gradient(#8a63bd, #ec7fa0 38%, #ffb56b 68%, #ffe09c);
 }
 
 /* Vertical: no hay ancho para el título y el sol en la misma franja. El sol va a la esquina, más

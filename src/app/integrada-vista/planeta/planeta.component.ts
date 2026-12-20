@@ -11,7 +11,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
 import { sinMovimiento } from '../../libs/muelle';
@@ -22,11 +22,13 @@ import { tocarEnLinea, tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
 import { BanquitoComponent } from './banquito.component';
 import { CosechaComponent } from './cosecha.component';
+import { LLEGA_DE_LA_ELECCION } from './llegada';
 import { MundoComponent } from './mundo.component';
 import { NubeComponent } from './nube.component';
 import { ESTRELLAS } from './planeta-dibujo';
 import {
   BANQUITO,
+  DESDE_LA_ELECCION,
   DURA,
   HUERTO_INICIAL,
   SALE_A_LOS,
@@ -222,11 +224,17 @@ export class PlanetaComponent {
     // Opened at the start of the day the rose still has its glass on, and the volcano its soot.
     this.rosaTapada.set([undefined, 'salir', 'destapar', 'dormir'].includes(desde));
     this.tiznado.set([undefined, 'salir', 'destapar', 'deshollinar'].includes(desde));
+    const llega = inject(Router).currentNavigation()?.extras.info === LLEGA_DE_LA_ELECCION;
     let cuadro = 0;
     afterNextRender(() => {
+      // They chose the music: that touch lets it sound.
+      if (llega) this.alternarMusica();
       // Without movement the planet is one still picture: Angie on her stone, at sunset.
       const quieta = sinMovimiento();
-      const rutina = crearRutina(this.canteros, quieta ? 'escuchar' : desde);
+      const rutina =
+        llega && !quieta
+          ? crearRutina(this.canteros, 'destapar', DESDE_LA_ELECCION)
+          : crearRutina(this.canteros, quieta ? 'escuchar' : desde);
       this.pintar(rutina.avanzar(0));
       // `?llueve` opens with rain, to review it.
       if (parametros.has('llueve')) this.alternarLluvia();

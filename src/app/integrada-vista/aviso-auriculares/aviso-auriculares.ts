@@ -240,7 +240,10 @@ export interface ConstelacionDeNave {
   readonly transform: string;
 }
 
-/** A crew ship as a constellation, at `x`, `y` of the 1920 × 1080 sky, scaled and turned (degrees). */
+/**
+ * A crew ship as a constellation, scaled and turned (degrees), at `x`, `y` from between Angie's feet, in
+ * the units of `eleccion.ts`.
+ */
 export function constelacionDeNave(
   nave: number,
   x: number,
@@ -276,15 +279,15 @@ export function constelacionDeNave(
 }
 
 /**
- * The crew Angie waits for, in the sky of the notice: the captain ahead and Ships A and B behind, flying
+ * The crew Angie waits for, on the side of the night: the captain ahead and Ships A and B around, flying
  * up and to the right, as the four of them came home in the prologue. The explorer is not there: she
- * is Angie, and seeing her ship up there would give it away. The captain flies in the middle of the
- * sky, the only part a phone sees.
+ * is Angie, and seeing her ship up there would give it away. The captain is the nearest to Angie, the
+ * only one a phone sees.
  */
 export const CONSTELACIONES: readonly ConstelacionDeNave[] = [
-  constelacionDeNave(0, 880, 77, 0.98, -8),
-  constelacionDeNave(1, 520, 205, 1.1, -6),
-  constelacionDeNave(2, 1400, 222, 1.1, -10),
+  constelacionDeNave(0, 330, -515, 0.86, -6),
+  constelacionDeNave(1, 545, -535, 0.72, -8),
+  constelacionDeNave(2, 590, -60, 0.92, -8),
 ];
 
 /** How close to the pointer a star has to be to light up, in units of the 1920 × 1080 drawing. */
@@ -392,14 +395,10 @@ export function destellosDelTiempo(tiempo: number, cantidad: number): number[] {
 }
 
 /**
- * What Angie says in her bubble while she holds out her headphones (Damian, 2026-12-18): short and in
- * her voice, the reason and then the offer. No voice: before the touch nothing may sound.
+ * What Angie says in her bubble while she waits for a choice (Damian, 2026-12-21). No voice: before the
+ * touch nothing may sound.
  */
-export const DICHO = ['Esto se escucha.', '¿Te presto mis auriculares?'] as const;
-
-/** Under her: what touching them does, said plainly. With a mouse it is a click; on a touch screen, a touch. */
-export const PISTA = 'Haz click en ellos para activar el sonido';
-export const PISTA_TACTIL = 'Tócalos para activar el sonido';
+export const DICHO = ['Este es mi planeta.', '¿Qué hacemos hoy?'] as const;
 
 /**
  * What the player said they knew about signals, when the notice asked it (ADR 0033, until 2026-12-18;

@@ -127,7 +127,7 @@ describe('aviso de auriculares', () => {
       expect(CONSTELACIONES.map((c) => c.nave)).toEqual([0, 1, 2]);
     });
 
-    it('cada constelación queda entera en el cielo de arriba y no se cruza con otra', () => {
+    it('las constelaciones van del lado de la noche, sobre el planeta, y no se cruzan entre ellas', () => {
       const cajas = CONSTELACIONES.map((c) => {
         const xs = [...c.estrellas, ...c.estela].map((e) => e.x);
         const ys = [...c.estrellas, ...c.estela].map((e) => e.y);
@@ -139,11 +139,12 @@ describe('aviso de auriculares', () => {
         };
       });
       for (const k of cajas) {
-        expect(k.x0).toBeGreaterThan(0);
-        expect(k.x1).toBeLessThan(1920);
-        expect(k.y0).toBeGreaterThan(0);
-        // Above Angie's head and the aurora's brightest edge: the top of the sky.
-        expect(k.y1).toBeLessThan(330);
+        // To the right of her bubble, and whole on a 16:9 screen (781 to the side, 600 up).
+        expect(k.x0).toBeGreaterThan(190);
+        expect(k.x1).toBeLessThan(781);
+        expect(k.y0).toBeGreaterThan(-600);
+        // The planet goes down at the sides: there its ground is well below her feet.
+        expect(Math.hypot(k.x0, 640 - k.y1)).toBeGreaterThan(640);
       }
       cajas.forEach((a, i) =>
         cajas.slice(i + 1).forEach((b) => {
@@ -188,7 +189,7 @@ describe('aviso de auriculares', () => {
           ESPERA_DE_LA_CONSTELACION_MS,
         ),
       ).toEqual([0]);
-      expect(constelacionesQueSeEncienden(CONSTELACIONES, 960, 900, new Map(), 0)).toEqual([]);
+      expect(constelacionesQueSeEncienden(CONSTELACIONES, -400, -300, new Map(), 0)).toEqual([]);
     });
 
     it('cada tanto una constelación muestra su nave sola, por turno y la primera enseguida', () => {

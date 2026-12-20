@@ -1,27 +1,77 @@
-/* The night before the morning. Planes from back to front: sky, stars, halo, the floor of light,
-   Angie holding out her headphones, text. Leaving, Angie falls as light (the component drives it). */
+/* Angie's little planet, with the day on one side and the night on the other. From back to front: the
+   two skies, what comes out of her hands, the planet, Angie, the text. It has the geometry of
+   `planeta/planeta.component.css`: choosing the music, that screen goes on from this one without a cut. */
+@property --filo {
+  syntax: '<percentage>';
+  /* Only on the three layers that use it: inherited, each step of its travel styled the whole scene
+     again, and the night moved at 25 frames a second. */
+  inherits: false;
+  initial-value: 46%;
+}
+/* How much of the morning has come, and how far the planet has turned. Numbers that travel and are drawn,
+   instead of an opacity and a transform: those take a layer each while they move, and push all that is
+   above into one more. On an ultrawide that was 90 MB of video memory in the middle of the change. */
+@property --llega {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --giro {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+/* The ground she stands on and her size are lengths that travel: all that hangs from them moves as one. */
+@property --suelo {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --lado {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 :host {
-  --aa-noche: linear-gradient(
-    to bottom,
-    #121732 0%,
-    #1c2549 45%,
-    #2e3058 72%,
-    #4d4266 90%,
-    #6e5470 100%
-  );
+  /* The same night that falls on the planet (`.aa__tinte`): over the sky it cannot be seen. */
+  --aa-noche: linear-gradient(#0d0f33, #221f58 50%, #56408a 88%);
   position: absolute;
   inset: 0;
   z-index: 20;
   display: block;
   overflow: hidden;
-  cursor: pointer;
+  container-type: size;
   user-select: none;
   -webkit-user-select: none;
-  background: var(--aa-noche);
+  background: #c96a9c;
 }
 :host([hidden]) {
   display: none;
 }
+/* The container's units are resolved here, one level under it. */
+:host > * {
+  --u: min(100cqh / 820, 100cqw / 620);
+  --suelo-del-planeta: calc(100cqh - 220 * var(--u));
+  --suelo: var(--suelo-del-planeta);
+  --lado: calc(464 * var(--u));
+  --a: calc(var(--lado) / 464);
+}
+:host(.aa--musica) > * {
+  transition:
+    --suelo 1.1s cubic-bezier(0.4, 0, 0.3, 1),
+    --lado 0.85s cubic-bezier(0.45, 0, 0.3, 1);
+}
+/* No width for a title at each side of her: the planet goes up and they go on its face, below. */
+@container (max-aspect-ratio: 3 / 2) {
+  :host > * {
+    --suelo: 50cqh;
+    --lado: min(464 * var(--u), 36cqh);
+  }
+  :host(.aa--musica) > * {
+    --suelo: var(--suelo-del-planeta);
+  }
+}
+
 /* While she falls nothing is touched: a second touch cannot choose again. The night goes away with
    the camera, so it carries its own sky: under it there is space, and then the hill. Nothing gets
    a layer of its own: the night sliding in its own layer over space made two layers the size of
@@ -33,6 +83,11 @@
 }
 :host(.aa--cayendo) .aa__cielo {
   background: var(--aa-noche);
+}
+/* Full night by now: what it took away is not drawn. */
+:host(.aa--cayendo)
+  :is(.aa__dia, .aa__manana, .aa__sol, .aa__nube, .aa__ocaso, .aa__cintas, .aa__opciones) {
+  display: none;
 }
 /* She squashes and jumps on her feet. */
 :host(.aa--cayendo) .aa__escena {
@@ -102,21 +157,138 @@
   width: 100%;
   height: 100%;
 }
-/* Un velo de noche encima del cielo: oscurece los bordes y el alba de abajo, así el color fuerte queda
-   en Angie y no en el fondo. */
-.aa__cielo::after {
+
+/* ─── The two skies ──────────────────────────────────────────────────────────────────────────── */
+
+/* The night is the ground of all and the day goes over it, with the edge that fades: nothing inside the
+   day moves by itself, so its mask is painted with it. The other way round, over a sky that never
+   stops, the mask and each part of the night took a layer the size of the screen: 174 MB on an
+   ultrawide, and with little video memory pieces of the scene were missing. */
+.aa__dia,
+.aa__manana,
+.aa__ocaso,
+.aa__noche,
+.aa__tinte {
+  position: absolute;
+  inset: 0;
+}
+/* Where the night starts, from left to right. It moves away from the side that is looked at. */
+.aa__dia,
+.aa__ocaso,
+.aa__tinte {
+  --filo: 46%;
+  transition: --filo 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+}
+:host([data-mira='musica']) :is(.aa__dia, .aa__ocaso, .aa__tinte) {
+  --filo: 54%;
+}
+:host([data-mira='aventura']) :is(.aa__dia, .aa__ocaso, .aa__tinte) {
+  --filo: 36%;
+}
+:host(.aa--musica) :is(.aa__dia, .aa__ocaso, .aa__tinte) {
+  --filo: 126%;
+  transition: --filo 1.1s cubic-bezier(0.4, 0, 0.3, 1);
+}
+:host(.aa--aventura) :is(.aa__dia, .aa__ocaso, .aa__tinte) {
+  --filo: -30%;
+  transition: --filo 1.2s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.aa__dia {
+  background: linear-gradient(#8a63bd, #ec7fa0 38%, #ffb56b 68%, #ffe09c);
+  mask-image: linear-gradient(
+    97deg,
+    #000 calc(var(--filo) - 16%),
+    transparent calc(var(--filo) + 6%)
+  );
+}
+/* The sky of `planeta/` at the time she gets there: its day with its dawn on top. */
+.aa__manana {
+  opacity: var(--llega);
+  background: linear-gradient(#a9dbe6, #d8efe6 55%, #f7f3de);
+}
+.aa__manana,
+.aa__sol,
+.aa__nube {
+  --llega: 0;
+  transition: --llega 1.1s cubic-bezier(0.4, 0, 0.3, 1);
+}
+:host(.aa--musica) :is(.aa__manana, .aa__sol, .aa__nube) {
+  --llega: 1;
+}
+.aa__manana::after {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(
-      ellipse 70% 62% at 50% 50%,
-      rgba(10, 12, 34, 0) 0%,
-      rgba(10, 12, 34, 0.25) 60%,
-      rgba(10, 12, 34, 0.7) 100%
-    ),
-    linear-gradient(to bottom, rgba(10, 12, 34, 0) 55%, rgba(10, 12, 34, 0.35) 100%);
+  opacity: var(--alba);
+  background: linear-gradient(#8fb6e0, #f3c6d3 45%, #ffe3b8 80%);
 }
+/* Between the orange of the day and the blue of the night: without it they met in a dirty brown. */
+.aa__ocaso {
+  background: linear-gradient(#5a46a0, #a1509f 45%, #d0609c 85%);
+  mask-image: linear-gradient(
+    97deg,
+    #000 var(--filo),
+    rgba(0, 0, 0, 0.86) calc(var(--filo) + 5%),
+    rgba(0, 0, 0, 0.48) calc(var(--filo) + 11%),
+    rgba(0, 0, 0, 0.12) calc(var(--filo) + 18%),
+    transparent calc(var(--filo) + 24%)
+  );
+}
+.aa__noche {
+  background: var(--aa-noche);
+}
+/* Low on the left, coming out behind her house; with the music it goes up to where the planet's
+   screen has it. */
+.aa__sol {
+  --orbita-x: min(40cqw, 760 * var(--u));
+  --orbita-y: calc(var(--suelo-del-planeta) - 140 * var(--u));
+  position: absolute;
+  left: 50%;
+  top: calc(140 * var(--u));
+  width: calc(330 * var(--u));
+  margin: calc(-165 * var(--u)) 0 0 calc(-165 * var(--u));
+  transform: translate(
+    calc(
+      (1 - var(--llega)) * (-50cqw + 100 * var(--u)) + var(--llega) * var(--sol-x) * var(--orbita-x)
+    ),
+    calc(
+      (1 - var(--llega)) * (var(--suelo-del-planeta) - 200 * var(--u)) + var(--llega) *
+        var(--sol-y) * var(--orbita-y)
+    )
+  );
+}
+/* The clouds of that screen: they come with the morning, all but the second, which is small and out of
+   the way until then. */
+.aa__nube {
+  position: absolute;
+  left: 0;
+  opacity: calc(0.92 * var(--llega));
+  transform-origin: 0 0;
+}
+.aa__nube--1 {
+  top: calc(70 * var(--u));
+  width: calc(260 * var(--u));
+  transform: translateX(1.95cqw);
+}
+.aa__nube--2 {
+  top: calc(190 * var(--u));
+  width: calc(200 * var(--u));
+  opacity: 0.92;
+  transform: translate(
+      calc((1 - var(--llega)) * (50cqw - 278 * var(--u)) + var(--llega) * 38.5cqw),
+      calc((1 - var(--llega)) * 34 * var(--u))
+    )
+    scale(calc(0.5 + 0.5 * var(--llega)));
+}
+.aa__nube--3 {
+  top: calc(290 * var(--u));
+  width: calc(140 * var(--u));
+  transform: translateX(75.28cqw);
+}
+:host(.aa--aventura) :is(.aa__nube, .aa__sol) {
+  opacity: 0;
+}
+
 .aa__estrella {
   fill: #fff8ec;
   animation: aa-titila 4s ease-in-out infinite;
@@ -148,15 +320,17 @@
   }
 }
 /* The aurora fills the top of the night without competing with Angie: under the veil that darkens the
-   edges, and dimmer between beats than on them. Each curtain sways and stretches on its own slow
-   time, a whole layer moved and never redrawn (the blur is drawn once). */
+   edges, and dimmer between beats than on them. It sways and stretches slowly, a whole layer moved and
+   never redrawn (the blur is drawn once). */
 .aa__aurora {
   position: absolute;
   inset: 0 0 auto;
   height: 50%;
   opacity: 0.72;
   pointer-events: none;
-  transition: opacity 0.6s ease-out;
+  transform-origin: 50% 75%;
+  /* The two curtains sway as one: each in its own time, each was a layer wider than the screen. */
+  animation: aa-ondula 17s ease-in-out infinite alternate;
 }
 .aa__cortina {
   --ancho: max(112%, 1200px);
@@ -174,14 +348,8 @@
   width: 100%;
   height: 100%;
 }
-.aa__cortina--verde {
-  transform-origin: 50% 70%;
-  animation: aa-ondula 17s ease-in-out infinite alternate;
-}
 .aa__cortina--rosa {
-  transform-origin: 50% 85%;
   opacity: 0.75;
-  animation: aa-ondula 23s ease-in-out -9s infinite alternate-reverse;
 }
 @keyframes aa-ondula {
   0% {
@@ -196,20 +364,19 @@
     scale: 1 0.96;
   }
 }
-/* The crew as constellations: stars a little brighter than the rest of the sky and dotted lines that
-   barely show, so the ship is found more than shown. The sticker, in each ship's colour, twinkles on
-   its own time. */
+/* The crew as constellations: stars a little brighter than the rest of the sky, dotted lines and the
+   ship in light over them, dimmer until its turn or the pointer lights it up. The sticker is in
+   each ship's colour. They are drawn with the night, under all that moves in it. */
 .aa__trazos {
   fill: none;
   stroke: #fff8ec;
-  stroke-opacity: 0.3;
-  stroke-width: 1.8;
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-dasharray: 3 6;
 }
-/* The ship in light, only while its constellation is lit (the component fades it in and out). */
 .aa__dibujo {
-  opacity: 0;
+  opacity: 0.6;
   fill: none;
   stroke-width: 2.4;
   stroke-linecap: round;
@@ -217,10 +384,6 @@
 }
 .aa__dibujo .aa__llama {
   stroke: #ffd46a;
-}
-.aa__constelacion {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
 }
 .aa__constelacion circle {
   fill: #fff8ec;
@@ -231,7 +394,6 @@
 }
 .aa__calco {
   transform-origin: 0 0;
-  animation: aa-titila 4s ease-in-out infinite;
 }
 
 /* The flash of a big star on the beat, and the sparks the pointer leaves: both are animated from the
@@ -277,27 +439,138 @@
   }
 }
 
-/* Las lomas van debajo del velo, que las funde con la noche en los bordes. La de lejos es apenas más
-   clara que la de cerca, y el alba le marca el filo: sin ese borde eran una mancha. */
-.aa__lomas {
+/* ─── What comes out of her hands ───────────────────────────────────────────────────────────────── */
+
+/* From between her feet, in units of her: it keeps to her hands whatever her size. */
+.aa__naves,
+.aa__cintas {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: clamp(80px, 24vh, 260px);
+  left: 50%;
+  top: var(--suelo);
+  width: calc(1000 * var(--a));
+  height: calc(1000 * var(--a));
+  overflow: visible;
 }
-.aa__loma-lejos {
-  fill: #2a2950;
+.aa__cintas {
+  transition: opacity 0.35s ease-in;
 }
-.aa__loma-borde {
+:host(:is(.aa--musica, .aa--aventura)) .aa__cintas {
+  opacity: 0;
+}
+.aa__pentagrama {
   fill: none;
-  stroke: #ff9fc6;
-  stroke-opacity: 0.28;
-  stroke-width: 3;
+  stroke: #fff6e3;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  opacity: 0.92;
 }
-.aa__loma-cerca {
-  fill: #171a36;
+.aa__nota {
+  fill: none;
+  stroke: #4c2a5c;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aa__nota ellipse {
+  fill: #4c2a5c;
+  stroke: none;
+}
+.aa__nota--rosa {
+  stroke: #d20260;
+}
+.aa__nota--rosa ellipse {
+  fill: #d20260;
+}
+:host([data-mira='musica']) .aa__nota {
+  animation: aa-baila 0.4s ease-in-out calc(var(--i) * -0.13s) infinite alternate;
+}
+@keyframes aa-baila {
+  from {
+    transform: translateY(5px) rotate(-7deg);
+  }
+  to {
+    transform: translateY(-7px) rotate(7deg);
+  }
+}
+.aa__camino-luz,
+.aa__camino-puntos {
+  fill: none;
+  stroke: #ffe9a8;
+  stroke-linecap: round;
+}
+.aa__camino-luz {
+  stroke-width: 21;
+  opacity: 0.1;
+}
+.aa__camino-puntos {
+  stroke-width: 3.6;
+  stroke-dasharray: 2 12;
+}
+.aa__planetita-aura {
+  opacity: 0.2;
+}
+/* One after the other, from her lamp: that is the way. */
+:host([data-mira='aventura']) .aa__planetita {
+  animation: aa-prende 1.5s ease-in-out calc(var(--i) * 0.09s) infinite;
+}
+@keyframes aa-prende {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.35);
+  }
+}
+
+/* ─── The planet ─────────────────────────────────────────────────────────────────────────────── */
+
+.aa__mundo {
+  position: absolute;
+  left: calc(50% - 1000 * var(--u));
+  top: calc(var(--suelo) - 360 * var(--u));
+  width: calc(2000 * var(--u));
+  height: calc(2000 * var(--u));
+  transform: rotate(var(--giro));
+  transition: --giro 1.4s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.aa__volumen {
+  position: absolute;
+  left: calc(50% - 640 * var(--u));
+  top: var(--suelo);
+  width: calc(1280 * var(--u));
+  height: calc(1280 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 8%, rgba(233, 255, 216, 0.34), transparent 38%);
+  box-shadow: inset 0 0 calc(90 * var(--u)) rgba(22, 70, 58, 0.45);
+}
+/* The night on what stands on the planet, with its same edge. On the ground it is darker than the sky:
+   in the sky's own purple the green went milky. */
+.aa__tinte {
+  opacity: 0.66;
+  background:
+    radial-gradient(
+      circle at 50% calc(var(--suelo) + 640 * var(--u)),
+      rgba(12, 22, 54, 0.82) calc(639 * var(--u)),
+      transparent calc(641 * var(--u))
+    ),
+    var(--aa-noche);
+  mask-image:
+    linear-gradient(
+      97deg,
+      transparent calc(var(--filo) - 4%),
+      rgba(0, 0, 0, 0.12) calc(var(--filo) + 2%),
+      rgba(0, 0, 0, 0.5) calc(var(--filo) + 10%),
+      rgba(0, 0, 0, 0.88) calc(var(--filo) + 18%),
+      #000 calc(var(--filo) + 26%)
+    ),
+    radial-gradient(
+      circle at 50% calc(var(--suelo) + 640 * var(--u)),
+      #000 calc(780 * var(--u)),
+      transparent calc(880 * var(--u))
+    );
+  mask-composite: intersect;
 }
 
 /* ─── Empezar de cero, arriba y aparte ─────────────────────────────────────────────────────────── */
@@ -361,68 +634,31 @@
 
 /* ─── Angie ──────────────────────────────────────────────────────────────────────────────────── */
 
-.aa__centro {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(0.3rem, 1.4vh, 0.8rem);
-  padding: 16px;
-  text-align: center;
-}
-
-/* Angie's drawing is a square with air above and below: negative margins eat it, so the bubble's
-   tail reaches her head and the button sits close to her feet. In terms of her own side and not in
-   %: a % margin is of the width of the block, and at 3396 px it pulled her 200 px under the bubble.
-   She grows with the height up to 620 px: capped at 440, on a tall monitor she was a small island in
-   the night. */
+/* Her feet are where they are in `planeta/`: with the music she only gets to her size there. */
 .aa__escena {
-  --lado: min(620px, 76vw, 40vh);
-  position: relative;
+  position: absolute;
+  left: calc(50% - 0.5185 * var(--lado));
+  top: calc(var(--suelo) - 0.852 * var(--lado));
   width: var(--lado);
-  aspect-ratio: 1;
-  margin: calc(var(--lado) * -0.1) 0 calc(var(--lado) * -0.02);
-  /* Her body's middle is right of her square's middle (the headphones stick out left): moved back so
-     that the bubble's tail, her head and the hint share one axis. */
-  --escena-x: calc(var(--lado) * -0.045);
+  height: var(--lado);
 }
-/* Its pieces and not the scene itself: the fall drives the scene's own `translate`. */
-.aa__escena > * {
-  translate: var(--escena-x) 0;
+:host > .aa__escena--en-su-planeta {
+  --lado: calc(250 * var(--u));
 }
+/* Only with the chord of the test: the night around her lights up. */
 .aa__halo {
   position: absolute;
   inset: 4%;
   border-radius: 50%;
+  opacity: 0;
   background: radial-gradient(
     closest-side,
-    rgba(255, 138, 201, 0.32),
-    rgba(255, 95, 168, 0.12) 55%,
+    rgba(255, 138, 201, 0.5),
+    rgba(255, 95, 168, 0.18) 55%,
     rgba(255, 95, 168, 0) 100%
   );
-  animation: aa-respira 3.2s ease-in-out infinite;
 }
-@keyframes aa-respira {
-  50% {
-    scale: 1.08;
-    opacity: 0.8;
-  }
-}
-/* Un charco de luz bajo sus pies: sin piso, flotaba en la noche. */
-/* Her floor: a cool contact shadow under her feet, the night's temperature. A warm ochre pool under
-   her read as a stain she floated over. */
-.aa__piso {
-  position: absolute;
-  left: 34%;
-  right: 22%;
-  top: 83%;
-  height: 6%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(6, 8, 26, 0.55), rgba(6, 8, 26, 0));
-}
-/* A touch on her is a touch anywhere: it takes the headphones, it does not poke her. */
+/* She is not poked here: what is touched is what she holds. */
 .aa__angie {
   position: relative;
   pointer-events: none;
@@ -445,8 +681,8 @@
 .aa__auriculares-mano {
   transition: opacity 0.12s ease-out;
 }
-/* What is lent shines: a soft glow that breathes with her offer, brighter while the pointer or the
-   focus is on "Tomar auriculares", and sparkles that come out one after the other. */
+/* What is offered shines: a soft glow, brighter while her side is looked at, and sparkles that come out
+   one after the other. */
 .aa__brillo-mano {
   opacity: 0.25;
   transform-box: fill-box;
@@ -455,7 +691,7 @@
     opacity 0.3s ease-out,
     scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-:host(:has(.aa__tomar:hover, .aa__tomar:focus-visible)) .aa__brillo-mano {
+:host([data-mira='musica']) .aa__brillo-mano {
   opacity: 0.75;
   scale: 1.15;
 }
@@ -493,8 +729,10 @@
   visibility: hidden;
 }
 
-/* Taken: they leave her hand in the same frame the cups start flying from it, and do not come back. */
-:host(.aa--dados) .aa__auriculares-mano {
+/* Taken: they leave her hand in the same frame the cups start flying from it, and do not come back. On
+   her planet she puts them away: what plays is the radio. */
+:host(.aa--dados) .aa__auriculares-mano,
+.aa__escena--en-su-planeta .aa__auriculares-mano {
   opacity: 0;
 }
 
@@ -514,6 +752,8 @@
   display: block;
 }
 .aa__puesto {
+  /* Each one in its layer: together they were one the size of the screen, empty in the middle. */
+  will-change: transform;
   position: absolute;
   top: calc(50% - var(--t) / 2);
   width: var(--t);
@@ -621,38 +861,38 @@
   }
   100% {
     scale: 1.12;
-    opacity: 0.9;
+    opacity: 0;
   }
 }
 
-/* ─── What she says, the hint and the way out ────────────────────────────────────────────────── */
+/* ─── What she says and what there is to choose ──────────────────────────────────────────────────── */
 
-/* Her dialogue bubble, in her voice. Not pure white with a hard border: on the night that weighed like
-   something stuck on top. A warm lilac cream, a soft night shadow, and no outline. The reason in a
-   regular weight, the offer bolder in a deep pink that does not vibrate on the cream: a contrast of
-   weight, not only of colour. Narrow, so it does not crush her from above. It is written one letter at
-   a time like the hill's: the bubble comes in whole and the text fills it, so it does not change size.
-   `--tecla`, `--pausa` and `--n1` come from the component, which holds the headphones out when the
-   second line starts. */
+/* Her dialogue bubble, in her voice, right over her head. The first line in a regular weight, the
+   question bolder in a deep pink: a contrast of weight, not only of colour. It is written one letter
+   at a time like the hill's: the bubble comes in whole and the text fills it, so it does not change
+   size. `--tecla`, `--pausa` and `--n1` come from the component. */
 .aa__dicho {
   --entra: 200ms;
-  --papel: #f4ebf3;
-  position: relative;
+  --papel: #fffaf0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100cqh - var(--suelo) + 0.692 * var(--lado) + 44 * var(--a));
   z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 0.12em;
   width: max-content;
   max-width: min(20em, 88vw);
-  margin: 0 0 1.05em;
+  margin: 0 auto;
   padding: 0.55em 1.15em 0.6em;
   border-radius: 1em;
   background: var(--papel);
   box-shadow: 0 12px 34px rgba(8, 10, 30, 0.5);
-  color: #4a3a5c;
-  font-family: var(--font-display, system-ui, sans-serif);
-  font-weight: 600;
-  font-size: clamp(1rem, min(3.6vw, 3.1vh), 1.9rem);
+  color: #4a2a52;
+  font-family: 'Baloo 2', var(--font-display, system-ui, sans-serif);
+  font-weight: 700;
+  font-size: max(1rem, 29 * var(--a));
   line-height: 1.2;
   text-align: center;
   /* If a line does not fit, it breaks evenly: one word alone below read as a leftover. */
@@ -666,7 +906,7 @@
     scale: 0.6;
   }
 }
-/* The tail goes down to the top of her head, which the scene puts on the axis of the column. */
+/* The tail goes down to the top of her head, which the scene puts on the axis of the screen. */
 .aa__dicho::after {
   content: '';
   position: absolute;
@@ -680,7 +920,7 @@
 }
 .aa__renglon + .aa__renglon {
   font-weight: 800;
-  color: #a3125f;
+  color: #b8005a;
 }
 .aa__palabra-dicha {
   display: inline-block;
@@ -700,139 +940,223 @@
   }
 }
 
-/* The headphones are the button: an invisible round target over them in her hand, which swings a
-   little inside it. Hovered or focused, the headphones shine and she holds them out (`tentar`). The
-   focus shows as a ring of the scene's gold around them, and only once the keyboard is used: at load
-   (`aa--sin-anillo`) it read as a state left on by mistake. */
-/* Where the cups hang in her square, with room for their swing (measured: x -4–28 %, y 51–74 %). */
-.aa__tomar {
+/* What she holds, as targets: over the headphones that hang from one hand and the lamp in the other,
+   with room for their swing. */
+.aa__en-su-mano {
   position: absolute;
-  left: -10%;
-  top: 42%;
-  width: 44%;
-  height: 40%;
-  padding: 0;
-  border: 0;
   border-radius: 50%;
-  background: none;
   cursor: pointer;
 }
-.aa__tomar:focus-visible {
-  outline: 2px dashed rgba(255, 212, 106, 0.85);
-  outline-offset: 4px;
+.aa__en-su-mano--musica {
+  left: -8%;
+  top: 42%;
+  width: 42%;
+  height: 40%;
 }
-:host(.aa--sin-anillo) .aa__tomar:focus-visible {
-  outline: none;
-}
-
-.aa__pie {
-  display: grid;
-  justify-items: center;
-  align-items: center;
-  margin-top: clamp(0.4rem, 1.8vh, 1.2rem);
-}
-.aa__pie > * {
-  grid-area: 1 / 1;
-}
-.aa__eleccion {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(0.5rem, 1.8vh, 1.1rem);
+.aa__en-su-mano--aventura {
+  left: 76%;
+  top: 20%;
+  width: 30%;
+  height: 42%;
 }
 
-/* What touching them does, plainly and in the scene's light cream: the one instruction, not a
-   button. */
-.aa__pista {
-  margin: 0;
-  font-family: var(--font-display, system-ui, sans-serif);
-  font-weight: 700;
-  font-size: clamp(0.95rem, min(2.8vw, 2.6vh), 1.45rem);
-  line-height: 1.2;
-  color: #f4ebf3;
-  text-shadow: 0 2px 10px rgba(8, 10, 30, 0.7);
+/* The titles, each in the sky of its side: not a button with a box, the words of the place. */
+.aa__opciones {
+  /* From the middle of the screen to the middle of each title. */
+  --dx: min(537 * var(--u), 50cqw - 182 * var(--u));
 }
-
-/* The way out: a quiet text link with a muted speaker, lighter than the hint and away from it. Not a
-   default link: no blue, an underline that only shows on hover or focus. */
-.aa__sin-sonido {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  padding: 0.3em 0.6em;
+.aa__opcion {
+  position: absolute;
+  top: calc(var(--suelo) - 362 * var(--u));
+  translate: -50% 0;
+  width: max-content;
   border: 0;
-  border-radius: 0.4em;
+  padding: 0.4em 0.8em;
+  border-radius: 1.4em;
   background: none;
-  color: rgba(244, 235, 243, 0.55);
-  font-family: var(--font-display, system-ui, sans-serif);
+  font-family: 'Baloo 2', var(--font-display, system-ui, sans-serif);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 0.25s ease-in;
+}
+.aa__opcion--musica {
+  left: calc(50% - var(--dx));
+}
+.aa__opcion--aventura {
+  left: calc(50% + var(--dx));
+}
+:host([data-mira='musica']) .aa__opcion--musica,
+:host([data-mira='aventura']) .aa__opcion--aventura {
+  scale: 1.07;
+}
+.aa__opcion:active {
+  scale: 0.97;
+}
+.aa__titulo,
+.aa__bajada {
+  display: block;
+}
+.aa__titulo {
+  font-weight: 800;
+  font-size: calc(49 * var(--u));
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+.aa__bajada {
+  margin-top: 0.45em;
+  font-weight: 700;
+  font-size: max(0.82rem, 20 * var(--u));
+  line-height: 1.2;
+}
+.aa__opcion--musica .aa__titulo {
+  color: #fffaf0;
+  text-shadow:
+    0 0.08em 0 #8a2d5c,
+    0 0.2em 0.5em rgba(90, 20, 70, 0.55);
+}
+.aa__opcion--musica .aa__bajada {
+  color: #4a1f45;
+}
+.aa__opcion--aventura .aa__titulo {
+  color: #ffd46a;
+  text-shadow:
+    0 0.08em 0 #2c1c66,
+    0 0.2em 0.5em rgba(5, 5, 35, 0.8);
+}
+.aa__opcion--aventura .aa__bajada {
+  color: #f2eaff;
+}
+
+/* The way out: a quiet text link under the adventure. */
+.aa__sin-sonido {
+  position: absolute;
+  left: calc(50% + var(--dx));
+  top: calc(var(--suelo) - 190 * var(--u));
+  translate: -50% 0;
+  padding: 0.5em 0.8em;
+  border: 0;
+  border-radius: 0.6em;
+  background: none;
+  color: #c9c0f0;
+  font-family: 'Baloo 2', var(--font-display, system-ui, sans-serif);
   font-weight: 600;
-  font-size: clamp(0.8rem, min(2.1vw, 2vh), 1.05rem);
-  letter-spacing: 0.02em;
-  text-decoration: underline transparent;
-  text-underline-offset: 0.25em;
+  font-size: max(0.8rem, 15.5 * var(--u));
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
   cursor: pointer;
   transition:
     color 0.2s ease-out,
-    text-decoration-color 0.2s ease-out,
-    opacity 0.2s ease-in;
+    opacity 0.25s ease-in;
 }
-.aa__sin-sonido:hover,
-.aa__sin-sonido:focus-visible {
-  color: rgba(244, 235, 243, 0.9);
-  text-decoration-color: currentColor;
+.aa__sin-sonido:hover {
+  color: #fff;
 }
-.aa__sin-sonido:focus-visible,
-.aa__de-cero:focus-visible {
-  outline: 2px solid rgba(244, 235, 243, 0.8);
-  outline-offset: 3px;
+:is(.aa__opcion, .aa__sin-sonido, .aa__de-cero):focus-visible {
+  outline: 3px solid #fffaf0;
+  outline-offset: 2px;
+}
+:host(.aa--sin-anillo) .aa__opcion:focus-visible {
+  outline: none;
 }
 
-/* With a mouse it is a click; on a touch screen there is no cursor, it is a touch. */
-.aa__tactil {
-  display: none;
+/* Barely room at the sides (16:10): the titles would touch the notes. */
+@container (max-aspect-ratio: 17 / 10) {
+  .aa__opciones {
+    --dx: calc(50cqw - 162 * var(--u));
+  }
+  .aa__titulo {
+    font-size: calc(43 * var(--u));
+  }
+  .aa__bajada {
+    font-size: max(0.82rem, 17.5 * var(--u));
+  }
 }
-@media (hover: none) and (pointer: coarse) {
-  .aa__con-mouse {
+@container (max-aspect-ratio: 3 / 2) {
+  .aa__opciones {
+    position: absolute;
+    left: 50%;
+    top: calc(50cqh + 6cqh);
+    translate: -50% 0;
+    display: grid;
+    gap: clamp(8px, 1.8cqh, 18px);
+    width: min(440px, 100cqw - 32px);
+  }
+  .aa__aventura {
+    display: grid;
+    justify-items: center;
+  }
+  /* Over the green of the planet each one brings its sky. */
+  .aa__opcion {
+    position: static;
+    translate: none;
+    width: 100%;
+    padding: 0.8em 1em 0.9em;
+    border-radius: 22px;
+    box-shadow: 0 8px 22px rgba(10, 30, 40, 0.35);
+  }
+  .aa__opcion--musica {
+    background: linear-gradient(160deg, #c777b4, #f58f8f 45%, #ffc27c);
+  }
+  .aa__opcion--aventura {
+    background: linear-gradient(160deg, #14153f, #2c2769 55%, #5c4593);
+  }
+  .aa__titulo {
+    font-size: clamp(1.25rem, min(3.9cqh, 6.8cqw), 2.2rem);
+  }
+  .aa__titulo br {
     display: none;
   }
-  .aa__tactil {
-    display: inline;
+  .aa__bajada {
+    margin-top: 0.25em;
+    font-size: clamp(0.9rem, 2.1cqh, 1.15rem);
+  }
+  .aa__sin-sonido {
+    position: static;
+    translate: none;
+    margin-top: 0.2em;
+    color: #f2eaff;
+    font-size: 0.95rem;
+    text-shadow: 0 1px 4px rgba(10, 20, 40, 0.8);
+  }
+}
+/* Wider than tall but not enough: side by side. */
+@container (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 3 / 2) {
+  .aa__opciones {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    width: min(860px, 100cqw - 48px);
   }
 }
 
-/* In the test the hint and the way out did their part: they step aside for the side that sounds.
-   The bubble stays, and goes with the fall, which fades it frame by frame (`pintarLaCaida`). */
-:host(.aa--probando) .aa__eleccion,
-:host(.aa--cayendo) .aa__eleccion,
-:host(.aa--cayendo) .aa__de-cero {
+/* Chosen: the question is answered, and the titles did their part. */
+:host(:is(.aa--musica, .aa--aventura)) :is(.aa__dicho, .aa__opcion, .aa__sin-sonido, .aa__de-cero) {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease-in;
+  transition: opacity 0.25s ease-in;
 }
-/* In the place of the hint, which goes at once. */
+/* It goes away from over her head, also while the ground goes down. */
+:host(.aa--musica) .aa__dicho {
+  transition:
+    opacity 0.25s ease-in,
+    --suelo 1.1s cubic-bezier(0.4, 0, 0.3, 1);
+}
+:host(:is(.aa--musica, .aa--aventura)) .aa__en-su-mano {
+  display: none;
+}
+/* Which side sounds, on the ground at her feet. */
 .aa__lado {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--suelo) + 60 * var(--u));
   margin: 0;
-  font-family: var(--font-display, system-ui, sans-serif);
+  text-align: center;
+  font-family: 'Baloo 2', var(--font-display, system-ui, sans-serif);
   font-weight: 800;
   font-size: clamp(0.95rem, 2.6vh, 1.4rem);
   color: #ffd46a;
-}
-
-/* A phone on its side: the bubble's lines and the hint under her went down onto the hills. After
-   the general rules, which would win otherwise. */
-@media (max-height: 460px) {
-  .aa__escena {
-    --lado: min(620px, 76vw, 34vh);
-  }
-  .aa__dicho {
-    margin-bottom: 0.95em;
-    padding: 0.4em 1em 0.45em;
-    font-size: clamp(0.8rem, 4.2vh, 1.1rem);
-  }
-  .aa__eleccion {
-    flex-direction: row;
-    gap: 0.8rem;
-  }
 }
 
 /* Sin movimiento: el aviso sigue ahí entero, sin bucles ni caída, y lo que dice ya está escrito. */
@@ -840,9 +1164,9 @@
   .aa__estrella,
   .aa__destello-estrella,
   .aa__fugaz,
-  .aa__cortina,
-  .aa__calco,
-  .aa__halo,
+  .aa__aurora,
+  .aa__nota,
+  .aa__planetita,
   .aa__chispas-mano path {
     animation: none;
   }

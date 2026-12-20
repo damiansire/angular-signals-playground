@@ -16,7 +16,8 @@ svg {
 .pl__brota {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: pl-brota 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+  /* `backwards`, not `both`: held at its end it kept a layer of its own, and so did all above it. */
+  animation: pl-brota 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
 }
 @keyframes pl-brota {
   from {
