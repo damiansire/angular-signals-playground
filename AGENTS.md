@@ -7,6 +7,8 @@ todos lados, estilada con Tailwind. No es una librería ni un monorepo.
 ## Cómo trabajar
 
 - Cambios chicos y acotados, que se lean como diffs — no reescrituras masivas.
+- Las mejoras de código que faltan están en [`docs/pendientes-codigo.md`](./docs/pendientes-codigo.md),
+  con lo que ya se descartó y por qué.
 - **Tests antes que UI**: la lógica de dominio (parsers, helpers, transformación
   de datos en `libs/`) se valida como **función pura sobre fixtures**, sin
   `TestBed` ni navegador. La pantalla se prueba aparte.
