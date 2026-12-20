@@ -112,19 +112,14 @@ export interface Nota {
   readonly i: number;
 }
 
-/** The notes on it: where, how far from its middle, whether it is two quavers, and its size. */
+/**
+ * The notes on it: where, how far from its middle, whether it is two quavers, and its size. Three:
+ * one by her hand and two above the title. Eleven spread over the whole sky fought with the words.
+ */
 const LUGAR_DE_LAS_NOTAS: readonly (readonly [number, number, boolean, number])[] = [
-  [0.17, 0, true, 0.65],
-  [0.3, -10, false, 0.94],
   [0.43, 11, true, 1.22],
-  [0.56, -13, false, 1.38],
-  [0.68, 8, true, 1.42],
   [0.8, -15, false, 1.46],
   [0.91, 10, true, 1.46],
-  [1.1, -12, false, 1.46],
-  [1.27, 9, true, 1.46],
-  [1.45, -12, false, 1.46],
-  [1.6, 8, true, 1.46],
 ];
 export const NOTAS: readonly Nota[] = LUGAR_DE_LAS_NOTAS.map(([t, corre, doble, escala], i) => {
   const p = enLaCurva(DE_LOS_AURICULARES, t);

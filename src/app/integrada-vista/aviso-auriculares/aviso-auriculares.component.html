@@ -332,7 +332,8 @@
       @for (p of planetitas; track $index) {
         <g [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'">
           <g class="aa__planetita" [style.--i]="$index">
-            <circle class="aa__planetita-aura" [attr.r]="p.r * 2.4" [attr.fill]="p.color" />
+            <!-- A breath of glow: at a fifth, eleven halos made one bright band beside the title. -->
+            <circle [attr.r]="p.r * 2.4" [attr.fill]="p.color" opacity=".07" />
             <circle [attr.r]="p.r" [attr.fill]="p.color" />
             <circle [attr.r]="p.r" fill="url(#aa-bola)" />
             @if (p.anillo) {

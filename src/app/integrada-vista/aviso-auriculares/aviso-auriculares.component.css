@@ -34,7 +34,7 @@
 }
 :host {
   /* The same night that falls on the planet (`.aa__tinte`): over the sky it cannot be seen. */
-  --aa-noche: linear-gradient(#0d0f33, #221f58 50%, #56408a 88%);
+  --aa-noche: linear-gradient(#090a2a, #1a1850 50%, #44357c 88%);
   position: absolute;
   inset: 0;
   z-index: 20;
@@ -194,11 +194,12 @@
   transition: --filo 1.2s cubic-bezier(0.4, 0, 0.3, 1);
 }
 .aa__dia {
-  background: linear-gradient(#8a63bd, #ec7fa0 38%, #ffb56b 68%, #ffe09c);
+  /* Warm and bright against a deep night: the screen splits into its two worlds by itself. */
+  background: linear-gradient(#a46cc4, #f487a0 36%, #ffbd70 66%, #ffe7a6);
   mask-image: linear-gradient(
     97deg,
-    #000 calc(var(--filo) - 16%),
-    transparent calc(var(--filo) + 6%)
+    #000 calc(var(--filo) - 10%),
+    transparent calc(var(--filo) + 5%)
   );
 }
 /* The sky of `planeta/` at the time she gets there: its day with its dawn on top. */
@@ -228,10 +229,10 @@
   mask-image: linear-gradient(
     97deg,
     #000 var(--filo),
-    rgba(0, 0, 0, 0.86) calc(var(--filo) + 5%),
-    rgba(0, 0, 0, 0.48) calc(var(--filo) + 11%),
-    rgba(0, 0, 0, 0.12) calc(var(--filo) + 18%),
-    transparent calc(var(--filo) + 24%)
+    rgba(0, 0, 0, 0.8) calc(var(--filo) + 4%),
+    rgba(0, 0, 0, 0.36) calc(var(--filo) + 9%),
+    rgba(0, 0, 0, 0.08) calc(var(--filo) + 14%),
+    transparent calc(var(--filo) + 18%)
   );
 }
 .aa__noche {
@@ -370,13 +371,13 @@
 .aa__trazos {
   fill: none;
   stroke: #fff8ec;
-  stroke-opacity: 0.55;
+  stroke-opacity: 0.3;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-dasharray: 3 6;
 }
 .aa__dibujo {
-  opacity: 0.6;
+  opacity: 0.32;
   fill: none;
   stroke-width: 2.4;
   stroke-linecap: round;
@@ -387,10 +388,10 @@
 }
 .aa__constelacion circle {
   fill: #fff8ec;
-  opacity: 0.9;
+  opacity: 0.6;
 }
 .aa__constelacion .aa__estela {
-  opacity: 0.45;
+  opacity: 0.3;
 }
 .aa__calco {
   transform-origin: 0 0;
@@ -454,6 +455,18 @@
 .aa__cintas {
   transition: opacity 0.35s ease-in;
 }
+/* Looking at one side, the other one steps back: the choice reads without a dividing line. */
+.aa__cancion,
+.aa__camino,
+.aa__constelacion {
+  transition: opacity 0.4s ease-out;
+}
+/* On the groups inside the drawings, never on a whole SVG: that would be a layer the size of the
+   sky while it fades. */
+:host([data-mira='aventura']) .aa__cancion,
+:host([data-mira='musica']) :is(.aa__camino, .aa__constelacion) {
+  opacity: 0.35;
+}
 :host(:is(.aa--musica, .aa--aventura)) .aa__cintas {
   opacity: 0;
 }
@@ -462,7 +475,8 @@
   stroke: #fff6e3;
   stroke-width: 2.8;
   stroke-linecap: round;
-  opacity: 0.92;
+  /* Faint: it runs by the title, and at full white it fought with its letters. */
+  opacity: 0.3;
 }
 .aa__nota {
   fill: none;
@@ -500,14 +514,11 @@
 }
 .aa__camino-luz {
   stroke-width: 21;
-  opacity: 0.1;
+  opacity: 0.06;
 }
 .aa__camino-puntos {
   stroke-width: 3.6;
   stroke-dasharray: 2 12;
-}
-.aa__planetita-aura {
-  opacity: 0.2;
 }
 /* One after the other, from her lamp: that is the way. */
 :host([data-mira='aventura']) .aa__planetita {
@@ -812,7 +823,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(100cqh - var(--suelo) + 0.692 * var(--lado) + 44 * var(--a));
+  bottom: calc(100cqh - var(--suelo) + 0.692 * var(--lado) + 30 * var(--a));
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -827,7 +838,7 @@
   color: #4a2a52;
   font-family: 'Baloo 2', var(--font-display, system-ui, sans-serif);
   font-weight: 700;
-  font-size: max(1rem, 29 * var(--a));
+  font-size: max(1rem, 25 * var(--a));
   line-height: 1.2;
   text-align: center;
   /* If a line does not fit, it breaks evenly: one word alone below read as a leftover. */
@@ -922,13 +933,29 @@
 }
 .aa__opcion--musica {
   left: calc(50% - var(--dx));
+  /* Strong enough for the cream subtitle to reach 3:1 on the warm sky, measured on the pixel. */
+  --sombra: rgba(110, 25, 80, 0.55);
 }
 .aa__opcion--aventura {
   left: calc(50% + var(--dx));
+  --sombra: rgba(6, 5, 32, 0.55);
 }
 :host([data-mira='musica']) .aa__opcion--musica,
 :host([data-mira='aventura']) .aa__opcion--aventura {
   scale: 1.07;
+}
+:host([data-mira='musica']) :is(.aa__opcion--aventura, .aa__sin-sonido),
+:host([data-mira='aventura']) .aa__opcion--musica {
+  opacity: 0.55;
+}
+/* A soft shade behind the words, with no edge: it lifts them off the sky without making a card. */
+.aa__opcion::before {
+  content: '';
+  position: absolute;
+  inset: -45% -28%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--sombra), transparent);
 }
 .aa__opcion:active {
   scale: 0.97;
@@ -945,6 +972,8 @@
 }
 .aa__bajada {
   margin-top: 0.45em;
+  color: #fffaf0;
+  text-shadow: 0 1px 0.4em rgba(40, 10, 50, 0.75);
   font-weight: 700;
   font-size: max(0.82rem, 20 * var(--u));
   line-height: 1.2;
@@ -955,17 +984,11 @@
     0 0.08em 0 #8a2d5c,
     0 0.2em 0.5em rgba(90, 20, 70, 0.55);
 }
-.aa__opcion--musica .aa__bajada {
-  color: #4a1f45;
-}
 .aa__opcion--aventura .aa__titulo {
   color: #ffd46a;
   text-shadow:
     0 0.08em 0 #2c1c66,
     0 0.2em 0.5em rgba(5, 5, 35, 0.8);
-}
-.aa__opcion--aventura .aa__bajada {
-  color: #f2eaff;
 }
 
 /* The way out: a quiet text link under the adventure. */
@@ -985,9 +1008,14 @@
   text-decoration: underline;
   text-underline-offset: 0.28em;
   cursor: pointer;
+  opacity: 0.6;
   transition:
     color 0.2s ease-out,
     opacity 0.25s ease-in;
+}
+:host([data-mira='aventura']) .aa__sin-sonido,
+.aa__sin-sonido:is(:hover, :focus-visible) {
+  opacity: 1;
 }
 .aa__sin-sonido:hover {
   color: #fff;
@@ -1112,6 +1140,10 @@
     border-radius: 22px;
     box-shadow: 0 8px 22px rgba(10, 30, 40, 0.35);
   }
+  /* The card is its own backdrop. */
+  .aa__opcion::before {
+    content: none;
+  }
   .aa__opcion--musica {
     background: linear-gradient(160deg, #c777b4, #f58f8f 45%, #ffc27c);
   }
@@ -1142,6 +1174,8 @@
     color: #f2eaff;
     font-size: 0.95rem;
     text-shadow: 0 1px 4px rgba(10, 20, 40, 0.8);
+    /* No pointer to look at the adventure first: over the planet it stays readable. */
+    opacity: 1;
   }
 }
 /* Wider than tall but not enough: side by side. */

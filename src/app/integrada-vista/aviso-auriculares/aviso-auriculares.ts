@@ -279,15 +279,15 @@ export function constelacionDeNave(
 }
 
 /**
- * The crew Angie waits for, on the side of the night: the captain ahead and Ships A and B around, flying
- * up and to the right, as the four of them came home in the prologue. The explorer is not there: she
- * is Angie, and seeing her ship up there would give it away. The captain is the nearest to Angie, the
- * only one a phone sees.
+ * The crew Angie waits for, on the side of the night: the captain ahead and Ship A behind, flying up
+ * and to the right, as they came home in the prologue. The explorer is not there: she is Angie, and
+ * seeing her ship up there would give it away. Ship B, the newcomer, is not either: low on the right it
+ * sat beside the adventure's title and the screen read as crowded. The captain is the nearest to
+ * Angie, the only one a phone sees.
  */
 export const CONSTELACIONES: readonly ConstelacionDeNave[] = [
   constelacionDeNave(0, 330, -515, 0.86, -6),
   constelacionDeNave(1, 545, -535, 0.72, -8),
-  constelacionDeNave(2, 590, -60, 0.92, -8),
 ];
 
 /** How close to the pointer a star has to be to light up, in units of the 1920 × 1080 drawing. */

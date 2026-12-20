@@ -123,8 +123,8 @@ describe('aviso de auriculares', () => {
       }
     });
 
-    it('las constelaciones son las tres naves de la tripulación, sin la exploradora', () => {
-      expect(CONSTELACIONES.map((c) => c.nave)).toEqual([0, 1, 2]);
+    it('las constelaciones son la capitana y la Nave A, sin la exploradora ni la recién llegada', () => {
+      expect(CONSTELACIONES.map((c) => c.nave)).toEqual([0, 1]);
     });
 
     it('las constelaciones van del lado de la noche, sobre el planeta, y no se cruzan entre ellas', () => {
