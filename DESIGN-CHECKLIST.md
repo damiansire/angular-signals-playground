@@ -1433,6 +1433,27 @@ Del minijuego de operadores (2026-11-08):
       4 al arreglar, se recentraba y el haz saltaba con ella. Medido con input real en la demo,
       después de correr y resuelta, a 3440×1300, 1440×900 y 1280×640: el mismo rectángulo en los
       tres estados en las cinco leyes. A 390 solo cambia el alto (la 4 suma dos renglones).
+- [ ] (2026-12-21) La pantalla de la nave es un holograma, no un recuadro: sin marco, la proyección
+      (`.pm-pantalla`) ocupa todo el lado libre del cielo y cada ley mide su letra contra ella
+      (`cqi`/`cqh`, con lo que mide su demo en `em`), y lo que se muestra (`.pm-holo`, el
+      `data-pantalla` al que apunta el haz) flota en el medio. Defecto resuelto (Damian): el recuadro
+      medía lo que su contenido y la letra se medía contra la ventana (`min(1.1vw, 2.3vh)`): a
+      2000×1040 la demo quedaba en un rectángulo chico en el medio y sobraban dos tercios del cielo
+      (código de la ley 6 en 22 px; ahora en 33). Anti-patrones que no vuelven: el marco violeta
+      con su contorno de tinta; la letra medida contra la ventana en vez de contra el lugar que le
+      queda; un resplandor que corta en línea recta (un degradé anclado en un borde dibujaba una
+      raya vertical en el cielo); el haz que termina de golpe contra un borde invisible (ahora se
+      desvanece al llegar, con un degradé que sigue la nariz y el borde); una elipse oscura que deja
+      las esquinas del contenido sin cubrir (las estelas de la ley 3 tachaban "composite"). Excepción
+      escrita al "sin backdrop": detrás del contenido va una penumbra al 55 %, pareja bajo todo lo que
+      se lee y difuminada solo hacia afuera (`clamp(7rem, 9vw, 16rem)`); no oscurece la escena,
+      reemplaza al vidrio opaco y hace legible el código sobre las estrellas. Al 70 %, o con 7rem fijos
+      a 3396 de ancho, se volvía a leer como un rectángulo. Ese difuminado sale de la caja: la
+      ventanilla lo recorta (`overflow: clip`), si no a 1280×640 la hoja scrolleaba 11 a 14 px. En el
+      celular (hasta 760) la letra no cambia: la proyección va debajo de la nave y la demo se parte.
+      Medido con "Leer" real en las seis leyes a 3396×1355, 2000×1040, 1920×1055, 1663×875, 1440×900
+      y 1280×640: sin scroll, el holograma adentro de la proyección, sin tocar la ley ni el globo, y
+      sin errores; y la 6 resuelta de punta a punta a 3396×1355 (2/7, "Seguir").
 - [ ] (2026-11-11) Revisión de Damian sobre la ley 1 y la 3, defectos resueltos: (1) el globo de la
       nave quedaba a la izquierda y lejos de ella, medido contra la ventanilla: ahora el carril tiene
       la caja de la nave y es su contenedor (`container-type: size`), y el globo va centrado sobre
