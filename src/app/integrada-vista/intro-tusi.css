@@ -69,8 +69,13 @@
     transform 0.16s cubic-bezier(0.3, 1.6, 0.5, 1),
     box-shadow 0.16s;
 }
+/* Only the icon tilts: tilting the whole chip tipped its bubble too, and the first one's far end
+   rose over the top edge of the scene. */
 .tusi__ov-sound:hover {
-  transform: translateY(-2px) rotate(-6deg);
+  transform: translateY(-2px);
+}
+.tusi__ov-sound:hover .ini__ico {
+  rotate: -6deg;
 }
 .tusi__ov-sound:active {
   transform: translateY(2px);
@@ -88,6 +93,7 @@
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: rotate 0.16s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .ini__ico-lleno {
   fill: currentColor;
