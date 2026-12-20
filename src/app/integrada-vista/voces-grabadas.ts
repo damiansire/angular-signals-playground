@@ -22,6 +22,7 @@ export const VOCES_GRABADAS: Readonly<Record<string, VozGrabada>> = {
   'anom-sin-control': { archivo: 'voces/prologo/anom-sin-control.c311df99.mp3', ms: 1990 },
   'anom-atraidos': { archivo: 'voces/prologo/anom-atraidos.bc337798.mp3', ms: 1987 },
   'anom-rxjs': { archivo: 'voces/prologo/anom-rxjs.c89d400e.mp3', ms: 4283 },
+  'anom-cambio': { archivo: 'voces/prologo/anom-cambio.ac14ec4e.mp3', ms: 2330 },
   'anom-dupliquen': { archivo: 'voces/prologo/anom-dupliquen.ca9e4911.mp3', ms: 1317 },
   'anom-duplicada': { archivo: 'voces/prologo/anom-duplicada.b51c7a3e.mp3', ms: 2162 },
   'anom-por-que': { archivo: 'voces/prologo/anom-por-que.101ae232.mp3', ms: 3304 },
