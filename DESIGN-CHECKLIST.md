@@ -891,7 +891,8 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       3396×1355 y 3440×1300; la caída sigue igual (la aurora se va con la noche y al final no queda
       ninguna infinita corriendo). Falta medirlo en Opera Neon con poca memoria de video.
 - [ ] (2026-12-17) En el cielo del aviso vuela la tripulación que Angie espera, en constelaciones
-      (`CONSTELACIONES`): las tres del lado de la noche (2026-12-21), con el capitán más cerca de ella,
+      (`CONSTELACIONES`): dos del lado de la noche, la capitana y la Nave A (2026-12-21: la Nave B, la
+      recién llegada, se sacó porque abajo a la derecha cargaba el lado de la aventura), con la capitana más cerca de ella,
       subiendo hacia la derecha como en el prólogo. La exploradora NO está: es Angie, y verla arriba adelantaría la
       revelación. Cada una es la silueta de su nave (`SILUETA_DE_NAVE`, la misma del prólogo) en pocas
       estrellas con trazos punteados tenues, y su calco es una estrella del color de su nombre
@@ -902,6 +903,21 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       mouse la encontraba. Van medidas desde los pies de Angie (`eleccion.ts`),
       así que guardan su distancia al globo y al camino en cualquier pantalla, y su nave se ve siempre,
       más tenue que cuando le toca.
+- [ ] (2026-12-21, «quedó demasiado cargado», Damian) Cada título tiene su zona de lectura: los adornos
+      no compiten en el lugar donde va el texto. El pentagrama va al 30 % y lleva tres notas (una junto a
+      la mano y dos arriba del título, no once por todo el cielo); los halos de los planetitas, al 7 %;
+      las naves en reposo, tenues. Detrás de cada título hay una sombra radial sin borde
+      (`.aa__opcion::before`), no una tarjeta; en las pantallas de menos de 3:2 la tarjeta ya es el
+      fondo y la sombra no va. Las dos bajadas van en el mismo crema, como opciones del mismo rango:
+      la de la música llega a ~3,1–3,2:1 de promedio sobre el píxel compuesto (texto grande, 3:1; sin
+      la sombra era 2,6). El CSS del aviso roza su presupuesto: el aviso de tamaño quedó en 19,5 kB y el
+      error sigue en 20; antes de subirlo, buscar qué sobra. El día es más cálido y la noche más profunda, con un ocaso más angosto, así que la
+      pantalla se parte sola en dos mundos. Al mirar un lado, el otro baja (título al 55 %; canción,
+      camino o naves al 35 %), en los grupos de adentro del SVG y nunca en un SVG entero, que sería
+      una capa del tamaño del cielo mientras se desvanece. «Aventura sin sonido» queda al 60 % hasta
+      que se mira la aventura o se le pasa el puntero; en celular, entera. El globo es más chico y
+      va más cerca del gorro. Medido a 1920×1055, 1280×800, 3396×1355 y 390×844, en reposo y mirando
+      cada lado.
 - [ ] (2026-12-17) El aviso preguntaba una sola vez "¿Qué tanto sabes de signals?" con cuatro
       niveles (ADR 0033). Se quitó el 2026-12-18 (ADR 0037, Damian): tomados los auriculares, la
       pantalla pasa sola a la colina. Que no vuelva: sin respuesta guardada, ningún nivel en pantalla
