@@ -12,6 +12,7 @@ import {
   gradosDelCantero,
   planDelDia,
   trabajar,
+  type Accion,
   type Cantero,
   type Momento,
 } from './rutina';
@@ -126,5 +127,94 @@ describe('la rutina de Angie en su planeta', () => {
     expect(despues.noche).toBeCloseTo(antes.noche, 2);
     expect(despues.alba * (1 - despues.noche)).toBeCloseTo(antes.alba * (1 - antes.noche), 2);
     expect(despues.luna).toBeCloseTo(antes.luna, 0);
+  });
+
+  describe('cuando llueve', () => {
+    const MUCHO = 25;
+    /** Opens the day at `desde`, runs `antes` seconds, rains `lluvia` seconds and goes on. */
+    function conLluvia(desde: Accion, antes: number, lluvia = MUCHO, despues = 70): Momento[] {
+      const rutina = crearRutina(() => HUERTO_INICIAL, desde);
+      const cuadros = Math.round((antes + lluvia + despues) / CUADRO);
+      return Array.from({ length: cuadros }, (_, n) => {
+        const s = n * CUADRO;
+        return rutina.avanzar(CUADRO, s >= antes && s < antes + lluvia);
+      });
+    }
+    const acciones = (ms: readonly Momento[]): string[] =>
+      ms.map((m) => m.paso.accion).filter((a, n, todas) => a !== todas[n - 1]);
+    const corre = (ms: readonly Momento[]): Momento[] =>
+      ms.filter((m) => m.paso.accion === 'refugiarse' && m.caminata);
+    const AFUERA = ['cosechar', 'comer', 'siesta', 'escuchar', 'mirar'] as const;
+
+    it.each(AFUERA)(
+      'en medio de %s corre a la ventana y después vuelve a lo que hacía',
+      (accion) => {
+        const ms = conLluvia(accion, 1);
+        expect(acciones(ms).slice(0, 5)).toEqual([
+          accion,
+          'sorpresa',
+          'refugiarse',
+          'escampar',
+          accion,
+        ]);
+        const enLaVentana = ms.filter((m) => m.paso.accion === 'refugiarse' && !m.caminata);
+        expect(enLaVentana.every((m) => m.grados === 0)).toBe(true);
+        // She goes and comes back by the short way.
+        expect(corre(ms).length * CUADRO).toBeLessThan(12);
+        const vuelve = ms.filter((m) => m.caminata && m.paso.accion === accion);
+        expect(vuelve.length * CUADRO).toBeLessThan(45);
+      },
+    );
+
+    it('para volver sobre sus pasos camina hacia el otro lado', () => {
+      expect(corre(conLluvia('comer', 1))[0].rumbo).toBe(1);
+      expect(corre(conLluvia('mirar', 1))[0].rumbo).toBe(-1);
+    });
+
+    it('el día espera: la hora no se mueve mientras llueve y el planeta nunca salta', () => {
+      for (const accion of AFUERA) {
+        const ms = conLluvia(accion, 1);
+        const lluvia = ms.filter((m) =>
+          ['sorpresa', 'refugiarse', 'escampar'].includes(m.paso.accion),
+        );
+        for (const m of lluvia) expect(m.hora).toBeCloseTo(lluvia[0].hora);
+        for (let i = 1; i < ms.length; i++) {
+          const d = (ms[i].grados - ms[i - 1].grados + 360) % 360;
+          expect(Math.min(d, 360 - d)).toBeLessThan(0.4);
+          const h = (ms[i].hora - ms[i - 1].hora + 24) % 24;
+          expect(Math.min(h, 24 - h)).toBeLessThan(0.2);
+        }
+      }
+    });
+
+    it('si ya dormía, va a la ventana sin salir y vuelve a la cama a la hora que era', () => {
+      const ms = conLluvia('dormir', 8, 10, 0.5);
+      expect(acciones(ms)).toEqual(['dormir', 'refugiarse', 'dormir']);
+      expect(ms.every((m) => m.caminata === null)).toBe(true);
+      expect(ms.at(-1)!.hora).toBeGreaterThan(5);
+    });
+
+    it('un chaparrón que para antes de que llegue igual la deja entrar y salir', () => {
+      expect(acciones(conLluvia('comer', 1, 0.5)).slice(0, 5)).toEqual([
+        'comer',
+        'sorpresa',
+        'refugiarse',
+        'escampar',
+        'comer',
+      ]);
+    });
+
+    it('si vuelve a llover cuando todavía no salió, se queda adentro', () => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, 'comer');
+      const ms: Momento[] = [];
+      const correr = (segundos: number, llueve: boolean): void => {
+        for (let s = 0; s < segundos; s += CUADRO) ms.push(rutina.avanzar(CUADRO, llueve));
+      };
+      correr(1, false);
+      correr(MUCHO, true);
+      correr(0.5, false);
+      correr(5, true);
+      expect(acciones(ms)).toEqual(['comer', 'sorpresa', 'refugiarse', 'escampar', 'refugiarse']);
+    });
   });
 });

@@ -1,0 +1,221 @@
+/* Her window from close up (ventana-con-lluvia.component.ts). One unit is `--v`: the window is 744 of
+   them across. `--u` and `--suelo` come from the planet: from there it opens. */
+
+:host {
+  --v: min(100cqh / 1000, 100cqw / 800);
+  /* The window of the house it opens from, the one on the left. */
+  --casa-y: calc(var(--suelo) - 92 * var(--u));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* It starts the size of the window in the house and comes near. Its own circle goes with it: first
+   only the window grows, and the wall opens around it when it is already close. */
+.vl {
+  --acercarse: cubic-bezier(0.6, 0, 0.25, 1);
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 47%;
+  animation:
+    vl-acerca 1.5s var(--acercarse) both,
+    vl-abre 1.5s linear both;
+}
+:host(.vl--se-va) .vl {
+  animation:
+    vl-aleja 1.1s cubic-bezier(0.6, 0, 0.4, 1) both,
+    vl-cierra 1.1s linear both;
+}
+@keyframes vl-abre {
+  0%,
+  38% {
+    clip-path: circle(calc(376 * var(--v)) at 50% 47%);
+  }
+  100% {
+    clip-path: circle(130% at 50% 47%);
+  }
+}
+@keyframes vl-cierra {
+  0% {
+    clip-path: circle(130% at 50% 47%);
+  }
+  45%,
+  100% {
+    clip-path: circle(calc(376 * var(--v)) at 50% 47%);
+  }
+}
+@keyframes vl-acerca {
+  from {
+    transform: translate(calc(-104 * var(--u)), calc(var(--casa-y) - 47cqh)) scale(0.108);
+  }
+}
+@keyframes vl-aleja {
+  to {
+    transform: translate(calc(-104 * var(--u)), calc(var(--casa-y) - 47cqh)) scale(0.108);
+  }
+}
+
+.vl__pared,
+.vl__adentro,
+.vl__marco {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+}
+.vl__pared {
+  width: calc(3000 * var(--v));
+  height: calc(2000 * var(--v));
+  max-width: none;
+  margin: calc(-1000 * var(--v)) 0 0 calc(-1500 * var(--v));
+}
+.vl__gris {
+  opacity: 0.36;
+}
+.vl--noche .vl__gris {
+  fill: #14163f;
+  opacity: 0.72;
+}
+.vl__adentro {
+  width: calc(660 * var(--v));
+  height: calc(660 * var(--v));
+  margin: calc(-330 * var(--v)) 0 0 calc(-330 * var(--v));
+  border-radius: 50%;
+  overflow: hidden;
+}
+.vl__adentro > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vl__marco {
+  width: calc(800 * var(--v));
+  height: calc(960 * var(--v));
+  max-width: none;
+  margin: calc(-400 * var(--v)) 0 0 calc(-400 * var(--v));
+  pointer-events: none;
+}
+.vl__vidrio {
+  pointer-events: none;
+}
+
+.vl__angie {
+  position: absolute;
+  left: calc(-28 * var(--v));
+  top: calc(74 * var(--v));
+  width: calc(690 * var(--v));
+}
+/* Both her arms are drawn with the cup; hers would show behind it. */
+.vl__angie ::ng-deep :is(.mv__brazo, .mv__abrazo, .mv__sombra) {
+  display: none;
+}
+
+.vl__taza,
+.vl__vaso {
+  transform-box: view-box;
+  transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.vl__taza--sorbo {
+  transform: translateY(-62px);
+}
+.vl__vaso {
+  transform-origin: 554px 780px;
+}
+.vl__taza--sorbo .vl__vaso {
+  transform: scaleY(0.9) rotate(-5deg);
+}
+.vl__vapor {
+  transition: opacity 0.5s;
+}
+.vl__vapor--quieto {
+  opacity: 0;
+}
+.vl__vapor > * {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: vl-vapor 3.2s ease-in-out infinite both;
+}
+.vl__vapor > :nth-child(2) {
+  animation-delay: -1.1s;
+}
+.vl__vapor > :nth-child(3) {
+  animation-delay: -2.2s;
+}
+@keyframes vl-vapor {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scaleY(0.5);
+  }
+  45% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px) scaleY(1.1) skewX(-8deg);
+  }
+}
+.vl__luz {
+  animation: vl-luz 4.6s ease-in-out infinite alternate;
+}
+@keyframes vl-luz {
+  to {
+    opacity: 0.72;
+  }
+}
+
+/* A drop on the glass does not fall, it runs: it holds, gives way, holds again. */
+.vl__corre {
+  animation: vl-corre 7s infinite both;
+}
+@keyframes vl-corre {
+  0% {
+    transform: translate(var(--x), -40px);
+    animation-timing-function: ease-in;
+  }
+  28% {
+    transform: translate(var(--x), 150px);
+  }
+  44% {
+    transform: translate(calc(var(--x) + 4px), 176px);
+    animation-timing-function: ease-in;
+  }
+  66% {
+    transform: translate(calc(var(--x) - 5px), 420px);
+  }
+  78% {
+    transform: translate(calc(var(--x) - 3px), 440px);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translate(var(--x), 800px);
+  }
+}
+.vl__gotera {
+  animation: vl-gotera 1.4s infinite both;
+}
+@keyframes vl-gotera {
+  0% {
+    transform: translate(var(--x), -440px) scale(0.2);
+  }
+  45% {
+    transform: translate(var(--x), -428px) scale(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  100% {
+    transform: translate(var(--x), 700px) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vl,
+  :host(.vl--se-va) .vl,
+  .vl * {
+    animation: none;
+    transition: none;
+  }
+  /* Without its fall, a drop from the roof would hang in the middle of the wall. */
+  .vl__gotera,
+  .vl__corre {
+    display: none;
+  }
+}

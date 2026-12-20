@@ -50,6 +50,111 @@
   background: linear-gradient(#10123a, #2a2560 55%, #5a3f86);
 }
 
+/* The rain closes the sky, also the one of the night. */
+.pl__cielo--gris {
+  opacity: 0;
+  background: linear-gradient(#4f5f80, #8496ad 55%, #b9c6ca);
+}
+.pl__gris {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: rgba(32, 42, 86, 0.5);
+  pointer-events: none;
+}
+.pl__nubarron {
+  position: absolute;
+  left: calc(var(--n) * 20cqw - 1px);
+  top: calc(-110 * var(--u));
+  /* Each ends at the height where the next begins: the five are one ceiling. */
+  width: calc(20cqw + 2px);
+  height: calc(330 * var(--u));
+  transform: translateY(-160%);
+  transition: transform 1.6s cubic-bezier(0.4, 0, 0.4, 1);
+}
+.pl__nubarron--llega {
+  transform: none;
+}
+.pl__nubarron svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Two curtains of rain, one nearer. Each is a tile that slides by its own height: nothing is drawn
+   again while it falls. */
+.pl__lluvia {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pl__cortina {
+  position: absolute;
+  inset: -500px -20%;
+  rotate: 9deg;
+  opacity: 0.4;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='400'%3E%3Cg stroke='%23e6f3fb' stroke-linecap='round' stroke-width='2'%3E%3Cpath d='M22 30v34M96 150v42M150 12v30M204 226v44M262 92v36M300 300v40M60 318v38M170 350v30M236 384v12M236 0v20M120 250v26'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 320px 400px;
+  animation: pl-llueve 0.55s linear infinite;
+}
+.pl__cortina--cerca {
+  inset: -900px -20%;
+  opacity: 0.55;
+  background-size: 640px 800px;
+  animation: pl-llueve-cerca 0.62s linear infinite;
+}
+@keyframes pl-llueve {
+  from {
+    transform: translateY(-400px);
+  }
+}
+@keyframes pl-llueve-cerca {
+  from {
+    transform: translateY(-800px);
+  }
+}
+.pl__salpicon {
+  position: absolute;
+  left: calc(50% + var(--x) * var(--u));
+  top: calc(var(--suelo) + var(--y) * var(--u));
+  width: calc(26 * var(--u));
+  height: calc(10 * var(--u));
+  margin: calc(-8 * var(--u)) 0 0 calc(-13 * var(--u));
+  border: calc(2.4 * var(--u)) solid #e6f3fb;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  animation: pl-salpica 0.9s ease-out infinite;
+}
+@keyframes pl-salpica {
+  from {
+    opacity: 0.9;
+    transform: scale(0.1);
+  }
+  60%,
+  to {
+    opacity: 0;
+    transform: translateY(calc(-9 * var(--u))) scale(1.1);
+  }
+}
+.pl__arcoiris {
+  position: absolute;
+  left: calc(50% - 1080 * var(--u));
+  top: calc(var(--suelo) - 440 * var(--u));
+  width: calc(2160 * var(--u));
+  opacity: 0;
+  transition: opacity 3s;
+}
+.pl__arcoiris--sale {
+  opacity: 0.55;
+  transition-delay: 1.2s;
+}
+.pl__arcoiris svg {
+  display: block;
+  width: 100%;
+}
+
 .pl__sol,
 .pl__luna {
   position: absolute;
@@ -433,7 +538,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 22px 6px 8px;
+  padding: 6px 8px;
   max-width: calc(100% - 32px);
 }
 .pl__radio button {
@@ -460,10 +565,19 @@
   width: 24px;
   fill: currentColor;
 }
+.pl__radio .pl__llover {
+  color: #2c6f9c;
+}
+.pl__radio .pl__llover--llueve,
+.pl__radio .pl__llover--llueve:hover {
+  color: #fff;
+  background: #2c6f9c;
+}
 .pl__tema {
   margin-left: 8px;
-  /* The bar does not change size from one theme to the next. */
-  width: 13em;
+  /* The bar does not change size from one theme to the next; on a phone it gives way. */
+  flex: 0 1 13em;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

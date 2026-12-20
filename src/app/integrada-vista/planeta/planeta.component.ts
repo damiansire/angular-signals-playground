@@ -6,6 +6,8 @@ import {
   afterNextRender,
   computed,
   inject,
+  isDevMode,
+  linkedSignal,
   signal,
   viewChild,
   viewChildren,
@@ -15,6 +17,7 @@ import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
+import type { Emisora } from '../musica-de-fondo';
 import { MUSICA_EMISORAS } from '../musica-emisoras';
 import { tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
@@ -25,6 +28,7 @@ import {
   DURA,
   HUERTO_INICIAL,
   LUGARES,
+  SALE_A_LOS,
   amanecer,
   cieloA,
   crearRutina,
@@ -36,11 +40,14 @@ import {
   type Momento,
   type Paso,
 } from './rutina';
+import { VentanaConLluviaComponent } from './ventana-con-lluvia.component';
 
 /** Something that happens at a second of an action. */
 type Hito = readonly [segundo: number, hace: () => void];
 
-type EnLaMano = Cultivo | 'regadera' | 'semillas' | null;
+type Herramienta = 'regadera' | 'semillas' | 'hoja';
+type EnLaMano = Cultivo | Herramienta | null;
+const HERRAMIENTAS: readonly EnLaMano[] = ['regadera', 'semillas', 'hoja'];
 
 /** In the house, at its door or out on the path. */
 type Profundidad = 'adentro' | 'umbral' | 'afuera';
@@ -49,12 +56,27 @@ type Profundidad = 'adentro' | 'umbral' | 'afuera';
 const TEMAS = (['colina', 'manual', 'arco1', 'casa'] as const).flatMap(
   (m) => MUSICA_EMISORAS[m].emisoras,
 );
+/**
+ * The rain's own theme is only on Damian's computer: it has no license to be published, so it is not in
+ * the repository (docs/planeta.md). Everywhere else it rains with the lo-fi of the manual.
+ */
+const LLUVIA_LOCAL: Emisora = {
+  id: 'lluvia',
+  nombre: 'Lluvia en Tokio',
+  ruta: 'musica/local/lluvia.mp3',
+  desde: 1,
+  hasta: 145,
+};
+const LLUVIA_PUBLICA: Emisora = MUSICA_EMISORAS.manual.emisoras[0];
 const VOLUMEN = 0.34;
 /** Times each theme goes round before the next one comes in by itself. */
 const VUELTAS = 2;
 
 const QUIETO_MS = 4000;
 const CANASTA_LLENA = 6;
+/** How long the sky takes to close, and to open again, in seconds. */
+const SE_NUBLA_S = 1.4;
+const ARCOIRIS_MS = 16_000;
 
 /**
  * Angie's little planet: she lives there while the music plays. One lap is one day, and what she does
@@ -63,7 +85,7 @@ const CANASTA_LLENA = 6;
  */
 @Component({
   selector: 'app-planeta',
-  imports: [CosechaComponent, MascotaVivaComponent, RouterLink],
+  imports: [CosechaComponent, MascotaVivaComponent, RouterLink, VentanaConLluviaComponent],
   templateUrl: './planeta.component.html',
   styleUrl: './planeta.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,6 +113,9 @@ export class PlanetaComponent {
   private readonly noche = viewChild.required<ElementRef<HTMLElement>>('noche');
   private readonly sol = viewChild.required<ElementRef<HTMLElement>>('sol');
   private readonly luna = viewChild.required<ElementRef<HTMLElement>>('luna');
+  private readonly cieloGris = viewChild.required<ElementRef<HTMLElement>>('cieloGris');
+  private readonly gris = viewChild.required<ElementRef<HTMLElement>>('gris');
+  private readonly lluvia = viewChild.required<ElementRef<HTMLElement>>('lluvia');
   private readonly nubes = viewChildren<ElementRef<HTMLElement>>('nube');
 
   // ─── Her day ─────────────────────────────────────────────────────────────────────────────────
@@ -100,7 +125,7 @@ export class PlanetaComponent {
   protected readonly enMano = signal<EnLaMano>(null);
   protected readonly verduraEnMano = computed<Cultivo | null>(() => {
     const m = this.enMano();
-    return m === 'regadera' || m === 'semillas' ? null : m;
+    return HERRAMIENTAS.includes(m) ? null : (m as Cultivo | null);
   });
   protected readonly comida = signal<{ cultivo: Cultivo; quedan: number } | null>(null);
   /** Her idea is in her hand unless she holds something else. */
@@ -120,7 +145,32 @@ export class PlanetaComponent {
   protected readonly vida = signal(false);
   protected readonly flota = signal<'notas' | 'zzz' | null>(null);
 
+  // ─── The rain ────────────────────────────────────────────────────────────────────────────────
+
+  protected readonly llueve = signal(false);
+  /** She has got to her window. */
+  private readonly asomada = signal(false);
+  /** The screen is at her window: only while it rains, however fast it starts and stops. */
+  protected readonly ventana = computed(() => this.llueve() && this.asomada());
+  /** It stays in place until it has finished closing. */
+  protected readonly ventanaPuesta = linkedSignal<boolean, boolean>({
+    source: this.ventana,
+    computation: (abierta, antes) => abierta || (antes?.value ?? false),
+  });
+  protected readonly deNoche = signal(false);
+  protected readonly arcoiris = signal(false);
+  private finDelArcoiris: ReturnType<typeof setTimeout> | undefined;
+  /** How closed the sky is, 0 to 1: it follows the rain a little behind. */
+  private nublado = 0;
+  /** Splashes along the edge of the planet, by their angle from the top. */
+  protected readonly salpicones = Array.from({ length: 17 }, (_, i) => {
+    const a = ((-56 + i * 7 + ((i * 5) % 4)) * Math.PI) / 180;
+    return { x: +(Math.sin(a) * 640).toFixed(0), y: +((1 - Math.cos(a)) * 640).toFixed(0) };
+  });
+
   private pasoActual: Paso | null = null;
+  /** The garden grows once a night, also when the rain wakes her up in the middle. */
+  private crecio = false;
   private caminaba = false;
   private hitos: Hito[] = [];
   private tiempo = -1;
@@ -128,7 +178,13 @@ export class PlanetaComponent {
   // ─── The music ───────────────────────────────────────────────────────────────────────────────
 
   private readonly indice = signal(0);
-  protected readonly tema = computed(() => TEMAS[this.indice()]);
+  private readonly temaDeLluvia = signal<Emisora>(LLUVIA_PUBLICA);
+  /** The rain brings its theme, until another one is chosen or it stops. */
+  private readonly suenaLaLluvia = signal(false);
+  private sonabaAntes = false;
+  protected readonly tema = computed(() =>
+    this.suenaLaLluvia() ? this.temaDeLluvia() : TEMAS[this.indice()],
+  );
   protected readonly sonando = signal(false);
   private musica: Musica | null = null;
   private siguiente: ReturnType<typeof setTimeout> | undefined;
@@ -139,21 +195,28 @@ export class PlanetaComponent {
   constructor() {
     const destroyRef = inject(DestroyRef);
     // `?desde=regar` opens the day at that action: to review one without waiting for the lap.
-    const pedida = inject(ActivatedRoute).snapshot.queryParamMap.get('desde');
+    const parametros = inject(ActivatedRoute).snapshot.queryParamMap;
+    const pedida = parametros.get('desde');
     const desde = pedida && pedida in DURA ? (pedida as Accion) : undefined;
     let cuadro = 0;
     afterNextRender(() => {
       // Without movement the planet is one still picture: Angie on her stone, at sunset.
       const quieta = sinMovimiento();
+      // Asking for it where it cannot be would leave an error in the console.
+      if (isDevMode()) void this.buscarLaLluviaLocal();
       const rutina = crearRutina(this.canteros, quieta ? 'escuchar' : desde);
       this.pintar(rutina.avanzar(0));
+      // `?llueve` opens with rain, to review it.
+      if (parametros.has('llueve')) this.alternarLluvia();
       if (quieta) return;
       let ultimo = performance.now();
       const correr = (ahora: number): void => {
         // A hidden tab stops the clock: she goes on where she was instead of jumping ahead.
         const dt = Math.min(0.05, Math.max(0, (ahora - ultimo) / 1000));
         ultimo = ahora;
-        this.pintar(rutina.avanzar(dt));
+        const paso = dt / SE_NUBLA_S;
+        this.nublado += Math.min(paso, Math.max(-paso, +this.llueve() - this.nublado));
+        this.pintar(rutina.avanzar(dt, this.llueve()));
         cuadro = requestAnimationFrame(correr);
       };
       cuadro = requestAnimationFrame(correr);
@@ -161,6 +224,7 @@ export class PlanetaComponent {
     destroyRef.onDestroy(() => {
       cancelAnimationFrame(cuadro);
       clearTimeout(this.esconder);
+      clearTimeout(this.finDelArcoiris);
       this.callar();
     });
   }
@@ -178,7 +242,7 @@ export class PlanetaComponent {
       else this.empezar(m.paso);
     }
     if (m.caminata) {
-      this.angie().caminar(m.caminata.fase, m.caminata.apertura, -1);
+      this.angie().caminar(m.caminata.fase, m.caminata.apertura, m.rumbo);
       return;
     }
     while (this.hitos.length && this.hitos[0][0] <= m.hace) this.hitos.shift()![1]();
@@ -199,14 +263,24 @@ export class PlanetaComponent {
     opaco(this.alba(), c.alba);
     opaco(this.tarde(), c.tarde);
     opaco(this.noche(), c.noche);
-    // Behind the sky: over a sky still lit, its edge showed as a dark arch around the planet.
-    opaco(this.tinte(), c.noche ** 3);
-    opaco(this.luces(), c.noche);
+    const { nublado } = this;
+    this.deNoche.set(c.noche > 0.5);
+    opaco(this.cieloGris(), nublado * (1 - c.noche * 0.55));
+    // At night the rain darkens it instead of the tint, whose color is the open sky's: over any other,
+    // also one still lit, its edge showed as a dark arch around the planet.
+    opaco(this.tinte(), c.noche ** 3 * (1 - nublado));
+    opaco(this.gris(), nublado * (0.5 + 0.5 * c.noche));
+    opaco(this.lluvia(), nublado);
+    this.lluvia().nativeElement.style.display = nublado > 0 ? 'block' : 'none';
+    opaco(this.sol(), 1 - nublado);
+    // Under a closed sky the lamps of the house are lit too.
+    const encendidas = Math.max(c.noche, nublado * 0.85);
+    opaco(this.luces(), encendidas);
     // By day nothing of the night is kept: its stars would twinkle unseen, and the layer of the lights
     // is as big as the planet's.
-    for (const el of [this.noche(), this.luces()])
-      el.nativeElement.style.display = c.noche > 0 ? 'block' : 'none';
-    opaco(this.luna(), c.noche);
+    this.noche().nativeElement.style.display = c.noche > 0 ? 'block' : 'none';
+    this.luces().nativeElement.style.display = encendidas > 0 ? 'block' : 'none';
+    opaco(this.luna(), c.noche * (1 - nublado));
     const astro = (el: ElementRef<HTMLElement>, a: number): void => {
       const r = (a * Math.PI) / 180;
       el.nativeElement.style.transform =
@@ -219,7 +293,7 @@ export class PlanetaComponent {
     this.nubes().forEach((nube, i) => {
       const x = (((grados * 0.5 + i * 47) % 180) / 180) * 1.4 - 0.2;
       nube.nativeElement.style.transform = `translateX(${(x * 100).toFixed(2)}cqw)`;
-      nube.nativeElement.style.opacity = (0.92 - c.noche * 0.74).toFixed(2);
+      nube.nativeElement.style.opacity = ((0.92 - c.noche * 0.74) * (1 - nublado)).toFixed(2);
     });
   }
 
@@ -227,14 +301,17 @@ export class PlanetaComponent {
   private salirHacia({ accion }: Paso): void {
     this.hitos = [];
     this.soltarTodo();
+    if (accion === 'refugiarse') this.angie().expresar('no_intervenir');
     this.enMano.set(
-      accion === 'regar'
-        ? 'regadera'
-        : accion === 'plantar'
-          ? 'semillas'
-          : accion === 'comer'
-            ? (this.canasta().at(-1) ?? null)
-            : null,
+      accion === 'refugiarse'
+        ? 'hoja'
+        : accion === 'regar'
+          ? 'regadera'
+          : accion === 'plantar'
+            ? 'semillas'
+            : accion === 'comer'
+              ? (this.canasta().at(-1) ?? null)
+              : null,
     );
   }
 
@@ -247,12 +324,22 @@ export class PlanetaComponent {
     this.manzana.set(false);
     this.senal.set(false);
     this.estrellaFugaz.set(false);
+    this.comida.set(null);
+    this.ronca.set(false);
+    this.puerta.set(false);
+    this.ventanas.set(false);
     this.profundidad.set('afuera');
     this.angie().expresar(null);
   }
 
   private empezar(paso: Paso): void {
     const a = this.angie();
+    this.asomada.set(false);
+    // The rain cuts whatever she was doing.
+    if (paso.accion === 'sorpresa') {
+      this.soltarTodo();
+      a.dejarDeEscuchar();
+    }
     if (!['comer', 'siesta', 'escuchar'].includes(paso.accion)) a.pararse();
     this.hitos = [...this.hitosDe(paso)];
   }
@@ -268,6 +355,7 @@ export class PlanetaComponent {
           [0.7, () => this.profundidad.set('umbral')],
           [1.1, () => this.profundidad.set('afuera')],
           [2.1, () => this.puerta.set(false)],
+          [2.2, () => (this.crecio = false)],
           [2.3, () => a.saltar(0.5)],
           [2.9, () => a.saludar()],
         ];
@@ -278,6 +366,8 @@ export class PlanetaComponent {
           [
             0.9,
             () => {
+              // Interrupted by the rain she comes back to it, and it may be picked already.
+              if (this.canteros()[cantero].etapa !== 3) return;
               this.trabajo(cantero, 0);
               this.enMano.set(cultivo);
               this.canasta.update((c) => [...c, cultivo].slice(-CANASTA_LLENA));
@@ -293,7 +383,7 @@ export class PlanetaComponent {
           [0.2, () => this.agachada.set(true)],
           [0.6, () => this.sembrando.set(true)],
           [1.5, () => this.agachada.set(false)],
-          [1.7, () => this.trabajo(cantero, 1)],
+          [1.7, () => this.canteros()[cantero].etapa || this.trabajo(cantero, 1)],
           [1.8, () => a.saltar(0.35)],
           [2.2, () => this.sembrando.set(false)],
         ];
@@ -395,8 +485,56 @@ export class PlanetaComponent {
           [2.3, () => this.ventanas.set(true)],
           [3.6, () => this.ventanas.set(false)],
           [4, () => this.ronca.set(true)],
-          [6, () => this.canteros.update(amanecer)],
+          [
+            6,
+            () => {
+              if (!this.crecio) this.canteros.update(amanecer);
+              this.crecio = true;
+            },
+          ],
           [8.4, () => this.ronca.set(false)],
+        ];
+      case 'sorpresa':
+        return [
+          [0.2, () => a.expresar('no_intervenir')],
+          [0.3, () => a.saltar(0.6)],
+          [0.7, () => this.enMano.set('hoja')],
+        ];
+      case 'refugiarse': {
+        this.ronca.set(false);
+        const entra: Hito[] = [
+          [0.1, () => this.puerta.set(true)],
+          [0.4, () => this.profundidad.set('umbral')],
+          [1.2, () => this.profundidad.set('adentro')],
+          [
+            1.5,
+            () => {
+              this.puerta.set(false);
+              this.enMano.set(null);
+              a.expresar(null);
+            },
+          ],
+        ];
+        return [
+          // Caught on her way out she had the door open.
+          ...(this.profundidad() === 'adentro'
+            ? [[0.1, () => this.puerta.set(false)] as const]
+            : entra),
+          [1.7, () => this.ventanas.set(true)],
+          [2.4, () => this.asomada.set(true)],
+        ];
+      }
+      case 'escampar':
+        return [
+          // The garden has drunk all it wanted.
+          [0, () => this.canteros.update(amanecer)],
+          [0.6, () => this.puerta.set(true)],
+          [SALE_A_LOS, () => this.profundidad.set('umbral')],
+          [1.3, () => this.profundidad.set('afuera')],
+          [2.1, () => this.puerta.set(false)],
+          [2.2, () => this.ventanas.set(false)],
+          [2.3, () => a.saltar(0.5)],
+          [2.5, () => a.expresarUnRato('guia', 1000)],
         ];
     }
   }
@@ -419,6 +557,43 @@ export class PlanetaComponent {
     return `M-160 200V${y}H-70Q-46 ${y + 34} -22 ${y}Q2 ${y + 34} 26 ${y}Q50 ${y + 34} 74 ${y}H160V200Z`;
   }
 
+  protected alternarLluvia(): void {
+    const llueve = !this.llueve();
+    this.llueve.set(llueve);
+    clearTimeout(this.finDelArcoiris);
+    // The rainbow needs the sun.
+    this.arcoiris.set(!llueve && !this.deNoche());
+    if (llueve) {
+      this.sonabaAntes = this.sonando();
+      this.suenaLaLluvia.set(true);
+      sonido().desbloquear();
+      this.tocar();
+    } else {
+      this.finDelArcoiris = setTimeout(() => this.arcoiris.set(false), ARCOIRIS_MS);
+      // Another theme chosen in the middle of the rain goes on.
+      if (this.suenaLaLluvia()) {
+        this.suenaLaLluvia.set(false);
+        if (this.sonando() && this.sonabaAntes) this.tocar();
+        else this.callar();
+      }
+    }
+    // Without movement nobody runs: she is already at her window.
+    if (sinMovimiento()) {
+      this.asomada.set(llueve);
+      this.ventanaPuesta.set(llueve);
+    }
+  }
+
+  private async buscarLaLluviaLocal(): Promise<void> {
+    try {
+      const r = await fetch(LLUVIA_LOCAL.ruta, { method: 'HEAD' });
+      // The dev server answers with the page itself for a file that is not there.
+      if (r.headers.get('content-type')?.startsWith('audio')) this.temaDeLluvia.set(LLUVIA_LOCAL);
+    } catch {
+      // It rains with the public theme.
+    }
+  }
+
   // ─── The radio ───────────────────────────────────────────────────────────────────────────────
 
   protected alternarMusica(): void {
@@ -433,7 +608,9 @@ export class PlanetaComponent {
   }
 
   protected cambiarTema(hacia: 1 | -1): void {
-    this.indice.update((i) => (i + hacia + TEMAS.length) % TEMAS.length);
+    // From the rain's theme the next one is the one that was on before it.
+    if (this.suenaLaLluvia()) this.suenaLaLluvia.set(false);
+    else this.indice.update((i) => (i + hacia + TEMAS.length) % TEMAS.length);
     if (this.sonando()) this.tocar();
     else this.alternarMusica();
   }
@@ -449,6 +626,8 @@ export class PlanetaComponent {
     );
     this.sonando.set(true);
     this.mostrarControles();
+    // The rain's goes on for as long as it rains.
+    if (this.suenaLaLluvia()) return;
     this.siguiente = setTimeout(() => this.cambiarTema(1), (hasta - desde) * VUELTAS * 1000);
   }
 

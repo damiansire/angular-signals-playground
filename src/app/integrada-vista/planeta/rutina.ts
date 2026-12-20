@@ -13,6 +13,8 @@ export const LADO_DE_ANGIE = 250;
 const ESCALA = LADO_DE_ANGIE / 1080;
 /** Scene units per second: a stroll, about two and a half steps each second. */
 export const VELOCIDAD = 54;
+/** Running home from the rain. */
+export const CORRIENDO = 190;
 
 /** Where each place is, in degrees walked from the door of her house. */
 export const LUGARES = {
@@ -53,7 +55,19 @@ export const HUERTO_INICIAL: readonly Cantero[] = CULTIVOS.map((cultivo, i) => (
 }));
 
 export type Accion =
-  'salir' | 'cosechar' | 'plantar' | 'regar' | 'comer' | 'siesta' | 'escuchar' | 'mirar' | 'dormir';
+  | 'salir'
+  | 'cosechar'
+  | 'plantar'
+  | 'regar'
+  | 'comer'
+  | 'siesta'
+  | 'escuchar'
+  | 'mirar'
+  | 'dormir'
+  // Only when it rains: the first drop, going in to the window, and coming out when it stops.
+  | 'sorpresa'
+  | 'refugiarse'
+  | 'escampar';
 
 /** Seconds each thing takes. */
 export const DURA: Readonly<Record<Accion, number>> = {
@@ -66,6 +80,10 @@ export const DURA: Readonly<Record<Accion, number>> = {
   escuchar: 16,
   mirar: 10,
   dormir: 9,
+  sorpresa: 1.3,
+  // She gets to the window; then she stays there for as long as it rains.
+  refugiarse: 3.4,
+  escampar: 3.6,
 };
 
 export interface Paso {
@@ -132,10 +150,12 @@ export interface Caminata {
 }
 
 const PASO = zancada() * ESCALA;
+/** Running, her legs open wider. */
+const ZANCADA_CORRIENDO = zancada(27) * ESCALA;
 
 /** The step she is in after `recorrido` of the `total` units of this walk. */
-export function caminataA(recorrido: number, total: number): Caminata {
-  const pasos = Math.max(1, Math.round(total / PASO));
+export function caminataA(recorrido: number, total: number, corre = false): Caminata {
+  const pasos = Math.max(1, Math.round(total / (corre ? ZANCADA_CORRIENDO : PASO)));
   return {
     fase: 0.5 + (recorrido / total) * pasos,
     apertura: aperturaPara(total / pasos / ESCALA),
@@ -143,10 +163,10 @@ export function caminataA(recorrido: number, total: number): Caminata {
 }
 
 /** She does not start or stop at full speed. */
-function velocidadA(recorrido: number, total: number): number {
+function velocidadA(recorrido: number, total: number, corre: boolean): number {
   const arranca = 0.35 + recorrido / 30;
   const frena = 0.35 + (total - recorrido) / 30;
-  return VELOCIDAD * Math.min(1, arranca, frena);
+  return (corre ? CORRIENDO : VELOCIDAD) * Math.min(1, arranca, frena);
 }
 
 const UNIDADES_POR_GRADO = (RADIO * Math.PI) / 180;
@@ -158,6 +178,8 @@ export interface Momento {
   readonly hora: number;
   /** The step, while she walks. `null` while she does something. */
   readonly caminata: Caminata | null;
+  /** -1 walks to the left, as the day goes; 1 goes back the way she came. */
+  readonly rumbo: 1 | -1;
   /** What she is doing or on her way to. */
   readonly paso: Paso;
   /** Seconds since she started doing it. 0 while she walks. */
@@ -165,9 +187,24 @@ export interface Momento {
 }
 
 export interface Rutina {
-  avanzar(dt: number): Momento;
+  /** `llueve` sends her home by the shortest way, and the day waits until it stops. */
+  avanzar(dt: number, llueve?: boolean): Momento;
   readonly dia: number;
 }
+
+/** One thing to do and the way to it. */
+interface Tramo {
+  readonly paso: Paso;
+  /** Degrees where she sets off, and the time it is then. */
+  readonly sale: number;
+  readonly desde: number;
+}
+
+/** Seconds into coming out after the rain when she is at the door. */
+export const SALE_A_LOS = 0.9;
+
+/** Seconds into going to bed when she is already inside with the light off. */
+const YA_ADENTRO = 3.7;
 
 /**
  * The clock of her days. `huerto` is read again every morning: what she did yesterday decides what
@@ -179,59 +216,99 @@ export function crearRutina(huerto: () => readonly Cantero[], empiezaEn?: Accion
     0,
     plan.findIndex((p) => p.accion === empiezaEn),
   );
+  let dia = 1;
   let recorrido = 0;
   let hace = 0;
-  let dia = 1;
   // Opened in the middle of the day she is already there: the walk before it did not happen.
-  let llego = true;
+  let grados = plan[i].grados;
+  let hora = plan[i].desde;
+  let tramo: Tramo = { paso: plan[i], sale: grados, desde: hora };
+  /** How far into the night the rain found her, to go back to it. */
+  let dormia = YA_ADENTRO;
 
-  const anterior = (): { grados: number; hasta: number } => plan[i - 1] ?? plan[0];
+  const ir = (paso: Paso): void => {
+    tramo = { paso, sale: grados, desde: hora };
+    recorrido = 0;
+    hace = 0;
+  };
+  /** Something the rain makes her do takes no time of the day: the day is waiting. */
+  const porLaLluvia = (accion: Accion, aDonde: number): void =>
+    ir({ accion, grados: aDonde, desde: hora, hasta: hora });
+
+  const llover = (): void => {
+    const enLaCama = tramo.paso.accion === 'dormir' && hace > 0;
+    dormia = enLaCama ? Math.max(YA_ADENTRO, hace) : YA_ADENTRO;
+    // In bed, or not out yet, she only gets to the window.
+    const saliendo = tramo.paso.accion === 'escampar' && hace < SALE_A_LOS;
+    const enCasa = enLaCama || saliendo || plan[i].accion === 'salir';
+    porLaLluvia(enCasa ? 'refugiarse' : 'sorpresa', grados);
+  };
+
+  const seguir = (): void => {
+    const { accion } = tramo.paso;
+    if (accion === 'sorpresa') {
+      porLaLluvia('refugiarse', grados <= 180 ? 0 : 360);
+    } else if (accion === 'refugiarse' && plan[i].accion === 'dormir') {
+      // At night there is nothing to go out for: from the window, to bed.
+      hora = plan[i].desde;
+      ir(plan[i]);
+      hace = dormia;
+    } else if (accion === 'refugiarse') {
+      porLaLluvia('escampar', grados);
+    } else if (accion === 'escampar') {
+      if (plan[i].accion === 'salir') i++;
+      // The other way round is shorter to what is past the middle of the planet.
+      grados = plan[i].grados > 180 ? 360 : 0;
+      ir(plan[i]);
+    } else {
+      i = (i + 1) % plan.length;
+      if (i === 0) {
+        dia++;
+        plan = planDelDia(huerto());
+        grados = plan[0].grados;
+        hora = plan[0].desde;
+      }
+      ir(plan[i]);
+    }
+  };
+
+  const momento = (caminata: Caminata | null): Momento => ({
+    grados: grados % 360,
+    hora: hora % 24,
+    caminata,
+    rumbo: tramo.paso.grados < tramo.sale ? 1 : -1,
+    paso: tramo.paso,
+    hace,
+  });
 
   return {
     get dia() {
       return dia;
     },
-    avanzar(dt) {
-      const paso = plan[i];
-      const total = (paso.grados - anterior().grados) * UNIDADES_POR_GRADO;
-      if (!llego && total > 0.01) {
-        recorrido = Math.min(total, recorrido + velocidadA(recorrido, total) * dt);
-        if (recorrido < total) {
-          const k = recorrido / total;
-          return {
-            grados: anterior().grados + (paso.grados - anterior().grados) * k,
-            hora: anterior().hasta + (paso.desde - anterior().hasta) * k,
-            caminata: caminataA(recorrido, total),
-            paso,
-            hace: 0,
-          };
-        }
+    avanzar(dt, llueve = false) {
+      const avisada = tramo.paso.accion === 'sorpresa' || tramo.paso.accion === 'refugiarse';
+      if (llueve && !avisada) llover();
+
+      const { paso, sale, desde } = tramo;
+      const total = Math.abs(paso.grados - sale) * UNIDADES_POR_GRADO;
+      const corre = paso.accion === 'refugiarse';
+      if (recorrido < total) {
+        recorrido = Math.min(total, recorrido + velocidadA(recorrido, total, corre) * dt);
+        const k = recorrido / total;
+        grados = sale + (paso.grados - sale) * k;
+        hora = desde + (paso.desde - desde) * k;
+        if (recorrido < total) return momento(caminataA(recorrido, total, corre));
       } else {
         hace += dt;
       }
-      llego = true;
+      grados = paso.grados;
       const dura = DURA[paso.accion];
-      const k = Math.min(1, hace / dura);
-      const momento: Momento = {
-        grados: paso.grados % 360,
-        hora: (paso.desde + (paso.hasta - paso.desde) * k) % 24,
-        caminata: null,
-        paso,
-        hace: Math.min(hace, dura),
-      };
-      if (hace >= dura) {
-        hace = 0;
-        recorrido = 0;
-        llego = false;
-        i++;
-        if (i === plan.length) {
-          i = 0;
-          dia++;
-          llego = true;
-          plan = planDelDia(huerto());
-        }
-      }
-      return momento;
+      hace = Math.min(hace, dura);
+      hora = paso.desde + (paso.hasta - paso.desde) * (hace / dura);
+      const ahora = momento(null);
+      // By the window she stays for as long as it rains.
+      if (hace >= dura && !(corre && llueve)) seguir();
+      return ahora;
     },
   };
 }

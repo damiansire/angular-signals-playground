@@ -37,4 +37,39 @@ describe('PlanetaComponent', () => {
     const el = await abrir();
     expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Escuchar la música');
   });
+
+  it('el botón hace llover y para: el día se nubla, suena su tema y el arcoíris sale al final', async () => {
+    const el = await abrir();
+    const boton = el.querySelector<HTMLButtonElement>('.pl__llover')!;
+    expect(boton.getAttribute('aria-label')).toBe('Hacer llover');
+
+    boton.click();
+    await vi.waitFor(() => expect(boton.getAttribute('aria-label')).toBe('Que pare la lluvia'));
+    expect(el.querySelector('.pl__tema')!.textContent).not.toBe('La cajita de Angie');
+    expect(el.querySelector('.pl__arcoiris--sale')).toBeNull();
+
+    boton.click();
+    await vi.waitFor(() => expect(el.querySelector('.pl__arcoiris--sale')).not.toBeNull());
+    expect(el.querySelector('.pl__tema')!.textContent).toBe('La cajita de Angie');
+    expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Escuchar la música');
+  });
+
+  it('con la lluvia Angie termina en su ventana, con la taza, y al parar la ventana se va', async () => {
+    const el = await abrir();
+    const boton = el.querySelector<HTMLButtonElement>('.pl__llover')!;
+    boton.click();
+    await vi.waitFor(() => expect(el.querySelector('.vl__taza')).not.toBeNull(), 9000);
+    boton.click();
+    await vi.waitFor(() => expect(el.querySelector('.vl__taza')).toBeNull(), 4000);
+  }, 15_000);
+
+  it('parando justo antes de que llegue a la ventana, la ventana no se abre', async () => {
+    const el = await abrir();
+    const boton = el.querySelector<HTMLButtonElement>('.pl__llover')!;
+    boton.click();
+    await new Promise((ok) => setTimeout(ok, 1200));
+    boton.click();
+    await new Promise((ok) => setTimeout(ok, 3500));
+    expect(el.querySelector('app-ventana-con-lluvia')).toBeNull();
+  }, 15_000);
 });

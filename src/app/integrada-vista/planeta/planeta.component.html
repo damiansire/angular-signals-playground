@@ -13,6 +13,13 @@
     <div class="pl__cielo pl__cielo--dia"></div>
     <div #alba class="pl__cielo pl__cielo--alba"></div>
     <div #tarde class="pl__cielo pl__cielo--tarde"></div>
+    <div class="pl__arcoiris" [class.pl__arcoiris--sale]="arcoiris()">
+      <svg viewBox="-1000 -1000 2000 1000">
+        @for (c of ['#ff7f9e', '#ffb56b', '#ffe07a', '#8fd08a', '#7cc4e8', '#b79bea']; track c) {
+          <circle [attr.r]="985 - $index * 19" fill="none" [attr.stroke]="c" stroke-width="20" />
+        }
+      </svg>
+    </div>
     <div #sol class="pl__sol">
       <svg viewBox="-150 -150 300 300">
         <defs>
@@ -53,6 +60,7 @@
         <i class="pl__fugaz"></i>
       }
     </div>
+    <div #cieloGris class="pl__cielo pl__cielo--gris"></div>
     <div #luna class="pl__luna">
       <svg viewBox="-60 -60 120 120">
         <circle r="46" fill="#fdf3d7" />
@@ -74,6 +82,25 @@
             d="M34 84C12 84 4 68 12 56C40 74 190 78 222 64C222 78 210 84 198 84Z"
             fill="#cfe3e4"
             opacity=".7"
+          />
+        </svg>
+      </div>
+    }
+
+    @for (n of [0, 1, 2, 3, 4]; track n) {
+      <div class="pl__nubarron" [class.pl__nubarron--llega]="llueve()" [style.--n]="n">
+        <svg viewBox="0 0 480 250" preserveAspectRatio="none">
+          <path
+            d="M0 0H480V120C484 196 420 214 392 184C372 232 292 236 268 196C240 240 160 236 142 190C112 220 40 212 40 168C10 172 -6 150 0 120Z"
+            fill="#5b6a88"
+          />
+          <path
+            d="M0 0H480V80C470 146 412 152 390 126C366 168 296 168 272 136C244 176 168 170 150 132C120 158 54 150 46 116C20 122 -4 104 0 80Z"
+            fill="#6e7d9a"
+          />
+          <path
+            d="M0 0H480V40C462 84 410 88 388 66C360 98 300 96 276 74C246 104 176 100 156 70C124 90 66 84 50 56C30 64 6 54 0 40Z"
+            fill="#8291ac"
           />
         </svg>
       </div>
@@ -569,6 +596,30 @@
                   stroke-linecap="round"
                 />
               </svg:g>
+            } @else if (enMano() === 'hoja') {
+              <!-- A big leaf from the garden, over her head. -->
+              <svg:path
+                d="M190 500C196 330 300 190 520 130"
+                fill="none"
+                stroke="#3f8a55"
+                stroke-width="24"
+                stroke-linecap="round"
+              />
+              <svg:path
+                d="M60 250C130 60 330 -50 560 -40C800 -30 960 70 1040 240C960 190 890 180 830 214C760 150 690 146 620 190C550 130 470 136 400 190C330 146 270 160 220 222C170 190 110 200 60 250Z"
+                fill="#62b06c"
+              />
+              <svg:path
+                d="M60 250C130 60 330 -50 560 -40C400 0 260 90 220 222C170 190 110 200 60 250Z"
+                fill="#8fd08a"
+              />
+              <svg:path
+                d="M560 -40Q480 60 400 190M560 -40Q600 70 620 190M560 -40Q720 60 830 214"
+                fill="none"
+                stroke="#3f8a55"
+                stroke-width="11"
+                stroke-linecap="round"
+              />
             } @else if (enMano() === 'semillas') {
               <svg:path
                 d="M120 520C96 600 92 690 190 694C288 690 282 600 258 520Z"
@@ -682,10 +733,32 @@
         }
       </div>
     }
+    <div #gris class="pl__gris"></div>
+    @if (ventanaPuesta()) {
+      <app-ventana-con-lluvia
+        [deNoche]="deNoche()"
+        [seVa]="!ventana()"
+        (cerrada)="ventanaPuesta.set(false)"
+      />
+    }
+    <div #lluvia class="pl__lluvia">
+      <div class="pl__cortina"></div>
+      <div class="pl__cortina pl__cortina--cerca"></div>
+      @if (!ventana()) {
+        @for (s of salpicones; track $index) {
+          <i
+            class="pl__salpicon"
+            [style.--x]="s.x"
+            [style.--y]="s.y"
+            [style.animation-delay.s]="-($index * 0.37) % 0.9"
+          ></i>
+        }
+      }
+    </div>
   </div>
 
   <a class="pl__volver" routerLink="/">← Volver</a>
-  <div class="pl__radio" role="group" aria-label="Música">
+  <div class="pl__radio" role="group" aria-label="Música y lluvia">
     <button type="button" aria-label="Tema anterior" (click)="cambiarTema(-1)">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M18 5.5v13l-9-6.5zM6 5.5h2.2v13H6z" />
@@ -707,5 +780,24 @@
       </svg>
     </button>
     <span class="pl__tema" aria-live="polite">{{ tema().nombre }}</span>
+    <button
+      class="pl__llover"
+      type="button"
+      [class.pl__llover--llueve]="llueve()"
+      [attr.aria-label]="llueve() ? 'Que pare la lluvia' : 'Hacer llover'"
+      [title]="llueve() ? 'Que pare la lluvia' : 'Hacer llover'"
+      (click)="alternarLluvia()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 14.5a4 4 0 0 1-.3-8 5.4 5.4 0 0 1 10.3 1 3.5 3.5 0 0 1 0 7z" />
+        <path
+          d="M8.2 17.2 7.2 20M12.4 17.2l-1 2.8M16.6 17.2l-1 2.8"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
   </div>
 </main>
