@@ -80,7 +80,7 @@ function degradado(l: Lienzo, nombre: string, claro: string, oscuro: string): st
 
 const trazo = { stroke: TINTA, 'stroke-width': 3, 'stroke-linejoin': 'round' } as const;
 
-/** 1 · La caja que avisa: la caja naranja con su campanita, que suena cuando cambia. */
+/** 1 · La moneda que avisa: la caja naranja con su campanita, que suena cuando cambia. */
 const caja: Dibujo = (l) => {
   sombra(l.g, 66, 64);
   const cuerpo = el(l.g, 'g');
