@@ -14,6 +14,12 @@
   overflow: hidden;
   color: #201d16;
   font-family: var(--sans);
+  /* The whole game is tapped, not read as a document: a double tap on a line or a number would
+     select it and Opera opens its search/translate bubble over the scene. Set here, at the root,
+     so every screen mounted inside (cinematics, the journey pages) inherits it. Editable fields
+     keep their own selection: `auto` resolves to `contain` on them. */
+  user-select: none;
+  -webkit-user-select: none;
 }
 * {
   box-sizing: border-box;
