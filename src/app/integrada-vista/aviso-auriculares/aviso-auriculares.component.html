@@ -632,8 +632,19 @@
         <circle class="aa__aterriza" r="64" fill="none" stroke="#ffd46a" stroke-width="6" />
         <g class="aa__ondas" fill="none" stroke="#ffd46a" stroke-linecap="round">
           <path class="aa__onda" stroke-width="7" d="M56 -26Q68 0 56 26" />
-          <path class="aa__onda" stroke-width="6" d="M70 -38Q88 0 70 38" />
-          <path class="aa__onda" stroke-width="5" d="M84 -50Q108 0 84 50" />
+          <!-- Inline, the delay outlives the animation shorthand of the rules that start them. -->
+          <path
+            class="aa__onda"
+            stroke-width="6"
+            style="animation-delay: 0.08s"
+            d="M70 -38Q88 0 70 38"
+          />
+          <path
+            class="aa__onda"
+            stroke-width="5"
+            style="animation-delay: 0.16s"
+            d="M84 -50Q108 0 84 50"
+          />
         </g>
         <g class="aa__copa aa__copa-vuelo">
           <rect

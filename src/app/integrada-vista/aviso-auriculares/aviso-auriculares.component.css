@@ -762,17 +762,6 @@
 :host(.aa--ambos) .aa__onda {
   animation: aa-sale-2 0.7s ease-out both;
 }
-/* As specific as the rules that start them: their shorthand would reset a plainer delay. */
-:host(.aa--izquierda) .aa__puesto--izquierda .aa__onda:nth-child(2),
-:host(.aa--derecha) .aa__puesto--derecha .aa__onda:nth-child(2),
-:host(.aa--ambos) .aa__onda:nth-child(2) {
-  animation-delay: 0.08s;
-}
-:host(.aa--izquierda) .aa__puesto--izquierda .aa__onda:nth-child(3),
-:host(.aa--derecha) .aa__puesto--derecha .aa__onda:nth-child(3),
-:host(.aa--ambos) .aa__onda:nth-child(3) {
-  animation-delay: 0.16s;
-}
 @keyframes aa-sale {
   0% {
     opacity: 0;
