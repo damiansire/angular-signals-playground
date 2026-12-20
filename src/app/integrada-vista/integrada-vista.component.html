@@ -613,23 +613,18 @@
         </button>
       </div>
       <div class="prologo__hud prologo__hud--salida">
-        <!-- Borrar todo pide confirmación con palabras: un ícono solo no alcanza para avisar. -->
+        <!-- Va al inicio sin borrar nada: la partida queda guardada y ahí aparece «Continuar». Borrar
+             todo vive en el menú del planeta, que pide confirmación con palabras. -->
         <button
-          class="prologo__reinicio"
+          class="prologo__inicio prologo__icono"
           type="button"
-          [class.prologo__icono]="!confirmandoBorrado()"
-          [class.prologo__reinicio--confirmar]="confirmandoBorrado()"
-          [attr.aria-label]="confirmandoBorrado() ? null : 'Empezar de cero'"
-          [attr.title]="confirmandoBorrado() ? null : 'Empezar de cero'"
-          (click)="pedirEmpezarDeCero()"
+          aria-label="Ir al inicio: tu partida queda guardada"
+          title="Ir al inicio: tu partida queda guardada"
+          (click)="irAlInicio()"
         >
-          @if (confirmandoBorrado()) {
-            ¿Seguro? Se borra todo
-          } @else {
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" />
-            </svg>
-          }
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.5v-5h3v5H18V10" />
+          </svg>
         </button>
       </div>
     </div>

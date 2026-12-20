@@ -320,10 +320,10 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       por debajo de 700 px, abajo de ella. Medido a 3396×1355, 1663×875, 1280×640, 820×1180, 390×844
       y 844×390: no pisa nada y recibe el toque.
 - [ ] Con el manual abierto en el prólogo, la fila de arriba es solo del HUD (pausa, sonido,
-      pantalla completa, empezar de cero), por encima de la pantalla del libro. El libro, sus marcas
+      pantalla completa, ir al inicio), por encima de la pantalla del libro. El libro, sus marcas
       y "1 de 5" van debajo del título de la ley, adentro de la página: en la fila del HUD se
       chocaban con los íconos.
-- [ ] "Empezar de cero" está en el HUD del prólogo, en la colina, en el final y, con partida
+- [ ] "Empezar de cero" está en la colina, en el final y, con partida
       guardada, en el aviso de auriculares (la colina ya no se ve), y pide un segundo toque que
       caduca. En el aviso es una ficha arriba a la izquierda, en espejo con "Sonido" y de su mismo
       alto (40 px; con la vuelta más chica quedaba 2 px más baja), y su "¿seguro?" es corto,
@@ -2341,9 +2341,13 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       pared enorme.
 - [x] (2026-12-20) En el último cuadro, a 390 px, los tres botones de la barra van en un renglón.
 
-## El cursor del lore (2026-12-21)
+## El cursor del lore y la casita del prólogo (2026-12-21, ADR 0042)
 
 - [x] (2026-12-21) El lore tiene su propio puntero: una chispa ámbar con borde oscuro, que se lee
       sobre la noche y sobre el cuarto iluminado (mirada la imagen a 3×, en los dos fondos). Mientras
       la sugerencia espera a quien juega, el puntero suma dos anillos: el clic es lo que la película
       pide. «Saltar» conserva su mano. En pantalla táctil no hay puntero y no cambia nada.
+- [x] (2026-12-21) El botón de arriba a la derecha del prólogo es una casita de 44 px, en el mismo
+      círculo que sus vecinos: lleva al inicio sin borrar y ahí aparece «Continuar». Antes era una
+      flecha de vuelta que borraba la partida, y se leía como «repetir». Probado con clic real: la
+      partida guardada queda igual y el menú ofrece «Continuar».

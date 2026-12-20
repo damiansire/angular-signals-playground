@@ -1411,6 +1411,14 @@ export class IntegradaVistaComponent {
     window.location.assign(window.location.pathname);
   }
 
+  /**
+   * Back to the entry screen without touching the save: it is read again there, so "Continuar" shows
+   * and picks up at the last checkpoint. The query goes too, for the same reason as above.
+   */
+  protected irAlInicio(): void {
+    window.location.assign(window.location.pathname);
+  }
+
   /** "Empezar de cero" a la vista pide una segunda confirmación, que caduca sola. */
   protected readonly confirmandoBorrado = signal(false);
   private confirmacionBorrado: ReturnType<typeof setTimeout> | null = null;

@@ -31,7 +31,7 @@ Al cargar se retoma así (`retomar.ts`, funciones puras con sus tests):
 Un punto que no encaja con la forma de hoy se descarta y la historia arranca del principio. El
 formato no cambia de versión: una partida sin punto se lee como `null`.
 
-**"Empezar de cero" está a la vista** en la barra del recorrido, en el HUD del prólogo y en la colina
+**"Empezar de cero" está a la vista** en la barra del recorrido, en el HUD del prólogo (hasta el 2026-12-21: ahora es una casita al inicio, [0042](./0042-el-hud-del-prologo-lleva-al-inicio-sin-borrar.md)) y en la colina
 (una ficha al lado de sonido y pausa, solo si hay algo guardado). Pide un segundo toque que caduca a
 los 4 s, como el de la bitácora. Borra la partida y recarga sin la query, porque con `?nivel=` en la
 barra el link reabría el mismo lugar que se acababa de borrar.

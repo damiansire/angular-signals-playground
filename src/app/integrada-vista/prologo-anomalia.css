@@ -20,8 +20,6 @@
   --hud-fondo: rgb(20 10 30 / 45%);
   --hud-borde: rgb(255 255 255 / 28%);
   --hud-borde-vivo: rgb(255 255 255 / 60%);
-  --hud-skip-vivo: #ffd9a3;
-  --hud-skip-borde: rgb(235 155 60 / 55%);
   --hud-opacidad: 1;
   /* Casi opaca: al 78% las líneas de la anomalía y las moléculas cruzaban la frase. */
   --caja-fondo: rgb(22 11 34 / 96%);
@@ -233,8 +231,6 @@
   --hud-fondo: rgb(255 255 255 / 55%);
   --hud-borde: rgb(32 29 22 / 24%);
   --hud-borde-vivo: #b8791f;
-  --hud-skip-vivo: #5c3a08;
-  --hud-skip-borde: rgb(184 121 31 / 55%);
 }
 
 /* Al llegar al final ya no hay nada que saltar ni que pausar. */
@@ -328,11 +324,6 @@
 .prologo__hud [aria-pressed='true'] .ico--suelto,
 .prologo__hud [aria-pressed='false'] .ico--apretado {
   display: none;
-}
-
-.prologo__hud .prologo__reinicio--confirmar {
-  border-color: var(--hud-skip-borde);
-  color: var(--hud-skip-vivo);
 }
 
 /* Sobre el papel del final la caja se invierte con el resto. */
