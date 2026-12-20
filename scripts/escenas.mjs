@@ -31,7 +31,7 @@ export const PAGINAS = [7, 3, 3, 2, 2, 3, 6, 4, 2, 3, 1];
  * 14 and 15 the epilogue.
  */
 const CUADROS = [
-  'aviso-pulso',
+  'guardar',
   'hilo-lectura',
   'rastro',
   'balanza',

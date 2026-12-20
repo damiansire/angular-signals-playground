@@ -62,6 +62,7 @@ const QUIEN = {
   mascota: 'Angie',
   narrador: 'Narrador',
   nino: 'Niño de la flota',
+  remache: 'Remache',
 };
 
 /** The page card is Angie's hint, closed until the player taps the mascot. */
@@ -333,8 +334,14 @@ export async function armarGuion({ desde = TRAMOS[0], hasta = TRAMOS.at(-1) } = 
       const g = viaje.guionDe(id);
       w(`### ${id} · ${sub.title}`);
       w('');
+      const momento = (m, cuando) =>
+        g?.[m] && w(linea({ ...g[m], id: viaje.idDeLineaDelViaje(id, m) }, ` *(${cuando})*`));
       if (g) {
-        w(linea({ ...g.llegada, id: viaje.idDeLineaDelViaje(id, 'llegada') }, ' *(al llegar)*'));
+        momento('llegada', 'al llegar');
+        // J9 (ADR 0043): Angie guides the page on her own, without being tapped.
+        momento('toca', 'Angie, sola, al asentarse la página; la mano señala qué tocar');
+        momento('mira', 'Angie, cuando se tocó todo lo que pedía');
+        momento('desafio', 'al pasar al desafío');
       } else w('- *(la página no tiene línea de llegada)*');
       const tarjeta = componente ? tarjetaDe(componente) : {};
       for (const [k, v] of Object.entries(tarjeta)) w(`- Pista de Angie (${PISTA[k]}): ${v}`);
