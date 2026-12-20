@@ -13,6 +13,14 @@ svg {
 .pl__puerta--abierta {
   transform: scaleX(0.14);
 }
+/* It settles and melts: what falls takes its time. */
+.pl__nieve-del-techo {
+  opacity: 0;
+  transition: opacity 2.5s;
+}
+.pl__nieve-del-techo--cae {
+  opacity: 1;
+}
 .pl__brota {
   transform-box: fill-box;
   transform-origin: 50% 100%;

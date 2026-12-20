@@ -19,7 +19,9 @@ import { sonido } from '../../libs/sonido';
 import { ALBA_MS, TECLA_MS, type LuzQueLlega } from '../inicio-angie';
 import { musicaDeFondo } from '../musica-de-fondo';
 import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from '../piedra-de-la-colina';
+import { GorroComponent } from '../planeta/gorro.component';
 import { MundoComponent } from '../planeta/mundo.component';
+import { NAVIDAD } from '../planeta/navidad';
 import { NubeComponent } from '../planeta/nube.component';
 import { SolComponent } from '../planeta/sol.component';
 import {
@@ -126,7 +128,7 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
  */
 @Component({
   selector: 'app-aviso-auriculares',
-  imports: [MascotaVivaComponent, MundoComponent, NubeComponent, SolComponent],
+  imports: [GorroComponent, MascotaVivaComponent, MundoComponent, NubeComponent, SolComponent],
   templateUrl: './aviso-auriculares.component.html',
   styleUrl: './aviso-auriculares.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -134,6 +136,7 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
     role: 'dialog',
     'aria-modal': 'true',
     'aria-labelledby': 'aa-titulo',
+    '[class.aa--navidad]': 'navidad',
     '[class.aa--musica]': "elegida() === 'musica'",
     '[class.aa--aventura]': "elegida() === 'aventura'",
     '[attr.data-mira]': 'mirada()',
@@ -178,6 +181,8 @@ export class AvisoAuricularesComponent {
   /** They chose the music and she is at her size on her planet: its screen goes on from here. */
   readonly alPlaneta = output<void>();
 
+  /** Her house and her hat at Christmas: the planet's screen opens on this same picture. */
+  protected readonly navidad = inject(NAVIDAD);
   protected readonly momento = signal<Momento>('esperando');
   /** El lado que está sonando en la prueba: enciende esa copa. */
   protected readonly suena = signal<Lado | null>(null);

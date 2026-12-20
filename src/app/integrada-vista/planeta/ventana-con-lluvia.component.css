@@ -119,6 +119,16 @@
   }
 }
 
+/* From the rain to the snow, it whitens little by little. */
+.vl__nieve {
+  animation: vl-cuaja 1.8s ease-out backwards;
+}
+@keyframes vl-cuaja {
+  from {
+    opacity: 0;
+  }
+}
+
 /* A drop on the glass does not fall, it runs: it holds, gives way, holds again. */
 .vl__corre {
   animation: vl-corre 7s infinite both;

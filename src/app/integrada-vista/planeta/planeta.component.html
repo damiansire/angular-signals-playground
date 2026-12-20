@@ -56,19 +56,24 @@
     }
 
     @for (n of [0, 1, 2, 3, 4]; track n) {
-      <div class="pl__nubarron" [class.pl__nubarron--llega]="llueve()" [style.--n]="n">
+      <div
+        class="pl__nubarron"
+        [class.pl__nubarron--llega]="clima()"
+        [class.pl__nubarron--de-nieve]="nieva()"
+        [style.--n]="n"
+      >
         <svg viewBox="0 0 480 250" preserveAspectRatio="none">
           <path
             d="M0 0H480V120C484 196 420 214 392 184C372 232 292 236 268 196C240 240 160 236 142 190C112 220 40 212 40 168C10 172 -6 150 0 120Z"
-            fill="#5b6a88"
+            fill="var(--lejos)"
           />
           <path
             d="M0 0H480V80C470 146 412 152 390 126C366 168 296 168 272 136C244 176 168 170 150 132C120 158 54 150 46 116C20 122 -4 104 0 80Z"
-            fill="#6e7d9a"
+            fill="var(--medio)"
           />
           <path
             d="M0 0H480V40C462 84 410 88 388 66C360 98 300 96 276 74C246 104 176 100 156 70C124 90 66 84 50 56C30 64 6 54 0 40Z"
-            fill="#8291ac"
+            fill="var(--cerca)"
           />
         </svg>
       </div>
@@ -85,6 +90,8 @@
         [hierve]="hierve()"
         [rosaTapada]="rosaTapada()"
         [campanaEnElAire]="campanaEnElAire()"
+        [navidad]="navidad"
+        [nevado]="clima() === 'nieve'"
       />
     </div>
 
@@ -107,6 +114,10 @@
 
     <!-- The light does not turn with the planet: it falls from above. -->
     <div class="pl__volumen"></div>
+    @if (navidad) {
+      <!-- The snow that settles. The planet is round: turning under it, it is the same snow. -->
+      <div class="pl__nevada" [class.pl__nevada--cuaja]="clima() === 'nieve'"></div>
+    }
     <div #tinte class="pl__tinte"></div>
 
     <!-- What shines at night turns with the planet, over the dark. -->
@@ -129,6 +140,14 @@
             </g>
           }
         </g>
+        @if (navidad) {
+          <!-- Those of her eave, lit over the dark. -->
+          <g transform="translate(0 -640)">
+            @for (f of focosDeLaCasa; track $index) {
+              <g appFoco [foco]="f"></g>
+            }
+          </g>
+        }
         @for (v of volcanes.slice(0, 2); track v) {
           <circle
             [attr.transform]="'rotate(' + -v + ')'"
@@ -255,8 +274,11 @@
             }
           </svg:g>
           <svg:g mvDelante>
+            @if (navidad) {
+              <svg:g appGorro />
+            }
             @if (taza(); as t) {
-              <svg:g appTaza [sorbo]="t === 'sorbo'" />
+              <svg:g appTaza [sorbo]="t === 'sorbo'" [navidad]="navidad" />
             }
             @if (comida(); as c) {
               <!-- Bite by bite, from the top, in front of the hands that hold it. -->
@@ -357,27 +379,82 @@
     @if (ventanaPuesta()) {
       <app-ventana-con-lluvia
         [deNoche]="deNoche()"
+        [navidad]="navidad"
+        [nieva]="nieva()"
         [seVa]="!ventana()"
         (cerrada)="ventanaPuesta.set(false)"
       />
     }
     <div #lluvia class="pl__lluvia">
-      <div class="pl__cortina"></div>
-      <div class="pl__cortina pl__cortina--cerca"></div>
-      @if (!ventana()) {
-        @for (s of salpicones; track $index) {
-          <i
-            class="pl__salpicon"
-            [style.--x]="s.x"
-            [style.--y]="s.y"
-            [style.animation-delay.s]="-($index * 0.37) % 0.9"
-          ></i>
+      @if (nieva()) {
+        <!-- Each curtain of snow sways whole while it falls. -->
+        <div class="pl__vaiven"><div class="pl__copos"></div></div>
+        <div class="pl__vaiven pl__vaiven--cerca">
+          <div class="pl__copos pl__copos--cerca"></div>
+        </div>
+      } @else {
+        <div class="pl__cortina"></div>
+        <div class="pl__cortina pl__cortina--cerca"></div>
+        @if (!ventana()) {
+          @for (s of salpicones; track $index) {
+            <i
+              class="pl__salpicon"
+              [style.--x]="s.x"
+              [style.--y]="s.y"
+              [style.animation-delay.s]="-($index * 0.37) % 0.9"
+            ></i>
+          }
         }
       }
     </div>
   </div>
 
   <a class="pl__volver" routerLink="/">← Volver</a>
+  <div class="pl__clima" role="group" aria-label="Clima">
+    @if (navidad) {
+      <button
+        class="pl__nevar"
+        type="button"
+        [class.pl__clima--puesto]="clima() === 'nieve'"
+        [attr.aria-label]="clima() === 'nieve' ? 'Que pare la nieve' : 'Hacer nevar'"
+        [title]="clima() === 'nieve' ? 'Que pare la nieve' : 'Hacer nevar'"
+        (click)="alternar('nieve')"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          @for (giro of [0, 60, 120, 180, 240, 300]; track giro) {
+            <path
+              [attr.transform]="'rotate(' + giro + ' 12 12)'"
+              d="M12 12V2.6M9.4 4.2 12 6.8l2.6-2.6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          }
+        </svg>
+      </button>
+    }
+    <button
+      class="pl__llover"
+      type="button"
+      [class.pl__clima--puesto]="clima() === 'lluvia'"
+      [attr.aria-label]="clima() === 'lluvia' ? 'Que pare la lluvia' : 'Hacer llover'"
+      [title]="clima() === 'lluvia' ? 'Que pare la lluvia' : 'Hacer llover'"
+      (click)="alternar('lluvia')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 14.5a4 4 0 0 1-.3-8 5.4 5.4 0 0 1 10.3 1 3.5 3.5 0 0 1 0 7z" />
+        <path
+          d="M8.2 17.2 7.2 20M12.4 17.2l-1 2.8M16.6 17.2l-1 2.8"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </div>
   @if (credito(); as c) {
     <a class="pl__credito" [href]="c.enlace" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -399,7 +476,7 @@
       <span class="pl__oculto">(abre el video original en otra pestaña)</span>
     </a>
   }
-  <div class="pl__radio" role="group" aria-label="Música y lluvia">
+  <div class="pl__radio" role="group" aria-label="Música">
     <button type="button" aria-label="Tema anterior" (click)="cambiarTema(-1)">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M18 5.5v13l-9-6.5zM6 5.5h2.2v13H6z" />
@@ -421,24 +498,5 @@
       </svg>
     </button>
     <span class="pl__tema" aria-live="polite">{{ tema().nombre }}</span>
-    <button
-      class="pl__llover"
-      type="button"
-      [class.pl__llover--llueve]="llueve()"
-      [attr.aria-label]="llueve() ? 'Que pare la lluvia' : 'Hacer llover'"
-      [title]="llueve() ? 'Que pare la lluvia' : 'Hacer llover'"
-      (click)="alternarLluvia()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M7 14.5a4 4 0 0 1-.3-8 5.4 5.4 0 0 1 10.3 1 3.5 3.5 0 0 1 0 7z" />
-        <path
-          d="M8.2 17.2 7.2 20M12.4 17.2l-1 2.8M16.6 17.2l-1 2.8"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-      </svg>
-    </button>
   </div>
 </main>

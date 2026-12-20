@@ -28,6 +28,23 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       <svg:path d="M826 640Q780 826 636 806" />
     </svg:g>
     <svg:g class="taza__vaso">
+      @if (navidad()) {
+        <!-- A candy cane hung from the rim. -->
+        <svg:g fill="none" stroke-linecap="round" transform="translate(16 26) rotate(20 600 700)">
+          <svg:path
+            d="M604 724V636C604 606 648 606 648 636V646"
+            stroke="#fffaf0"
+            stroke-width="19"
+          />
+          <svg:path
+            d="M604 724V636C604 606 648 606 648 636V646"
+            stroke="#d3202c"
+            stroke-width="19"
+            stroke-linecap="butt"
+            stroke-dasharray="11 13"
+          />
+        </svg:g>
+      }
       <svg:path
         d="M626 730C700 716 704 826 616 822"
         fill="none"
@@ -38,6 +55,12 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       <svg:path d="M472 708H500L510 852Q496 850 486 846Z" fill="#e8d9c4" />
       <svg:ellipse cx="554" cy="708" rx="82" ry="17" fill="#efe1cd" />
       <svg:ellipse cx="554" cy="710" rx="68" ry="12" fill="#6b3f28" />
+      @if (navidad()) {
+        <svg:g fill="#fffaf0" stroke="#e3d3dc" stroke-width="3">
+          <svg:rect x="504" y="690" width="32" height="23" rx="8" transform="rotate(-8 520 700)" />
+          <svg:rect x="545" y="688" width="32" height="24" rx="8" transform="rotate(10 560 700)" />
+        </svg:g>
+      }
       <!-- The Angular logo, big enough to be read from the other side of the glass. -->
       <svg:g transform="translate(500 732) scale(.485)" fill="url(#tz-angular)">
         <svg:path d="M222.077 39.192L214.058 165.115L137.387 0Z" />
@@ -121,4 +144,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class TazaComponent {
   /** She brings it to her mouth. */
   readonly sorbo = input(false);
+  /** With marshmallows and a candy cane. */
+  readonly navidad = input(false);
 }

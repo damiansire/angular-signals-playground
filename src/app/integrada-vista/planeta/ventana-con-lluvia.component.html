@@ -1,5 +1,5 @@
 <div class="vl" [class.vl--noche]="deNoche()">
-  <svg class="vl__pared" viewBox="-1500 -1000 3000 2000">
+  <svg class="vl__pared" viewBox="-1500 -1000 3000 2000" preserveAspectRatio="xMidYMid slice">
     <defs>
       <linearGradient id="vl-pared" x1="0" x2="0" y1="0" y2="1">
         <stop offset=".2" stop-color="#f3e2c6" />
@@ -35,14 +35,16 @@
       opacity=".35"
     />
     <path d="M-1500 -486Q0 -432 1500 -486V-464Q0 -410 -1500 -464Z" fill="#8a0046" />
-    @for (g of alero; track $index) {
-      <path
-        class="vl__gotera"
-        [style.animation-delay.s]="g.espera"
-        [style.--x.px]="g.x"
-        d="M0 -12C8 2 8 9 0 11C-8 9 -8 2 0 -12Z"
-        fill="#cfe8f2"
-      />
+    @if (!nieva()) {
+      @for (g of alero; track $index) {
+        <path
+          class="vl__gotera"
+          [style.animation-delay.s]="g.espera"
+          [style.--x.px]="g.x"
+          d="M0 -12C8 2 8 9 0 11C-8 9 -8 2 0 -12Z"
+          fill="#cfe8f2"
+        />
+      }
     }
     <!-- The shutters, the color of her door. -->
     @for (lado of [-1, 1]; track lado) {
@@ -57,7 +59,32 @@
     }
     <!-- A dull light outside: what is warm is in there. -->
     <rect class="vl__gris" x="-1500" y="-1000" width="3000" height="2000" fill="#34466e" />
+    @if (nieva()) {
+      <!-- Over the dull light, or it looked dirty. -->
+      <g class="vl__nieve" fill="#dde6f3">
+        <path [attr.d]="nieveDelAlero" />
+        @for (lado of [-1, 1]; track lado) {
+          <g [attr.transform]="'scale(' + lado + ' 1)'">
+            <path
+              d="M404 -312Q402 -336 440 -334T520 -338T596 -334Q632 -334 630 -310Q606 -300 584 -312T528 -308T470 -306T404 -312Z"
+            />
+            @for (y of [-280, -222, -164, -106, -48, 10, 68, 126, 184, 242]; track y) {
+              <path
+                [attr.transform]="'translate(432 ' + y + ')'"
+                d="M2 6Q4 -7 34 -5T82 -6T128 -4Q144 -4 144 6Q120 11 96 6T50 8T2 6Z"
+              />
+            }
+          </g>
+        }
+      </g>
+    }
     <circle r="640" fill="url(#vl-halo)" />
+    @if (navidad()) {
+      <path [attr.d]="cableDelAlero" fill="none" stroke="#3d4a44" stroke-width="4" />
+      @for (f of focosDelAlero; track $index) {
+        <g appFoco [foco]="f"></g>
+      }
+    }
   </svg>
 
   <div class="vl__adentro">
@@ -67,6 +94,11 @@
           <stop offset="0" stop-color="#ffe9b0" />
           <stop offset=".4" stop-color="#f5b873" />
           <stop offset="1" stop-color="#9a5638" />
+        </radialGradient>
+        <radialGradient id="vl-escarcha" gradientUnits="userSpaceOnUse" cx="330" cy="330" r="330">
+          <stop offset=".82" stop-color="#f7fbff" stop-opacity="0" />
+          <stop offset=".92" stop-color="#eef6ff" stop-opacity=".4" />
+          <stop offset="1" stop-color="#f7fbff" stop-opacity=".85" />
         </radialGradient>
         <radialGradient id="vl-luz">
           <stop offset="0" stop-color="#fff6d0" stop-opacity=".95" />
@@ -85,19 +117,34 @@
         d="M550 206C520 190 516 168 524 156C542 164 550 180 550 206ZM550 206C550 176 560 156 580 150C586 172 574 194 550 206ZM550 200C542 176 546 152 554 140C564 156 562 180 550 200Z"
         fill="#4f9d5d"
       />
-      <!-- Her idea lights the room, hung from the ceiling while she has her hands full. -->
-      <path d="M170 0V104" stroke="#6b4632" stroke-width="5" />
-      <circle class="vl__luz" cx="170" cy="146" r="150" fill="url(#vl-luz)" />
-      <path
-        d="M170 198C140 176 134 160 134 146C134 124 150 110 170 110S206 124 206 146C206 160 200 176 170 198Z"
-        fill="#ffc93c"
-      />
-      <path d="M154 100H186V116H154Z" fill="#5c44e4" />
+      <!-- Her idea lights the room while she has her hands full: hung from the ceiling or, at
+           Christmas, on the top of the tree. -->
+      @if (navidad()) {
+        <circle class="vl__luz" cx="196" cy="104" r="150" fill="url(#vl-luz)" />
+        <g appArbolito transform="translate(196 136)"></g>
+      } @else {
+        <path d="M170 0V104" stroke="#6b4632" stroke-width="5" />
+        <circle class="vl__luz" cx="170" cy="146" r="150" fill="url(#vl-luz)" />
+      }
+      <g
+        [attr.transform]="
+          navidad() ? 'translate(196 104) rotate(180) scale(.86) translate(-170 -146)' : null
+        "
+      >
+        <path
+          d="M170 198C140 176 134 160 134 146C134 124 150 110 170 110S206 124 206 146C206 160 200 176 170 198Z"
+          fill="#ffc93c"
+        />
+        <path d="M154 100H186V116H154Z" fill="#5c44e4" />
+      </g>
     </svg>
     <div class="vl__angie">
       <app-mascota-viva [conLamparita]="false">
         <svg:g mvDelante>
-          <svg:g appTaza [sorbo]="sorbo()" />
+          @if (navidad()) {
+            <svg:g appGorro />
+          }
+          <svg:g appTaza [sorbo]="sorbo()" [navidad]="navidad()" />
         </svg:g>
       </app-mascota-viva>
     </div>
@@ -123,29 +170,44 @@
         fill="#fff"
         opacity=".16"
       />
-      @for (g of gotas; track $index) {
-        <g [attr.transform]="'translate(' + g.x + ' ' + g.y + ')'">
-          <circle [attr.r]="g.r" fill="#d8eef7" opacity=".62" />
-          <circle [attr.r]="g.r * 0.35" [attr.cx]="-g.r * 0.3" [attr.cy]="-g.r * 0.3" fill="#fff" />
-        </g>
-      }
-      @for (c of corren; track $index) {
-        <g
-          class="vl__corre"
-          [style.--x.px]="c.x"
-          [style.animation-duration.s]="c.dura"
-          [style.animation-delay.s]="c.espera"
-        >
-          <path
-            d="M0 0V-110"
-            stroke="#d8eef7"
-            stroke-width="5"
-            stroke-linecap="round"
-            opacity=".3"
-          />
-          <ellipse rx="7" ry="10" fill="#d8eef7" opacity=".85" />
-          <circle cx="-2" cy="-3" r="2.4" fill="#fff" />
-        </g>
+      @if (nieva()) {
+        <!-- Frost from the edge of the glass, and what piles up on the sill. -->
+        <rect class="vl__nieve" width="660" height="660" fill="url(#vl-escarcha)" />
+        <path
+          class="vl__nieve"
+          d="M60 634Q70 608 130 610T250 606T350 611T460 606T560 611Q596 610 604 634Z"
+          fill="#f7fbff"
+        />
+      } @else {
+        @for (g of gotas; track $index) {
+          <g [attr.transform]="'translate(' + g.x + ' ' + g.y + ')'">
+            <circle [attr.r]="g.r" fill="#d8eef7" opacity=".62" />
+            <circle
+              [attr.r]="g.r * 0.35"
+              [attr.cx]="-g.r * 0.3"
+              [attr.cy]="-g.r * 0.3"
+              fill="#fff"
+            />
+          </g>
+        }
+        @for (c of corren; track $index) {
+          <g
+            class="vl__corre"
+            [style.--x.px]="c.x"
+            [style.animation-duration.s]="c.dura"
+            [style.animation-delay.s]="c.espera"
+          >
+            <path
+              d="M0 0V-110"
+              stroke="#d8eef7"
+              stroke-width="5"
+              stroke-linecap="round"
+              opacity=".3"
+            />
+            <ellipse rx="7" ry="10" fill="#d8eef7" opacity=".85" />
+            <circle cx="-2" cy="-3" r="2.4" fill="#fff" />
+          </g>
+        }
       }
     </svg>
   </div>
@@ -161,6 +223,9 @@
       fill="none"
     />
     <circle r="328" fill="none" stroke="#5f3a27" stroke-width="5" opacity=".6" />
+    @if (navidad()) {
+      <g appCorona [nevada]="nieva()"></g>
+    }
     <!-- The flower box, drinking the rain. -->
     <g transform="translate(0 392)">
       <path
@@ -168,17 +233,34 @@
         fill="#4f9d5d"
       />
       @for (f of flores; track $index) {
-        <g [attr.transform]="'translate(' + f.x + ' ' + f.y + ')'" [attr.fill]="f.color">
-          <circle cx="-11" r="10.5" />
-          <circle cx="11" r="10.5" />
-          <circle cy="-11" r="10.5" />
-          <circle cy="11" r="10.5" />
-          <circle r="8" fill="#f5a63a" />
+        <g
+          [attr.transform]="'translate(' + f.x + ' ' + f.y + ')'"
+          [attr.fill]="navidad() ? f.enNavidad : f.color"
+        >
+          @if (navidad()) {
+            <!-- Poinsettias, red and white by turns. -->
+            @for (giro of [0, 60, 120, 180, 240, 300]; track giro) {
+              <path
+                [attr.transform]="'rotate(' + giro + ') scale(1.5)'"
+                d="M0 -17C7 -11 6 -5 0 0C-6 -5 -7 -11 0 -17Z"
+              />
+            }
+            <circle r="6" fill="#ffd46a" />
+          } @else {
+            <circle cx="-11" r="10.5" />
+            <circle cx="11" r="10.5" />
+            <circle cy="-11" r="10.5" />
+            <circle cy="11" r="10.5" />
+            <circle r="8" fill="#f5a63a" />
+          }
         </g>
       }
       <path d="M-390 0H390L366 104H-366Z" fill="#a5714c" />
       <path d="M-390 0H390L386 18H-386Z" fill="#c98a4b" />
       <path d="M-376 58H376" stroke="#85553a" stroke-width="5" />
+      @if (nieva()) {
+        <path class="vl__nieve" [attr.d]="nieveDelCantero" fill="#f7fbff" />
+      }
     </g>
   </svg>
 </div>

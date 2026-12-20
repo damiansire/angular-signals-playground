@@ -732,6 +732,11 @@
 /* Taken: they leave her hand in the same frame the cups start flying from it, and do not come back. On
    her planet she puts them away: what plays is the radio. */
 :host(.aa--dados) .aa__auriculares-mano,
+/* The hat stays on her planet: the light she turns into does not wear it. */
+:host(.aa--cayendo) .aa__gorro {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
 .aa__escena--en-su-planeta .aa__auriculares-mano {
   opacity: 0;
 }
@@ -907,6 +912,10 @@
   }
 }
 /* The tail goes down to the top of her head, which the scene puts on the axis of the screen. */
+/* Her hat is taller than her. */
+:host(.aa--navidad) .aa__dicho {
+  margin-bottom: calc(26 * var(--a));
+}
 .aa__dicho::after {
   content: '';
   position: absolute;

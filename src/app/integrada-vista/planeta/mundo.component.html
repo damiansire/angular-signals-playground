@@ -177,6 +177,11 @@
           fill="none"
         />
         <path d="M0 -25V25M-25 0H25" stroke="#b87a4a" stroke-width="5" />
+        @if (navidad()) {
+          <circle r="31" fill="none" stroke="#23694a" stroke-width="9" />
+          <circle r="31" fill="none" stroke="#4f9d5d" stroke-width="6" stroke-dasharray="4 4" />
+          <path d="M0 -31L-12 -38V-25ZM0 -31L12 -38V-25Z" fill="#d3202c" />
+        }
         <path d="M-34 36H34L28 54H-28Z" fill="#a5714c" />
         <path d="M-30 36Q-20 20 -10 34Q0 18 10 34Q20 20 30 36Z" fill="#4f9d5d" />
         <circle cx="-19" cy="26" r="6" fill="#ff9fcf" />
@@ -191,7 +196,45 @@
       <path d="M-20 18V-146M20 18V-146" stroke="#4aa893" stroke-width="4" />
       <circle cy="-104" r="17" fill="#fdf0d0" stroke="#4aa893" stroke-width="6" />
       <circle cx="38" cy="-52" r="6.5" fill="#ffd46a" />
+      @if (navidad()) {
+        <g transform="translate(0 -104)">
+          <circle r="23" fill="none" stroke="#23694a" stroke-width="15" />
+          <circle r="23" fill="none" stroke="#4f9d5d" stroke-width="11" stroke-dasharray="5 4.6" />
+          <path
+            d="M-16 -16h0M17 -15h0M-23 4h0M22 6h0M-10 21h0"
+            stroke="#e8343a"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+          <path d="M0 24L-15 14V33ZM0 24L15 14V33ZM-2 24L-9 44M2 24L9 44" fill="#d3202c" />
+          <path
+            d="M-2 25L-8 42M2 25L8 42"
+            stroke="#b01226"
+            stroke-width="5"
+            stroke-linecap="round"
+          />
+          <circle cy="24" r="5" fill="#ff5a4f" />
+        </g>
+      }
     </g>
+    <path
+      class="pl__nieve-del-techo"
+      [class.pl__nieve-del-techo--cae]="nevado()"
+      d="M54 -344Q56 -364 89 -364Q122 -364 124 -344ZM-160 -220L-112 -302Q-50 -330 10 -344Q66 -318 118 -298L170 -206Q154 -194 142 -214Q128 -236 112 -222Q96 -204 80 -232Q56 -268 30 -244Q8 -222 -14 -250Q-40 -278 -62 -250Q-80 -224 -100 -240Q-122 -252 -132 -226Q-146 -202 -160 -220Z"
+      fill="#f7fbff"
+    />
+    @if (navidad()) {
+      <path
+        d="M-190 -146Q0 -190 190 -146"
+        transform="translate(0 -13)"
+        fill="none"
+        stroke="#3d4a44"
+        stroke-width="3"
+      />
+      @for (f of focosDeLaCasa; track $index) {
+        <g appFoco [foco]="f"></g>
+      }
+    }
     <!-- The number of the house, in blue enamel. In hexadecimal it is an asteroid. -->
     <g transform="translate(-104 -141)">
       <rect x="-34" y="-12" width="68" height="24" rx="5" fill="#fffdf6" />

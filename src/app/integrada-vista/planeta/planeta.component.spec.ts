@@ -3,12 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { sonido } from '../../libs/sonido';
 import { LLEGA_DE_LA_ELECCION } from './llegada';
+import { NAVIDAD } from './navidad';
 import { PlanetaComponent } from './planeta.component';
 
-async function abrir(desde?: string, info?: string): Promise<HTMLElement> {
+async function abrir(desde?: string, info?: string, navidad = false): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      // Not the day the tests run: each one says whether it is Christmas.
+      { provide: NAVIDAD, useValue: navidad },
       {
         provide: ActivatedRoute,
         useValue: { snapshot: { queryParamMap: convertToParamMap(desde ? { desde } : {}) } },
@@ -149,6 +152,58 @@ describe('PlanetaComponent', () => {
     await vi.waitFor(() => expect(el.querySelector('.vl__angie .taza')).not.toBeNull(), 9000);
     boton.click();
     await vi.waitFor(() => expect(el.querySelector('.vl__angie .taza')).toBeNull(), 4000);
+  }, 15_000);
+
+  it('fuera de la Navidad no hay nieve, ni gorro, ni luces en la casa', async () => {
+    const el = await abrir();
+    expect(el.querySelector('.pl__nevar')).toBeNull();
+    expect(el.querySelector('.gorro')).toBeNull();
+    expect(el.querySelector('[appFoco]')).toBeNull();
+  });
+
+  it('en Navidad la casa tiene luces y Angie su gorro', async () => {
+    const el = await abrir(undefined, undefined, true);
+    expect(el.querySelector('.pl__angie .gorro')).not.toBeNull();
+    expect(el.querySelectorAll('.pl__mundo [appFoco]').length).toBeGreaterThan(10);
+  });
+
+  it('la nieve trae el lo-fi y no su crédito; al parar no hay arcoíris', async () => {
+    const el = await abrir(undefined, undefined, true);
+    const nevar = el.querySelector<HTMLButtonElement>('.pl__nevar')!;
+    expect(nevar.getAttribute('aria-label')).toBe('Hacer nevar');
+
+    nevar.click();
+    await vi.waitFor(() => expect(nevar.getAttribute('aria-label')).toBe('Que pare la nieve'));
+    expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi para estudiar');
+    expect(el.querySelector('.pl__credito')).toBeNull();
+    expect(el.querySelector('.pl__copos')).not.toBeNull();
+    expect(el.querySelector('.pl__cortina')).toBeNull();
+
+    nevar.click();
+    await vi.waitFor(() => expect(nevar.getAttribute('aria-label')).toBe('Hacer nevar'));
+    expect(el.querySelector('.pl__arcoiris--sale')).toBeNull();
+  });
+
+  it('de la lluvia a la nieve cambia lo que cae sin que pare: el cielo sigue cerrado', async () => {
+    const el = await abrir(undefined, undefined, true);
+    el.querySelector<HTMLButtonElement>('.pl__llover')!.click();
+    await vi.waitFor(() => expect(el.querySelector('.pl__cortina')).not.toBeNull());
+    el.querySelector<HTMLButtonElement>('.pl__nevar')!.click();
+    await vi.waitFor(() => expect(el.querySelector('.pl__copos')).not.toBeNull());
+    expect(el.querySelector('.pl__nubarron--llega.pl__nubarron--de-nieve')).not.toBeNull();
+    expect(el.querySelector('.pl__llover')!.getAttribute('aria-label')).toBe('Hacer llover');
+    expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi para estudiar');
+  });
+
+  it('con la nieve Angie va a su ventana sin la hoja, y la ventana es la navideña', async () => {
+    const el = await abrir(undefined, undefined, true);
+    el.querySelector<HTMLButtonElement>('.pl__nevar')!.click();
+    await new Promise((ok) => setTimeout(ok, 600));
+    expect(el.querySelector('.pl__angie .pl__regadera')).toBeNull();
+    await vi.waitFor(() => expect(el.querySelector('.vl__angie .gorro')).not.toBeNull(), 9000);
+    expect(el.querySelector('app-ventana-con-lluvia [appCorona]')).not.toBeNull();
+    expect(el.querySelector('app-ventana-con-lluvia [appArbolito]')).not.toBeNull();
+    expect(el.querySelector('.vl__corre')).toBeNull();
   }, 15_000);
 
   it('parando justo antes de que llegue a la ventana, la ventana no se abre', async () => {

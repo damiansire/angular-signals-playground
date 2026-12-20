@@ -63,6 +63,9 @@
   pointer-events: none;
 }
 .pl__nubarron {
+  --lejos: #5b6a88;
+  --medio: #6e7d9a;
+  --cerca: #8291ac;
   position: absolute;
   left: calc(var(--n) * 20cqw - 1px);
   top: calc(-110 * var(--u));
@@ -71,6 +74,11 @@
   height: calc(330 * var(--u));
   transform: translateY(-160%);
   transition: transform 1.6s cubic-bezier(0.4, 0, 0.4, 1);
+}
+.pl__nubarron--de-nieve {
+  --lejos: #8d9cbc;
+  --medio: #a5b2cd;
+  --cerca: #c0cade;
 }
 .pl__nubarron--llega {
   transform: none;
@@ -114,6 +122,70 @@
   from {
     transform: translateY(-800px);
   }
+}
+/* Snow, the same way: two tiles that slide by their own height. What sways is the
+   layer that holds each one, so the fall itself never stops. */
+.pl__vaiven {
+  position: absolute;
+  inset: 0;
+  animation: pl-vaiven 4.6s ease-in-out infinite alternate;
+}
+.pl__vaiven--cerca {
+  animation-duration: 3.4s;
+  animation-direction: alternate-reverse;
+}
+@keyframes pl-vaiven {
+  from {
+    transform: translateX(-26px);
+  }
+  to {
+    transform: translateX(26px);
+  }
+}
+.pl__copos {
+  position: absolute;
+  inset: -600px -30px 0;
+  opacity: 0.75;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='540' height='600'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='480' cy='466' r='2.0'/%3E%3Ccircle cx='198' cy='193' r='2.1'/%3E%3Ccircle cx='491' cy='194' r='2.8'/%3E%3Ccircle cx='313' cy='148' r='1.4'/%3E%3Ccircle cx='45' cy='408' r='1.4'/%3E%3Ccircle cx='166' cy='20' r='3.3'/%3E%3Ccircle cx='68' cy='64' r='2.9'/%3E%3Ccircle cx='250' cy='33' r='1.4'/%3E%3Ccircle cx='338' cy='455' r='2.7'/%3E%3Ccircle cx='204' cy='535' r='2.3'/%3E%3Ccircle cx='304' cy='514' r='1.6'/%3E%3Ccircle cx='90' cy='471' r='1.4'/%3E%3Ccircle cx='420' cy='568' r='2.4'/%3E%3Ccircle cx='90' cy='265' r='3.4'/%3E%3Ccircle cx='74' cy='579' r='1.7'/%3E%3Ccircle cx='414' cy='114' r='2.7'/%3E%3Ccircle cx='5' cy='223' r='3.3'/%3E%3Ccircle cx='409' cy='432' r='1.8'/%3E%3Ccircle cx='206' cy='279' r='1.4'/%3E%3Ccircle cx='321' cy='343' r='1.8'/%3E%3Ccircle cx='196' cy='462' r='2.5'/%3E%3Ccircle cx='138' cy='433' r='2.1'/%3E%3Ccircle cx='314' cy='23' r='1.6'/%3E%3Ccircle cx='152' cy='221' r='1.5'/%3E%3Ccircle cx='12' cy='339' r='1.9'/%3E%3Ccircle cx='380' cy='383' r='1.4'/%3E%3Ccircle cx='160' cy='321' r='1.5'/%3E%3Ccircle cx='260' cy='199' r='3.1'/%3E%3Ccircle cx='204' cy='400' r='1.5'/%3E%3Ccircle cx='405' cy='267' r='2.6'/%3E%3Ccircle cx='505' cy='303' r='1.9'/%3E%3Ccircle cx='74' cy='133' r='2.1'/%3E%3Ccircle cx='50' cy='183' r='1.6'/%3E%3Ccircle cx='137' cy='97' r='1.7'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 540px 600px;
+  animation: pl-nieva 8s linear infinite;
+}
+.pl__copos--cerca {
+  inset: -900px -30px 0;
+  opacity: 0.95;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='860' height='900'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='467' cy='344' r='4.2'/%3E%3Ccircle cx='714' cy='541' r='5.9'/%3E%3Ccircle cx='150' cy='611' r='5.4'/%3E%3Ccircle cx='23' cy='491' r='3.2'/%3E%3Ccircle cx='726' cy='328' r='7.8'/%3E%3Ccircle cx='31' cy='622' r='8.2'/%3E%3Ccircle cx='500' cy='75' r='5.8'/%3E%3Ccircle cx='334' cy='147' r='6.4'/%3E%3Ccircle cx='761' cy='52' r='5.2'/%3E%3Ccircle cx='763' cy='763' r='7.7'/%3E%3Ccircle cx='820' cy='357' r='6.2'/%3E%3Ccircle cx='436' cy='818' r='7.7'/%3E%3Ccircle cx='516' cy='591' r='3.2'/%3E%3Ccircle cx='268' cy='431' r='3.4'/%3E%3Ccircle cx='476' cy='459' r='6.2'/%3E%3Ccircle cx='635' cy='681' r='4.9'/%3E%3Ccircle cx='270' cy='20' r='7.8'/%3E%3Ccircle cx='152' cy='700' r='4.3'/%3E%3Ccircle cx='537' cy='180' r='5.6'/%3E%3Ccircle cx='358' cy='683' r='6.6'/%3E%3Ccircle cx='214' cy='228' r='7.0'/%3E%3Ccircle cx='603' cy='330' r='4.3'/%3E%3Ccircle cx='142' cy='513' r='3.6'/%3E%3Ccircle cx='47' cy='734' r='4.2'/%3E%3Ccircle cx='648' cy='472' r='7.2'/%3E%3Ccircle cx='854' cy='38' r='4.1'/%3E%3Ccircle cx='627' cy='47' r='3.9'/%3E%3Ccircle cx='295' cy='592' r='6.0'/%3E%3Ccircle cx='670' cy='816' r='4.2'/%3E%3Ccircle cx='663' cy='146' r='5.3'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 860px 900px;
+  animation: pl-nieva-cerca 8s linear infinite;
+}
+@keyframes pl-nieva {
+  to {
+    transform: translateY(600px);
+  }
+}
+@keyframes pl-nieva-cerca {
+  to {
+    transform: translateY(900px);
+  }
+}
+/* A crescent along the top of the planet, that settles while it snows. */
+.pl__nevada {
+  position: absolute;
+  left: calc(50% - 640 * var(--u));
+  top: var(--suelo);
+  width: calc(1280 * var(--u));
+  height: calc(220 * var(--u));
+  opacity: 0;
+  background: radial-gradient(
+    circle calc(660 * var(--u)) at 50% calc(690 * var(--u)),
+    transparent calc(100% - 1.5px),
+    #f7fbff
+  );
+  clip-path: circle(calc(640 * var(--u)) at 50% calc(640 * var(--u)));
+  transition: opacity 3s;
+  pointer-events: none;
+}
+.pl__nevada--cuaja {
+  opacity: 1;
 }
 .pl__salpicon {
   position: absolute;
@@ -580,9 +652,9 @@
 /* ─── The controls ─────────────────────────────────────────────────────────────────────────────── */
 
 .pl__volver,
+.pl__clima button,
 .pl__credito,
 .pl__radio {
-  position: absolute;
   color: #22302a;
   background: #fffdf6;
   border-radius: 999px;
@@ -593,6 +665,12 @@
     700 16px/1 'Baloo 2',
     system-ui,
     sans-serif;
+}
+.pl__volver,
+.pl__clima,
+.pl__credito,
+.pl__radio {
+  position: absolute;
 }
 @keyframes pl-control {
   from {
@@ -605,10 +683,37 @@
   padding: 14px 18px;
   text-decoration: none;
 }
-/* It does not leave with the controls: whose music it is stays in sight while it plays. */
-.pl__credito {
+.pl__clima {
   right: 24px;
   top: 24px;
+  display: flex;
+  gap: 12px;
+}
+.pl__clima button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #2c6f9c;
+  cursor: pointer;
+}
+.pl__clima button:hover {
+  background: #f1ead8;
+}
+.pl__clima .pl__clima--puesto,
+.pl__clima .pl__clima--puesto:hover {
+  color: #fffdf6;
+  background: #2c6f9c;
+}
+.pl__clima svg {
+  width: 24px;
+  fill: currentColor;
+}
+/* Under the rain's button, which brings it. It does not leave with the controls: whose music it is
+   stays in sight while it plays. */
+.pl__credito {
+  right: 24px;
+  top: 80px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -666,14 +771,6 @@
   width: 24px;
   fill: currentColor;
 }
-.pl__radio .pl__llover {
-  color: #2c6f9c;
-}
-.pl__radio .pl__llover--llueve,
-.pl__radio .pl__llover--llueve:hover {
-  color: #fff;
-  background: #2c6f9c;
-}
 .pl__tema {
   margin-left: 8px;
   /* The bar does not change size from one theme to the next; on a phone it gives way. */
@@ -684,7 +781,7 @@
   white-space: nowrap;
   line-height: 1.4;
 }
-.pl--quieto :is(.pl__volver, .pl__radio):not(:focus-visible, :has(:focus-visible)) {
+.pl--quieto :is(.pl__volver, .pl__clima, .pl__radio):not(:focus-visible, :has(:focus-visible)) {
   opacity: 0;
 }
 .pl :focus-visible {

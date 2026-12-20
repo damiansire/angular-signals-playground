@@ -22,8 +22,12 @@ import { tocarEnLinea, tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
 import { BanquitoComponent } from './banquito.component';
 import { CosechaComponent } from './cosecha.component';
+import { FocoComponent } from './foco.component';
+import { GorroComponent } from './gorro.component';
 import { LLEGA_DE_LA_ELECCION } from './llegada';
 import { MundoComponent } from './mundo.component';
+import { NAVIDAD } from './navidad';
+import { FOCOS_DE_LA_CASA } from './navidad-dibujo';
 import { NubeComponent } from './nube.component';
 import { ESTRELLAS } from './planeta-dibujo';
 import {
@@ -54,6 +58,9 @@ type Herramienta = 'regadera' | 'semillas' | 'hoja' | 'escobilla' | 'banquito';
 type EnLaMano = Cultivo | Herramienta | null;
 const HERRAMIENTAS: readonly EnLaMano[] = ['regadera', 'semillas', 'hoja', 'escobilla', 'banquito'];
 
+/** What falls from the sky. The snow only at Christmas. */
+type Clima = 'lluvia' | 'nieve';
+
 /** In the house, at its door or out on the path. */
 type Profundidad = 'adentro' | 'umbral' | 'afuera';
 
@@ -74,7 +81,8 @@ const LLUVIA = {
     enlace: 'https://www.youtube.com/watch?v=DvfSPb8VWC4&t=180s',
   },
 } as const;
-const LLUVIA_DE_REPUESTO: Emisora = MUSICA_EMISORAS.manual.emisoras[0];
+/** The rain's when it cannot be heard, and the snow's: the rain's own theme has rain in it. */
+const LO_FI: Emisora = MUSICA_EMISORAS.manual.emisoras[0];
 const VOLUMEN = 0.34;
 /** Times each theme goes round before the next one comes in by itself. */
 const VUELTAS = 2;
@@ -95,6 +103,8 @@ const ARCOIRIS_MS = 16_000;
   imports: [
     BanquitoComponent,
     CosechaComponent,
+    FocoComponent,
+    GorroComponent,
     MascotaVivaComponent,
     MundoComponent,
     NubeComponent,
@@ -108,6 +118,8 @@ const ARCOIRIS_MS = 16_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanetaComponent {
+  protected readonly navidad = inject(NAVIDAD);
+  protected readonly focosDeLaCasa = FOCOS_DE_LA_CASA;
   protected readonly estrellas = ESTRELLAS;
   protected readonly volcanes = VOLCANES;
   protected readonly bichos = [24, 47, 83, 101, 139, 158, 197, 221, 256, 283, 317, 338];
@@ -163,13 +175,19 @@ export class PlanetaComponent {
   protected readonly vida = signal(false);
   protected readonly flota = signal<'notas' | 'zzz' | null>(null);
 
-  // ─── The rain ────────────────────────────────────────────────────────────────────────────────
+  // ─── The rain and the snow ────────────────────────────────────────────────────────────────────────────────
 
-  protected readonly llueve = signal(false);
+  protected readonly clima = signal<Clima | null>(null);
+  /** What is falling, or the last that fell: the sky takes a while to open, and it goes on until then. */
+  private readonly cae = linkedSignal<Clima | null, Clima>({
+    source: this.clima,
+    computation: (ahora, antes) => ahora ?? antes?.value ?? 'lluvia',
+  });
+  protected readonly nieva = computed(() => this.cae() === 'nieve');
   /** She has got to her window. */
   private readonly asomada = signal(false);
-  /** The screen is at her window: only while it rains, however fast it starts and stops. */
-  protected readonly ventana = computed(() => this.llueve() && this.asomada());
+  /** The screen is at her window: only while something falls, however fast it starts and stops. */
+  protected readonly ventana = computed(() => this.clima() !== null && this.asomada());
   /** It stays in place until it has finished closing. */
   protected readonly ventanaPuesta = linkedSignal<boolean, boolean>({
     source: this.ventana,
@@ -196,12 +214,12 @@ export class PlanetaComponent {
   // ─── The music ───────────────────────────────────────────────────────────────────────────────
 
   private readonly indice = signal(0);
-  private readonly temaDeLluvia = signal<typeof LLUVIA | Emisora>(LLUVIA);
-  /** The rain brings its theme, until another one is chosen or it stops. */
-  private readonly suenaLaLluvia = signal(false);
+  private readonly temaDelClima = signal<typeof LLUVIA | Emisora>(LLUVIA);
+  /** The rain and the snow bring their theme, until another one is chosen or they stop. */
+  private readonly suenaElClima = signal(false);
   private sonabaAntes = false;
   protected readonly tema = computed(() =>
-    this.suenaLaLluvia() ? this.temaDeLluvia() : TEMAS[this.indice()],
+    this.suenaElClima() ? this.temaDelClima() : TEMAS[this.indice()],
   );
   protected readonly sonando = signal(false);
   /** Only while the theme of somebody else is what plays. */
@@ -236,8 +254,9 @@ export class PlanetaComponent {
           ? crearRutina(this.canteros, 'destapar', DESDE_LA_ELECCION)
           : crearRutina(this.canteros, quieta ? 'escuchar' : desde);
       this.pintar(rutina.avanzar(0));
-      // `?llueve` opens with rain, to review it.
-      if (parametros.has('llueve')) this.alternarLluvia();
+      // `?llueve` opens with rain, and `?nieva` with snow, to review them.
+      if (parametros.has('llueve')) this.alternar('lluvia');
+      if (parametros.has('nieva') && this.navidad) this.alternar('nieve');
       if (quieta) return;
       let ultimo = performance.now();
       const correr = (ahora: number): void => {
@@ -245,8 +264,8 @@ export class PlanetaComponent {
         const dt = Math.min(0.05, Math.max(0, (ahora - ultimo) / 1000));
         ultimo = ahora;
         const paso = dt / SE_NUBLA_S;
-        this.nublado += Math.min(paso, Math.max(-paso, +this.llueve() - this.nublado));
-        this.pintar(rutina.avanzar(dt, this.llueve()));
+        this.nublado += Math.min(paso, Math.max(-paso, +(this.clima() !== null) - this.nublado));
+        this.pintar(rutina.avanzar(dt, this.clima() !== null));
         cuadro = requestAnimationFrame(correr);
       };
       cuadro = requestAnimationFrame(correr);
@@ -335,13 +354,16 @@ export class PlanetaComponent {
   private salirHacia({ accion }: Paso, grados: number): void {
     this.hitos = [];
     this.soltarTodo();
-    if (accion === 'refugiarse') this.angie().expresar('no_intervenir');
+    // From the rain she runs; the snow makes her happy.
+    if (accion === 'refugiarse') this.angie().expresar(this.nieva() ? 'guia' : 'no_intervenir');
     // The second time she takes the stool she was sitting on.
     const loLleva = accion === 'atardecer' && Math.abs(grados - (this.banquito() ?? 0)) < 1;
     if (loLleva) this.banquito.set(null);
     this.enMano.set(
       accion === 'refugiarse'
-        ? 'hoja'
+        ? this.nieva()
+          ? null
+          : 'hoja'
         : accion === 'regar'
           ? 'regadera'
           : accion === 'plantar'
@@ -603,9 +625,9 @@ export class PlanetaComponent {
         ];
       case 'sorpresa':
         return [
-          [0.2, () => a.expresar('no_intervenir')],
+          [0.2, () => a.expresar(this.nieva() ? 'guia' : 'no_intervenir')],
           [0.3, () => a.saltar(0.6)],
-          [0.7, () => this.enMano.set('hoja')],
+          [0.7, () => this.enMano.set(this.nieva() ? null : 'hoja')],
         ];
       case 'refugiarse': {
         this.ronca.set(false);
@@ -657,32 +679,34 @@ export class PlanetaComponent {
     return `M-160 200V${y}H-70Q-46 ${y + 34} -22 ${y}Q2 ${y + 34} 26 ${y}Q50 ${y + 34} 74 ${y}H160V200Z`;
   }
 
-  protected alternarLluvia(): void {
-    const llueve = !this.llueve();
-    this.llueve.set(llueve);
+  /** Brings the rain or the snow, changes one for the other, or stops the one that falls. */
+  protected alternar(cual: Clima): void {
+    const antes = this.clima();
+    const ahora = antes === cual ? null : cual;
+    this.clima.set(ahora);
     clearTimeout(this.finDelArcoiris);
-    // The rainbow needs the sun.
-    this.arcoiris.set(!llueve && !this.deNoche());
-    if (llueve) {
-      this.sonabaAntes = this.sonando();
+    // The rainbow needs the sun, and rain.
+    this.arcoiris.set(!ahora && antes === 'lluvia' && !this.deNoche());
+    if (ahora) {
+      if (!antes) this.sonabaAntes = this.sonando();
       // Each rain tries again: the connection may be back.
-      this.temaDeLluvia.set(LLUVIA);
-      this.suenaLaLluvia.set(true);
+      this.temaDelClima.set(ahora === 'nieve' ? LO_FI : LLUVIA);
+      this.suenaElClima.set(true);
       sonido().desbloquear();
       this.tocar();
     } else {
       this.finDelArcoiris = setTimeout(() => this.arcoiris.set(false), ARCOIRIS_MS);
-      // Another theme chosen in the middle of the rain goes on.
-      if (this.suenaLaLluvia()) {
-        this.suenaLaLluvia.set(false);
+      // Another theme chosen in the middle goes on.
+      if (this.suenaElClima()) {
+        this.suenaElClima.set(false);
         if (this.sonando() && this.sonabaAntes) this.tocar();
         else this.callar();
       }
     }
     // Without movement nobody runs: she is already at her window.
     if (sinMovimiento()) {
-      this.asomada.set(llueve);
-      this.ventanaPuesta.set(llueve);
+      this.asomada.set(ahora !== null);
+      this.ventanaPuesta.set(ahora !== null);
     }
   }
 
@@ -700,8 +724,8 @@ export class PlanetaComponent {
   }
 
   protected cambiarTema(hacia: 1 | -1): void {
-    // From the rain's theme the next one is the one that was on before it.
-    if (this.suenaLaLluvia()) this.suenaLaLluvia.set(false);
+    // From the weather's theme the next one is the one that was on before it.
+    if (this.suenaElClima()) this.suenaElClima.set(false);
     else this.indice.update((i) => (i + hacia + TEMAS.length) % TEMAS.length);
     if (this.sonando()) this.tocar();
     else this.alternarMusica();
@@ -716,15 +740,15 @@ export class PlanetaComponent {
     this.mostrarControles();
     if ('direccion' in tema) {
       this.musica = tocarEnLinea(salida, { ...tema, volumen: VOLUMEN }, 0.8, () => {
-        this.temaDeLluvia.set(LLUVIA_DE_REPUESTO);
+        this.temaDelClima.set(LO_FI);
         this.tocar();
       });
       return;
     }
     const { ruta, desde, hasta } = tema;
     this.musica = tocarGrabada(salida, { ruta, desde, hasta, volumen: VOLUMEN }, 0.8);
-    // The rain's goes on for as long as it rains.
-    if (this.suenaLaLluvia()) return;
+    // The weather's goes on for as long as it lasts.
+    if (this.suenaElClima()) return;
     this.siguiente = setTimeout(() => this.cambiarTema(1), (hasta - desde) * VUELTAS * 1000);
   }
 
