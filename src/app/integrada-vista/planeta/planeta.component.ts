@@ -22,12 +22,10 @@ import { tocarEnLinea, tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
 import { BanquitoComponent } from './banquito.component';
 import { CosechaComponent } from './cosecha.component';
-import { FocoComponent } from './foco.component';
 import { GorroComponent } from './gorro.component';
 import { LLEGA_DE_LA_ELECCION } from './llegada';
 import { MundoComponent } from './mundo.component';
 import { NAVIDAD } from './navidad';
-import { FOCOS_DE_LA_CASA } from './navidad-dibujo';
 import { NubeComponent } from './nube.component';
 import { ESTRELLAS } from './planeta-dibujo';
 import {
@@ -103,7 +101,6 @@ const ARCOIRIS_MS = 16_000;
   imports: [
     BanquitoComponent,
     CosechaComponent,
-    FocoComponent,
     GorroComponent,
     MascotaVivaComponent,
     MundoComponent,
@@ -119,7 +116,6 @@ const ARCOIRIS_MS = 16_000;
 })
 export class PlanetaComponent {
   protected readonly navidad = inject(NAVIDAD);
-  protected readonly focosDeLaCasa = FOCOS_DE_LA_CASA;
   protected readonly estrellas = ESTRELLAS;
   protected readonly volcanes = VOLCANES;
   protected readonly bichos = [24, 47, 83, 101, 139, 158, 197, 221, 256, 283, 317, 338];

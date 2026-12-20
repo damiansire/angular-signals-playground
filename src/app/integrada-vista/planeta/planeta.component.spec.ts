@@ -154,17 +154,16 @@ describe('PlanetaComponent', () => {
     await vi.waitFor(() => expect(el.querySelector('.vl__angie .taza')).toBeNull(), 4000);
   }, 15_000);
 
-  it('fuera de la Navidad no hay nieve, ni gorro, ni luces en la casa', async () => {
+  it('fuera de la Navidad no hay nieve ni gorro', async () => {
     const el = await abrir();
     expect(el.querySelector('.pl__nevar')).toBeNull();
     expect(el.querySelector('.gorro')).toBeNull();
-    expect(el.querySelector('[appFoco]')).toBeNull();
   });
 
-  it('en Navidad la casa tiene luces y Angie su gorro', async () => {
+  it('en Navidad Angie lleva su gorro y la casa no tiene luces', async () => {
     const el = await abrir(undefined, undefined, true);
     expect(el.querySelector('.pl__angie .gorro')).not.toBeNull();
-    expect(el.querySelectorAll('.pl__mundo [appFoco]').length).toBeGreaterThan(10);
+    expect(el.querySelector('[appFoco]')).toBeNull();
   });
 
   it('la nieve trae el lo-fi y no su crédito; al parar no hay arcoíris', async () => {

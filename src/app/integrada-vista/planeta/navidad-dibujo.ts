@@ -1,27 +1,6 @@
 import { azar } from '../../libs/azar';
 
-/** The Christmas of her house, with a seed: the same branches and the same lights on every visit. */
-
-export const COLORES_DE_LUZ = ['#ffd46a', '#ff5a4f', '#7cc4ff', '#8fe08a', '#ff9fcf'] as const;
-
-export interface Foco {
-  readonly x: number;
-  readonly y: number;
-  /** Degrees it hangs turned. */
-  readonly giro: number;
-  readonly color: string;
-  /** The lights take turns in two groups. */
-  readonly turno: 0 | 1;
-  readonly escala?: number;
-}
-
-const foco = (i: number, x: number, y: number, giro = 0): Foco => ({
-  x: +x.toFixed(1),
-  y: +y.toFixed(1),
-  giro: +giro.toFixed(1),
-  color: COLORES_DE_LUZ[i % COLORES_DE_LUZ.length],
-  turno: (i % 2) as 0 | 1,
-});
+/** The Christmas of her house, with a seed: the same branches and the same snow on every visit. */
 
 /**
  * Snow lying along an edge, from `x0` to `x1`: a little uneven on top, and hanging over it in drops
@@ -80,10 +59,6 @@ const enElMarco = (grados: number, r: number): readonly [number, number] => {
   return [Math.sin(a) * r, -Math.cos(a) * r];
 };
 
-export const FOCOS_DE_LA_CORONA = Array.from({ length: 17 }, (_, i) => {
-  const grados = alrededor(17, 24, i);
-  return foco(i, ...enElMarco(grados, RADIO_DEL_MARCO + (i % 2 ? 9 : -9)), grados);
-});
 /** Three berries together, between one light and the next. */
 export const BAYAS = Array.from({ length: 16 }, (_, i) => {
   const [x, y] = enElMarco(alrededor(17, 24, i + 0.5), RADIO_DEL_MARCO + (i % 2 ? -8 : 8));
@@ -92,7 +67,6 @@ export const BAYAS = Array.from({ length: 16 }, (_, i) => {
 
 // ─── Under the edge of the roof ──────────────────────────────────────────────────────────────────
 
-const GAJO = 150;
 /** The edge of the roof over the window (`ventana-con-lluvia.component.html`). */
 const alturaDelAlero = (x: number): number => {
   const t = (x + 1500) / 3000;
@@ -109,24 +83,4 @@ export const NIEVE_DEL_CANTERO = nieveEnElBorde(-404, 404, () => 2, {
   alto: 17,
   cuelga: 34,
   semilla: 811,
-});
-/** The cable hangs in swags from the edge, and from each swag, three lights. */
-export const CABLE_DEL_ALERO = Array.from({ length: 20 }, (_, i) => {
-  const x = -1500 + i * GAJO;
-  const y = alturaDelAlero(x);
-  const fin = alturaDelAlero(x + GAJO);
-  return `M${x} ${y.toFixed(1)}Q${x + GAJO / 2} ${((y + fin) / 2 + 44).toFixed(1)} ${x + GAJO} ${fin.toFixed(1)}`;
-}).join('');
-export const FOCOS_DEL_ALERO = Array.from({ length: 60 }, (_, i) => {
-  const t = [0.2, 0.5, 0.8][i % 3];
-  const x = -1500 + (Math.floor(i / 3) + t) * GAJO;
-  return foco(i, x, alturaDelAlero(x) + 88 * t * (1 - t), (0.5 - t) * -28);
-});
-
-// ─── On the house, from the planet ───────────────────────────────────────────────────────────────
-
-export const FOCOS_DE_LA_CASA = Array.from({ length: 17 }, (_, i) => {
-  const t = (i + 0.5) / 17;
-  // Along its eave, from the foot of the house, and over the shade: lower they ran into its number.
-  return { ...foco(i, -190 + 380 * t, -157 - 2 * t * (1 - t) * 44, (0.5 - t) * -20), escala: 0.62 };
 });

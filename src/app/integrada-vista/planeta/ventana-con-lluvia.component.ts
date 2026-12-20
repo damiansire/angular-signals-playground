@@ -14,14 +14,8 @@ import { azar } from '../../libs/azar';
 import { sinMovimiento } from '../../libs/muelle';
 import { ArbolitoComponent } from './arbolito.component';
 import { CoronaComponent } from './corona.component';
-import { FocoComponent } from './foco.component';
 import { GorroComponent } from './gorro.component';
-import {
-  CABLE_DEL_ALERO,
-  FOCOS_DEL_ALERO,
-  NIEVE_DEL_ALERO,
-  NIEVE_DEL_CANTERO,
-} from './navidad-dibujo';
+import { NIEVE_DEL_ALERO, NIEVE_DEL_CANTERO } from './navidad-dibujo';
 import { TazaComponent } from './taza.component';
 
 /** Between one sip and the next she watches the rain. */
@@ -37,7 +31,6 @@ const SORBO_MS = 1700;
   imports: [
     ArbolitoComponent,
     CoronaComponent,
-    FocoComponent,
     GorroComponent,
     MascotaVivaComponent,
     TazaComponent,
@@ -83,8 +76,6 @@ export class VentanaConLluviaComponent {
     y: Math.round(-400 + azar(i + 433) * 1300),
     ancho: Math.round(70 + azar(i + 467) * 70),
   }));
-  protected readonly cableDelAlero = CABLE_DEL_ALERO;
-  protected readonly focosDelAlero = FOCOS_DEL_ALERO;
   protected readonly nieveDelAlero = NIEVE_DEL_ALERO;
   protected readonly nieveDelCantero = NIEVE_DEL_CANTERO;
   protected readonly flores = Array.from({ length: 13 }, (_, i) => ({

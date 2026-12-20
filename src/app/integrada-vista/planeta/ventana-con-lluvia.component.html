@@ -81,12 +81,6 @@
           </g>
         }
         <circle r="640" fill="url(#vl-halo)" />
-        @if (navidad()) {
-          <path [attr.d]="cableDelAlero" fill="none" stroke="#3d4a44" stroke-width="4" />
-          @for (f of focosDelAlero; track $index) {
-            <g appFoco [foco]="f"></g>
-          }
-        }
       </svg>
 
       <div class="vl__adentro">

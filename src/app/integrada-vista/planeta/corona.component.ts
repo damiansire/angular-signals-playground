@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { FocoComponent } from './foco.component';
-import { BAYAS, FOCOS_DE_LA_CORONA, RAMAS } from './navidad-dibujo';
+import { BAYAS, RAMAS } from './navidad-dibujo';
 
-/** The frame of her round window is the wreath: fir all around it, lights, berries and a bow. */
+/** The frame of her round window is the wreath: fir all around it, berries and a bow. */
 @Component({
   // An attribute on a `<g>`: an element of its own would not be drawn inside the SVG.
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'g[appCorona]',
-  imports: [FocoComponent],
   template: `
     @for (r of ramas; track $index) {
       <svg:path
@@ -58,9 +56,6 @@ import { BAYAS, FOCOS_DE_LA_CORONA, RAMAS } from './navidad-dibujo';
         />
       </svg:g>
     }
-    @for (f of focos; track $index) {
-      <svg:g appFoco [foco]="f"></svg:g>
-    }
     <!-- The bow, on top of everything. -->
     <svg:g transform="translate(0 -354)">
       <svg:path d="M-8 6L-50 74L-28 68L-18 88L6 14ZM8 6L50 74L28 68L18 88L-6 14Z" fill="#b01226" />
@@ -105,6 +100,5 @@ export class CoronaComponent {
   readonly nevada = input(false);
   protected readonly ramas = RAMAS;
   protected readonly bayas = BAYAS;
-  protected readonly focos = FOCOS_DE_LA_CORONA;
   protected readonly tonos = ['#2f7d58', '#23694a', '#4f9d5d'];
 }

@@ -1,24 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FocoComponent } from './foco.component';
-import type { Foco } from './navidad-dibujo';
-
-const FOCOS: readonly Foco[] = [
-  { x: -18, y: 62, giro: 8, color: '#ff5a4f', turno: 0 },
-  { x: 16, y: 72, giro: -6, color: '#7cc4ff', turno: 1 },
-  { x: -40, y: 122, giro: 8, color: '#ffd46a', turno: 1 },
-  { x: 2, y: 138, giro: 0, color: '#ff9fcf', turno: 0 },
-  { x: 42, y: 128, giro: -8, color: '#8fe08a', turno: 1 },
-  { x: -56, y: 196, giro: 8, color: '#7cc4ff', turno: 0 },
-  { x: -10, y: 212, giro: 0, color: '#ff5a4f', turno: 1 },
-  { x: 40, y: 206, giro: -6, color: '#ffd46a', turno: 0 },
-];
 
 /** Her Christmas tree, from the foot of the idea that crowns it (`ventana-con-lluvia`). */
 @Component({
   // An attribute on a `<g>`: an element of its own would not be drawn inside the SVG.
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'g[appArbolito]',
-  imports: [FocoComponent],
   template: `
     <svg:path
       d="M0 150C40 190 76 226 112 284Q84 300 58 288Q30 306 0 292Q-30 306 -58 288Q-84 300 -112 284C-76 226 -40 190 0 150Z"
@@ -44,12 +30,7 @@ const FOCOS: readonly Foco[] = [
       stroke-width="5"
       stroke-linecap="round"
     />
-    @for (f of focos; track $index) {
-      <svg:g appFoco [foco]="f"></svg:g>
-    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ArbolitoComponent {
-  protected readonly focos = FOCOS;
-}
+export class ArbolitoComponent {}

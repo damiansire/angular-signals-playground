@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { PIEDRA_DE_LA_COLINA } from '../piedra-de-la-colina';
 import { BanquitoComponent } from './banquito.component';
 import { CosechaComponent } from './cosecha.component';
-import { FocoComponent } from './foco.component';
-import { FOCOS_DE_LA_CASA } from './navidad-dibujo';
 import { FLORES, FLORES_DE_LEJOS, MANZANAS, MATAS, PRADERAS } from './planeta-dibujo';
 import {
   BANQUITO,
@@ -21,7 +19,7 @@ import {
  */
 @Component({
   selector: 'app-mundo',
-  imports: [BanquitoComponent, CosechaComponent, FocoComponent],
+  imports: [BanquitoComponent, CosechaComponent],
   templateUrl: './mundo.component.html',
   styleUrl: './mundo.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,7 +40,6 @@ export class MundoComponent {
   /** Snow stays on her roof. */
   readonly nevado = input(false);
 
-  protected readonly focosDeLaCasa = FOCOS_DE_LA_CASA;
   protected readonly matas = MATAS;
   protected readonly flores = FLORES;
   protected readonly praderas = PRADERAS;

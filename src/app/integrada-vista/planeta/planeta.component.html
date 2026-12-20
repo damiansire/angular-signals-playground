@@ -140,14 +140,6 @@
             </g>
           }
         </g>
-        @if (navidad) {
-          <!-- Those of her eave, lit over the dark. -->
-          <g transform="translate(0 -640)">
-            @for (f of focosDeLaCasa; track $index) {
-              <g appFoco [foco]="f"></g>
-            }
-          </g>
-        }
         @for (v of volcanes.slice(0, 2); track v) {
           <circle
             [attr.transform]="'rotate(' + -v + ')'"

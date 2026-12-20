@@ -223,18 +223,6 @@
       d="M54 -344Q56 -364 89 -364Q122 -364 124 -344ZM-160 -220L-112 -302Q-50 -330 10 -344Q66 -318 118 -298L170 -206Q154 -194 142 -214Q128 -236 112 -222Q96 -204 80 -232Q56 -268 30 -244Q8 -222 -14 -250Q-40 -278 -62 -250Q-80 -224 -100 -240Q-122 -252 -132 -226Q-146 -202 -160 -220Z"
       fill="#f7fbff"
     />
-    @if (navidad()) {
-      <path
-        d="M-190 -146Q0 -190 190 -146"
-        transform="translate(0 -13)"
-        fill="none"
-        stroke="#3d4a44"
-        stroke-width="3"
-      />
-      @for (f of focosDeLaCasa; track $index) {
-        <g appFoco [foco]="f"></g>
-      }
-    }
     <!-- The number of the house, in blue enamel. In hexadecimal it is an asteroid. -->
     <g transform="translate(-104 -141)">
       <rect x="-34" y="-12" width="68" height="24" rx="5" fill="#fffdf6" />
