@@ -53,7 +53,7 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
 - **T7. Cómo suenan Angie y la exploradora** (2026-11-22). La exploradora habla con la voz de Angie,
   rápida e impaciente (`scripts/voces.json`). Está en el canon, en "Pistas sembradas".
 - **T10. La foto del README** (2026-11-22). Se regenera con `node docs/preview/capturar.mjs`, con
-  el servidor local corriendo.
+  el servidor local corriendo. Desde el 2026-12-21 son una animación y tres fotos, en `docs/preview/`.
 - **H9 y H10. Tú y femenino** (2026-11-22). El juego entero habla de tú, y en el prólogo el capitán
   le dice "¿Estás loca?" y "tan tranquila". Las 18 líneas que cambiaron tienen voz nueva.
 - **T8. Los colores de la fusión** (2026-11-22). Las bolas y los átomos del choque usan
@@ -67,10 +67,10 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
   en el canon y en el epílogo del recorrido.
 - **H5. El sol** (2026-11-22). El sol de la colina es la anomalía vista desde Signal Space. Está en
   el canon.
-- **H9. El género** (2026-11-22). Desde que oyen su voz, le hablan en femenino. Está en el canon;
-  falta en el código.
+- **H9. El género** (2026-11-22). Desde que oyen su voz, le hablan en femenino. Está en el canon y
+  en el juego.
 - **H10. El registro** (2026-11-22). Todo el juego habla de tú, sin voseo. Está en el canon, en "Cómo
-  hablan"; falta en el código.
+  hablan", y en el juego.
 - **J3. ¿El final exige resolverlo?** (2026-11-22). Sí, y Angie ayuda más con cada intento.
   [ADR 0028](../adr/0028-el-final-se-resuelve-para-escapar.md).
 - **J4. El desafío final concreto** (2026-11-22). El motor de salida, con seis huecos. Está en el
@@ -89,9 +89,9 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
   animación, el scope, una etapa por vez, la partida, el gate de prosa y el formato de las
   pantallas. Están en el recorrido, en "Cómo se construye".
 - **T8. La fusión del prólogo** (2026-11-22). Los colores de las luces de la colina. Está en el
-  recorrido, en "La voz y Angie"; falta en el código.
+  recorrido, en "La voz y Angie", y en el juego.
 - **T9. Tres nombres para Angie** (2026-11-22). "Angie" y `mascota-viva` en todos lados. Está en el
-  canon, en "Nombres"; falta en el código.
+  canon, en "Nombres", y en el juego.
 - **H1. El deseo cortado** (2026-11-09). Eran papas fritas: "Y yo quiero unas papas fritas…"
   (`casa-unas`) se dice entero, con su globo de papas como el del helado, y la exploradora igual
   la pisa. El epílogo las sirve junto al helado de chocolate. Está en el canon y en el recorrido.

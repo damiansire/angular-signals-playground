@@ -195,8 +195,11 @@ corto: nada de reescrituras masivas ni cambios de stack.
   timer (p.ej. en `signals/level-6-resource/` o `level-10-debounced/`), va con
   timeout o cleanup explícito (`effect` con `onCleanup`, no un `setTimeout`
   suelto).
-- `public/preview.jpeg` es la captura real que abre el README (la página 7/1): si cambia la vista
-  integrada, hay que regenerarla con `node docs/preview/capturar.mjs` y el dev server corriendo. La `og:image` es otra, `public/tarjeta-social.jpg`,
+- Las imágenes del README viven en `docs/preview/` y son capturas reales: la animación del comienzo
+  (`angie-viaja.webp`, de que Angie salta hasta el título) y una escena del lore, de una cinemática y
+  del viaje. Si cambia algo de lo que muestran, hay que regenerarlas con
+  `node docs/preview/capturar.mjs`, el dev server corriendo y, para la animación, un ffmpeg en
+  `FFMPEG`. La `og:image` es otra, `public/tarjeta-social.jpg`,
   la colina con el título del juego y Angie con capa (`capa.svg`), capturada con
   `docs/tarjeta-social/capturar.mjs`:
   si cambia la colina o el título, hay que regenerarla.
