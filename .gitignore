@@ -58,3 +58,6 @@ Thumbs.db
 # Grabaciones de prueba (GIF y hoja de cuadros) que deja grabar.py al cerrar un cambio visual:
 # son para revisar en local, no se versionan.
 /pruebas
+
+# Notes of the feedback extension: out of git, only in the main folder
+feedback/
