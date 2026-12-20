@@ -75,7 +75,9 @@ async function abrir(navegador, { url, sonido }) {
 
 async function elegir(pagina, opcion) {
   await pagina.waitForTimeout(AVISO_MS);
-  await pagina.locator(`.aa__opcion--${opcion}`).click({ timeout: 5000 });
+  // The start menu: a new game is the adventure, apart from it the music.
+  const item = opcion === 'musica' ? 'musica' : 'nueva';
+  await pagina.locator(`.aa__item--${item}`).click({ timeout: 5000 });
 }
 
 async function sacarFoto(navegador, foto) {

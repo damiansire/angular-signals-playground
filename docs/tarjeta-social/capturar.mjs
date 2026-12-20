@@ -81,7 +81,7 @@ try {
   // it. Before 6 s it does not listen yet and the click is lost.
   await dormir(6500);
   const boton = await cdp('Runtime.evaluate', {
-    expression: `(() => { const r = document.querySelector('.aa__opcion--aventura').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`,
+    expression: `(() => { const r = document.querySelector('.aa__item').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`,
     returnByValue: true,
   });
   const [x, y] = boton.result.result.value;

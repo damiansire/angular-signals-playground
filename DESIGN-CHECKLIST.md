@@ -120,8 +120,8 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       que tapa en `.tusi__overlay` (la colina: lamparita, sonido, pausa, "Entrar") va `inert`, y se
       suelta recién cuando la cámara llega a la colina. Defecto resuelto (2026-11-11): Tab salía de
       la invitación a la lamparita y a las fichas de la colina, invisibles detrás del aviso. Tabular
-      con teclas reales: con el aviso el ciclo es la música, la aventura, "Aventura sin sonido" (con partida, "Más
-      opciones" y, abierto, su menú) y el skip-link; en la colina vuelve a la lamparita.
+      con teclas reales: con el aviso el ciclo son las opciones del menú de inicio (con partida,
+      "Continuar" primero), el parlante de la esquina y el skip-link; en la colina vuelve a la lamparita.
 
 - [ ] (2026-11-13) El skip-link se ve cuando toma el foco, también sobre la hoja del viaje y sobre
       una cinemática. Defecto resuelto: iba en `z-index: 50`, debajo de la hoja (70) y de la
@@ -802,8 +802,8 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       En pantallas de menos de 3:2 el planeta sube y los títulos van sobre él, cada uno con su cielo de
       fondo. El globo, escrito de a una letra, es el nombre del diálogo y no tiene voz: antes del toque no
       puede sonar nada. Al mirar un lado (puntero sobre el título o lo que tiene en la mano, o el foco) su
-      cielo avanza, lo que sale de esa mano se mueve y ella lo ofrece. El foco llega a la aventura para
-      Enter, y su anillo aparece recién con la primera tecla (`aa--sin-anillo`). Al elegir la música, el
+      cielo avanza, lo que sale de esa mano se mueve y ella lo ofrece. El foco llega a la primera opción del menú
+      para Enter (`aa--sin-anillo` sigue diciendo que con el foco de la carga no se mira ningún lado). Al elegir la música, el
       último cuadro de acá y el primero de `/planeta` son el mismo: filmarlo en ancho y en celular después
       de tocar cualquiera de las dos. Defectos resueltos: (1) el borde de la noche como propiedad heredada
       volvía a calcular el estilo de toda la escena y el barrido iba a 25 cuadros por segundo: va en las
@@ -824,7 +824,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       anillo de luz y quedan un poco pasadas del borde, a media altura: la pantalla es la cabeza de quien
       juega. La prueba suena de un oído al otro (`planDeLaPrueba`): la copa que suena golpea y suelta
       ondas hacia el medio, Angie se vuelca hacia ese lado y en el acorde salta; al terminar, las copas
-      salen por los bordes y sigue la caída. Su mano queda vacía (`aa--dados`). "Aventura sin sonido"
+      salen por los bordes y sigue la caída. Su mano queda vacía (`aa--dados`). Con el parlante apagado
       no desbloquea nada y ella se queda con los auriculares apagados (`aa--mudo`), con cara de guía. El globo y
       los títulos se van al elegir: ya están contestados. Con movimiento reducido no hay vuelo ni giro, y
       la música abre el planeta de una. Verificar con un click real (CDP) que el `AudioContext` queda
@@ -906,18 +906,33 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
 - [ ] (2026-12-21, «quedó demasiado cargado», Damian) Cada título tiene su zona de lectura: los adornos
       no compiten en el lugar donde va el texto. El pentagrama va al 30 % y lleva tres notas (una junto a
       la mano y dos arriba del título, no once por todo el cielo); los halos de los planetitas, al 7 %;
-      las naves en reposo, tenues. Detrás de cada título hay una sombra radial sin borde
-      (`.aa__opcion::before`), no una tarjeta; en las pantallas de menos de 3:2 la tarjeta ya es el
-      fondo y la sombra no va. Las dos bajadas van en el mismo crema, como opciones del mismo rango:
+      las naves en reposo, tenues. (Los títulos de cada lado se volvieron un menú el
+      mismo día: ver el ítem del menú de inicio.) Las dos bajadas van en el mismo crema, como opciones del mismo rango:
       la de la música llega a ~3,1–3,2:1 de promedio sobre el píxel compuesto (texto grande, 3:1; sin
       la sombra era 2,6). El CSS del aviso roza su presupuesto: el aviso de tamaño quedó en 19,5 kB y el
       error sigue en 20; antes de subirlo, buscar qué sobra. El día es más cálido y la noche más profunda, con un ocaso más angosto, así que la
       pantalla se parte sola en dos mundos. Al mirar un lado, el otro baja (título al 55 %; canción,
       camino o naves al 35 %), en los grupos de adentro del SVG y nunca en un SVG entero, que sería
-      una capa del tamaño del cielo mientras se desvanece. «Aventura sin sonido» queda al 60 % hasta
-      que se mira la aventura o se le pasa el puntero; en celular, entera. El globo es más chico y
+      una capa del tamaño del cielo mientras se desvanece. El globo es más chico y
       va más cerca del gorro. Medido a 1920×1055, 1280×800, 3396×1355 y 390×844, en reposo y mirando
       cada lado.
+- [ ] (2026-12-21, Damian) La elección es un menú de juego en el cielo de la noche: «Continuar» (solo
+      con partida), «Nueva partida» y, aparte y más chica, «Escuchar música»; sin sonido es el parlante
+      de la esquina (`aria-pressed`). Una estrella marca la opción del cursor y es el indicador de foco:
+      el puntero y las flechas mueven cursor y foco juntos, así Enter elige lo que se ve marcado. Con
+      partida, «Nueva partida» dice que borra y pregunta otra vez («¿Borrar tu partida?»), sin seguir la
+      historia. Defectos resueltos: (1) con `overflow: hidden`, el aviso y `.ini` se desplazaban hasta
+      584 px al darle foco a un botón cerca del borde (lo hidden igual scrollea): los dos van con
+      `overflow: clip`, y el menú se ancla por su borde izquierdo con un ancho en que «¿Borrar tu
+      partida?» entra; (2) la partida llega un instante después del primer cuadro y suma «Continuar»
+      arriba: el foco quedaba en «Nueva partida», la estrella en «Continuar» y las flechas no se movían.
+      El cursor es la opción y no el renglón, y hasta que alguien toca el menú el foco vuelve a la
+      primera; (3) «Continuar» se montaba sobre el camino de planetitas a 16:9 y a 16:10: va debajo del
+      camino, más a la derecha en 16:10; (4) sin ancho propio, los títulos partían renglón. En las
+      pantallas de menos de 3:2 va en un recuadro de noche opaco (sin `backdrop-filter`) bajo Angie.
+      Medido con teclas y clicks reales a 375×553, 390×844, 844×390, 900×1000, 1024×768, 1280×800,
+      1663×875, 1920×1008 y 3396×1355, con y sin partida y en la confirmación: menú adentro, sin
+      cruces con el globo, Angie ni el parlante, nada desplazado.
 - [ ] (2026-12-17) El aviso preguntaba una sola vez "¿Qué tanto sabes de signals?" con cuatro
       niveles (ADR 0033). Se quitó el 2026-12-18 (ADR 0037, Damian): tomados los auriculares, la
       pantalla pasa sola a la colina. Que no vuelva: sin respuesta guardada, ningún nivel en pantalla

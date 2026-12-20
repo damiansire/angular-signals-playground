@@ -61,7 +61,7 @@ the crew.
 ## Or just stay a while
 
 The first thing Angie asks is what you want to do today. If you came to work and not to learn, pick
-_Música para programar_: she goes on with her day on her little planet, and you get the music. She
+_Escuchar música_: she goes on with her day on her little planet, and you get the music. She
 waters her garden, naps under the apple tree and watches the sunset more than once. If you make it
 rain, she goes home and watches it from the window with a cup of coffee.
 
