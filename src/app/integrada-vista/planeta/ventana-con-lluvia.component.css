@@ -17,6 +17,9 @@
   position: absolute;
   inset: 0;
   transform-origin: 50% 47%;
+  /* Drawn once and not at every size it goes through: in an ultrawide, drawing it again as it closed
+     took the video memory of the sky and the planet, and pieces of both were missing. */
+  will-change: transform;
   animation:
     vl-acerca 1.5s var(--acercarse) both,
     vl-abre 1.5s linear both;
@@ -67,6 +70,13 @@
   height: calc(2000 * var(--v));
   max-width: none;
   margin: calc(-1000 * var(--v)) 0 0 calc(-1500 * var(--v));
+}
+/* On a wide screen the wall is never seen further up or down than this, not even while it closes. */
+@container (aspect-ratio > 1) {
+  .vl__pared {
+    height: calc(1400 * var(--v));
+    margin-top: calc(-700 * var(--v));
+  }
 }
 .vl__gris {
   opacity: 0.36;

@@ -99,8 +99,12 @@
   pointer-events: none;
 }
 .pl__cortina {
+  /* No bigger than what it takes to cover the screen turned, plus the tile it slides by: in an
+     ultrawide these two are the heaviest layers there are. */
+  --vuelta: calc(8cqw + 20px);
+  --costado: calc(-8cqh - 70px);
   position: absolute;
-  inset: -500px -20%;
+  inset: calc(-1 * var(--vuelta)) var(--costado) calc(-400px - var(--vuelta));
   rotate: 9deg;
   opacity: 0.4;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='400'%3E%3Cg stroke='%23e6f3fb' stroke-linecap='round' stroke-width='2'%3E%3Cpath d='M22 30v34M96 150v42M150 12v30M204 226v44M262 92v36M300 300v40M60 318v38M170 350v30M236 384v12M236 0v20M120 250v26'/%3E%3C/g%3E%3C/svg%3E")
@@ -108,7 +112,7 @@
   animation: pl-llueve 0.55s linear infinite;
 }
 .pl__cortina--cerca {
-  inset: -900px -20%;
+  inset: calc(-1 * var(--vuelta)) var(--costado) calc(-800px - var(--vuelta));
   opacity: 0.55;
   background-size: 640px 800px;
   animation: pl-llueve-cerca 0.62s linear infinite;
@@ -310,6 +314,13 @@
   width: calc(2000 * var(--u));
   height: calc(2000 * var(--u));
   will-change: transform;
+}
+/* Nothing shines higher than 840 units: the rest was memory of an empty layer. */
+.pl__luces {
+  left: calc(50% - 840 * var(--u));
+  top: calc(var(--suelo) + 640 * var(--u) - 840 * var(--u));
+  width: calc(1680 * var(--u));
+  height: calc(1680 * var(--u));
 }
 .pl__luces > svg {
   display: block;
