@@ -9,18 +9,6 @@
         <stop offset="0" stop-color="#e90464" />
         <stop offset="1" stop-color="#b8005a" />
       </linearGradient>
-      <linearGradient
-        id="vl-angular"
-        x1="0"
-        x2="222"
-        y1="200"
-        y2="30"
-        gradientUnits="userSpaceOnUse"
-      >
-        <stop offset="0" stop-color="#e40035" />
-        <stop offset=".45" stop-color="#f60a48" />
-        <stop offset="1" stop-color="#b026ff" />
-      </linearGradient>
       <radialGradient id="vl-halo">
         <stop offset=".5" stop-color="#ffd28a" stop-opacity=".6" />
         <stop offset="1" stop-color="#ffd28a" stop-opacity="0" />
@@ -109,49 +97,7 @@
     <div class="vl__angie">
       <app-mascota-viva [conLamparita]="false">
         <svg:g mvDelante>
-          <svg:g class="vl__taza" [class.vl__taza--sorbo]="sorbo()">
-            <svg:g fill="none" stroke="#eadbe7" stroke-width="60" stroke-linecap="round">
-              <svg:path d="M290 590Q340 800 478 800" />
-              <svg:path d="M826 640Q780 826 636 806" />
-            </svg:g>
-            <svg:g class="vl__vaso">
-              <svg:path
-                d="M626 730C700 716 704 826 616 822"
-                fill="none"
-                stroke="#f1e4d2"
-                stroke-width="20"
-              />
-              <svg:path d="M472 708H636L622 846Q554 872 486 846Z" fill="#fffaf0" />
-              <svg:path d="M472 708H500L510 852Q496 850 486 846Z" fill="#e8d9c4" />
-              <svg:ellipse cx="554" cy="708" rx="82" ry="17" fill="#efe1cd" />
-              <svg:ellipse cx="554" cy="710" rx="68" ry="12" fill="#6b3f28" />
-              <!-- The Angular logo, big enough to be read from the other side of the glass. -->
-              <svg:g transform="translate(500 732) scale(.485)" fill="url(#vl-angular)">
-                <svg:path d="M222.077 39.192L214.058 165.115L137.387 0Z" />
-                <svg:path
-                  d="M168.972 202.017L111.039 235.073L53.105 202.017L64.888 173.461H157.189Z"
-                />
-                <svg:path d="M111.039 62.675L141.396 136.478H80.681Z" />
-                <svg:path d="M7.937 165.115L0 39.192L84.69 0Z" />
-              </svg:g>
-            </svg:g>
-            <svg:g fill="#e90464" stroke="#b8004f" stroke-width="5">
-              <svg:ellipse cx="484" cy="806" rx="31" ry="37" transform="rotate(-18 484 806)" />
-              <svg:ellipse cx="628" cy="810" rx="31" ry="37" transform="rotate(16 628 810)" />
-            </svg:g>
-            <svg:g
-              class="vl__vapor"
-              [class.vl__vapor--quieto]="sorbo()"
-              fill="none"
-              stroke="#fffaf0"
-              stroke-width="13"
-              stroke-linecap="round"
-            >
-              <svg:path d="M520 690Q508 672 520 656T520 624" />
-              <svg:path d="M556 688Q570 668 556 650T558 614" />
-              <svg:path d="M592 690Q580 674 592 658T592 628" />
-            </svg:g>
-          </svg:g>
+          <svg:g appTaza [sorbo]="sorbo()" />
         </svg:g>
       </app-mascota-viva>
     </div>

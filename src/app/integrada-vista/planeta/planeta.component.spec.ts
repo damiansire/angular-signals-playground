@@ -81,9 +81,9 @@ describe('PlanetaComponent', () => {
     const el = await abrir();
     const boton = el.querySelector<HTMLButtonElement>('.pl__llover')!;
     boton.click();
-    await vi.waitFor(() => expect(el.querySelector('.vl__taza')).not.toBeNull(), 9000);
+    await vi.waitFor(() => expect(el.querySelector('.vl__angie .taza')).not.toBeNull(), 9000);
     boton.click();
-    await vi.waitFor(() => expect(el.querySelector('.vl__taza')).toBeNull(), 4000);
+    await vi.waitFor(() => expect(el.querySelector('.vl__angie .taza')).toBeNull(), 4000);
   }, 15_000);
 
   it('parando justo antes de que llegue a la ventana, la ventana no se abre', async () => {

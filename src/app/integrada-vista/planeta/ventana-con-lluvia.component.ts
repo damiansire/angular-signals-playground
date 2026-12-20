@@ -12,6 +12,7 @@ import {
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
 import { azar } from '../../libs/azar';
 import { sinMovimiento } from '../../libs/muelle';
+import { TazaComponent } from './taza.component';
 
 /** Between one sip and the next she watches the rain. */
 const MIRA_MS = 5200;
@@ -23,7 +24,7 @@ const SORBO_MS = 1700;
  */
 @Component({
   selector: 'app-ventana-con-lluvia',
-  imports: [MascotaVivaComponent],
+  imports: [MascotaVivaComponent, TazaComponent],
   templateUrl: './ventana-con-lluvia.component.html',
   styleUrl: './ventana-con-lluvia.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

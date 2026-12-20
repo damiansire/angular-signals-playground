@@ -1,0 +1,124 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+
+/**
+ * Her cup of coffee with the hands that hold it, in front of her and in her own units: the one of her
+ * breakfast and the one she has by the window when it rains.
+ */
+@Component({
+  // An attribute on a `<g>`: an element of its own would not be drawn inside the SVG.
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'g[appTaza]',
+  template: `
+    <svg:defs>
+      <svg:linearGradient
+        id="tz-angular"
+        x1="0"
+        x2="222"
+        y1="200"
+        y2="30"
+        gradientUnits="userSpaceOnUse"
+      >
+        <svg:stop offset="0" stop-color="#e40035" />
+        <svg:stop offset=".45" stop-color="#f60a48" />
+        <svg:stop offset="1" stop-color="#b026ff" />
+      </svg:linearGradient>
+    </svg:defs>
+    <svg:g fill="none" stroke="#eadbe7" stroke-width="60" stroke-linecap="round">
+      <svg:path d="M290 590Q340 800 478 800" />
+      <svg:path d="M826 640Q780 826 636 806" />
+    </svg:g>
+    <svg:g class="taza__vaso">
+      <svg:path
+        d="M626 730C700 716 704 826 616 822"
+        fill="none"
+        stroke="#f1e4d2"
+        stroke-width="20"
+      />
+      <svg:path d="M472 708H636L622 846Q554 872 486 846Z" fill="#fffaf0" />
+      <svg:path d="M472 708H500L510 852Q496 850 486 846Z" fill="#e8d9c4" />
+      <svg:ellipse cx="554" cy="708" rx="82" ry="17" fill="#efe1cd" />
+      <svg:ellipse cx="554" cy="710" rx="68" ry="12" fill="#6b3f28" />
+      <!-- The Angular logo, big enough to be read from the other side of the glass. -->
+      <svg:g transform="translate(500 732) scale(.485)" fill="url(#tz-angular)">
+        <svg:path d="M222.077 39.192L214.058 165.115L137.387 0Z" />
+        <svg:path d="M168.972 202.017L111.039 235.073L53.105 202.017L64.888 173.461H157.189Z" />
+        <svg:path d="M111.039 62.675L141.396 136.478H80.681Z" />
+        <svg:path d="M7.937 165.115L0 39.192L84.69 0Z" />
+      </svg:g>
+    </svg:g>
+    <svg:g fill="#e90464" stroke="#b8004f" stroke-width="5">
+      <svg:ellipse cx="484" cy="806" rx="31" ry="37" transform="rotate(-18 484 806)" />
+      <svg:ellipse cx="628" cy="810" rx="31" ry="37" transform="rotate(16 628 810)" />
+    </svg:g>
+    <svg:g
+      class="taza__vapor"
+      fill="none"
+      stroke="#fffaf0"
+      stroke-width="13"
+      stroke-linecap="round"
+    >
+      <svg:path d="M520 690Q508 672 520 656T520 624" />
+      <svg:path d="M556 688Q570 668 556 650T558 614" />
+      <svg:path d="M592 690Q580 674 592 658T592 628" />
+    </svg:g>
+  `,
+  styles: `
+    :host,
+    .taza__vaso {
+      transform-box: view-box;
+      transition: transform 0.7s cubic-bezier(0.45, 0, 0.25, 1);
+    }
+    :host(.taza--sorbo) {
+      transform: translateY(-62px);
+    }
+    .taza__vaso {
+      transform-origin: 554px 780px;
+    }
+    :host(.taza--sorbo) .taza__vaso {
+      transform: scaleY(0.9) rotate(-5deg);
+    }
+    .taza__vapor {
+      transition: opacity 0.5s;
+    }
+    :host(.taza--sorbo) .taza__vapor {
+      opacity: 0;
+    }
+    .taza__vapor > * {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: tz-vapor 3.2s ease-in-out infinite both;
+    }
+    .taza__vapor > :nth-child(2) {
+      animation-delay: -1.1s;
+    }
+    .taza__vapor > :nth-child(3) {
+      animation-delay: -2.2s;
+    }
+    @keyframes tz-vapor {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scaleY(0.5);
+      }
+      45% {
+        opacity: 0.6;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-24px) scaleY(1.1) skewX(-8deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :host,
+      :host * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  `,
+  host: { class: 'taza', '[class.taza--sorbo]': 'sorbo()' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TazaComponent {
+  /** She brings it to her mouth. */
+  readonly sorbo = input(false);
+}
