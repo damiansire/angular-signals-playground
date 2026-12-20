@@ -921,7 +921,7 @@
   top: calc(var(--suelo) - 290 * var(--u));
   width: max-content;
   display: grid;
-  gap: calc(6 * var(--u));
+  gap: calc(26 * var(--u));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -979,7 +979,7 @@
 }
 /* The music apart and smaller: it is not part of the game. */
 .aa__item--aparte {
-  margin-top: calc(22 * var(--u));
+  margin-top: calc(30 * var(--u));
 }
 .aa__item--musica .aa__titulo {
   font-size: calc(32 * var(--u));
@@ -1086,7 +1086,7 @@
     font-size: clamp(0.85rem, 1.9cqh, 1.05rem);
   }
   .aa__item--aparte {
-    margin-top: 0.4em;
+    margin-top: 0.8em;
   }
   .aa__item {
     white-space: normal;
