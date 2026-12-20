@@ -1070,6 +1070,7 @@ export class IntegradaVistaComponent {
       sentarse: (deUna) => this.angieInicio()?.sentarse(deUna),
       expresar: (cara) => this.angieInicio()?.expresar(cara),
       darCaras: (caras) => this.angieInicio()?.darCaras(caras),
+      guardarLaIdea: (donde) => this.angieInicio()?.guardarLaIdea(donde),
     });
     this.inicio = inicio;
     this.destroyRef.onDestroy(() => inicio.dispose());

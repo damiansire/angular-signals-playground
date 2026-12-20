@@ -15,7 +15,6 @@ import {
   DISOLUCION_MS,
   ejeHaciaElSol,
   ejeRecto,
-  estela,
   FASES_DE_LA_DISOLUCION,
   FIN_DE_LA_DISOLUCION,
   faseDeLaDisolucion,
@@ -499,19 +498,6 @@ describe('inicio-angie', () => {
     });
   });
 
-  describe('la estela', () => {
-    it('apunta hacia arriba (0°) cuando el cielo está justo encima', () => {
-      const e = estela({ x: 100, y: 500 }, { x: 100, y: -50 });
-      expect(e.angulo).toBe(0);
-      expect(e.largo).toBe(550);
-    });
-
-    it('se inclina hacia el lado del punto donde convergen', () => {
-      expect(estela({ x: 100, y: 500 }, { x: 400, y: 0 }).angulo).toBeGreaterThan(0);
-      expect(estela({ x: 700, y: 500 }, { x: 400, y: 0 }).angulo).toBeLessThan(0);
-    });
-  });
-
   describe('en pantalla', () => {
     const hosts: HTMLElement[] = [];
     const cerrar: (() => void)[] = [];
@@ -669,9 +655,11 @@ describe('inicio-angie', () => {
       dicho.className = 'ini__dicho';
       escena.appendChild(dicho);
       const caras: (Expresion | null)[] = [];
+      const lamparita: (string | null)[] = [];
       const inicio = initInicioAngie(host, {
         sentarse: () => undefined,
         expresar: (cara) => caras.push(cara),
+        guardarLaIdea: (donde) => lamparita.push(donde),
       });
       cerrar.push(inicio.dispose);
       const hasta = async (clase: string): Promise<void> => {
@@ -732,6 +720,8 @@ describe('inicio-angie', () => {
       expect(dicho.textContent).toBe('Así que… La hora ha llegado…');
       // Her answer leaves in silence, and the hour that came is said with nostalgia, not glad.
       expect(caras.slice(5)).toEqual(['silencio', 'nostalgia']);
+      // Through all those faces the lamp moved once: from her chest, where she waited, up.
+      expect(lamparita).toEqual(['pecho', 'arriba']);
       // Four balloons with their minimum reading times: longer than the default 5 s test timeout.
     }, 12000);
 

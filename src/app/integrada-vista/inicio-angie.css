@@ -464,8 +464,8 @@
 .ini--sentada .ini__aura {
   translate: 24% -4%;
 }
-/* In silence the lamp is at her chest: the entrance and its halo follow it. */
-.ini__angie:has(app-mascota-viva[data-expresion='silencio']) :is(.ini__foco, .ini__aura) {
+/* With the lamp at her chest, the entrance and its halo follow it. */
+.ini__angie:has(app-mascota-viva.mv--abraza) :is(.ini__foco, .ini__aura) {
   translate: 207% 139%;
   scale: 0.6;
 }
@@ -1174,8 +1174,7 @@
   z-index: 5;
   pointer-events: none;
 }
-/* Cada pieza hecha luz: un punto girado hacia donde viaja, con el núcleo encima y la estela
-   colgando detrás. */
+/* A light in flight: its core. Its tail is drawn apart, along the way it came. */
 .ini__luz {
   position: absolute;
   width: 0;
@@ -1194,16 +1193,12 @@
     0 0 12px 4px var(--luz),
     0 0 34px 10px color-mix(in srgb, var(--luz) 45%, transparent);
 }
-.ini__cola {
+.ini__estela {
   position: absolute;
-  left: -3.5px;
-  top: 0;
-  width: 7px;
-  height: 130px;
-  transform-origin: 50% 0;
-  border-radius: 999px;
-  background: linear-gradient(to bottom, var(--luz), transparent);
-  box-shadow: 0 0 12px 2px var(--luz);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 /* La respuesta hecha luz es UNA sola, no una de muchas piezas: más grande, para seguirla con la
    vista hasta el sol. Un punto del tamaño de las de la despedida se perdía en el cielo claro. */
@@ -1212,11 +1207,6 @@
   top: -13px;
   width: 26px;
   height: 26px;
-}
-.ini__luz--mensaje .ini__cola {
-  left: -5px;
-  width: 10px;
-  height: 170px;
 }
 .ini__destello {
   position: absolute;

@@ -1,6 +1,9 @@
 import type { Expresion } from '../components-draw/mascota-viva/expresiones';
 import { CENTRO_DE_LA_GEMA, CONTORNO_DE_LA_GEMA } from '../components-draw/mascota-viva/gema';
-import type { MomentoDeLaCara } from '../components-draw/mascota-viva/mascota-viva.component';
+import type {
+  LugarDeLaIdea,
+  MomentoDeLaCara,
+} from '../components-draw/mascota-viva/mascota-viva.component';
 import { emitirImpacto, sinMovimiento } from '../libs/muelle';
 import { chispas, onda } from '../libs/rastros';
 import { sonido, type Voz } from '../libs/sonido';
@@ -15,6 +18,7 @@ import {
 import { tocarGolpeMusical } from './musica-de-fondo';
 import { tocarColina } from './musica-de-la-colina';
 import { VOCES_GRABADAS, type VozGrabada } from './voces-grabadas';
+import { cintaAfinada, puntoDelVuelo, ritmoDelVuelo, tramoDelVuelo } from './estela-de-luz';
 import { planDeLaRadio, sonidoDeOnda, tocarOnda, tocarRadio, type Radio } from './ruido-de-radio';
 import { queHaceElToque } from './toque-de-dialogo';
 
@@ -365,22 +369,6 @@ export function rayosDelSol(cantidad = 12): RayoDelSol[] {
     angulo: (360 / cantidad) * i,
     corto: i % 2 === 1,
   }));
-}
-
-export interface Estela {
-  /** Hacia dónde apunta la estela, en grados (0 = hacia arriba). */
-  readonly angulo: number;
-  readonly largo: number;
-}
-
-/** La estela de luz de cada pieza: mira hacia el punto del cielo donde convergen todas. */
-export function estela(desde: Punto, hasta: Punto): Estela {
-  const dx = hasta.x - desde.x;
-  const dy = hasta.y - desde.y;
-  return {
-    angulo: Math.round((Math.atan2(dx, -dy) * 180) / Math.PI),
-    largo: Math.round(Math.hypot(dx, dy)),
-  };
 }
 
 function n(valor: number): string {
@@ -819,6 +807,8 @@ const T = {
   /** The light of the answer: it is born where the bubble shrank, and rises to the sun. */
   nacer: 340,
   subir: 1500,
+  /** How long ago the end of its tail was: longer, a longer tail. */
+  estela: 260,
   absorber: 280,
   destello: 800,
 };
@@ -876,6 +866,8 @@ export interface AngieDeLaColina {
   expresar?(cara: Expresion | null): void;
   /** The faces of her gestures while she waits on her own. */
   darCaras?(caras: Partial<Record<MomentoDeLaCara, Expresion>>): void;
+  /** Where she keeps her lamp, whatever her face says (`null`: where her face puts it). */
+  guardarLaIdea?(donde: LugarDeLaIdea): void;
 }
 
 /** From the radio starting until it wakes her: its first ring has grown by then. */
@@ -1033,6 +1025,8 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
   };
   ubicar();
   escena.classList.add('ini--sentada');
+  // She waits with the lamp at her chest from the first time she is seen, and through every face.
+  cuerpo?.guardarLaIdea?.('pecho');
   cuerpo?.sentarse(true);
   // Un cambio de tamaño cambia cuánto mide la colina en píxeles: se reacomoda en la piedra.
   const alRedimensionar = (): void => {
@@ -1163,7 +1157,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       ],
       { duration: T.hacerseLuz, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
     );
-    await subirLuz(desde, hasta, '#ff8ac9', T.hacerseLuz * 0.55, 'ini__luz--mensaje');
+    await subirLuz(desde, hasta, T.hacerseLuz * 0.55);
     if (cerrado) return;
     // El sol la recibe: late, y queda una onda donde llegó.
     animar(sol, [{ scale: '1' }, { scale: '1.18' }, { scale: '1' }], {
@@ -1234,6 +1228,8 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     if (cerrado) return;
     escena.classList.add('ini--piensa');
     cuerpo?.expresar?.(CARAS_DE_LA_COLINA.presiente);
+    // They are here: the lamp she waited with goes up, once, and stays up until she leaves.
+    cuerpo?.guardarLaIdea?.('arriba');
     // Her thought comes in silence: even low, the static under it was still heard.
     radio?.apagar(0.8);
     radio = null;
@@ -1271,6 +1267,8 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     escena.classList.remove('ini--piensa', 'ini--piensa-2');
     abrirse();
     sonar('luz');
+    // The light comes back to her chest before she turns into it.
+    cuerpo?.guardarLaIdea?.('pecho');
     await esperar(T.decidir);
     if (cerrado) return;
     // Anticipación: se agacha y se estira, como quien toma impulso.
@@ -1376,6 +1374,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     ].filter((el) => el !== null);
     limpiarDisolucion = (): void => {
       cuerpo?.expresar?.(null);
+      cuerpo?.guardarLaIdea?.('pecho');
       for (const el of tocados) {
         for (const p of ['opacity', 'transform', 'transform-origin', 'filter', 'translate']) {
           el.style.removeProperty(p);
@@ -1423,8 +1422,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     const llegada = eje.en(eje.largo);
     // The lamp's light goes into her center, where the ribbons are born. As a light of the scene
     // and not the lamp itself: the lamp hangs behind the gem, and moved there it went out of sight.
-    // Measured when it leaves, from the bulb: measured here, the hug had not yet taken the lamp, and
-    // the light was born in the air where the raised arm had been.
+    // Measured when it leaves, from the bulb: her arms may still be bringing it to her chest.
     const deLaLampara = (): Punto | null => {
       const ctm = lampara?.getScreenCTM();
       if (!ctm) return null;
@@ -1432,7 +1430,6 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
       return { x: foco.x - origen.left, y: foco.y - origen.top };
     };
     let absorbida = false;
-    let abrazoQuieto = false;
 
     const ns = 'http://www.w3.org/2000/svg';
     const svg = (nombre: string): SVGElement => document.createElementNS(ns, nombre);
@@ -1614,12 +1611,6 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
         mascota.style.transform = `translateY(${n(-c.levita)}px) scaleY(${c.estira.toFixed(3)})`;
         const opacidad = (el: SVGElement | null, v: number): void =>
           el?.style.setProperty('opacity', v.toFixed(3));
-        // The hug comes in on its own CSS fade, after her arm has tucked the lamp away; once in,
-        // that fade would trail this clock and leave her hands on the stone after she is gone.
-        if (!abrazoQuieto && t >= F.resonancia + 0.15) {
-          abrazoQuieto = true;
-          for (const e of extremidades) e.style.setProperty('transition', 'none');
-        }
         for (const e of extremidades) opacidad(e, c.extremidades);
         opacidad(aristas, c.aristas);
         opacidad(cristal, c.cristal);
@@ -1866,64 +1857,88 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
   }
 
   /**
-   * Una pieza hecha luz. Nace como un núcleo que se enciende donde se condensó la pieza, respira un
-   * instante y recién ahí arranca: la estela crece con la velocidad, así que no existe antes del
-   * viaje. Núcleo y estela van separados para que estirar la estela no aplaste el núcleo.
+   * Her answer turned into light, on its way to the sun: it is born where the bubble shrank, takes a
+   * breath and leaves in an arc, with the way it came as its tail (`estela-de-luz.ts`). Head and tail
+   * run on one clock, so the tail always ends in the head.
    */
-  function subirLuz(
-    desde: Punto,
-    hasta: Punto,
-    color: string,
-    retraso: number,
-    clase = '',
-  ): Promise<void> {
-    const luz = crear(`ini__luz ${clase}`.trim());
-    const cola = crear('ini__cola');
-    const nucleo = crear('ini__nucleo');
-    luz.append(cola, nucleo);
-    luz.style.setProperty('--luz', color);
-    const e = estela(desde, hasta);
-    luz.style.left = `${desde.x}px`;
-    luz.style.top = `${desde.y}px`;
-    luces!.appendChild(luz);
-    const giro = `rotate(${e.angulo}deg)`;
-    const total = T.nacer + T.subir;
-    const nace = T.nacer / total;
-    const acelera = 'cubic-bezier(0.5, 0, 0.7, 0.4)';
-    // `both`: mientras espera su turno ya está en el primer cuadro (apagada). Con `forwards` se veía
-    // entera, sin girar, como una raya colgando de la pieza antes de que la pieza se convirtiera.
-    const tiempo: KeyframeAnimationOptions = { duration: total, delay: retraso, fill: 'both' };
-    animar(
-      nucleo,
-      [
-        { scale: '0', easing: 'ease-out' },
-        { scale: '1.7', offset: nace * 0.45, easing: 'ease-in-out' },
-        { scale: '1', offset: nace },
-        { scale: '1' },
-      ],
-      tiempo,
-    );
-    animar(
-      cola,
-      [
-        { scale: '1 0' },
-        { scale: '1 0', offset: nace, easing: acelera },
-        { scale: '1 1.3', offset: 0.92 },
-        { scale: '1 0.3' },
-      ],
-      tiempo,
-    );
-    return animar(
-      luz,
-      [
-        { opacity: 0, transform: `${giro} translateY(0)`, easing: 'ease-out' },
-        { opacity: 1, transform: `${giro} translateY(0)`, offset: nace * 0.3 },
-        { opacity: 1, transform: `${giro} translateY(-6px)`, offset: nace, easing: acelera },
-        { opacity: 1, transform: `${giro} translateY(${-e.largo * 0.92}px)`, offset: 0.92 },
-        { opacity: 0, transform: `${giro} translateY(${-e.largo}px)` },
-      ],
-      tiempo,
-    );
+  function subirLuz(salida: Punto, sol: Punto, retraso: number): Promise<void> {
+    const luz = crear('ini__luz ini__luz--mensaje');
+    luz.style.setProperty('--luz', COLORES_DE_LUZ[3]);
+    luz.style.opacity = '0';
+    luz.style.left = luz.style.top = '0';
+    luz.appendChild(crear('ini__nucleo'));
+    const ns = 'http://www.w3.org/2000/svg';
+    const dibujo = document.createElementNS(ns, 'svg');
+    dibujo.setAttribute('class', 'ini__estela');
+    if (enc) dibujo.setAttribute(enc, '');
+    const id = `ini-estela-${++hacesCreados}`;
+    const degrade = document.createElementNS(ns, 'linearGradient');
+    degrade.id = id;
+    degrade.setAttribute('gradientUnits', 'userSpaceOnUse');
+    for (const [donde, opacidad] of [
+      ['0', '0'],
+      ['0.55', '0.5'],
+      ['1', '1'],
+    ]) {
+      const parada = document.createElementNS(ns, 'stop');
+      parada.setAttribute('offset', donde);
+      parada.setAttribute('stop-opacity', opacidad);
+      parada.setAttribute('stop-color', COLORES_DE_LUZ[0]);
+      degrade.appendChild(parada);
+    }
+    dibujo.appendChild(degrade);
+    // A wide faint glow, the tail itself and a white thread inside it.
+    const cintas = [
+      { ancho: 30, opacidad: 0.22, color: `url(#${id})` },
+      { ancho: 15, opacidad: 0.9, color: `url(#${id})` },
+      { ancho: 5, opacidad: 0.9, color: '#fff' },
+    ].map(({ ancho, opacidad, color }) => {
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('fill', color);
+      p.setAttribute('opacity', String(opacidad));
+      dibujo.appendChild(p);
+      return { p, ancho };
+    });
+    luces!.append(dibujo, luz);
+    return new Promise((ok) => {
+      let empezo: number | null = null;
+      let polvo = 0;
+      const pintar = (ahora: number): void => {
+        empezo ??= ahora + retraso;
+        const ms = ahora - empezo;
+        const cabeza = ritmoDelVuelo((ms - T.nacer) / T.subir);
+        // The tail is where the head was a moment ago: long when it runs, gathered as it goes in.
+        const cola = ritmoDelVuelo((ms - T.nacer - T.estela) / T.subir);
+        if (cerrado || cola >= 1) {
+          dibujo.remove();
+          luz.remove();
+          return ok();
+        }
+        const p = puntoDelVuelo(salida, sol, cabeza);
+        const nace = Math.min(1, Math.max(0, ms / T.nacer));
+        // Lights up past its size and settles; inside the sun it goes out.
+        const late = nace < 0.45 ? (nace / 0.45) * 1.7 : 1.7 - 0.7 * ((nace - 0.45) / 0.55);
+        luz.style.transform = `translate(${n(p.x)}px, ${n(p.y)}px) scale(${n(late)})`;
+        luz.style.opacity = cabeza >= 1 ? '0' : String(Math.min(1, nace * 3));
+        const camino = tramoDelVuelo(salida, sol, cola, cabeza);
+        for (const [k, v] of [
+          ['x1', camino[0].x],
+          ['y1', camino[0].y],
+          ['x2', p.x],
+          ['y2', p.y],
+        ] as const) {
+          degrade.setAttribute(k, n(v));
+        }
+        for (const { p: cinta, ancho } of cintas)
+          cinta.setAttribute('d', cintaAfinada(camino, ancho));
+        if (cabeza > 0.04 && cabeza < 0.96 && ahora - polvo > 110) {
+          polvo = ahora;
+          chispas(escena, p.x, p.y, COLORES_DE_LUZ[((ahora / 110) % 4) | 0], 2);
+        }
+        requestAnimationFrame(pintar);
+      };
+      requestAnimationFrame(pintar);
+    });
   }
 
   /** The dawn's frame loop, while it runs, and the loops it holds still until the morning. */
