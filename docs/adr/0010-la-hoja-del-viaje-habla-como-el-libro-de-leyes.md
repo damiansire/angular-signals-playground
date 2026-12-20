@@ -18,7 +18,9 @@ no se veía nunca en el viaje.
    borde de tinta del manual, centrada en el alto cuando es corta. El desafío va en su recuadro
    punteado adentro.
 3. **Pasar de página siempre desliza la página nueva.** La hoja de papel que giraba se va del todo.
-4. **La pista de Angie aparece en la hoja** cuando la página ya asentó.
+4. **La pista de Angie aparece en la hoja** cuando la página ya asentó. (Reemplazado por
+   [0043](./0043-angie-guia-cada-pagina-del-viaje.md) en las páginas que Angie guía: habla sola en
+   la barra de diálogo.)
 
 Reemplaza el punto 1 de 0009 en lo que dice del viaje.
 

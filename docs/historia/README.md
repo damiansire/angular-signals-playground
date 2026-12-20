@@ -8,8 +8,8 @@ un guion, una escena o un comentario lo contradice, se corrige el otro, o se dis
 - [La cinemática del lore](./lore-inicial.md): por qué la tripulación vive en el espacio, con las
   líneas del narrador y su puesta.
 - [Pendientes](./pendientes.md): lo que falta cerrar, cada punto con su propuesta.
-- [La sociedad de los varados](./propuesta-la-sociedad.md): **propuesta** para los capítulos 1 y 2
-  (2026-12-21), sin decidir.
+- [La sociedad de los varados](./propuesta-la-sociedad.md): los capítulos 1 y 2 (2026-12-21). El 1
+  está aprobado y en el juego; el 2 sigue siendo **propuesta**.
 - [Lecciones de anime-what-if](./lecciones-de-anime-what-if.md): qué aprendió El Borrador sobre
   retener, contar y dibujar, aplicado al arranque, y [cómo probar el arranque](./probar-el-arranque.md)
   con alguien que no conoce el juego.
@@ -60,7 +60,7 @@ puede insinuar que ellos empiezan a cambiar.
 | Nave A         | `naveA`                         | "Extraño a mi familia." (la familia es la tripulación completa, con la exploradora) y el antojo que la exploradora pisa: "Y yo quiero unas papas fritas…". Es la que le dice "Siempre tan aguafiestas" a la exploradora                                                                   |
 | Nave B         | `naveB`                         | "Yo quiero comer helado de chocolate." Es la novata de la tripulación: pregunta lo que no sabe, y en el manual de a bordo el capitán y la Nave A le explican cada ley (2026-12-21)                                                                                                        |
 | La exploradora | `nave4`                         | La impaciente: "¡Oigan! Dejen de desear y apúrense, van muy lento." Queda afuera de la anomalía                                                                                                                                                                                           |
-| Remache        | — (todavía no está en el guion) | Una nave de carga vieja, varada en Signal Space hace años: la primera que encuentran. Todavía piensa como en Zone.js: anota todo en una pizarra y grita cada cambio a todo el planeta. Tiene voz propia (H15, 2026-12-21). Lo que dice está en la [propuesta](./propuesta-la-sociedad.md) |
+| Remache        | `remache`                       | Una nave de carga vieja, varada en Signal Space hace años: la primera que encuentran. Todavía piensa como en Zone.js: anota todo en una pizarra y grita cada cambio a todo el planeta. Tiene voz propia (H15, 2026-12-21). Lo que dice está en la [propuesta](./propuesta-la-sociedad.md) |
 | Angie          | `voz`, después `mascota`        | La gema que espera en la colina, y es la exploradora. Habla tranquila, enseña sin apurar y no dice quién es hasta la penúltima etapa                                                                                                                                                      |
 
 Angie es **ella**. Desde que la tripulación oye su voz, le habla en femenino: "¿Estás loca?" y "tú,

@@ -26,9 +26,13 @@ Lo decidido que todavía no está hecho:
 - **J6.** La heladería de la colina.
 - **H15** (2026-12-21). La voz de Remache: se elige y se genera cuando su texto esté aprobado, porque
   generar gasta crédito.
-- **J9** (2026-12-21). Angie guía en cada página. Al hacerlo va un ADR que reemplaza el punto 4 de
-  [ADR 0010](../adr/0010-la-hoja-del-viaje-habla-como-el-libro-de-leyes.md) (la pista en la hoja) y
-  cambia el evento `pista-NN-P` de [ADR 0035](../adr/0035-el-recorrido-de-cada-visita-se-sigue-por-la-sesion-de-goatcounter.md).
+- **J9** (2026-12-21). Angie guía las siete páginas del capítulo 1 desde el 2026-12-21
+  ([ADR 0043](../adr/0043-angie-guia-cada-pagina-del-viaje.md)). Faltan las líneas de Angie de los
+  capítulos 2 a 11, que se escriben con cada capítulo, y la voz de las suyas del capítulo 1: hasta
+  entonces esas páginas conservan su tarjeta.
+- **Capítulo 1 de la sociedad** (2026-12-21). La cinemática y las páginas 1/1 a 1/7 están en el
+  juego con el texto aprobado. Faltan 29 voces nuevas (6 de la cinemática y 23 del viaje) y las 8
+  líneas de Remache, que esperan su voz (H15). Hasta generarlas van con blips.
 
 ## Arreglos de docs
 

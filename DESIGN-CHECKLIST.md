@@ -1875,7 +1875,7 @@ Del minijuego de operadores (2026-11-08):
 
 - [ ] Al terminar el prólogo, visto o salteado, arranca la cinemática del capítulo 1 sin pasar por
       la molécula. Escape la saltea y abre la hoja.
-- [ ] La hoja dice el nombre de la etapa ("La caja que avisa"), no "Nivel 1"; cada página lleva
+- [ ] La hoja dice el nombre de la etapa ("La moneda que avisa"), no "Nivel 1"; cada página lleva
       el título de su pantalla y el pie dice "Seguir el viaje" en la última.
 - [ ] (2026-11-11) La hoja del viaje es una escena de la cinemática que la abrió, no una pantalla
       suelta (`viaje-cine.css`): el papel crema, la barra oscura arriba con "Capítulo N · nombre",
@@ -1909,6 +1909,19 @@ Del minijuego de operadores (2026-11-08):
       spec: las 35 páginas, las reglas del guion y dos naves distintas por página, porque es una
       charla). Las naves miran lo que se toca, una se entera con un respingo, festejan lo resuelto
       y se van volando antes de pasar de página; tocarlas las sacude, como en el prólogo.
+- [ ] (2026-12-21, J9, ADR 0043) Donde guía Angie, la página habla sola: la llegada, Angie dice qué
+      tocar y la mano lo señala, al tocarlo todo dice qué mirar, después alguien trae el desafío y
+      al resolverlo la tripulación dice lo que entendió. Se prueba entera con "Muéstrame" en las
+      siete páginas del capítulo 1, a lo ancho y en un celular: cada línea en la barra, en orden, y
+      sin tarjeta de pista. Tocar a Angie repite su última línea (las palabras entran de nuevo).
+      La mano se mide adentro del cuerpo de la hoja, así baja con lo que señala al scrollear.
+- [ ] En un celular "Muéstrame" flota sobre la consola, a la derecha y arriba de "más abajo": a
+      la altura de la consola lo pisaba (390 px).
+- [ ] Angie y Remache hablan con su cara en la caja de diálogo, no con la de una nave; Angie en
+      itálica, como en las cinemáticas, y Remache en su verde viejo.
+- [ ] Una pieza que se dibuja más grande que el lienzo de la cinemática (16:9) se corta en seco
+      donde el lienzo es más angosto que la pantalla: el planeta de Remache tocaba el borde derecho
+      a 1440 × 900. Todo lo de la escena entra en su `viewBox` de 1600 × 900.
 - [ ] Nombre y retrato dicen la misma nave: el color de cada voz es el tono de su casco
       (`VOZ_DE_NAVE`), igual en el viaje, las cinemáticas y la práctica. Nave A, violeta, hablaba
       en rosa en el viaje (la luz de su antena) y en celeste en las cinemáticas.

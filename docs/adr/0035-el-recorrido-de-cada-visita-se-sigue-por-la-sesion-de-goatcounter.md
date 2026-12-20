@@ -25,7 +25,9 @@ pageviews» prendido en la configuración del sitio, que viene apagado.
    - `resuelto-NN-P`: al resolver su desafío por primera vez. El título dice cuánto tardó desde que
      entró a la página en esta visita: `<30 s`, `30-60 s`, `1-2 min`, `2-5 min`, `5+ min`.
    - `pista-NN-P`: cada vez que se abre la pista de Angie en una página del viaje. La tarjeta avisa
-     con un evento del DOM (`pista-abierta`) que la hoja escucha, como `sistema-establecido`.
+     con un evento del DOM (`pista-abierta`) que la hoja escucha, como `sistema-establecido`. Desde
+     [0043](./0043-angie-guia-cada-pagina-del-viaje.md) solo cuenta en las páginas que conservan la
+     tarjeta; donde guía Angie, se cuenta `mostrame-NN-P` al tocar "Muéstrame".
    - `visible-02-min`, `05`, `10`, `20`, `40`: al cumplir esos minutos con la pestaña visible. El
      último que llega es cuánto duró la visita; no depende del aviso al cerrar, que se pierde.
    - `vuelve-<lugar>`: al abrir el sitio con una partida guardada. El lugar es el capítulo

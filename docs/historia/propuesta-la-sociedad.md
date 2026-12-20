@@ -37,9 +37,16 @@ el arreglo es signals**: cada desafío tiene un "antes" con cara.
 Tiene voz propia, distinta de la de la tripulación y de Angie. Se elige de oído y se genera
 cuando su texto esté aprobado, porque generar gasta crédito ([voces](../voces.md)).
 
-## Capítulo 1 · La moneda que avisa (hoy "La caja que avisa")
+## Capítulo 1 · La moneda que avisa
 
-El objeto de apertura sigue siendo la caja ámbar: ahora es la alcancía.
+**En el juego desde el 2026-12-21**, con el texto aprobado y sin voz nueva todavía: las líneas
+nuevas van con blips hasta generarlas, y las de Remache esperan su voz (H15). La línea "Mira" de 1/3
+quedó con nueve palabras, una más que el techo de una línea: está tal cual se aprobó, y la versión
+de ocho es decisión de Damian.
+
+El objeto de apertura sigue siendo la caja ámbar: ahora es la alcancía. En la cinemática está caída
+al lado de Remache en su planeta, sube como alcancía cuando el capitán pide una moneda y la primera
+moneda cae adentro con "Empiecen por guardar un número".
 
 ### Cinemática
 
@@ -218,7 +225,10 @@ conservan su voz grabada; las otras nueve, y las ocho de la cinemática, necesit
 
 ## Angie guía en cada página (J9)
 
-**Aprobado por Damian el 2026-12-21.** Vale para todo el viaje, no solo para la sociedad.
+**Aprobado por Damian el 2026-12-21.** Vale para todo el viaje, no solo para la sociedad. En el
+juego desde el 2026-12-21 en las siete páginas del capítulo 1
+([ADR 0043](../adr/0043-angie-guia-cada-pagina-del-viaje.md)); el botón dice "Muéstrame", de tú,
+como el del manual (H10).
 
 Hoy la explicación de cada página (Concepto, Qué hacer, Qué observar) está escondida en la tarjeta
 de `app-concept-card` y solo se abre tocando a Angie. La propuesta: Angie habla sola, en la misma
@@ -273,4 +283,5 @@ Cuando se retome, se le muestra a Damian el texto exacto de cada línea antes de
 3. ~~Las páginas 1/1 a 1/7~~: aprobadas tal cual el 2026-12-21.
 4. ~~La cinemática 2 y las páginas 2/1 a 2/3~~: aprobadas tal cual el 2026-12-21.
 
-Recién con el texto aprobado se toca el código y se generan las voces.
+Recién con el texto aprobado se toca el código y se generan las voces. El capítulo 1 ya está en el
+código; sus voces, no.
