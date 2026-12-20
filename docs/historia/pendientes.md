@@ -28,8 +28,8 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
 
 Lo decidido que todavía no está hecho:
 
-- **H12** (2026-12-21). Las dos escenas del epílogo, con la voz de sus 15 líneas y una voz nueva
-  para el niño, y la mejora de la flota.
+- **H12** (2026-12-21). La voz de las 15 líneas del epílogo, con una voz nueva para el niño, y la
+  mejora de la flota. Las dos escenas ya están en el juego, con blips.
 - **J3 y J4.** El desafío final, como lo describe el recorrido en "La salida".
 - **J6.** La heladería de la colina.
 

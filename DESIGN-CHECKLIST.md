@@ -2111,6 +2111,18 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
 - [ ] (2026-12-20) Una luz que viaja va en arco y su cola es el camino que hizo, más fina cuanto más
       vieja (`estela-de-luz.ts`). Defecto resuelto: la respuesta de Angie iba al sol en línea recta con
       una barra de punta cortada detrás.
+- [ ] (2026-12-21) Lo que da vueltas para siempre en una escena es HTML con su SVG chico, nunca un
+      nodo adentro del SVG grande del fondo: un loop ahí repinta el fondo entero en cada cuadro.
+      Defecto resuelto en el epílogo: el saludo del niño y las ondas de su ventana vivían en el SVG
+      del arca (cientos de nodos), y los aros del sol y las nubes en el del paisaje. Buscar
+      `animation` en cada escena y mirar dónde vive el elemento.
+- [ ] (2026-12-21) Lo que va con un personaje se mueve con él. Defecto resuelto: en "Vamos. Sin
+      apuro." las naves subían y quedaban encima del helado y las papas, que seguían en su lugar;
+      ahora suben juntos. Medir los choques en `?cuadro=fin` y también en el cuadro de cada beat que
+      mueve algo.
+- [ ] (2026-12-21) Una escena que no pasa en el cielo del prólogo (la colina del epílogo) pinta su
+      fondo más allá del 16:9 (`overflow: visible` en su SVG): si no, a 3396×1355 quedaban bandas
+      de noche a los costados de un atardecer.
 
 ## La cinemática del lore (`lore-inicial/`, 2026-12-18)
 

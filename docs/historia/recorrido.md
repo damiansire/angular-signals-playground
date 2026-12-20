@@ -388,7 +388,9 @@ barrido de los demás desafíos.
 
 Dos escenas, aprobadas por Damian el 2026-12-21 (H12): la colina y la flota. Cuentan sin nombrarlo
 cómo cambió Angular: primero la actitud, después la API ([canon](./README.md), "La vuelta a casa").
-Todavía no están en el juego ni tienen voz.
+Están en el juego desde el 2026-12-21, después del final y en sus dos ramas
+([ADR 0041](../adr/0041-el-epilogo-va-en-las-dos-ramas-del-final.md)): son las cinemáticas 14 y 15, y
+la flota queda como el último cuadro. Todavía hablan con blips: les falta la voz.
 
 ### La colina, todos juntos
 
