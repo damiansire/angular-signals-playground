@@ -1,6 +1,7 @@
 import {
   ApplicationConfig,
   DOCUMENT,
+  ErrorHandler,
   inject,
   provideAppInitializer,
   provideZonelessChangeDetection,
@@ -9,6 +10,7 @@ import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
 import { routes } from './app.routes';
+import { recargarSiEsOtraVersion } from './libs/version-nueva';
 import { rutaContable, urlDeConteo } from './libs/visitas';
 
 /**
@@ -34,10 +36,30 @@ function contarVisitas(): void {
     });
 }
 
+/**
+ * A chunk of a version that is no longer published reloads the page (`libs/version-nueva`). It can
+ * fail in two places: a promise nobody waits for (`void this.viajar()`) reaches the window, and one
+ * the app catches reaches the `ErrorHandler`.
+ */
+class ErrorConVersionNueva extends ErrorHandler {
+  override handleError(error: unknown): void {
+    if (!recargarSiEsOtraVersion(error, window)) super.handleError(error);
+  }
+}
+
+function recargarConVersionNueva(): void {
+  const ventana = inject(DOCUMENT).defaultView;
+  ventana?.addEventListener('unhandledrejection', (e) => {
+    if (recargarSiEsOtraVersion(e.reason, ventana)) e.preventDefault();
+  });
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
     provideRouter(routes),
     provideAppInitializer(contarVisitas),
+    provideAppInitializer(recargarConVersionNueva),
+    { provide: ErrorHandler, useClass: ErrorConVersionNueva },
   ],
 };
