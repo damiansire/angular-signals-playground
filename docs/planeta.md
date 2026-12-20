@@ -5,6 +5,9 @@ de Damian (2026-12-20): «escuchar la música mientras Angie camina alrededor de
 después, que tenga una casa y un huerto, plante, coma, se siente y disfrute de la vida; y que sea una
 pantalla distinta, sin tocar la colina. Nada del juego enlaza a ella todavía.
 
+Es lo que hacía mientras esperaba a la tripulación. De noche le hace señales con la lamparita, por si
+está cerca: Damian lo aprobó el 2026-12-20 y está en el [canon](./historia/README.md).
+
 ## Cómo funciona
 
 Una vuelta al planeta es un día (unos dos minutos y medio): caminar es lo que mueve el sol. La lógica
@@ -23,8 +26,6 @@ está en `integrada-vista/planeta/rutina.ts`, sin DOM y con tests; `planeta.comp
 
 ## Falta decidir o hacer
 
-- **Historia (decide Damian):** que esto sea la espera de Angie, y que de noche llame a la tripulación
-  con la lamparita, son propuestas. No están en el [canon](./historia/README.md).
 - **Desde dónde se entra.**
 - **Qué temas suenan:** hoy, los 12 de la colina, el manual, el arco I y la vuelta a casa. Los de más
   adelante tienen nombres que cuentan el final («Siempre fuiste tú»).

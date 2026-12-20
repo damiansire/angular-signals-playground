@@ -110,6 +110,9 @@ En la colina, Angie mira el sol con una melancolía que hasta ahora no tenía ca
 los esperó sola muchísimo tiempo, sabe todo lo que va a pasar, y va a tener que verlos intentar
 comunicarse con la amiga que tienen al lado, sin poder decírselo.
 
+Mientras los esperaba, todas las noches le hacía señales con la lamparita a la tripulación, por si
+estaban cerca (2026-12-20). Se ve en [su planeta](../planeta.md).
+
 ## Pistas sembradas
 
 Permiten adivinar la revelación antes de que llegue. Ninguna lo dice; juntas lo cuentan.
