@@ -2340,3 +2340,10 @@ del cursor a la Tierra y eso no se hace cambiando clases.
 - [x] (2026-12-20) La letra y las piezas crecen con el alto: a 3396×1355 era un estante chico en una
       pared enorme.
 - [x] (2026-12-20) En el último cuadro, a 390 px, los tres botones de la barra van en un renglón.
+
+## El cursor del lore (2026-12-21)
+
+- [x] (2026-12-21) El lore tiene su propio puntero: una chispa ámbar con borde oscuro, que se lee
+      sobre la noche y sobre el cuarto iluminado (mirada la imagen a 3×, en los dos fondos). Mientras
+      la sugerencia espera a quien juega, el puntero suma dos anillos: el clic es lo que la película
+      pide. «Saltar» conserva su mano. En pantalla táctil no hay puntero y no cambia nada.

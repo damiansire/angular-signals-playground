@@ -110,6 +110,9 @@ de la flota, y el programador de nuevo con su taza.
 - **Corre después de la colina, solo al empezar de cero.** Una partida que retoma en el medio del
   prólogo sigue directo (`vaElLore` en `retomar.ts`).
 - **Se puede saltear** con el botón «Saltar» o con Escape: corta igual al prólogo.
+- **El puntero es una chispa ámbar** (el color de la gente en esta película), de la luz que se
+  volvió cursor en la colina. Con la sugerencia esperando a quien juega, suma dos anillos: es el clic
+  lo que se pide (`lore--espera`). «Saltar» conserva su mano.
 - **Con movimiento reducido** (o con la vida de fondo en pausa) no viaja: cada línea muestra un
   cuadro quieto de su toma, y el último es el primero del prólogo.
 - **Pestaña oculta:** se congela y sigue al volver.

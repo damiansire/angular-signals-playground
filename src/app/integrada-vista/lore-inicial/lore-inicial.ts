@@ -838,6 +838,11 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   function avanzarA(tt: number): void {
     decir(lineaEn(tt));
     sonar(tt);
+    // The pointer only changes when the wait starts or ends, not every frame.
+    const espera = !opts.congelado && puedeAceptar(tt, M);
+    if (espera !== contenedor.classList.contains('lore--espera')) {
+      contenedor.classList.toggle('lore--espera', espera);
+    }
     if (quieto()) {
       const i = instanteQuieto(tt, M);
       if (i !== instanteVisto) {
