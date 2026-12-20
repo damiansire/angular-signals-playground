@@ -1,6 +1,6 @@
 # Propuesta: la sociedad de los varados (capítulos 1 y 2)
 
-**Estado: propuesta.** Están decididos el destino (H14: la sociedad es el hogar), Remache con voz propia (H15) y una sola moneda (H16), y está aprobado el texto entero del capítulo 1 (la cinemática y sus siete páginas), todo el 2026-12-21; lo demás no es canon todavía: el [README](./README.md) y el
+**Estado: propuesta.** Están decididos el destino (H14: la sociedad es el hogar), Remache con voz propia (H15) y una sola moneda (H16), y está aprobado el texto entero de los capítulos 1 y 2 (las dos cinemáticas y sus diez páginas), todo el 2026-12-21; lo demás no es canon todavía: el [README](./README.md) y el
 [recorrido](./recorrido.md) siguen mandando hasta que Damian apruebe cada pieza. Las líneas son
 borradores: cada una se le muestra con su texto exacto antes de entrar a un guion.
 
@@ -26,7 +26,7 @@ El punto abierto tiene id en [pendientes](./pendientes.md): H17. H14, H15, H16 y
   su saldo ya es un `computed()`: el capítulo 2 lo enseña con algo que quien juega tiene.
 - **Una pista nueva.** La nave varada vio durante años una lucecita que hacía señales de noche: la
   lamparita de Angie ([su planeta](../planeta.md)). "¿Eras tú?" Angie esquiva: "Muchas luces se ven
-  de noche." No revela nada y suma a las pistas sembradas.
+  de noche." No revela nada y suma a las pistas sembradas. Va al abrir la cinemática 2.
 
 ## Remache, la nave varada (H15, decidido el 2026-12-21)
 
@@ -74,7 +74,7 @@ El objeto de apertura sigue siendo la caja ámbar: ahora es la alcancía.
 problema), Angie dice qué tocar y qué mirar (J9), el desafío (la costumbre vieja, lo roto) y la
 resuelta (lo que entendieron). ♻ marca un texto que ya existe con voz grabada; las otras 30 líneas
 necesitan voz nueva. Remache habla en femenino, como en la cinemática ("Llevo años varada"). La
-pista de la lamparita no va en este capítulo: entra cuando la sociedad ya está armada.
+pista de la lamparita no va en este capítulo: abre la cinemática 2.
 
 **1/1 · Variables: la pizarra de Remache**
 
@@ -152,8 +152,13 @@ La molécula punteada pasa a ser la red: planetas unidos por líneas punteadas.
 
 ### Cinemática
 
+**Aprobada por Damian tal cual el 2026-12-21**, con la pista de la lamparita. Reemplaza las siete
+líneas de hoy, de `c2-a-mano` a `c2-nadie-lee`.
+
 | Quién   | Línea                                          |
 | ------- | ---------------------------------------------- |
+| Remache | Tu lucecita… ¿eras tú, de noche?               |
+| Angie   | Muchas luces se ven de noche.                  |
 | Remache | En el planeta vecino hay más varados.          |
 | Nave A  | Ellos tienen combustible. Nosotros, repuestos. |
 | Capitán | Entonces cada cosa necesita un precio.         |
@@ -161,7 +166,8 @@ La molécula punteada pasa a ser la red: planetas unidos por líneas punteadas.
 | Angie   | Nadie lo anota. Se entera por otro.            |
 | Angie   | Fíjense qué pasa si nadie lo mira.             |
 
-Las dos de Angie siguen la idea de las de hoy (`c2-por-otro`, `c2-nadie-lee`).
+Las dos primeras son la pista de la lamparita. Las dos últimas de Angie siguen la idea de las de hoy
+(`c2-por-otro`, `c2-nadie-lee`): la última deja preparada la 2/3.
 
 ### Páginas
 
@@ -173,6 +179,42 @@ Las dos de Angie siguen la idea de las de hoy (`c2-por-otro`, `c2-nadie-lee`).
 
 El código de los desafíos conserva su forma y solo cambian los nombres (`total` → `monedas`), así
 que `signals/desafios-contra-angular.spec.ts` sigue valiendo.
+
+### Las líneas de cada página
+
+**Aprobadas por Damian tal cual el 2026-12-21.** Los mismos cinco momentos que en el capítulo 1.
+Las seis marcadas con ♻ son las llegadas y resueltas de hoy, que ya encajaban con el mercado y
+conservan su voz grabada; las otras nueve, y las ocho de la cinemática, necesitan voz nueva.
+
+**2/1 · computed: el precio con flete y el total de la flota**
+
+| Momento  | Quién   | Línea                                      |
+| -------- | ------- | ------------------------------------------ |
+| Llegada  | Nave A  | ♻ Mi suma depende de otras cajas.          |
+| Toca     | Angie   | Cambia una billetera. Mira el total.       |
+| Mira     | Angie   | Nadie suma a mano. El total se entera.     |
+| Desafío  | Remache | Anoté el precio con flete. Ya cambió.      |
+| Resuelta | Capitán | ♻ Cambió una caja. La suma se rehízo sola. |
+
+**2/2 · Dependencias dinámicas: la ruta decide qué peaje se lee**
+
+| Momento  | Quién   | Línea                                      |
+| -------- | ------- | ------------------------------------------ |
+| Llegada  | Nave B  | ♻ Según el camino, lee unas cajas u otras. |
+| Toca     | Angie   | Elige la ruta. Sube el otro peaje.         |
+| Mira     | Angie   | Ese peaje no cuenta: no pasas por ahí.     |
+| Desafío  | Remache | Yo leo los dos peajes. Por si acaso.       |
+| Resuelta | Nave A  | ♻ Escucha solo lo que leyó la última vez.  |
+
+**2/3 · Perezoso y memoizado: contar la carga de la red**
+
+| Momento  | Quién   | Línea                                         |
+| -------- | ------- | --------------------------------------------- |
+| Llegada  | Capitán | ♻ ¿Calcula aunque nadie la mire?              |
+| Toca     | Angie   | Carga mercadería. Después, mira el tablero.   |
+| Mira     | Angie   | Cuenta cuando miras. Y solo una vez.          |
+| Desafío  | Remache | Cada vez que preguntan, recuento toda la red. |
+| Resuelta | Nave B  | ♻ No. Calcula al leerla, y una sola vez.      |
 
 ## Angie guía en cada página (J9)
 
@@ -229,6 +271,6 @@ Cuando se retome, se le muestra a Damian el texto exacto de cada línea antes de
 1. ~~Las decisiones H14, H15 y H16~~: cerradas el 2026-12-21.
 2. ~~La cinemática 1, línea por línea~~: aprobada tal cual el 2026-12-21.
 3. ~~Las páginas 1/1 a 1/7~~: aprobadas tal cual el 2026-12-21.
-4. La cinemática 2 y las páginas 2/1 a 2/3.
+4. ~~La cinemática 2 y las páginas 2/1 a 2/3~~: aprobadas tal cual el 2026-12-21.
 
 Recién con el texto aprobado se toca el código y se generan las voces.
