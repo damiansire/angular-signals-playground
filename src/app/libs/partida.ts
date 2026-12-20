@@ -9,6 +9,15 @@
  * no encaja se descarta en silencio. Una partida rota no puede romper el recorrido.
  */
 
+import {
+  SIN_PIEZAS,
+  costoDe,
+  leerCompradas,
+  leerEquipo,
+  type Equipo,
+  type IdDePieza,
+} from './piezas';
+
 export const CLAVE_PARTIDA = 'signals-cuaderno';
 
 /**
@@ -70,6 +79,10 @@ export interface Partida {
    * se terminó.
    */
   readonly viaje: LugarDelViaje | null;
+  /** The workshop's pieces already bought (ADR 0039). What was earned is not stored: see `monedasGanadas`. */
+  readonly compradas: readonly IdDePieza[];
+  /** What each ship of the crew wears. */
+  readonly equipo: Equipo;
 }
 
 /**
@@ -101,6 +114,8 @@ export const PARTIDA_VACIA: Partida = {
   prologo: false,
   punto: null,
   viaje: null,
+  compradas: [],
+  equipo: SIN_PIEZAS,
 };
 
 /**
@@ -149,12 +164,15 @@ export function leerPartida(crudo: string | null, subPorConcepto: readonly numbe
 
   const prologo = dato['prologo'] === true;
   const sinElManual = prologo && v !== VERSION;
+  const compradas = leerCompradas(dato['compradas'], establecidos.size);
   return {
     establecidos: [...establecidos].sort(compararIds),
     cinematicas: [...cinematicas].sort((a, b) => a - b),
     prologo: prologo && !sinElManual,
     punto: sinElManual ? DESDE_EL_MANUAL : leerPunto(dato['punto'], subPorConcepto, migrar),
     viaje: leerViaje(dato['viaje'], subPorConcepto, migrar),
+    compradas,
+    equipo: leerEquipo(dato['equipo'], compradas),
   };
 }
 
@@ -250,6 +268,15 @@ export function conPrologo(partida: Partida): Partida {
   return partida.prologo ? partida : { ...partida, prologo: true };
 }
 
+/** A coin per challenge solved, once: solving it again or skipping it pays nothing (ADR 0039). */
+export function monedasGanadas(partida: Partida): number {
+  return partida.establecidos.length;
+}
+
+export function saldoDe(partida: Partida): number {
+  return monedasGanadas(partida) - costoDe(partida.compradas);
+}
+
 /**
  * Conceptos con al menos un sub-nivel establecido: alcanza con entender un tramo, no hace falta
  * completarlo.
@@ -285,6 +312,20 @@ export function cargarPartida(
     return leerPartida(almacen?.getItem(CLAVE_PARTIDA) ?? null, subPorConcepto);
   } catch {
     return PARTIDA_VACIA;
+  }
+}
+
+/**
+ * Only what the ships wear, for whoever draws them without knowing the shape of the journey (the
+ * practice opens on its own URL). What was paid for is checked when the game itself is loaded.
+ */
+export function equipoGuardado(almacen: Pick<Storage, 'getItem'> | null): Equipo {
+  try {
+    const dato: unknown = JSON.parse(almacen?.getItem(CLAVE_PARTIDA) ?? 'null');
+    if (!esObjeto(dato)) return SIN_PIEZAS;
+    return leerEquipo(dato['equipo'], leerCompradas(dato['compradas'], Infinity));
+  } catch {
+    return SIN_PIEZAS;
   }
 }
 

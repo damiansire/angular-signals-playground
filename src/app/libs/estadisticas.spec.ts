@@ -1,4 +1,5 @@
 import {
+  comprasNuevas,
   dondeRetoma,
   type FormaDelRecorrido,
   hitosDe,
@@ -191,6 +192,15 @@ describe('estadisticas', () => {
     it('a challenge already solved is not sent again', () => {
       const ya = partida({ establecidos: ['0/0'] });
       expect(resueltosNuevos(ya, ya, FORMA)).toEqual([]);
+    });
+  });
+
+  describe('comprasNuevas', () => {
+    it('names only the pieces this save bought', () => {
+      const antes = partida({ compradas: ['calco-rayo'] });
+      const despues = partida({ compradas: ['calco-rayo', 'antena-plato'] });
+      expect(comprasNuevas(antes, despues)).toEqual(['compra-antena-plato']);
+      expect(comprasNuevas(despues, PARTIDA_VACIA)).toEqual([]);
     });
   });
 

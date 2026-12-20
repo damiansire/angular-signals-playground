@@ -119,6 +119,13 @@ export function resueltosNuevos(
   });
 }
 
+/** The workshop's pieces this save bought: whether anyone uses it, and what they choose (ADR 0039). */
+export function comprasNuevas(antes: Partida, despues: Partida): string[] {
+  return despues.compradas
+    .filter((id) => !antes.compradas.includes(id))
+    .map((id) => `compra-${id}`);
+}
+
 /**
  * Where a visit picks up a saved game, or `null` if there is nothing saved to pick up: that is a
  * first visit, or a game erased.

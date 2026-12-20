@@ -29,6 +29,7 @@ describe('partida', () => {
     p = conPrologo(p);
     const leida = leerPartida(escribirPartida(p), SUBS);
     expect(leida).toEqual({
+      ...PARTIDA_VACIA,
       establecidos: ['0/0', '3/1'],
       cinematicas: [12],
       prologo: true,
@@ -61,6 +62,7 @@ describe('partida', () => {
       prologo: true,
     });
     expect(leerPartida(v1, SUBS)).toEqual({
+      ...PARTIDA_VACIA,
       establecidos: ['0/3', '10/0'],
       cinematicas: [1],
       prologo: false,
@@ -78,6 +80,7 @@ describe('partida', () => {
       punto: { lugar: 'recorrido', concepto: 4, sub: 1 },
     });
     expect(leerPartida(v2, SUBS)).toEqual({
+      ...PARTIDA_VACIA,
       establecidos: ['0/3', '3/1', '10/0'],
       cinematicas: [1, 12],
       prologo: false,
@@ -124,6 +127,7 @@ describe('partida', () => {
       viaje: { concepto: 2, pagina: 1 },
     });
     expect(leerPartida(v3, SUBS)).toEqual({
+      ...PARTIDA_VACIA,
       establecidos: ['1/0'],
       cinematicas: [1],
       prologo: false,
@@ -150,6 +154,7 @@ describe('partida', () => {
       prologo: 'si',
     });
     expect(leerPartida(crudo, SUBS)).toEqual({
+      ...PARTIDA_VACIA,
       establecidos: ['3/1', '10/0'],
       cinematicas: [1, 12, 13],
       prologo: false,
