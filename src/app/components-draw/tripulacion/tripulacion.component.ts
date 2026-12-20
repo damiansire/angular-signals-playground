@@ -15,6 +15,7 @@ import { sinMovimiento } from '../../libs/muelle';
 import { chispas } from '../../libs/rastros';
 import { azar } from '../../libs/azar';
 import { el } from '../../libs/svg';
+import { equipoDeLaTripulacion } from './hangar';
 import { VOZ_DE_NAVE, gradientesDeNaves } from './nave-del-prologo';
 import { dibujarObjeto, type EtapaDelMundo, type ObjetoDelMundo } from './objetos-del-mundo';
 import { Tripulante } from './tripulante';
@@ -163,6 +164,11 @@ export class TripulacionComponent {
       this.capitulo();
       this.acento();
       untracked(() => this.montado && this.dibujarObjeto());
+    });
+    // The pieces' drawings may arrive after the ships were drawn (see `hangar.ts`).
+    effect(() => {
+      equipoDeLaTripulacion();
+      untracked(() => this.montado && this.dibujar());
     });
     inject(DestroyRef).onDestroy(() => {
       this.observador?.disconnect();

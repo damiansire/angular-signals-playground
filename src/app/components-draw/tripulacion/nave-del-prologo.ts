@@ -5,6 +5,11 @@
  */
 
 import { el, type Atributos } from '../../libs/svg';
+import type { EquipoDeNave } from '../../libs/piezas';
+import { dibujarPieza, loQueLleva } from './hangar';
+import { TINTA } from './tinta';
+
+export { TINTA };
 
 export interface Paleta {
   readonly claro: string;
@@ -31,8 +36,6 @@ export const PALETAS: readonly Paleta[] = [
  * rosa: el retrato decía una nave y el nombre otra. Las cinemáticas repiten estos valores en CSS.
  */
 export const VOZ_DE_NAVE = ['#f2c27a', '#c9b6ea', '#f2a58e', '#ff8ac9'] as const;
-
-export const TINTA = '#2b1b33';
 
 /**
  * The outline of a crew ship (not the explorer's, which is longer and lower), nose toward +x: hull,
@@ -109,13 +112,14 @@ export function gradientesDeNaves(defs: SVGDefsElement, prefijo: string): void {
  * Una nave vista de costado, con la nariz hacia +x. Grupos separados para que cada capa tenga su
  * dueño: `pose` la ubica quien la mueve, `rig` lo mueven los muelles, y adentro cada parte (llama,
  * ojos, pupilas, cejas, antena) se anima sola. Los degradados salen de `gradientesDeNaves` con el
- * mismo prefijo.
+ * mismo prefijo. `equipo` son las piezas del taller que lleva: si nadie lo dice, las que tiene puestas.
  */
 export function dibujarNave(
   padre: SVGGElement,
   i: number,
   defs: SVGDefsElement,
   prefijo: string,
+  equipo: EquipoDeNave = loQueLleva(i),
 ): NaveDibujada {
   const p = PALETAS[i];
   const exploradora = i === 3;
@@ -133,14 +137,19 @@ export function dibujarNave(
 
   const pose = el(padre, 'g', { 'data-nave': i, style: 'cursor:pointer' });
   const rig = el(pose, 'g');
-  // El halo de la llama va debajo de todo: es luz que la nave tira sobre el espacio de atrás.
-  el(rig, 'ellipse', { cx: -92, cy: 0, rx: 70, ry: 26, fill: `url(#${prefijo}-halo-llama)` });
+  // El halo de la llama va debajo de todo: es luz que la nave tira sobre el espacio de atrás. Es
+  // naranja, la del fuego de fábrica: una estela del taller trae sus propios colores.
+  if (!equipo.estela)
+    el(rig, 'ellipse', { cx: -92, cy: 0, rx: 70, ry: 26, fill: `url(#${prefijo}-halo-llama)` });
   const llama = el(rig, 'g');
-  el(llama, 'path', {
-    d: 'M-66 -11C-90 -15-120 -6-140 0C-120 6-90 15-66 11Z',
-    fill: `url(#${prefijo}-llama)`,
-  });
-  el(llama, 'path', { d: 'M-66 -6C-80 -7-96 -3-106 0C-96 3-80 7-66 6Z', fill: '#fff6dc' });
+  if (equipo.estela) dibujarPieza(llama, equipo.estela, defs, `${prefijo}-${i}`);
+  else {
+    el(llama, 'path', {
+      d: 'M-66 -11C-90 -15-120 -6-140 0C-120 6-90 15-66 11Z',
+      fill: `url(#${prefijo}-llama)`,
+    });
+    el(llama, 'path', { d: 'M-66 -6C-80 -7-96 -3-106 0C-96 3-80 7-66 6Z', fill: '#fff6dc' });
+  }
 
   const aleta = (d: string, fill: string): void => {
     el(rig, 'path', { d, fill, stroke: TINTA, 'stroke-opacity': 0.35, 'stroke-width': 1.5 });
@@ -192,7 +201,8 @@ export function dibujarNave(
     });
   }
   const calco = el(rig, 'g', { transform: 'translate(2 10)' });
-  if (i === 0) {
+  if (equipo.calco) dibujarPieza(calco, equipo.calco, defs, `${prefijo}-${i}`);
+  else if (i === 0) {
     el(calco, 'path', {
       d: 'M0 -7L2 -2 7 -2 3 1 4.6 6.4 0 3.4-4.6 6.4-3 1-7 -2-2 -2Z',
       fill: p.acento,
@@ -239,6 +249,10 @@ export function dibujarNave(
       'stroke-width': 1.2,
       'stroke-linejoin': 'round',
     });
+  }
+  if (equipo.antena) {
+    const punta = el(antena, 'g', { transform: `translate(-2 ${alto - 2})` });
+    dibujarPieza(punta, equipo.antena, defs, `${prefijo}-${i}`);
   }
   const luz = el(antena, 'circle', {
     cx: -2,

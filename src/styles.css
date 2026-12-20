@@ -727,3 +727,16 @@ body {
     flex-basis: 100%;
   }
 }
+
+/* The workshop's pinwheel (ADR 0039). Global: the ships are drawn by hand in every screen, and an
+   encapsulated keyframe would not reach them. */
+@media (prefers-reduced-motion: no-preference) {
+  .nave-molinete {
+    animation: nave-molinete 2.4s linear infinite;
+  }
+}
+@keyframes nave-molinete {
+  to {
+    transform: rotate(360deg);
+  }
+}

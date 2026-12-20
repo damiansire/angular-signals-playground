@@ -7,6 +7,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { el } from '../../libs/svg';
+import type { EquipoDeNave } from '../../libs/piezas';
+import { equipoDeLaTripulacion } from './hangar';
 import { dibujarNave, gradientesDeNaves } from './nave-del-prologo';
 
 let instancias = 0;
@@ -33,6 +35,8 @@ let instancias = 0;
 })
 export class RetratoDeNaveComponent {
   readonly indice = input.required<number>();
+  /** What it wears, to try something on; otherwise, what that ship has on. */
+  readonly equipo = input<EquipoDeNave>();
   private readonly lienzo = viewChild.required<ElementRef<SVGSVGElement>>('lienzo');
   private readonly id = `rn${++instancias}`;
 
@@ -44,7 +48,9 @@ export class RetratoDeNaveComponent {
         svg.replaceChildren();
         const defs = el(svg, 'defs');
         gradientesDeNaves(defs, this.id);
-        dibujarNave(el(svg, 'g'), this.indice(), defs, this.id).pose.style.cursor = '';
+        const i = this.indice();
+        const equipo = this.equipo() ?? equipoDeLaTripulacion()[i] ?? {};
+        dibujarNave(el(svg, 'g'), i, defs, this.id, equipo).pose.style.cursor = '';
       },
     });
   }
