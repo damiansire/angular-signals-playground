@@ -186,14 +186,12 @@ import {
               <circle class="cine-ef__senal" r="40" fill="url(#cine-ef-senal)" />
               <circle cy="-6" r="12" fill="#6b3a2a" />
               <path d="M-14 40C-14 16 14 16 14 40Z" fill="#ff7a9c" />
+              <!-- With a hand at the end: up close, a bare stroke read as a stick, not a wave. -->
               <g transform="translate(10 18)">
-                <path
-                  class="cine-ef__brazo"
-                  d="M0 0L14 -22"
-                  stroke="#6b3a2a"
-                  stroke-width="6"
-                  stroke-linecap="round"
-                />
+                <g class="cine-ef__brazo">
+                  <path d="M0 0L14 -22" stroke="#6b3a2a" stroke-width="6" stroke-linecap="round" />
+                  <circle cx="14" cy="-22" r="5" fill="#6b3a2a" />
+                </g>
               </g>
               <circle r="40" fill="none" stroke="#2b1b33" stroke-width="5" />
             </g>
@@ -267,6 +265,28 @@ import {
     </div>
   `,
   styles: `
+    /* The camera. When the kid speaks it moves in on that window (×2.4, the window from the middle
+       of the canvas), stays there for the fear of the manual and the small one that can be touched,
+       and opens again on the whole fleet with "¿Cambiamos toda la flota hoy?", so the window that
+       turns to signals is seen among all the others. One compositor transition on the whole world
+       and no loop of its own; with reduced motion the camera does not move at all. */
+    .cine-ef {
+      transform-origin: 42% 47%;
+      transition: transform 1700ms cubic-bezier(0.45, 0, 0.2, 1);
+    }
+    .cine.b-nino .cine-ef {
+      transform: translate(8%, 3%) scale(2.4);
+    }
+    .cine.b-nino.b-toda-la-flota .cine-ef {
+      transform: none;
+      transition-duration: 1400ms;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cine.b-nino .cine-ef {
+        transform: none;
+      }
+    }
+
     /* The fleet arrives with the title: it is the place, it does not pop in. Its sky and the ark go
        past the 16:9 frame, so a wide screen sees more of it. */
     .cine-ef > svg {

@@ -593,7 +593,7 @@ export const CINEMATICAS: readonly Cinematica[] = [
     titulo: 'La flota',
     ley: 'Un cambio se adopta cuando deja de dar miedo.',
     apertura: ['titulo', 'arca', 'naves'],
-    beats: ['arca', 'nino', 'tocable', 'una-nave', 'ventana-signal'],
+    beats: ['arca', 'nino', 'toda-la-flota', 'tocable', 'una-nave', 'ventana-signal'],
     lineas: [
       { id: 'ep-convencemos', quien: 'cap', txt: 'Traemos signals.\n¿Cómo los convencemos?' },
       {
@@ -612,7 +612,14 @@ export const CINEMATICAS: readonly Cinematica[] = [
       },
       { id: 'ep-miedo', quien: 'naveB', txt: 'A mí también me daba miedo.' },
       { id: 'ep-tocar', quien: 'naveA', txt: 'Entonces, uno que se pueda tocar.', beat: 'tocable' },
-      { id: 'ep-toda', quien: 'cap', txt: '¿Cambiamos toda la flota hoy?', hueco: 400 },
+      // The camera, close on the kid's window since the kid spoke, opens again on the whole fleet.
+      {
+        id: 'ep-toda',
+        quien: 'cap',
+        txt: '¿Cambiamos toda la flota hoy?',
+        beat: 'toda-la-flota',
+        hueco: 400,
+      },
       { id: 'ep-una-nave', quien: 'mascota', txt: 'Una nave a la vez.', beat: 'una-nave' },
       {
         id: 'ep-la-tuya',
