@@ -52,7 +52,7 @@ sub-nivel, contando el sub-nivel desde 1.
 | Arco II · La banda vieja | El mapa de rutas · La transmisión · El repetidor · Los pipes se traducen                                                                                                                          | 5/1 a 8/4 (15) |
 | Arco III · La verdad     | La antena · La tormenta · Quien lee, avisa (penúltima etapa: la revelación)                                                                                                                       | 9/1 a 11/1 (6) |
 | La salida                | Desafío final de signals y RxJS. La tripulación pone sus operadores, Angie pone signals                                                                                                           | nuevo          |
-| Epílogo                  | La colina, todos juntos, y la vuelta a casa                                                                                                                                                       | —              |
+| Epílogo                  | La colina, todos juntos, y la flota: preguntan qué les pesa y migran una nave a la vez                                                                                                            | —              |
 
 ## La apertura
 
@@ -386,14 +386,68 @@ barrido de los demás desafíos.
 
 ## Epílogo
 
-La colina otra vez, ahora con todos. Helado de chocolate y las papas fritas que la exploradora
-pisó. Angie ya no mira el sol con melancolía. "Este mundo también es casa." (`c12-casa`). Puede
-insinuar que la tripulación empieza a cambiar, porque Signal Space transforma con el tiempo (H4).
+Dos escenas, aprobadas por Damian el 2026-12-21 (H12): la colina y la flota. Cuentan sin nombrarlo
+cómo cambió Angular: primero la actitud, después la API ([canon](./README.md), "La vuelta a casa").
+Todavía no están en el juego ni tienen voz.
 
-Después vuelven a casa los cuatro, la familia completa (H2, 2026-11-22). En el espacio Zone.js
-convencen a todos de usar signals y arman migraciones para pasar las cosas de a poco, como el
-equipo de Angular cuando empezó a usar signals y migró el framework por partes. Cómo se cuenta esa
-vuelta está en [pendientes](./pendientes.md) (H12).
+### La colina, todos juntos
+
+**Ley:** Lo que se entiende, se lleva a casa.
+
+La colina otra vez, ahora con todos. Angie ya no mira el sol con melancolía. Puede insinuar que la
+tripulación empieza a cambiar, porque Signal Space transforma con el tiempo (H4).
+
+| Quién   | Línea                                     |
+| ------- | ----------------------------------------- |
+| Nave B  | Helado de chocolate. Lo prometido.        |
+| Nave A  | ¿Y mis papas fritas?                      |
+| Angie   | Esta vez nadie te interrumpe.             |
+| Capitán | Allá nos esperan. Volvamos a casa.        |
+| Nave B  | ¿Y si en casa no entienden signals?       |
+| Angie   | Ustedes tampoco entendían. Y aprendieron. |
+| Angie   | Vamos. Sin apuro.                         |
+
+La exploradora es la que pisó las papas fritas (`casa-unas`) y los apuraba (`casa-apuren`): acá
+cierra las dos cosas.
+
+### La flota
+
+**Ley:** Un cambio se adopta cuando deja de dar miedo.
+
+Vuelven a casa los cuatro, la familia completa (H2). La flota es pesada y lejana: un manual enorme
+que nadie abre y un puente de mando a puertas cerradas.
+
+| Quién            | Línea                                     |
+| ---------------- | ----------------------------------------- |
+| Capitán          | Traemos signals. ¿Cómo los convencemos?   |
+| Angie            | No los convenzan. Pregunten qué les pesa. |
+| Niño de la flota | El manual. Me da miedo abrirlo.           |
+| Nave B           | A mí también me daba miedo.               |
+| Nave A           | Entonces, uno que se pueda tocar.         |
+| Capitán          | ¿Cambiamos toda la flota hoy?             |
+| Angie            | Una nave a la vez.                        |
+| Capitán          | Empecemos por la tuya.                    |
+
+- **El niño** es el que saluda desde un ojo de buey en el [lore](./lore-inicial.md). Es el único
+  personaje nuevo y necesita una voz propia.
+- **Nave B** puede decir lo del miedo porque es la novata a la que le explicaron el manual.
+- **"Empecemos por la tuya"** se lo dice al niño: su ventana es la primera que pasa a signals, y ahí
+  empieza la mejora de la flota.
+
+### La mejora de la flota
+
+Después del epílogo, la flota se migra por partes. Cada mejora es un desafío chico, de migrar algo a
+signals: la base mejora usando lo aprendido. No se paga con monedas, que alcanzan justo para las
+piezas de las naves ([ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)). Lo que se
+puede migrar sale de cómo cambió Angular:
+
+| En Angular                        | En la flota                                                         |
+| --------------------------------- | ------------------------------------------------------------------- |
+| Las conversaciones que dan PRs    | Un tablero con pedidos de la flota, y quien juega elige cuál va     |
+| angular.dev                       | El manual pasa a ser hojas que se tocan                             |
+| La mascota                        | La flota dibuja su emblema entre todos (bocetos inventados)         |
+| Standalone, signals e hidratación | Naves que se sueltan del armazón, ventanas que se encienden si leen |
+| Una comunidad de muchos países    | Saludos por radio en varios idiomas                                 |
 
 ## Después del final: la heladería de la colina
 

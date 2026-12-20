@@ -29,9 +29,9 @@ que lo que ven como caos es armonía. La voz toma cuerpo: es Angie, y les enseñ
 La tripulación aprende e intenta comunicarse con la exploradora. Al final descubre que Angie _es_ la
 exploradora: entró a buscarlos, el mundo la dejó mucho antes, y los esperó. Con lo que aprendieron, y
 con ella ya libre de ayudar, escapan del caos y vuelven a casa los cuatro, con lo que aprendieron.
-En el espacio Zone.js convencen a todos de usar signals, y arman migraciones para pasar las cosas de
-a poco (H2, 2026-11-22): es un guiño a cómo el equipo de Angular empezó a usar signals y fue migrando
-el framework por partes.
+En el espacio Zone.js no convencen a nadie: preguntan qué les pesa y migran de a poco, una nave a la
+vez (H2, 2026-11-22; H12, 2026-12-21). Es un guiño a cómo Angular cambió primero de actitud: escuchó
+a quienes lo usaban, hizo que aprenderlo diera menos miedo y fue migrando el framework por partes.
 
 ## El SignalVerso
 
@@ -117,6 +117,17 @@ estaban cerca (2026-12-20). Se ve en [su planeta](../planeta.md).
 Ahí también cuidaba una rosa, la única del planeta: la destapaba a la mañana y la tapaba antes de
 dormir. Y cuando el sol se iba, caminaba unos pasos hacia atrás para verlo ponerse otra vez
 (2026-12-20).
+
+## La vuelta a casa
+
+La flota, como el espacio Zone.js, es pesada y da miedo de aprender: un manual enorme que nadie abre.
+La tripulación vuelve con signals y Angie le dice que no convenza a nadie, sino que pregunte qué les
+pesa. Lo primero que se arregla es el miedo, no la flota: el manual pasa a ser uno que se toca, y la
+flota cambia una nave a la vez, empezando por la ventana del niño que saludaba en el lore (H12,
+2026-12-21). Las líneas están en el [recorrido](./recorrido.md), en "Epílogo".
+
+Cuenta el renacimiento de Angular **sin nombrarlo**: ni "comunidad" ni "DevRel" ni personas reales.
+Quien conoce Angular lo reconoce; quien no, ve una flota que deja de tener miedo.
 
 ## Pistas sembradas
 

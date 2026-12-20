@@ -8,15 +8,15 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
 
 ## Historia
 
-- **H12. Cómo se cuenta la vuelta a casa.** Desde H2 (2026-11-22) el final no se queda en Signal
-  Space: vuelven a casa los cuatro y migran todo de a poco. Falta decidir cómo se ve. **Propuesta:**
-  el epílogo arranca en la colina (la despedida, el helado y las papas fritas) y cierra en el
-  espacio Zone.js, con la primera migración en la pantalla de la nave. "Este mundo también es casa."
-  (`c12-casa`) queda: no se quedan en Signal Space, se lo llevan.
+- **H13. La IA en el epílogo.** En el lore la IA se queda con la Tierra; en el Angular de hoy es una
+  ayuda más. **Propuesta:** en la flota vuelve la carita cian del lore, esta vez preguntando. Cambia
+  el sentido del comienzo, por eso se decide aparte del epílogo (2026-12-21).
 
 ## Decidido, falta en el código
 
-Lo decidido el 2026-11-22 que todavía no está hecho:
+- **H12.** Las dos escenas del epílogo, con la voz de sus 15 líneas y una voz nueva para el niño, y
+  la mejora de la flota.
+  Lo decidido el 2026-11-22 que todavía no está hecho:
 
 - **J3 y J4.** El desafío final, como lo describe el recorrido en "La salida".
 - **J6.** La heladería de la colina.
@@ -41,6 +41,10 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
 
 ## Cerrados
 
+- **H12. Cómo se cuenta la vuelta a casa** (2026-12-21). En dos escenas: la colina, todos juntos, y
+  la flota, donde no convencen a nadie sino que preguntan qué les pesa y migran una nave a la vez.
+  Las 15 líneas las aprobó Damian. Está en el canon, en "La vuelta a casa", y en el recorrido, en
+  "Epílogo".
 - **La huida del lore** (2026-12-20). «Entonces la humanidad se vio obligada a huir / al espacio
   Zone.js, un espacio lento y difícil de navegar.» Está en el canon y en el juego, con voz.
 - **H2. La familia** (2026-11-22). La familia es la tripulación completa, con la exploradora, y al
