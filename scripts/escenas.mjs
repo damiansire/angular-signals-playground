@@ -59,6 +59,21 @@ const EN_EL_PROLOGO = { ...PARTIDA, punto: { lugar: 'prologo', linea: 'anom-manu
 /** The headphones notice does not listen before this, and a synthetic click does not close it. */
 const AVISO_MS = 6500;
 
+/** The story already told: entering opens its last frame, and from there the workshop. */
+const EN_EL_FIN = {
+  ...EN_EL_VIAJE,
+  establecidos: PAGINAS.flatMap((cuantas, c) =>
+    Array.from({ length: cuantas }, (_, p) => `${c}/${p}`),
+  ),
+  viaje: { concepto: PAGINAS.length, pagina: 0 },
+  compradas: ['estela-arcoiris', 'calco-papas', 'antena-molinete', 'estela-burbujas'],
+  equipo: [
+    { estela: 'estela-arcoiris', antena: 'antena-molinete' },
+    { calco: 'calco-papas' },
+    { estela: 'estela-burbujas' },
+  ],
+};
+
 const dosCifras = (n) => String(n).padStart(2, '0');
 const prologo = (linea, espera, ver = '.prologo') => ({
   id: `prologo-${linea}`,
@@ -71,7 +86,8 @@ const prologo = (linea, espera, ver = '.prologo') => ({
 
 /**
  * Every scene: `url` from the base, `partida` saved before it opens, `aviso` if the headphones
- * notice comes first, `espera` until it has settled and `ver`, what has to be on screen.
+ * notice comes first, `espera` until it has settled, `toca` a button to press after that and `ver`,
+ * what has to be on screen.
  */
 export const ESCENAS = [
   { id: 'inicio-aviso', url: '', espera: AVISO_MS, ver: 'app-aviso-auriculares' },
@@ -128,6 +144,16 @@ export const ESCENAS = [
     ver: '.pl__escena',
   })),
   { id: 'planeta-lluvia', url: 'planeta?llueve', espera: 6000, ver: '.pl__escena' },
+  { id: 'taller-fin', url: '', partida: EN_EL_FIN, aviso: true, espera: 5000, ver: '.cine' },
+  {
+    id: 'taller-abierto',
+    url: '',
+    partida: EN_EL_FIN,
+    aviso: true,
+    espera: 5000,
+    toca: '.cine__acciones button:has-text("El taller")',
+    ver: '.taller',
+  },
   { id: 'practica-carrito', url: 'practica/carrito', espera: 2000, ver: 'app-cart-example' },
 ];
 
@@ -212,6 +238,10 @@ async function capturar(navegador, escena, tamano, o) {
       await pagina.mouse.click(width / 2, height - 80);
     }
     await pagina.waitForTimeout(escena.espera);
+    if (escena.toca) {
+      await pagina.locator(escena.toca).click({ timeout: 5000 });
+      await pagina.waitForTimeout(escena.espera);
+    }
     if (!(await pagina.locator(escena.ver).first().isVisible())) {
       fallas.push(`no se ve ${escena.ver}`);
     }
