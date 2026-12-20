@@ -23,6 +23,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,html,css,json}\" \"scripts/*.mjs\"",
     "gate:prosa": "node scripts/prose-budget.mjs",
     "gate:prosa:update": "node scripts/prose-budget.mjs --update",
+    "escenas": "node scripts/escenas.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\""
   },
   "prettier": {

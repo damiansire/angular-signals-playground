@@ -1,0 +1,286 @@
+// Captures every scene of the game in one go, to look at them together after a visual change: what
+// broke in a screen nobody opened shows up here. It does not judge: whoever runs it looks.
+//
+//   npm start                                  the dev server, in another terminal
+//   npm run escenas                            every scene, desktop and phone
+//   npm run escenas -- cine planeta            only the scenes whose id starts with one of these
+//   npm run escenas -- --tamano ultra          another size (escritorio, celular, ultra, or several)
+//   npm run escenas -- --base http://localhost:4300/ --salida pruebas/antes
+//   npm run escenas -- --lista                 the ids, without opening anything
+//
+// Leaves one image per scene and size, one sheet per group and an index.html in `pruebas/escenas`,
+// which git ignores. It fails if a scene did not open, or if the page threw an error.
+//
+// The moments come from URLs that only answer in development (`?prologo=`, `?lore=`), so it runs
+// against the dev server and not against the published site.
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const TAMANOS = {
+  escritorio: { width: 1920, height: 1055 },
+  celular: { width: 390, height: 844 },
+  ultra: { width: 3396, height: 1355 },
+};
+
+/** Pages of each chapter of the journey, from chapter 1. */
+export const PAGINAS = [7, 3, 3, 2, 2, 3, 6, 4, 2, 3, 1];
+
+/** The frame of each cinematic where its world object is already on screen; 13 is the revelation. */
+const CUADROS = [
+  'aviso-pulso',
+  'hilo-lectura',
+  'rastro',
+  'balanza',
+  'marcador-suspenso',
+  'cruce',
+  'borde-salida',
+  'puente',
+  'pintado',
+  'calma',
+  'zone-se-apaga',
+  'regreso',
+  'nave4-entra',
+];
+
+const PARTIDA = {
+  v: 4,
+  establecidos: [],
+  cinematicas: [],
+  prologo: false,
+  punto: null,
+  viaje: null,
+};
+/** Past the prologue, so `?nivel=` opens its page on the journey. */
+const EN_EL_VIAJE = { ...PARTIDA, prologo: true, punto: { lugar: 'viaje' } };
+/** Left halfway through the prologue: entering goes straight on, without the hill. */
+const EN_EL_PROLOGO = { ...PARTIDA, punto: { lugar: 'prologo', linea: 'anom-manual' } };
+
+/** The headphones notice does not listen before this, and a synthetic click does not close it. */
+const AVISO_MS = 6500;
+
+const dosCifras = (n) => String(n).padStart(2, '0');
+const prologo = (linea, espera, ver = '.prologo') => ({
+  id: `prologo-${linea}`,
+  url: `?prologo=${linea}`,
+  partida: EN_EL_PROLOGO,
+  aviso: true,
+  espera,
+  ver,
+});
+
+/**
+ * Every scene: `url` from the base, `partida` saved before it opens, `aviso` if the headphones
+ * notice comes first, `espera` until it has settled and `ver`, what has to be on screen.
+ */
+export const ESCENAS = [
+  { id: 'inicio-aviso', url: '', espera: AVISO_MS, ver: 'app-aviso-auriculares' },
+  { id: 'inicio-colina', url: '', aviso: true, espera: 24000, ver: '.ini__angie' },
+  ...[3000, 12000, 20000, 28000, 38000].map((ms) => ({
+    id: `lore-${dosCifras(ms / 1000)}s`,
+    url: `?lore=${ms}&quieto`,
+    espera: 3000,
+    ver: '.lore',
+  })),
+  prologo('casa-volver', 2500),
+  prologo('anom-rxjs', 2500),
+  prologo('anom-dupliquen', 6000),
+  prologo('anom-manual', 8000, '.prologo__manual'),
+  prologo('dentro-vivos', 2500),
+  prologo('reclamo-quien-eres', 3000),
+  prologo('orden-malinterpretado', 3000),
+  prologo('leccion-arbol', 8000, '.prologo__manual'),
+  ...CUADROS.map((beat, i) => ({
+    id: `cine-${dosCifras(i + 1)}`,
+    url: `cine/${i + 1}?cuadro=${beat}`,
+    espera: 2500,
+    ver: '.cine',
+  })),
+  ...PAGINAS.flatMap((cuantas, i) =>
+    Array.from({ length: cuantas }, (_, p) => ({
+      id: `pagina-${dosCifras(i + 1)}-${p + 1}`,
+      url: `?nivel=${i + 1}&sub-nivel=${p + 1}`,
+      partida: EN_EL_VIAJE,
+      aviso: true,
+      espera: 4500,
+      ver: '.prologo__manual--viaje app-manipulable-system',
+    })),
+  ),
+  ...[
+    'salir',
+    'cosechar',
+    'plantar',
+    'regar',
+    'comer',
+    'siesta',
+    'escuchar',
+    'mirar',
+    'dormir',
+  ].map((accion) => ({
+    id: `planeta-${accion}`,
+    url: `planeta?desde=${accion}`,
+    espera: 3500,
+    ver: '.pl__escena',
+  })),
+  { id: 'practica-carrito', url: 'practica/carrito', espera: 2000, ver: 'app-cart-example' },
+];
+
+export const grupoDe = (id) => id.split('-')[0];
+
+/** The scenes whose id starts with one of the filters, or all of them. Throws on a filter that hits nothing. */
+export function elegir(filtros, escenas = ESCENAS) {
+  for (const f of filtros) {
+    if (!escenas.some((e) => e.id.startsWith(f))) {
+      throw new Error(`Ninguna escena empieza con «${f}». Con --lista se ven todas.`);
+    }
+  }
+  return filtros.length ? escenas.filter((e) => filtros.some((f) => e.id.startsWith(f))) : escenas;
+}
+
+export function leerOpciones(args) {
+  const o = {
+    base: 'http://localhost:4200/',
+    salida: 'pruebas/escenas',
+    tamanos: ['escritorio', 'celular'],
+    lista: false,
+    filtros: [],
+  };
+  for (let i = 0; i < args.length; i++) {
+    const valor = () => {
+      const v = args[++i];
+      if (!v || v.startsWith('--')) throw new Error(`Falta el valor de ${args[i - 1]}.`);
+      return v;
+    };
+    if (args[i] === '--base') o.base = valor().replace(/\/?$/, '/');
+    else if (args[i] === '--salida') o.salida = valor();
+    else if (args[i] === '--tamano') o.tamanos = valor().split(',');
+    else if (args[i] === '--lista') o.lista = true;
+    else if (args[i].startsWith('--')) throw new Error(`No conozco ${args[i]}.`);
+    else o.filtros.push(args[i]);
+  }
+  const raro = o.tamanos.find((t) => !TAMANOS[t]);
+  if (raro) throw new Error(`No hay tamaño «${raro}»: ${Object.keys(TAMANOS).join(', ')}.`);
+  return o;
+}
+
+/** The sheet: every capture of a group side by side with its id, marked if it failed. */
+export function paginaDeHoja(titulo, capturas) {
+  const celdas = capturas
+    .map(
+      ({ archivo, id, fallas }) =>
+        `<figure class="${fallas.length ? 'mal' : ''}"><a href="${archivo}"><img src="${archivo}" alt=""></a>` +
+        `<figcaption>${id}${fallas.length ? ' · FALLÓ' : ''}</figcaption></figure>`,
+    )
+    .join('\n');
+  return `<!doctype html><meta charset="utf-8"><title>${titulo}</title><style>
+body{margin:16px;background:#1b1b1f;color:#eee;font:14px system-ui}
+main{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0}
+img{display:block;height:300px}figcaption{padding:4px 0}
+.mal img{outline:4px solid #ff5a4a}.mal figcaption{color:#ff8a7a}
+</style><h1>${titulo}</h1><main>\n${celdas}\n</main>\n`;
+}
+
+async function capturar(navegador, escena, tamano, o) {
+  const id = `${escena.id}-${tamano}`;
+  const archivo = `${id}.jpg`;
+  const fallas = [];
+  const contexto = await navegador.newContext({
+    viewport: TAMANOS[tamano],
+    hasTouch: tamano === 'celular',
+    isMobile: tamano === 'celular',
+  });
+  try {
+    await contexto.addInitScript(
+      (partida) => {
+        localStorage.setItem('signals-sonido', 'no');
+        if (partida) localStorage.setItem('signals-cuaderno', partida);
+      },
+      escena.partida && JSON.stringify(escena.partida),
+    );
+    const pagina = await contexto.newPage();
+    pagina.on('pageerror', (e) => fallas.push(`error de la página: ${e.message}`));
+    await pagina.goto(o.base + escena.url, { waitUntil: 'load' });
+    if (escena.aviso) {
+      await pagina.waitForTimeout(AVISO_MS);
+      const { width, height } = TAMANOS[tamano];
+      await pagina.mouse.click(width / 2, height - 80);
+    }
+    await pagina.waitForTimeout(escena.espera);
+    if (!(await pagina.locator(escena.ver).first().isVisible())) {
+      fallas.push(`no se ve ${escena.ver}`);
+    }
+    await pagina.screenshot({ path: join(o.salida, archivo), type: 'jpeg', quality: 85 });
+  } catch (e) {
+    fallas.push(e.message.split('\n')[0]);
+  } finally {
+    await contexto.close();
+  }
+  return { id, archivo, grupo: grupoDe(escena.id), tamano, fallas };
+}
+
+async function principal() {
+  const o = leerOpciones(process.argv.slice(2));
+  const escenas = elegir(o.filtros);
+  if (o.lista) return console.log(escenas.map((e) => e.id).join('\n'));
+
+  const responde = await fetch(o.base).then(
+    (r) => r.ok,
+    () => false,
+  );
+  if (!responde) throw new Error(`${o.base} no responde. ¿Está corriendo «npm start»?`);
+
+  const { chromium } = await import('playwright');
+  o.salida = resolve(o.salida);
+  mkdirSync(o.salida, { recursive: true });
+  const pendientes = o.tamanos.flatMap((t) => escenas.map((e) => [e, t]));
+  const total = pendientes.length;
+  const capturas = [];
+  const navegador = await chromium.launch();
+  try {
+    // More at once and the animations fall behind their waits.
+    const obrero = async () => {
+      for (let tarea = pendientes.shift(); tarea; tarea = pendientes.shift()) {
+        const c = await capturar(navegador, ...tarea, o);
+        capturas.push(c);
+        console.log(
+          `${capturas.length}/${total} ${c.id}${c.fallas.length ? ` · FALLÓ: ${c.fallas.join(' · ')}` : ''}`,
+        );
+      }
+    };
+    await Promise.all(Array.from({ length: 4 }, obrero));
+
+    const orden = new Map(escenas.map((e, i) => [e.id, i]));
+    capturas.sort(
+      (a, b) =>
+        orden.get(a.id.slice(0, -a.tamano.length - 1)) -
+        orden.get(b.id.slice(0, -b.tamano.length - 1)),
+    );
+    writeFileSync(join(o.salida, 'index.html'), paginaDeHoja('Escenas', capturas));
+    const hoja = await navegador.newPage({ viewport: { width: 1900, height: 200 } });
+    for (const clave of new Set(capturas.map((c) => `${c.grupo}-${c.tamano}`))) {
+      const suyas = capturas.filter((c) => `${c.grupo}-${c.tamano}` === clave);
+      const temporal = join(o.salida, `hoja-${clave}.html`);
+      writeFileSync(temporal, paginaDeHoja(clave, suyas));
+      await hoja.goto(`file:///${temporal.replaceAll('\\', '/')}`);
+      await hoja.screenshot({
+        path: join(o.salida, `hoja-${clave}.jpg`),
+        type: 'jpeg',
+        quality: 85,
+        fullPage: true,
+      });
+      rmSync(temporal);
+    }
+  } finally {
+    await navegador.close();
+  }
+  const malas = capturas.filter((c) => c.fallas.length);
+  console.log(`\n${total - malas.length} de ${total} bien. Mirar: ${join(o.salida, 'index.html')}`);
+  if (malas.length) process.exitCode = 1;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  principal().catch((e) => {
+    console.error(e.message);
+    process.exitCode = 1;
+  });
+}

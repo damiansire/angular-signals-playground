@@ -102,6 +102,7 @@ npm start
 | `npm run format:check` | Check formatting without writing                                  |
 | `npm run gate:prosa`   | Prose budget per screen (ratchet: fails if a screen gets wordier) |
 | `npm run test:scripts` | Unit tests for the gate scripts themselves (`node --test`)        |
+| `npm run escenas`      | Captures every scene of the game (dev server running) to review   |
 
 CI runs `lint`, `format:check`, `test:scripts`, `gate:prosa`, `test` and the
 production `build` on every pull request, and GitHub Pages only deploys a commit
