@@ -108,8 +108,8 @@ ventanas ámbar, no un planeta con anillo.
 Es el acto 1 hasta la orden del capitán: `anom-que-pasa`, `anom-sin-control`, `anom-atraidos` y
 "¡Activen todos los operadores de RxJS, rápido!" (`anom-rxjs`), con su ráfaga de operadores que no
 frena el tirón. Nave A dice por qué hay que meter mano en los motores: "La anomalía nos cambió los
-operadores del motor." (`anom-cambio`, aprobada por Damian el 2026-12-21; todavía sin voz grabada,
-habla con los blips). Después el capitán da una orden por nave, y cada orden abre un hueco del minijuego:
+operadores del motor." (`anom-cambio`, aprobada por Damian el 2026-12-21, con su voz
+grabada el mismo día). Después el capitán da una orden por nave, y cada orden abre un hueco del minijuego:
 tres huecos cortos, uno por nave, para **completar el hueco** eligiendo el operador (J2).
 
 Entre hueco y hueco la tripulación dice lo que nota, para que cada operador tenga su porqué
