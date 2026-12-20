@@ -1,0 +1,127 @@
+# Propuesta: la sociedad de los varados (capítulos 1 y 2)
+
+**Estado: propuesta, sin decidir.** Nada de esto es canon todavía: el [README](./README.md) y el
+[recorrido](./recorrido.md) siguen mandando hasta que Damian apruebe cada pieza. Las líneas son
+borradores: cada una se le muestra con su texto exacto antes de entrar a un guion.
+
+Origen: idea de Damian del 2026-12-21. La tripulación sigue explorando con la guía de Angie, encuentra
+un planeta con una nave estrellada y decide ayudarla. Angie les cuenta que hay muchos varados en este
+espacio, y la tripulación decide entender el mundo fundando una sociedad: primero una moneda, con un
+dinero inicial por nave, y después una red de mercado entre planetas, con precios y dinero de flota.
+La meta de fondo es construir la sociedad interplanetaria y traer después a todos sus amigos. Son
+naves que recién llegan a un espacio desconocido y solo conocían Zone.js.
+
+Los puntos abiertos tienen id en [pendientes](./pendientes.md): H14, H15, H16 y J9.
+
+## Cómo encaja en el canon
+
+- **Los varados ya tienen explicación.** Si la anomalía arrastró a la tripulación, arrastró a otros
+  antes. Angie lo sabe porque estuvo sola ahí muchísimo tiempo.
+- **"Traer a todos sus amigos" cierra el lore.** El lore dice que la flota busca "un planeta al que
+  llamar hogar"; la sociedad que fundan puede ser ese hogar (H14).
+- **Angie guía sin intervenir.** Por el bucle no puede intervenir: ellos construyen y ella les dice
+  qué probar. Es la guía continua de J9, ahora con historia.
+- **La moneda de la historia es la del juego** (H16). La que se gana en cada desafío
+  ([ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)) es la que funda la sociedad, y
+  su saldo ya es un `computed()`: el capítulo 2 lo enseña con algo que quien juega tiene.
+- **Una pista nueva.** La nave varada vio durante años una lucecita que hacía señales de noche: la
+  lamparita de Angie ([su planeta](../planeta.md)). "¿Eras tú?" Angie esquiva: "Muchas luces se ven
+  de noche." No revela nada y suma a las pistas sembradas.
+
+## Remache, la nave varada (H15)
+
+Una nave de carga vieja, estrellada hace años, que todavía piensa como en Zone.js: anota todo en una
+pizarra y grita cada cambio a todo el planeta. En cada página, **lo roto es la costumbre de Remache y
+el arreglo es signals**: cada desafío tiene un "antes" con cara.
+
+## Capítulo 1 · La moneda que avisa (hoy "La caja que avisa")
+
+El objeto de apertura sigue siendo la caja ámbar: ahora es la alcancía.
+
+### Cinemática
+
+| Quién   | Línea                                       |
+| ------- | ------------------------------------------- |
+| Nave B  | Ahí abajo. Una nave estrellada.             |
+| Remache | ¡Al fin alguien! Llevo años varada.         |
+| Capitán | ¿Hay más como tú?                           |
+| Angie   | Muchos. Varados a lo largo de este espacio. |
+| Nave A  | Si nos juntamos… somos una sociedad.        |
+| Capitán | Y una sociedad necesita una moneda.         |
+| Angie   | Empiecen por guardar un número.             |
+
+### Páginas
+
+| Página               | Qué pasa                                                                                                                                                                                                             | Desafío (lo roto → el arreglo)                                       |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 1/1 Variables        | La pizarra de Remache. Los tipos son lo que guarda la sociedad: monedas (Number), nombre de nave (String), ¿vuela? (Boolean), ficha (Object), carga (Array). `const` es el nombre, que no cambia; `let`, las monedas | `let monedas`: le pagan y nadie se entera → `signal`                 |
+| 1/2 Qué es un signal | Pasan los valores de la pizarra a alcancías que avisan                                                                                                                                                               | El tablero de la plaza mostraba una copia → lee `monedas()`          |
+| 1/3 Tipos            | Tres cajas: la billetera de cada nave (Writable), lo que ve el vecino (solo lectura) y el total de la sociedad (computed)                                                                                            | Nave B intenta escribir el total → se escribe la billetera           |
+| 1/4 Getter           | `monedas` es la alcancía; `monedas()`, lo que tiene adentro                                                                                                                                                          | `monedas * 2` → `monedas() * 2`                                      |
+| 1/5 set              | **El dinero inicial.** El capitán: "Cada nave arranca con 10."                                                                                                                                                       | `set(monedas + 1)` → `set(monedas() + 1)`                            |
+| 1/6 update           | El primer pago: Remache arregla un motor y cobra 3                                                                                                                                                                   | `set(3)`: "¡Me borraste los ahorros!" → `update((m) => m + 3)`       |
+| 1/7 asReadonly       | **La falsificación:** Nave B se da 1000 monedas sola                                                                                                                                                                 | Solo la tesorería del capitán escribe; el resto lee → `asReadonly()` |
+
+## Capítulo 2 · La red de mercado (hoy "La molécula punteada")
+
+La molécula punteada pasa a ser la red: planetas unidos por líneas punteadas.
+
+### Cinemática
+
+| Quién   | Línea                                          |
+| ------- | ---------------------------------------------- |
+| Remache | En el planeta vecino hay más varados.          |
+| Nave A  | Ellos tienen combustible. Nosotros, repuestos. |
+| Capitán | Entonces cada cosa necesita un precio.         |
+| Nave B  | ¿Y cuánto tiene la flota entera?               |
+| Angie   | Nadie lo anota. Se entera por otro.            |
+| Angie   | Fíjense qué pasa si nadie lo mira.             |
+
+Las dos de Angie siguen la idea de las de hoy (`c2-por-otro`, `c2-nadie-lee`).
+
+### Páginas
+
+| Página                     | Qué pasa                                                                                                               | Desafío                                                           |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 2/1 computed               | El precio con flete, y el total de la flota como suma de las billeteras (reemplaza la demo de Name y Surname)          | `let conFlete` queda viejo cuando cambia el precio → `computed`   |
+| 2/2 Dependencias dinámicas | El envío va por el planeta A o por el B, y el precio lee solo el peaje de la ruta elegida. Remache lee los dos siempre | Subir el peaje de la ruta que no se usa no recalcula              |
+| 2/3 Perezoso y memoizado   | Contar la carga de toda la red es caro. Remache recuenta todo cada vez que alguien pregunta: es Zone.js puro           | `computed`: cuenta cuando alguien mira el tablero, y una sola vez |
+
+El código de los desafíos conserva su forma y solo cambian los nombres (`total` → `monedas`), así
+que `signals/desafios-contra-angular.spec.ts` sigue valiendo.
+
+## Angie guía en cada página (J9)
+
+Hoy la explicación de cada página (Concepto, Qué hacer, Qué observar) está escondida en la tarjeta
+de `app-concept-card` y solo se abre tocando a Angie. La propuesta: Angie habla sola, en la misma
+barra de diálogo que la tripulación, siguiendo lo que hace quien juega.
+
+1. **Al llegar:** la tripulación plantea el problema, como hoy, y Angie dice qué tocar en una línea
+   corta ("Elige un tipo. Después, un valor.").
+2. **Cuando lo toca:** Angie dice qué mirar ("Mira: el valor llega a las tres cajas.").
+3. **El desafío:** Angie lo presenta; al resolverlo, la tripulación dice lo que entendió, como hoy.
+
+La mano guía del manual ([ADR 0009](../adr/0009-el-manual-se-integra-a-la-escena-y-guia-con-la-mano.md),
+`guia.logica.ts`) señala qué tocar también en el viaje, con su "▶ Mostrame". La tarjeta deja de ser
+el camino principal: tocar a Angie repite su última línea. Cada línea va en ocho palabras o menos,
+así que `gate:prosa` baja en lugar de subir. El evento `pista-NN-P`
+([ADR 0035](../adr/0035-el-recorrido-de-cada-visita-se-sigue-por-la-sesion-de-goatcounter.md))
+pierde sentido y pasaría a contar cuándo alguien usa "Mostrame".
+
+## Lo que cuesta
+
+- Las 14 líneas de las cinemáticas 1 y 2 y las 20 del viaje se rehacen. Todas tienen voz grabada:
+  vuelven a los blips hasta regenerarlas, y regenerar gasta crédito (se pide antes).
+- Las 10 demos se re-tematizan: hoy son genéricas (Name y Surname, ShowCount, un formulario).
+- Las líneas nuevas de Angie (unas tres por página) también necesitan voz.
+- Las etapas 3 y 4 del arco I (la baliza, las coordenadas gemelas) quedan para después, siguiendo el
+  hilo de la sociedad.
+
+## Orden de aprobación
+
+1. Las decisiones H14, H15 y H16.
+2. La cinemática 1, línea por línea.
+3. Las páginas 1/1 a 1/7: la llegada, las líneas de Angie y la resuelta de cada una.
+4. La cinemática 2 y las páginas 2/1 a 2/3.
+
+Recién con el texto aprobado se toca el código y se generan las voces.

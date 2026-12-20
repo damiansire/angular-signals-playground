@@ -11,6 +11,18 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
 - **H13. La IA en el epílogo.** En el lore la IA se queda con la Tierra; en el Angular de hoy es una
   ayuda más. **Propuesta:** en la flota vuelve la carita cian del lore, esta vez preguntando. Cambia
   el sentido del comienzo, por eso se decide aparte del epílogo (2026-12-21).
+- **H14. La sociedad de los varados** (2026-12-21). Los capítulos 1 y 2 pasan a contar cómo la
+  tripulación funda una sociedad con los varados de Signal Space: una moneda y después una red de
+  mercado ([propuesta](./propuesta-la-sociedad.md)). Falta decidir el destino. **Propuesta:** la
+  sociedad es el hogar que buscaba la flota, y el epílogo de H12 los trae de a poco, una nave a la
+  vez.
+- **H15. Remache** (2026-12-21). La nave varada que encuentran, que todavía piensa como en Zone.js.
+  Falta decidir el nombre y si tiene voz propia (una voz nueva gasta crédito).
+- **H16. Una sola moneda** (2026-12-21). **Propuesta:** la moneda que funda la sociedad es la de los
+  desafíos ([ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)).
+- **J9. Angie guía en cada página** (2026-12-21). En lugar de la pista que se abre tocándola, Angie
+  dice qué tocar y qué mirar en la barra de diálogo, y la mano del manual señala. Está en la
+  [propuesta](./propuesta-la-sociedad.md#angie-guía-en-cada-página-j9).
 
 ## Decidido, falta en el código
 
