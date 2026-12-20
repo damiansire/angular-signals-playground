@@ -1,0 +1,711 @@
+<main
+  class="pl"
+  [class.pl--quieto]="escondido()"
+  (pointermove)="mostrarControles()"
+  (pointerdown)="mostrarControles()"
+>
+  <h1 class="pl__oculto">El planeta de Angie</h1>
+  <p class="pl__oculto">
+    Angie pasea por su planeta, cuida su huerto, come, duerme la siesta y escucha música.
+  </p>
+
+  <div class="pl__escena" aria-hidden="true">
+    <div class="pl__cielo pl__cielo--dia"></div>
+    <div #alba class="pl__cielo pl__cielo--alba"></div>
+    <div #tarde class="pl__cielo pl__cielo--tarde"></div>
+    <div #sol class="pl__sol">
+      <svg viewBox="-150 -150 300 300">
+        <defs>
+          <radialGradient id="pl-sol" cx="42%" cy="38%" r="70%">
+            <stop offset="0" stop-color="#fffbe6" />
+            <stop offset=".38" stop-color="#ffe07a" />
+            <stop offset=".78" stop-color="#ffb23c" />
+            <stop offset="1" stop-color="#f59a28" />
+          </radialGradient>
+          <radialGradient id="pl-corona">
+            <stop offset=".3" stop-color="#ffdf8a" stop-opacity=".7" />
+            <stop offset="1" stop-color="#ffd46a" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle r="150" fill="url(#pl-corona)" />
+        @for (giro of rayos; track giro) {
+          <path
+            [attr.transform]="'rotate(' + giro + ')'"
+            d="M-9 -56Q0 -61 9 -56L3 -96Q0 -101 -3 -96Z"
+            fill="#ffc24d"
+          />
+        }
+        <circle r="48" fill="url(#pl-sol)" />
+      </svg>
+    </div>
+    <div #noche class="pl__cielo pl__cielo--noche">
+      @for (e of estrellas; track $index) {
+        <i
+          class="pl__estrella"
+          [class.pl__estrella--titila]="e.titila"
+          [style.left.%]="e.x"
+          [style.top.%]="e.y"
+          [style.width.px]="e.r"
+          [style.height.px]="e.r"
+        ></i>
+      }
+      @if (estrellaFugaz()) {
+        <i class="pl__fugaz"></i>
+      }
+    </div>
+    <div #luna class="pl__luna">
+      <svg viewBox="-60 -60 120 120">
+        <circle r="46" fill="#fdf3d7" />
+        <circle cx="-14" cy="-12" r="8" fill="#e6d8ba" />
+        <circle cx="10" cy="14" r="6" fill="#e6d8ba" />
+        <circle cx="-20" cy="16" r="4" fill="#e6d8ba" />
+        <circle cx="18" cy="-18" r="4" fill="#e6d8ba" />
+      </svg>
+    </div>
+
+    @for (n of [0, 1, 2, 3]; track n) {
+      <div #nube class="pl__nube">
+        <svg viewBox="0 0 240 90">
+          <path
+            d="M34 84C2 84 0 46 32 42C34 14 78 6 92 28C108 -2 162 2 166 36C204 26 236 50 220 72C216 80 208 84 198 84Z"
+            fill="#fff"
+          />
+          <path
+            d="M34 84C12 84 4 68 12 56C40 74 190 78 222 64C222 78 210 84 198 84Z"
+            fill="#cfe3e4"
+            opacity=".7"
+          />
+        </svg>
+      </div>
+    }
+
+    <!-- Everything that stands on the planet turns with it. -->
+    <div #mundo class="pl__mundo">
+      <svg viewBox="-1000 -1000 2000 2000">
+        <defs>
+          <radialGradient id="pl-tierra" r=".5">
+            <stop offset="0" stop-color="#2c735c" />
+            <stop offset=".62" stop-color="#3b8a6c" />
+            <stop offset="1" stop-color="#5fb08a" />
+          </radialGradient>
+          <linearGradient id="pl-pared" x1="0" x2="1">
+            <stop offset="0" stop-color="#fff6e3" />
+            <stop offset=".6" stop-color="#fbe6c8" />
+            <stop offset="1" stop-color="#eccda6" />
+          </linearGradient>
+          <linearGradient id="pl-techo" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#f637a3" />
+            <stop offset=".5" stop-color="#e90464" />
+            <stop offset="1" stop-color="#b8005a" />
+          </linearGradient>
+          <radialGradient id="pl-copa" cx=".35" cy=".28" r=".8">
+            <stop offset="0" stop-color="#8fd08a" />
+            <stop offset=".55" stop-color="#55a96b" />
+            <stop offset="1" stop-color="#2f7d58" />
+          </radialGradient>
+          <linearGradient id="pl-tronco" x1="0" x2="1">
+            <stop offset="0" stop-color="#a5714c" />
+            <stop offset="1" stop-color="#74472f" />
+          </linearGradient>
+        </defs>
+
+        <!-- Reeds behind the pond, between the tree and the stone. -->
+        <g transform="rotate(-209) translate(0 -640)">
+          <g stroke="#2f7d64" stroke-width="5" stroke-linecap="round" fill="none">
+            <path d="M-62 8Q-66 -50 -80 -92M-50 8Q-50 -60 -44 -110M-38 8Q-34 -40 -20 -74" />
+            <path d="M60 8Q62 -46 52 -86M72 8Q78 -40 92 -70" />
+          </g>
+          <path
+            d="M-44 -110V-84M-80 -92L-76 -70M52 -86L56 -64"
+            stroke="#8a5a3c"
+            stroke-width="11"
+            stroke-linecap="round"
+          />
+        </g>
+
+        <!-- The tree she naps under, and the root she sits on. -->
+        <g transform="rotate(-180) translate(0 -640)">
+          <path
+            d="M34 14C54 -20 56 -70 48 -130L96 -130C92 -70 102 -20 132 14Z"
+            fill="url(#pl-tronco)"
+          />
+          <path
+            d="M66 -120C60 -160 40 -176 18 -186M78 -120C84 -160 104 -170 128 -180"
+            stroke="#85553a"
+            stroke-width="16"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path
+            d="M-70 -196C-96 -244 -54 -292 -10 -284C6 -334 92 -344 116 -298C168 -310 214 -262 196 -216C226 -176 184 -130 142 -144C112 -112 46 -112 22 -140C-18 -120 -74 -146 -70 -196Z"
+            fill="url(#pl-copa)"
+          />
+          <path
+            d="M-30 -230Q-10 -254 18 -246M66 -286Q92 -300 112 -282M120 -206Q146 -222 168 -206M30 -180Q54 -196 78 -184"
+            stroke="#a6dc98"
+            stroke-width="7"
+            stroke-linecap="round"
+            fill="none"
+            opacity=".8"
+          />
+          @for (m of manzanas; track $index) {
+            <g [attr.transform]="'translate(' + m[0] + ' ' + m[1] + ')'">
+              <circle r="11" fill="#e2373f" />
+              <circle cx="-4" cy="-4" r="3.4" fill="#ffb3a6" />
+            </g>
+          }
+          <path d="M-62 16C-58 -18 -40 -34 -6 -34C34 -34 60 -26 92 10Z" fill="#8a5a3c" />
+          <path
+            d="M-50 2C-44 -18 -30 -28 -4 -28C22 -28 38 -24 54 -16C20 -18 -28 -16 -50 2Z"
+            fill="#b17f58"
+          />
+        </g>
+
+        <!-- The table where she eats, her stump and the basket. -->
+        <g transform="rotate(-124) translate(0 -640)">
+          <path
+            d="M-196 -58L-204 18M-104 -58L-96 14"
+            stroke="#85553a"
+            stroke-width="11"
+            stroke-linecap="round"
+          />
+          <path d="M-224 -72H-80Q-74 -60 -82 -56H-222Q-230 -60 -224 -72Z" fill="#b98056" />
+          <path
+            d="M-206 -74H-98L-90 -44L-104 -36L-118 -46L-134 -36L-150 -46L-166 -36L-182 -46L-198 -36L-212 -46Z"
+            fill="#fff6e3"
+          />
+          <path
+            d="M-200 -62H-100"
+            stroke="#ff8ac9"
+            stroke-width="5"
+            stroke-dasharray="9 9"
+            stroke-linecap="round"
+          />
+          <path d="M-198 -78C-206 -106 -154 -106 -160 -78Z" fill="#62c4ad" />
+          <path
+            d="M-160 -90Q-146 -92 -146 -104M-199 -94Q-213 -96 -209 -84"
+            stroke="#62c4ad"
+            stroke-width="6"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <circle cx="-179" cy="-103" r="5" fill="#3f9c86" />
+          <path
+            d="M-134 -92H-108L-112 -76H-130Z"
+            fill="#fffdf6"
+            stroke="#e3cfae"
+            stroke-width="2"
+          />
+          <path d="M-60 16C-58 -8 -56 -24 -58 -34H58C56 -24 60 -6 64 16Z" fill="#9a6545" />
+          <ellipse cy="-34" rx="58" ry="9" fill="#d9a877" />
+          <path
+            d="M-30 -34A30 5 0 0 0 30 -34M-14 -34A14 2.6 0 0 0 14 -34"
+            stroke="#b98056"
+            stroke-width="2.5"
+            fill="none"
+          />
+          <g transform="translate(128 0)">
+            @for (c of canasta(); track $index) {
+              <g [appCosecha]="c" [attr.transform]="enLaCanasta($index)"></g>
+            }
+            <path d="M-48 -34H48L38 14H-38Z" fill="#c98a4b" />
+            <path
+              d="M-45 -20H45M-42 -6H42M-24 -34L-20 14M0 -34V14M24 -34L20 14"
+              stroke="#9c6430"
+              stroke-width="3.5"
+            />
+            <path d="M-50 -36H50" stroke="#dba463" stroke-width="10" stroke-linecap="round" />
+          </g>
+        </g>
+
+        <!-- The lookout: a telescope on the sky they are going to come from. -->
+        <g transform="rotate(-298) translate(-142 -640)">
+          <path
+            d="M0 -84L-34 12M0 -84L32 12M0 -84V10"
+            stroke="#85553a"
+            stroke-width="9"
+            stroke-linecap="round"
+          />
+          <g transform="translate(0 -90) rotate(38)">
+            <rect x="-66" y="-15" width="76" height="30" rx="7" fill="#5c44e4" />
+            <rect x="-84" y="-20" width="24" height="40" rx="7" fill="#3d2ecc" />
+            <rect x="6" y="-10" width="46" height="20" rx="5" fill="#8b78f5" />
+            <path d="M-54 -8H2" stroke="#a99bff" stroke-width="5" stroke-linecap="round" />
+          </g>
+        </g>
+
+        <!-- Her house, with a gem for a roof, like her. -->
+        <g transform="translate(0 -640)">
+          <path d="M66 -250V-338H112V-222Z" fill="#c9a58a" />
+          <path d="M60 -346H118V-328H60Z" fill="#a87f66" />
+          <path d="M-150 34L-140 -186Q0 -206 140 -186L150 34Z" fill="url(#pl-pared)" />
+          <path
+            d="M-150 34L-147 -14Q-100 -6 -60 -12V34ZM150 34L147 -14Q100 -6 60 -12V34Z"
+            fill="#cdb79c"
+          />
+          <path
+            d="M-132 4h22v12h-22zM-102 12h24v12h-24zM84 6h24v12h-24zM116 12h22v12h-22z"
+            fill="#b59c80"
+            opacity=".8"
+          />
+          <path
+            d="M-196 -160L-112 -296L10 -336L118 -290L196 -160Q0 -206 -196 -160Z"
+            fill="url(#pl-techo)"
+          />
+          <path
+            d="M-196 -160L-112 -296L-30 -187Q-120 -180 -196 -160Z"
+            fill="#ff5fb4"
+            opacity=".75"
+          />
+          <path d="M10 -336L-30 -187Q40 -190 96 -180Z" fill="#ff2f86" opacity=".6" />
+          <path d="M118 -290L96 -180Q150 -172 196 -160Z" fill="#97004b" opacity=".55" />
+          <path
+            d="M-196 -160Q0 -206 196 -160L190 -146Q0 -190 -190 -146Z"
+            fill="#8a0046"
+            opacity=".5"
+          />
+          @for (x of [-104, 104]; track x) {
+            <g [attr.transform]="'translate(' + x + ' -92)'">
+              <circle r="33" fill="#b87a4a" />
+              <circle r="25" fill="#8fc9d8" />
+              <path
+                d="M-18 -8A20 20 0 0 1 -2 -20"
+                stroke="#e8fbff"
+                stroke-width="5"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <path d="M0 -25V25M-25 0H25" stroke="#b87a4a" stroke-width="5" />
+              <path d="M-34 36H34L28 54H-28Z" fill="#a5714c" />
+              <path d="M-30 36Q-20 20 -10 34Q0 18 10 34Q20 20 30 36Z" fill="#4f9d5d" />
+              <circle cx="-19" cy="26" r="6" fill="#ff9fcf" />
+              <circle cx="1" cy="23" r="6" fill="#ffd46a" />
+              <circle cx="20" cy="27" r="6" fill="#ffffff" />
+            </g>
+          }
+          <path d="M-66 18V-92Q-66 -160 0 -160Q66 -160 66 -92V18Z" fill="#a5714c" />
+          <path d="M-56 18V-90Q-56 -150 0 -150Q56 -150 56 -90V18Z" fill="#3a2140" />
+          <g class="pl__puerta" [class.pl__puerta--abierta]="puerta()">
+            <path d="M-56 18V-90Q-56 -150 0 -150Q56 -150 56 -90V18Z" fill="#62c4ad" />
+            <path d="M-20 18V-146M20 18V-146" stroke="#4aa893" stroke-width="4" />
+            <circle cy="-104" r="17" fill="#fdf0d0" stroke="#4aa893" stroke-width="6" />
+            <circle cx="38" cy="-52" r="6.5" fill="#ffd46a" />
+          </g>
+          <!-- The lantern by the door waits for her lit. -->
+          <path d="M74 -136H90V-124" stroke="#6b4632" stroke-width="5" fill="none" />
+          <path d="M80 -124H100L96 -100H84Z" fill="#ffd46a" stroke="#6b4632" stroke-width="3" />
+        </g>
+
+        <!-- The garden's fence and its sign, behind the plants. -->
+        @for (g of cerca; track g) {
+          <g [attr.transform]="'rotate(' + -g + ') translate(0 -640)'">
+            <path d="M-22 -42H24M-22 -22H24" stroke="#d8b48a" stroke-width="7" />
+            <path d="M-7 8V-54L0 -63L7 -54V8Z" fill="#f3ddbb" stroke="#c99f72" stroke-width="2" />
+          </g>
+        }
+        <g transform="rotate(-88) translate(0 -640)">
+          <path d="M0 10V-92" stroke="#85553a" stroke-width="10" stroke-linecap="round" />
+          <path
+            d="M-46 -112H38L54 -92L38 -72H-46Z"
+            fill="#d9a877"
+            stroke="#a5714c"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+          <g [appCosecha]="'zanahoria'" transform="translate(-2 -91) rotate(90) scale(.17)"></g>
+        </g>
+
+        @for (m of matas; track $index) {
+          <path
+            [attr.transform]="'rotate(' + m.giro + ') translate(0 -639)'"
+            [attr.d]="m.d"
+            [attr.fill]="m.clara ? '#7cc79a' : '#3f9070'"
+          />
+        }
+        @for (x of flores; track $index) {
+          <g [attr.transform]="'rotate(' + x.giro + ') translate(0 -639) scale(' + x.escala + ')'">
+            <path
+              [attr.d]="'M0 4Q3 ' + -x.alto / 2 + ' 0 ' + -x.alto"
+              stroke="#3f9070"
+              stroke-width="3"
+              fill="none"
+            />
+            <g [attr.transform]="'translate(0 ' + -x.alto + ')'" [attr.fill]="x.color">
+              <circle cx="-5.5" r="5" />
+              <circle cx="5.5" r="5" />
+              <circle cy="-5.5" r="5" />
+              <circle cy="5.5" r="5" />
+              <circle r="4" fill="#f5a63a" />
+            </g>
+          </g>
+        }
+
+        <circle r="640" fill="url(#pl-tierra)" />
+        <!-- The path she has worn by walking around it. -->
+        <circle r="622" fill="none" stroke="#d9c48f" stroke-width="18" opacity=".5" />
+        <circle
+          r="626"
+          fill="none"
+          stroke="#f0dfb0"
+          stroke-width="6"
+          stroke-dasharray="46 22 90 34"
+          opacity=".55"
+        />
+        @for (p of praderas; track $index) {
+          <ellipse
+            [attr.transform]="'rotate(' + p.giro + ')'"
+            [attr.cy]="-p.alto"
+            [attr.rx]="p.rx"
+            [attr.ry]="p.ry"
+            fill="#2f7d64"
+            opacity=".4"
+          />
+        }
+        @for (p of floresDeLejos; track $index) {
+          <circle
+            [attr.cx]="p.cx"
+            [attr.cy]="p.cy"
+            [attr.r]="p.r"
+            [attr.fill]="p.color"
+            opacity=".8"
+          />
+        }
+        <g transform="rotate(-209) translate(0 -590)">
+          <ellipse rx="104" ry="25" fill="#2f7d64" />
+          <ellipse cy="-2" rx="96" ry="20" fill="#7cc9c2" />
+          <ellipse cx="-20" cy="-8" rx="44" ry="6" fill="#d4f5ef" opacity=".8" />
+        </g>
+
+        <!-- The stone of the hill and her radio: here she sits to listen. -->
+        <g transform="rotate(-238)">
+          <svg
+            x="-129.6"
+            y="-853"
+            width="250"
+            height="250"
+            viewBox="0 0 1080 1080"
+            overflow="visible"
+          >
+            @for (p of piedra; track $index) {
+              <path [attr.fill]="p.fill" [attr.d]="p.d" />
+            }
+          </svg>
+          <g transform="translate(120 -636)">
+            <path d="M-18 -58L16 -84" stroke="#4c3d52" stroke-width="4" stroke-linecap="round" />
+            <rect x="-38" y="-58" width="76" height="54" rx="11" fill="#eb9b3c" />
+            <path d="M-38 -44V-47A11 11 0 0 1 -27 -58H27A11 11 0 0 1 38 -47V-44Z" fill="#ffc174" />
+            <circle cx="-13" cy="-25" r="15" fill="#4c3d52" />
+            <circle cx="-13" cy="-25" r="7" fill="#8a7590" />
+            <path
+              d="M11 -33H28M11 -24H28M11 -15H28"
+              stroke="#4c3d52"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          </g>
+        </g>
+
+        @for (c of canteros(); track $index) {
+          <g [attr.transform]="'rotate(' + -gradosDelCantero($index) + ') translate(0 -640)'">
+            <path d="M-38 12C-36 -10 -18 -14 0 -14C18 -14 36 -10 38 12Z" fill="#6f4630" />
+            <path
+              d="M-28 -2Q-14 -10 0 -10Q14 -10 28 -2"
+              stroke="#94634a"
+              stroke-width="4"
+              stroke-linecap="round"
+              fill="none"
+            />
+            @switch (c.etapa) {
+              @case (1) {
+                <g class="pl__brota">
+                  <path d="M0 -10V-28" stroke="#5aab69" stroke-width="5" stroke-linecap="round" />
+                  <path
+                    d="M0 -24C-20 -24 -24 -36 -22 -42C-8 -42 0 -34 0 -24ZM0 -26C18 -26 24 -38 22 -46C8 -46 0 -38 0 -26Z"
+                    fill="#8fd08a"
+                  />
+                </g>
+              }
+              @case (2) {
+                <g class="pl__brota">
+                  <path
+                    d="M0 -10Q-3 -34 0 -54"
+                    stroke="#4f9d5d"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                    fill="none"
+                  />
+                  <path
+                    d="M0 -20C-26 -18 -34 -32 -34 -42C-14 -44 -2 -34 0 -20ZM0 -26C24 -24 34 -38 34 -50C14 -50 2 -42 0 -26ZM0 -44C-18 -44 -24 -58 -20 -68C-6 -66 2 -56 0 -44ZM0 -48C14 -48 22 -62 18 -74C4 -72 -2 -60 0 -48Z"
+                    fill="#62b06c"
+                  />
+                </g>
+              }
+              @case (3) {
+                <g class="pl__brota">
+                  @switch (c.cultivo) {
+                    @case ('zanahoria') {
+                      <path
+                        d="M0 -14C-36 -34 -44 -56 -40 -74C-24 -66 -12 -52 -6 -40C-12 -62 -8 -84 4 -96C16 -80 14 -58 8 -40C18 -56 30 -66 46 -66C44 -44 26 -24 0 -14Z"
+                        fill="#4f9d5d"
+                      />
+                      <path d="M-17 -10C-14 -24 14 -24 17 -10Z" fill="#f58a2c" />
+                    }
+                    @case ('tomate') {
+                      <path
+                        d="M0 -8V-104"
+                        stroke="#b98056"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M-30 -22C-46 -44 -30 -62 -20 -60C-32 -84 -8 -100 4 -94C26 -102 38 -78 26 -64C44 -54 38 -28 24 -22Z"
+                        fill="#4f9d5d"
+                      />
+                      <circle cx="-17" cy="-42" r="11" fill="#e2373f" />
+                      <circle cx="16" cy="-36" r="12" fill="#e2373f" />
+                      <circle cx="5" cy="-72" r="10" fill="#f2605a" />
+                      <path
+                        d="M-21 -46h1M12 -41h1M2 -75h1"
+                        stroke="#ffc4b8"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                      />
+                    }
+                    @case ('calabaza') {
+                      <path
+                        d="M-42 -8C-58 -30 -34 -46 -22 -34C-18 -54 14 -54 16 -36C36 -48 56 -26 42 -8Z"
+                        fill="#4f9d5d"
+                      />
+                      <g [appCosecha]="'calabaza'" transform="translate(2 -32) scale(.36)"></g>
+                    }
+                    @case ('frutilla') {
+                      <path
+                        d="M-36 -10C-46 -30 -28 -42 -18 -34C-18 -54 12 -56 14 -36C28 -44 46 -28 36 -10Z"
+                        fill="#4f9d5d"
+                      />
+                      <g
+                        [appCosecha]="'frutilla'"
+                        transform="translate(-20 -19) rotate(12) scale(.13)"
+                      ></g>
+                      <g [appCosecha]="'frutilla'" transform="translate(4 -26) scale(.15)"></g>
+                      <g
+                        [appCosecha]="'frutilla'"
+                        transform="translate(26 -18) rotate(-14) scale(.13)"
+                      ></g>
+                    }
+                  }
+                </g>
+              }
+            }
+          </g>
+        }
+      </svg>
+    </div>
+
+    <!-- The light does not turn with the planet: it falls from above. -->
+    <div class="pl__volumen"></div>
+    <div #tinte class="pl__tinte"></div>
+
+    <!-- What shines at night turns with the planet, over the dark. -->
+    <div #luces class="pl__luces">
+      <svg viewBox="-1000 -1000 2000 2000">
+        <defs>
+          <radialGradient id="pl-halo">
+            <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95" />
+            <stop offset=".3" stop-color="#ffd46a" stop-opacity=".45" />
+            <stop offset="1" stop-color="#ffc65c" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="90" cy="-752" r="78" fill="url(#pl-halo)" />
+        <g class="pl__ventanas" [class.pl__ventanas--prendidas]="ventanas()">
+          @for (x of [-104, 104]; track x) {
+            <g [attr.transform]="'translate(' + x + ' -732)'">
+              <circle r="84" fill="url(#pl-halo)" />
+              <circle r="25" fill="#ffdf8a" />
+              <path d="M0 -25V25M-25 0H25" stroke="#b87a4a" stroke-width="5" />
+            </g>
+          }
+        </g>
+        @for (b of bichos; track b) {
+          <g [attr.transform]="'rotate(' + -b + ') translate(0 ' + (-690 - (b % 7) * 12) + ')'">
+            <circle
+              class="pl__bicho"
+              [style.animation-delay.s]="-(b % 5)"
+              r="15"
+              fill="url(#pl-halo)"
+            />
+          </g>
+        }
+      </svg>
+    </div>
+
+    <div class="pl__angie" [class]="'pl__angie--' + profundidad()">
+      <div class="pl__angie-cuerpo" [class.pl__angie-cuerpo--agachada]="agachada()">
+        <app-mascota-viva [vidaPropia]="vida()" [conLamparita]="conLamparita()">
+          <svg:g mvEnLaMano>
+            @if (verduraEnMano(); as v) {
+              <svg:g [appCosecha]="v" transform="translate(184 396) scale(1.05)" />
+            } @else if (enMano() === 'regadera') {
+              <svg:g class="pl__regadera" [class.pl__regadera--echa]="regando()">
+                <svg:path
+                  d="M196 660C268 620 262 480 190 478C150 478 128 504 124 540"
+                  fill="none"
+                  stroke="#3f9c86"
+                  stroke-width="20"
+                />
+                <svg:path d="M66 652L-2 566L18 552L92 600Z" fill="#4fb39b" />
+                <svg:path
+                  d="M-22 580L26 540"
+                  stroke="#3f9c86"
+                  stroke-width="24"
+                  stroke-linecap="round"
+                />
+                <svg:path d="M56 542H198L212 694Q130 714 42 694Z" fill="#62c4ad" />
+                <svg:path d="M72 556H104L96 690Q74 688 60 684Z" fill="#9be3d2" />
+                <svg:path
+                  d="M50 542H204"
+                  stroke="#3f9c86"
+                  stroke-width="16"
+                  stroke-linecap="round"
+                />
+              </svg:g>
+            } @else if (enMano() === 'semillas') {
+              <svg:path
+                d="M120 520C96 600 92 690 190 694C288 690 282 600 258 520Z"
+                fill="#e6c592"
+              />
+              <svg:path
+                d="M134 540C118 606 116 664 160 682C138 630 146 580 160 540Z"
+                fill="#f6dfb6"
+              />
+              <svg:path
+                d="M112 520Q190 548 266 520"
+                stroke="#b98056"
+                stroke-width="16"
+                stroke-linecap="round"
+                fill="none"
+              />
+              <svg:path
+                d="M190 640V600M190 612C166 612 160 596 162 586C180 586 190 596 190 612ZM190 606C212 606 220 590 218 580C200 580 190 590 190 606Z"
+                fill="#4f9d5d"
+                stroke="#4f9d5d"
+                stroke-width="5"
+              />
+            }
+          </svg:g>
+          <svg:g mvDelante>
+            @if (comida(); as c) {
+              <!-- Bite by bite, from the top, in front of the hands that hold it. -->
+              <svg:clipPath id="pl-mordida">
+                <svg:path [attr.d]="mordida(c.quedan)" />
+              </svg:clipPath>
+              <svg:g transform="translate(550 752)">
+                <svg:g clip-path="url(#pl-mordida)">
+                  <svg:g [appCosecha]="c.cultivo" transform="scale(1.1)" />
+                </svg:g>
+              </svg:g>
+              <svg:g fill="#e90464" stroke="#b8004f" stroke-width="5">
+                <svg:ellipse cx="490" cy="818" rx="31" ry="37" transform="rotate(-18 490 818)" />
+                <svg:ellipse cx="612" cy="822" rx="31" ry="37" transform="rotate(16 612 822)" />
+              </svg:g>
+            }
+          </svg:g>
+        </app-mascota-viva>
+      </div>
+      @if (regando()) {
+        <svg class="pl__encima" viewBox="0 0 1080 1080">
+          @for (g of [0, 1, 2, 3, 4, 5, 6, 7]; track g) {
+            <path
+              class="pl__gota"
+              [style.--g]="g"
+              [style.--x]="g % 3"
+              d="M0 -18C14 2 14 16 0 18C-14 16 -14 2 0 -18Z"
+              fill="#3fa9d6"
+            />
+          }
+        </svg>
+      }
+      @if (sembrando()) {
+        <svg class="pl__encima" viewBox="0 0 1080 1080">
+          @for (g of [0, 1, 2]; track g) {
+            <ellipse class="pl__semilla" [style.--g]="g" rx="13" ry="18" fill="#7a4d2e" />
+          }
+        </svg>
+      }
+      @if (manzana()) {
+        <svg class="pl__encima" viewBox="0 0 1080 1080">
+          <g class="pl__manzana">
+            <circle r="46" fill="#e2373f" />
+            <circle cx="-16" cy="-16" r="13" fill="#ffb3a6" />
+            <path
+              d="M0 -42Q4 -64 18 -70"
+              stroke="#6b4632"
+              stroke-width="10"
+              stroke-linecap="round"
+              fill="none"
+            />
+          </g>
+        </svg>
+      }
+      @if (senal()) {
+        <div class="pl__senal"></div>
+      }
+      @if (flota(); as que) {
+        @for (s of [0, 1, 2]; track s) {
+          <span class="pl__flota" [class.pl__flota--radio]="que === 'notas'" [style.--g]="s">
+            @if (que === 'notas') {
+              <svg viewBox="0 0 40 44">
+                <path
+                  [attr.d]="s === 1 ? 'M13 35V9L35 4V30M13 16L35 11' : 'M21 35V6Q23 15 33 18'"
+                  fill="none"
+                  stroke="#4c2a5c"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <ellipse [attr.cx]="s === 1 ? 8 : 15" cy="36" rx="8" ry="6" fill="#4c2a5c" />
+                @if (s === 1) {
+                  <ellipse cx="30" cy="31" rx="8" ry="6" fill="#4c2a5c" />
+                }
+              </svg>
+            } @else {
+              z
+            }
+          </span>
+        }
+      }
+    </div>
+    @if (ronca()) {
+      <div class="pl__chimenea">
+        @for (s of [0, 1, 2]; track s) {
+          <span class="pl__flota" [style.--g]="s">z</span>
+        }
+      </div>
+    }
+  </div>
+
+  <a class="pl__volver" routerLink="/">← Volver</a>
+  <div class="pl__radio" role="group" aria-label="Música">
+    <button type="button" aria-label="Tema anterior" (click)="cambiarTema(-1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 5.5v13l-9-6.5zM6 5.5h2.2v13H6z" />
+      </svg>
+    </button>
+    <button
+      class="pl__tocar"
+      type="button"
+      [attr.aria-label]="sonando() ? 'Pausar la música' : 'Escuchar la música'"
+      (click)="alternarMusica()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path [attr.d]="sonando() ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : 'M8 4.5v15l12-7.5z'" />
+      </svg>
+    </button>
+    <button type="button" aria-label="Tema siguiente" (click)="cambiarTema(1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 5.5v13l9-6.5zM15.8 5.5H18v13h-2.2z" />
+      </svg>
+    </button>
+    <span class="pl__tema" aria-live="polite">{{ tema().nombre }}</span>
+  </div>
+</main>

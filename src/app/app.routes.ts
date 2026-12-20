@@ -17,6 +17,13 @@ export const routes: Routes = [
       ),
     title: 'Sala de proyección · Angular Signals',
   },
+  {
+    // Angie's life on her little planet, to leave on with music. Nothing in the game links to it yet.
+    path: 'planeta',
+    loadComponent: () =>
+      import('./integrada-vista/planeta/planeta.component').then((m) => m.PlanetaComponent),
+    title: 'El planeta de Angie · Angular Signals',
+  },
   // La vista integrada ES la raíz `/`: es la entrada.
   { path: '', component: IntegradaVistaComponent },
   // Cualquier URL desconocida (incluidos bookmarks viejos como /signals/level/..., /lab o /poc)

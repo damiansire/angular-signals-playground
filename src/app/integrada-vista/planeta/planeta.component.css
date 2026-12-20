@@ -1,0 +1,485 @@
+/* Angie's little planet (planeta.component.ts). One unit of the scene is `--u`: the screen is 820
+   units tall, and on a narrow one the width decides. */
+
+.pl {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #cfe9e3;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pl--quieto {
+  cursor: none;
+}
+.pl__oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The container query units are resolved here, one level under the container. */
+.pl__escena {
+  --u: min(100cqh / 820, 100cqw / 620);
+  --suelo: calc(100cqh - 220 * var(--u));
+  --orbita-x: min(40cqw, 760 * var(--u));
+  --orbita-y: calc(var(--suelo) - 140 * var(--u));
+  position: absolute;
+  inset: 0;
+}
+
+/* ─── The sky ──────────────────────────────────────────────────────────────────────────────────── */
+
+.pl__cielo {
+  position: absolute;
+  inset: 0;
+}
+.pl__cielo--dia {
+  background: linear-gradient(#a9dbe6, #d8efe6 55%, #f7f3de);
+}
+.pl__cielo--alba {
+  background: linear-gradient(#8fb6e0, #f3c6d3 45%, #ffe3b8 80%);
+}
+.pl__cielo--tarde {
+  background: linear-gradient(#7a5cb8, #ef7f9e 42%, #ffb56b 72%, #ffdf9a);
+}
+.pl__cielo--noche {
+  background: linear-gradient(#10123a, #2a2560 55%, #5a3f86);
+}
+
+.pl__sol,
+.pl__luna {
+  position: absolute;
+  left: 50%;
+  top: calc(140 * var(--u));
+  width: calc(330 * var(--u));
+  margin: calc(-165 * var(--u)) 0 0 calc(-165 * var(--u));
+  will-change: transform;
+}
+.pl__luna {
+  width: calc(130 * var(--u));
+  margin: calc(-65 * var(--u)) 0 0 calc(-65 * var(--u));
+  filter: drop-shadow(0 0 calc(26 * var(--u)) rgba(253, 243, 215, 0.55));
+}
+.pl__sol svg,
+.pl__luna svg,
+.pl__nube svg {
+  display: block;
+  width: 100%;
+}
+
+.pl__estrella {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff8e4;
+}
+.pl__estrella--titila {
+  animation: pl-titila 3.2s ease-in-out infinite alternate;
+}
+@keyframes pl-titila {
+  to {
+    opacity: 0.25;
+  }
+}
+.pl__fugaz {
+  position: absolute;
+  left: 78%;
+  top: 8%;
+  width: calc(190 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 99px;
+  background: linear-gradient(90deg, #fff, rgba(255, 224, 150, 0.6) 30%, transparent);
+  rotate: -24deg;
+  animation: pl-fugaz 1.2s cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+@keyframes pl-fugaz {
+  from {
+    opacity: 0;
+    transform: translateX(calc(120 * var(--u)));
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(-620 * var(--u)));
+  }
+}
+
+.pl__nube {
+  position: absolute;
+  left: 0;
+  top: calc(190 * var(--u));
+  width: calc(200 * var(--u));
+  will-change: transform;
+}
+.pl__nube:nth-of-type(2n) {
+  top: calc(70 * var(--u));
+  width: calc(260 * var(--u));
+}
+.pl__nube:nth-of-type(3n) {
+  top: calc(290 * var(--u));
+  width: calc(140 * var(--u));
+}
+
+/* ─── The planet ───────────────────────────────────────────────────────────────────────────────── */
+
+.pl__mundo,
+.pl__luces {
+  position: absolute;
+  left: calc(50% - 1000 * var(--u));
+  top: calc(var(--suelo) + 640 * var(--u) - 1000 * var(--u));
+  width: calc(2000 * var(--u));
+  height: calc(2000 * var(--u));
+  will-change: transform;
+}
+.pl__mundo > svg,
+.pl__luces > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pl__volumen {
+  position: absolute;
+  left: calc(50% - 640 * var(--u));
+  top: var(--suelo);
+  width: calc(1280 * var(--u));
+  height: calc(1280 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 8%, rgba(233, 255, 216, 0.34), transparent 38%);
+  box-shadow: inset 0 0 calc(90 * var(--u)) rgba(22, 70, 58, 0.45);
+  pointer-events: none;
+}
+/* The night falls on what stands on the planet, less around her: her lamp lights it. It is the same
+   sky as the night's, so over the sky it cannot be seen: in another color it drew a dark arch. */
+.pl__tinte {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(#10123a, #2a2560 55%, #5a3f86);
+  mask-image:
+    radial-gradient(
+      circle at 50% calc(var(--suelo) - 70 * var(--u)),
+      rgba(0, 0, 0, 0.12),
+      rgba(0, 0, 0, 0.32) calc(190 * var(--u)),
+      rgba(0, 0, 0, 0.66) calc(430 * var(--u))
+    ),
+    radial-gradient(
+      circle at 50% calc(var(--suelo) + 640 * var(--u)),
+      #000 calc(960 * var(--u)),
+      transparent calc(1060 * var(--u))
+    );
+  mask-composite: intersect;
+}
+.pl__luces {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pl__puerta {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.pl__puerta--abierta {
+  transform: scaleX(0.14);
+}
+.pl__ventanas {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.pl__ventanas--prendidas {
+  opacity: 1;
+}
+.pl__brota {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pl-brota 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+@keyframes pl-brota {
+  from {
+    transform: scale(0.1, 0);
+  }
+}
+.pl__bicho {
+  animation: pl-bicho 5s ease-in-out infinite;
+}
+@keyframes pl-bicho {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  30% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+    transform: translate(26px, -22px);
+  }
+  75% {
+    opacity: 0.9;
+    transform: translate(-12px, -34px);
+  }
+}
+
+/* ─── Angie ────────────────────────────────────────────────────────────────────────────────────── */
+
+.pl__angie {
+  position: absolute;
+  left: calc(50% - 129.6 * var(--u));
+  top: calc(var(--suelo) - 213 * var(--u));
+  width: calc(250 * var(--u));
+  height: calc(250 * var(--u));
+  transform-origin: 51.85% 85.2%;
+  transition:
+    transform 0.9s cubic-bezier(0.4, 0, 0.3, 1),
+    opacity 0.3s;
+}
+.pl__angie--umbral,
+.pl__angie--adentro {
+  transform: translateY(calc(-2 * var(--u))) scale(0.56);
+}
+.pl__angie--adentro {
+  opacity: 0;
+}
+.pl__angie-cuerpo {
+  transform-origin: 51.85% 85.2%;
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.pl__angie-cuerpo--agachada {
+  transform: rotate(-7deg) scaleY(0.95);
+}
+.pl__encima {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pl__regadera {
+  transform-box: view-box;
+  transform-origin: 190px 490px;
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.pl__regadera--echa {
+  transform: rotate(-20deg);
+}
+.pl__gota {
+  animation: pl-gota 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) calc(var(--g) * -0.0625s) infinite;
+}
+@keyframes pl-gota {
+  from {
+    transform: translate(calc(-46px + var(--x) * 16px), 706px) scale(0.8);
+  }
+  to {
+    transform: translate(calc(-124px + var(--x) * 46px), 888px);
+  }
+}
+.pl__semilla {
+  animation: pl-semilla 0.45s cubic-bezier(0.5, 0, 0.9, 0.6) calc(var(--g) * 0.22s) both;
+}
+@keyframes pl-semilla {
+  from {
+    transform: translate(70px, 700px);
+  }
+  95% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-88px + var(--g) * 24px), 890px);
+  }
+}
+/* It falls on her head, bounces and rolls away. */
+.pl__manzana {
+  animation: pl-manzana 1.6s both;
+}
+@keyframes pl-manzana {
+  0% {
+    transform: translate(640px, -420px);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.6);
+  }
+  26% {
+    transform: translate(620px, 130px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  44% {
+    transform: translate(800px, -20px) rotate(120deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.6);
+  }
+  70% {
+    transform: translate(980px, 880px) rotate(300deg);
+    animation-timing-function: ease-out;
+  }
+  80% {
+    transform: translate(1040px, 830px) rotate(360deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translate(1120px, 890px) rotate(460deg);
+  }
+}
+
+/* The lamp calls: three rings of light going up to the sky. */
+.pl__senal {
+  position: absolute;
+  left: 17%;
+  top: 22%;
+}
+.pl__senal::before,
+.pl__senal::after {
+  content: '';
+  position: absolute;
+  width: calc(420 * var(--u));
+  height: calc(420 * var(--u));
+  margin: calc(-210 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 140, 0.75),
+    rgba(255, 206, 96, 0.22) 45%,
+    transparent 70%
+  );
+  animation: pl-senal 1.2s ease-out 3 both;
+}
+.pl__senal::after {
+  animation-delay: 0.16s;
+}
+@keyframes pl-senal {
+  from {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.pl__flota {
+  position: absolute;
+  left: 78%;
+  top: 14%;
+  font:
+    800 calc(46 * var(--u)) / 1 'Baloo 2',
+    system-ui,
+    sans-serif;
+  color: #fffdf6;
+  text-shadow: 0 calc(2 * var(--u)) 0 rgba(43, 27, 51, 0.6);
+  animation: pl-flota 3s ease-out calc(var(--g) * 1s) infinite both;
+  pointer-events: none;
+}
+.pl__flota--radio {
+  left: 92%;
+  top: 46%;
+}
+.pl__flota svg {
+  display: block;
+  width: calc(38 * var(--u));
+  overflow: visible;
+}
+@keyframes pl-flota {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(46 * var(--u)), calc(-120 * var(--u))) rotate(14deg) scale(1.1);
+  }
+}
+.pl__chimenea {
+  position: absolute;
+  left: calc(50% + 72 * var(--u));
+  top: calc(var(--suelo) - 380 * var(--u));
+}
+
+/* ─── The controls ─────────────────────────────────────────────────────────────────────────────── */
+
+.pl__volver,
+.pl__radio {
+  position: absolute;
+  color: #22302a;
+  background: #fffdf6;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(30, 30, 70, 0.22);
+  transition: opacity 0.5s;
+  font:
+    700 16px/1 'Baloo 2',
+    system-ui,
+    sans-serif;
+}
+.pl__volver {
+  left: 24px;
+  top: 24px;
+  padding: 14px 18px;
+  text-decoration: none;
+}
+.pl__radio {
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 22px 6px 8px;
+  max-width: calc(100% - 32px);
+}
+.pl__radio button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+}
+.pl__radio button:hover {
+  background: #f1ead8;
+}
+.pl__radio .pl__tocar {
+  color: #fff;
+  background: #d20260;
+}
+.pl__radio .pl__tocar:hover {
+  background: #b8004f;
+}
+.pl__radio svg {
+  width: 24px;
+  fill: currentColor;
+}
+.pl__tema {
+  margin-left: 8px;
+  /* The bar does not change size from one theme to the next. */
+  width: 13em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.pl--quieto :is(.pl__volver, .pl__radio):not(:focus-visible, :has(:focus-visible)) {
+  opacity: 0;
+}
+.pl :focus-visible {
+  outline: 3px solid #3d2ecc;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
