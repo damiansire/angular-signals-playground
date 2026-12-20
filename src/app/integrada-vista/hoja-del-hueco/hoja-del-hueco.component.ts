@@ -20,13 +20,13 @@ import { el } from '../../libs/svg';
 import { tramosDeFrase } from '../../libs/tramos-de-frase';
 import { corridaCon, operadorEn, pistaDe } from '../ayuda-del-hueco';
 import type { HuecoDelPrologo, Operador } from '../operadores-del-prologo';
-import { abrirNave, type NaveAbierta } from './nave-abierta';
+import { SALIDA_VUELO_MS, abrirNave, type NaveAbierta } from './nave-abierta';
 import { planoPara, type Plano } from './plano';
 
 /** The flame grows and the pilot celebrates before the camera goes back to the story. */
 const FESTEJO_MS = 1100;
-/** What the camera takes to go back: the same as its transition in the CSS. */
-const SALIDA_MS = 450;
+/** What the camera takes to go back: the dissolves in the CSS are timed to it. */
+const SALIDA_MS = SALIDA_VUELO_MS;
 
 /**
  * One gap of the prologue's operators minigame, played inside the ship that asks for it: choose the
@@ -49,6 +49,7 @@ const SALIDA_MS = 450;
     'aria-labelledby': 'prologo-hueco',
     '[class.na-sale]': 'saliendo()',
     '[class.na-tapa]': 'adentro() && !saliendo()',
+    '[class.na-titulo]': 'conTitulo()',
   },
 })
 export class HojaDelHuecoComponent {
@@ -69,6 +70,8 @@ export class HojaDelHuecoComponent {
   protected readonly saliendo = signal(false);
   /** The camera got there: nothing of the story's scene is in sight, so it is not painted. */
   protected readonly adentro = signal(false);
+  /** The captain's order goes up as a title only where the plan leaves the top free (wide screens). */
+  protected readonly conTitulo = signal(false);
 
   protected readonly encargo = computed(() => this.hueco().encargo.replaceAll('`', ''));
   protected readonly tramos = tramosDeFrase;
@@ -113,6 +116,7 @@ export class HojaDelHuecoComponent {
   private abrir(): void {
     const { width, height } = this.host.getBoundingClientRect();
     this.plano = planoPara(width, height);
+    this.conTitulo.set(!this.plano.arriba);
     this.nave?.soltar();
     this.nave = abrirNave(
       this.escena().nativeElement,

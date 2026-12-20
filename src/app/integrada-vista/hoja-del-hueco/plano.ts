@@ -38,7 +38,9 @@ export interface Plano {
 }
 
 const ANCHO: Plano = {
-  vista: [0, 0, 1440, 810],
+  // The hull sits at its middle (its body spans about 115 to 520), so the frame starts above the
+  // origin: the order is up on top as a title and nothing hangs at the bottom.
+  vista: [0, -87, 1440, 810],
   arriba: false,
   ox: 985,
   oy: 330,
@@ -54,7 +56,7 @@ const ANCHO: Plano = {
   fuente: 874,
   escala: 1.12,
   panel: [778, 176],
-  codigo: { en: [640, 362], cuerpo: 19, renglones: 1 },
+  codigo: { en: [640, 374], cuerpo: 19, renglones: 1 },
   estante: [
     [432, 427],
     [712, 427],

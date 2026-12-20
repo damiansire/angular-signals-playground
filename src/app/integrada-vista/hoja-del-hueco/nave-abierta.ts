@@ -46,7 +46,10 @@ export interface NaveAbierta {
 }
 
 /** How long each part takes, in ms. `hoja-del-hueco.component.css` has the matching transitions. */
-const ENTRADA_MS = 1250;
+/** The camera's way in, and until the door is open too. The way out is shorter than the story's wait. */
+const VUELO_MS = 1150;
+export const SALIDA_VUELO_MS = 900;
+const ENTRADA_MS = 1400;
 const ENCHUFE_MS = 380;
 const IDA_MS = 850;
 const ENGRANAJES_MS = 420;
@@ -490,6 +493,7 @@ export function abrirNave(
     Record<Operador, { boton: SVGGElement; cuerpo: SVGGElement; enEstante: string }>
   > {
     const lado = P.rotulo === 'lado';
+    svg.classList.toggle('na-lado', lado);
     const armar = (operador: Operador, [sx, sy]: readonly [number, number]) => {
       const { dibujar, hace, pie } = DIBUJO[operador];
       const boton = el(nave, 'g', {
@@ -523,6 +527,32 @@ export function abrirNave(
           class: 'na-hace',
         }),
       );
+      // What stays in its place on the shelf when the piece is in the pipe: the same drawing, faint,
+      // so the place does not look like it has nothing. Its name goes down to the piece that is
+      // working (wide plans only: a phone has no room under the pipe).
+      const fantasma = el(boton, 'g', { class: 'na-fantasma', 'aria-hidden': 'true' });
+      dibujar(el(fantasma, 'g'));
+      if (lado) {
+        const puesto = el(boton, 'g', { class: 'na-rotulo-puesto' });
+        const x = P.hueco + radio + 14 * e;
+        const base = y + 44 * e;
+        letra(puesto, operador, {
+          x,
+          y: base,
+          'text-anchor': 'start',
+          'font-size': 20,
+          class: 'na-mono na-nombre',
+        });
+        hace.forEach((texto, n) =>
+          letra(puesto, texto, {
+            x,
+            y: base + 19 + n * 17,
+            'text-anchor': 'start',
+            'font-size': 15.5,
+            class: 'na-hace',
+          }),
+        );
+      }
       const cuerpo = el(boton, 'g', { class: 'na-cuerpo' });
       dibujar(el(cuerpo, 'g', { class: 'na-alza' }));
       boton.addEventListener('click', () => alElegir(operador));
@@ -532,11 +562,9 @@ export function abrirNave(
         if (!ev.repeat) alElegir(operador);
       });
       const k = P.enEstante;
-      return {
-        boton,
-        cuerpo,
-        enEstante: `translate(${sx}px, ${sy + (50 - pie) * k}px) scale(${k})`,
-      };
+      const enEstante = `translate(${sx}px, ${sy + (50 - pie) * k}px) scale(${k})`;
+      fantasma.style.transform = enEstante;
+      return { boton, cuerpo, enEstante };
     };
     const [a, b, c] = P.estante;
     return { map: armar('map', a), tap: armar('tap', b), filter: armar('filter', c) };
@@ -709,7 +737,58 @@ export function abrirNave(
   }
   const DE_CERCA = 'matrix(1, 0, 0, 1, 0, 0)';
 
+  /**
+   * The camera travels as a true zoom: about the one point that stays where it is, and with the
+   * scale growing by the same factor every instant. A CSS transition between two matrices moves
+   * the scale in a straight line, which is slow for a long while and then all at once at the end:
+   * that was the jump. The final value is set first and the animation only covers the way there,
+   * so cutting it short (leaving while still going in) starts from wherever the camera is.
+   */
+  let vuelo: Animation | null = null;
+  const comoTexto = (m: DOMMatrixReadOnly): string =>
+    `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map((q) => q.toFixed(5)).join(', ')})`;
+  const PASOS_DEL_VUELO = 32;
+
+  function viajarA(destino: string, ms: number): void {
+    const desde = new DOMMatrix(getComputedStyle(camara).transform);
+    vuelo?.cancel();
+    vuelo = null;
+    camara.style.transform = destino;
+    if (quieto || ms <= 0) return;
+    // How the way there bends the picture: x' = a·x + e, y' = d·y + f, with no turn in it.
+    const r = new DOMMatrix(destino).multiply(desde.inverse());
+    const quieta = (k: number): boolean => Math.abs(1 - k) < 1e-3;
+    const centro = (k: number, t: number): number => (quieta(k) ? 0 : t / (1 - k));
+    const [cx, cy] = [centro(r.a, r.e), centro(r.d, r.f)];
+    const fotos = Array.from({ length: PASOS_DEL_VUELO + 1 }, (_, i) => {
+      const u = i / PASOS_DEL_VUELO;
+      const [sx, sy] = [Math.pow(r.a, u), Math.pow(r.d, u)];
+      const paso = new DOMMatrix([
+        sx,
+        0,
+        0,
+        sy,
+        quieta(r.a) ? r.e * u : cx * (1 - sx),
+        quieta(r.d) ? r.f * u : cy * (1 - sy),
+      ]);
+      return { transform: comoTexto(paso.multiply(desde)) };
+    });
+    const este = camara.animate(fotos, {
+      duration: ms,
+      easing: 'cubic-bezier(0.45, 0, 0.25, 1)',
+    });
+    vuelo = este;
+    este.finished.then(
+      () => {
+        if (vuelo === este) vuelo = null;
+      },
+      () => undefined,
+    );
+  }
+
   const acercar = (): void => {
+    vuelo?.cancel();
+    vuelo = null;
     camara.style.transform = DE_CERCA;
     svg.classList.add('na-cerca');
   };
@@ -720,16 +799,15 @@ export function abrirNave(
     async entrar(desde) {
       const mio = ++turno;
       camara.style.transform = lugarEnLaHistoria(desde);
-      // Without this the browser joins both transforms and there is nothing to travel.
-      void camara.getBoundingClientRect();
-      acercar();
+      svg.classList.add('na-cerca');
+      viajarA(DE_CERCA, VUELO_MS);
       await espera(ENTRADA_MS);
       return mio === turno;
     },
     salir(hacia) {
       turno += 1;
-      camara.style.transform = lugarEnLaHistoria(hacia);
       svg.classList.remove('na-cerca');
+      viajarA(lugarEnLaHistoria(hacia), SALIDA_VUELO_MS);
     },
     quedarse: acercar,
     correr,

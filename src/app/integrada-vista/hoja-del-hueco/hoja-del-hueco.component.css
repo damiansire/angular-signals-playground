@@ -47,19 +47,15 @@
 }
 
 /* ── the camera and the door ── */
-.na-camara {
-  transition: transform 0.45s cubic-bezier(0.5, 0, 0.2, 1);
-}
-.na-cerca .na-camara {
-  transition: transform 0.95s cubic-bezier(0.5, 0, 0.15, 1);
-}
+/* The camera has no transition of its own: `nave-abierta.ts` animates it as a zoom, and a CSS
+   transition would win over that animation. The door waits for the camera to be nearly there. */
 .na-puerta {
-  transition: transform 0.25s cubic-bezier(0.5, 0, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.5, 0, 0.2, 1);
 }
 /* Past the far edge of the widest plan, whose stripe is longer than the opening. */
 .na-cerca .na-puerta {
   transform: translateX(-2600px);
-  transition: transform 0.5s cubic-bezier(0.5, 0, 0.2, 1) 0.75s;
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0.2, 1) 0.9s;
 }
 .na-escolta {
   opacity: 0;
@@ -67,7 +63,7 @@
 }
 .na-cerca .na-escolta {
   opacity: 0.8;
-  transition: opacity 0.5s ease 0.6s;
+  transition: opacity 0.5s ease 0.7s;
 }
 .na-escolta [data-nave] {
   pointer-events: none;
@@ -76,12 +72,15 @@
 .na-sale {
   pointer-events: none;
 }
+/* Both are dissolved over the last part of the zoom out, so the open ship and the story's one
+   cross over while they are the same size and in the same place, not after the camera stopped. */
 .na-sale .na-cielo {
   opacity: 0;
+  transition: opacity 0.4s ease 0.4s;
 }
 .na-sale .na-escena {
   opacity: 0;
-  transition: opacity 0.15s ease 0.34s;
+  transition: opacity 0.35s ease 0.5s;
 }
 
 /* ── the ship ── */
@@ -181,12 +180,41 @@
   font-weight: 500;
   fill: #dccbd0;
 }
-/* Its place on the shelf stays empty, with its name waiting. */
-.na-rotulo {
+/* Its place on the shelf keeps a faint copy of the piece; on a wide screen its name goes down to the
+   piece in the pipe, and on a phone it stays beside the copy, dimmed. */
+.na-rotulo,
+.na-rotulo-puesto,
+.na-fantasma {
   transition: opacity 0.3s;
 }
 .na-pieza--puesta .na-rotulo {
   opacity: 0.5;
+}
+.na-lado .na-pieza--puesta .na-rotulo {
+  opacity: 0;
+}
+.na-rotulo-puesto {
+  opacity: 0;
+  pointer-events: none;
+}
+.na-pieza--puesta .na-rotulo-puesto {
+  opacity: 1;
+  transition-delay: 0.25s;
+}
+.na-fantasma {
+  opacity: 0;
+  pointer-events: none;
+  filter: saturate(0.35) brightness(0.8);
+}
+.na-pieza--puesta .na-fantasma {
+  opacity: 0.32;
+}
+/* A copy that only marks the place does not turn, blink or fill with water. */
+.na-fantasma * {
+  animation: none !important;
+}
+.na-fantasma .na-agua {
+  opacity: 0;
 }
 .na-codigo {
   font-weight: 500;
@@ -258,8 +286,46 @@
 
 /* ── another ship helps ── The prologue's dialogue box, in its same place: two boxes at once would be
    one over the other, so the order steps aside while the help is read. */
-.prologo:has(.na-globo) > .prologo__dialogo {
+.prologo:has(.na-globo):not(:has(.na-titulo)) > .prologo__dialogo {
   visibility: hidden;
+}
+
+/* On a wide screen the captain's order is the title of the repair: up on top, with no box, so the
+   ship can sit in the middle of the screen and the bottom is left for what the other ships answer.
+   It comes in while the camera does, because the line was spoken at the bottom, as a box. */
+.prologo:has(.na-titulo) > .prologo__dialogo {
+  top: clamp(4rem, 7vh, 6.5rem);
+  bottom: auto;
+  width: min(62%, 1000px);
+  animation: na-titulo-entra 0.7s ease 0.35s backwards;
+}
+/* Leaving: the title goes first, so it does not hang on the screen over the story that is back. */
+.prologo:has(.na-sale.na-titulo) > .prologo__dialogo {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.prologo:has(.na-titulo) .prologo__globo {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+}
+.prologo:has(.na-titulo) .prologo__quien {
+  margin-bottom: 0.3rem;
+}
+.prologo:has(.na-titulo) .prologo__frase {
+  font-size: clamp(26px, min(3.1vw, 6vh), 52px);
+  text-wrap: balance;
+  text-shadow:
+    0 2px 0 rgb(25 8 40 / 55%),
+    0 0 24px rgb(25 8 40 / 70%);
+}
+@keyframes na-titulo-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
 }
 .na-dialogo {
   position: absolute;
@@ -332,10 +398,11 @@
   white-space: nowrap;
 }
 
+/* In the game's bar, top right, in the place held by «adelantar»: one button before the home one. */
 .na-saltar {
   position: absolute;
-  right: max(1rem, 50% - 660px - 44px - 1rem);
-  bottom: 5.5%;
+  top: 1rem;
+  right: calc(1rem + 44px + 0.45rem);
   display: grid;
   place-items: center;
   width: 44px;
