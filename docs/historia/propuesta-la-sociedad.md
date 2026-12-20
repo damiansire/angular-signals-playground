@@ -1,6 +1,6 @@
 # Propuesta: la sociedad de los varados (capítulos 1 y 2)
 
-**Estado: propuesta.** Están decididos el destino (H14: la sociedad es el hogar), Remache con voz propia (H15) y una sola moneda (H16), todo el 2026-12-21; lo demás no es canon todavía: el [README](./README.md) y el
+**Estado: propuesta.** Están decididos el destino (H14: la sociedad es el hogar), Remache con voz propia (H15) y una sola moneda (H16), y está aprobada la cinemática 1, todo el 2026-12-21; lo demás no es canon todavía: el [README](./README.md) y el
 [recorrido](./recorrido.md) siguen mandando hasta que Damian apruebe cada pieza. Las líneas son
 borradores: cada una se le muestra con su texto exacto antes de entrar a un guion.
 
@@ -42,6 +42,9 @@ cuando su texto esté aprobado, porque generar gasta crédito ([voces](../voces.
 El objeto de apertura sigue siendo la caja ámbar: ahora es la alcancía.
 
 ### Cinemática
+
+**Aprobada por Damian tal cual el 2026-12-21.** Reemplaza las siete líneas de hoy, de `c1-caja` a
+`c1-como-leer`. Falta su puesta (Remache y el planeta se dibujan) y la voz de cada línea.
 
 | Quién   | Línea                                       |
 | ------- | ------------------------------------------- |
@@ -123,7 +126,7 @@ pierde sentido y pasaría a contar cuándo alguien usa "Mostrame".
 ## Orden de aprobación
 
 1. ~~Las decisiones H14, H15 y H16~~: cerradas el 2026-12-21.
-2. La cinemática 1, línea por línea.
+2. ~~La cinemática 1, línea por línea~~: aprobada tal cual el 2026-12-21.
 3. Las páginas 1/1 a 1/7: la llegada, las líneas de Angie y la resuelta de cada una.
 4. La cinemática 2 y las páginas 2/1 a 2/3.
 
