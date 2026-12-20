@@ -1,3 +1,4 @@
+import { OJOS_MS } from './nacimiento-de-angie';
 import { bisectAngle, dotOffset } from './tusi-math';
 import type { Anclajes, LineaEnReloj } from './prologo-guion';
 
@@ -451,10 +452,13 @@ export function naveAdentro(i: number, t: number, T: Anclajes, M: Momentos): Nav
   const frena = suave(clamp01((t - M.frena) / 500));
   x += (lanza - frena) * ANCHO * 0.19;
   y -= (lanza - frena) * ALTO * 0.05;
-  const ronda = suave(clamp01((t - T.choque - 500) / 1900));
+  // They gather around her once she has opened her eyes, not while her body is still coming back.
+  const ronda = suave(clamp01((t - T.choque - OJOS_MS - 100) / 1900));
   const r = RONDA[i];
   x += (r.x - x) * ronda;
   y += (r.y - y) * ronda;
+  // The one that goes to the other side passes over her, not through her.
+  if (r.mira < 0) y -= Math.sin(Math.PI * ronda) * ALTO * 0.19;
   const sale = suave(clamp01((t - T.orden) / 3200));
   x += (ANCHO * 1.08 - x) * sale;
   y += (ALTO * 0.12 - y) * sale;
@@ -657,13 +661,12 @@ export function intento({ sale, boca, blanco }: PlanDeIntento, t: number): Inten
 /* ── la mascota ─────────────────────────────────────────────────────────────────────────────── */
 
 /**
- * Nace del choque y sube un poco (le deja lugar al diálogo de abajo y se lee flotando); al llegar
- * el orden se corre abajo a la izquierda y le deja el centro al patrón. `escala` es la del nacimiento,
- * sin el rebote, que lo pone un muelle.
+ * She is born whole in size at the collision (her body is drawn back out of the light by
+ * `nacimiento-de-angie.ts`) and floats up a little, which leaves room for the dialogue below. When
+ * the order comes she moves down to the left and leaves the center to the pattern.
  */
-export function mascota(t: number, T: Anclajes): (Punto & { escala: number; a: number }) | null {
+export function mascota(t: number, T: Anclajes): (Punto & { escala: number }) | null {
   if (t < T.choque) return null;
-  const n = clamp01((t - T.choque) / 520);
   const flota = suave(clamp01((t - T.choque - 400) / 1400)) * ALTO * 0.08;
   const respira =
     Math.sin((t - T.choque) * 0.00105) * ALTO * 0.012 * suave(clamp01((t - T.choque) / 1200));
@@ -671,7 +674,6 @@ export function mascota(t: number, T: Anclajes): (Punto & { escala: number; a: n
   return {
     x: CX - va * ANCHO * 0.33,
     y: CY - flota + respira + va * ALTO * 0.36,
-    escala: (0.25 + suave(n) * 0.75) * (1 - va * 0.32),
-    a: n,
+    escala: 1 - va * 0.32,
   };
 }

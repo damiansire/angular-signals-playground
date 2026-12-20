@@ -239,10 +239,19 @@ describe('prologo-escena', () => {
       expect(distancia(f.a, { x: CX, y: CY })).toBeLessThan(1);
     });
 
-    it('la mascota nace en el choque, ni un cuadro antes', () => {
+    it('la mascota nace en el choque, ni un cuadro antes, y de su tamaño: vuelve de la luz', () => {
       expect(mascota(T.choque - 1, T)).toBeNull();
       const m = mascota(T.choque, T)!;
       expect(distancia(m, { x: CX, y: CY })).toBeLessThan(1);
+      expect(m.escala).toBe(1);
+    });
+
+    it('la nave que cruza al otro lado pasa por arriba de ella', () => {
+      for (let t = T.choque; t < T.choque + 6000; t += 50) {
+        const n = naveAdentro(2, t, T, M)!;
+        const m = mascota(t, T)!;
+        if (Math.abs(n.x - m.x) < 200) expect(m.y - n.y, `t=${t}`).toBeGreaterThan(170);
+      }
     });
 
     it('después del choque rodean a la mascota mirándola', () => {

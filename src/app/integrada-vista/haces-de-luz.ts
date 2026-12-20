@@ -98,7 +98,7 @@ export const tramo = (v: number, a: number, b: number): number =>
   Math.min(1, Math.max(0, (v - a) / (b - a)));
 const frena = (v: number): number => 1 - (1 - v) ** 3;
 export const suave = (v: number): number => 0.5 - 0.5 * Math.cos(Math.PI * v);
-const mezcla = (a: number, b: number, v: number): number => a + (b - a) * v;
+export const mezcla = (a: number, b: number, v: number): number => a + (b - a) * v;
 
 /** Her body in one moment of the dissolution, `t` from 0 to 1. */
 export interface CuerpoQueSeDisuelve {
@@ -414,20 +414,25 @@ export function ejeHaciaElSol(desde: Punto, sol: Punto, techo: number): EjeDeLuz
 }
 
 /**
- * One ribbon as a `path`, from its tail to its head. `fase` sets it apart from the other two on the
- * spiral: three phases a third of a turn apart braid them. Together at the tail, they open as they
- * rise and close again at the head.
+ * A point of one ribbon, `s` from its tail (0) to its head (1). `fase` sets it apart from the other
+ * two on the spiral: three phases a third of a turn apart braid them. Together at the tail, they open
+ * as they rise and close again at the head.
  */
+export function puntoDeHaz(eje: EjeDeLuz, haces: HacesDeLuz, fase: number, s: number): Punto {
+  const abre = Math.sin(Math.PI * (0.1 + 0.8 * s));
+  const lado =
+    haces.amplitud * abre * Math.sin(haces.giro + fase + s * Math.PI * 2 * haces.vueltas);
+  const p = eje.en(haces.base + s * haces.largo);
+  return { x: p.x + p.nx * lado, y: p.y + p.ny * lado };
+}
+
+/** One ribbon as a `path`, from its tail to its head. */
 export function caminoDeHaz(eje: EjeDeLuz, haces: HacesDeLuz, fase: number): string {
   const pasos = Math.max(28, Math.ceil(haces.vueltas * 26));
   const puntos: string[] = [];
   for (let i = 0; i <= pasos; i++) {
-    const s = i / pasos;
-    const abre = Math.sin(Math.PI * (0.1 + 0.8 * s));
-    const lado =
-      haces.amplitud * abre * Math.sin(haces.giro + fase + s * Math.PI * 2 * haces.vueltas);
-    const p = eje.en(haces.base + s * haces.largo);
-    puntos.push(`${n(p.x + p.nx * lado)} ${n(p.y + p.ny * lado)}`);
+    const p = puntoDeHaz(eje, haces, fase, i / pasos);
+    puntos.push(`${n(p.x)} ${n(p.y)}`);
   }
   return `M${puntos.join(' L')}`;
 }

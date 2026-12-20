@@ -1,7 +1,8 @@
 import type { Mock } from 'vitest';
 import { sonido } from '../libs/sonido';
 import { initPrologoAnomalia } from './prologo-anomalia';
-import { GUION } from './prologo-guion';
+import { OJOS_MS } from './nacimiento-de-angie';
+import { GUION, anclajesDe, armarReloj } from './prologo-guion';
 import { cuadrosFalsos, hasta } from './testing/cuadros';
 
 /** Un nodo de audio que acepta todo lo que el prólogo le hace y anota lo que importa. */
@@ -654,6 +655,50 @@ describe('initPrologoAnomalia', () => {
       cuadros.avanzar(600);
 
       expect(cuadros.pendientes()).toBe(1);
+    });
+  });
+
+  describe('Angie vuelve de la luz', () => {
+    it('llega con los ojos cerrados, los abre al estar entera y mira al capitán', () => {
+      const cuadros = cuadrosFalsos();
+      const host = hostCompleto();
+      hosts.push(host);
+      const reloj = armarReloj();
+      const { choque } = anclajesDe(reloj);
+      const desde = reloj.find((l) => l.id === 'reclamo-loco')!.t0 - 300;
+      const caras: string[] = [];
+      const vida: boolean[] = [];
+      const miradas: { x: number; y: number }[] = [];
+      cerrar.push(
+        initPrologoAnomalia(host, {
+          alTerminar: () => undefined,
+          desde: 'reclamo-loco',
+          alCambiarCara: (cara) => caras.push(cara),
+          alCambiarMascota: (viva) => vida.push(viva),
+          alMirar: (x, y) => miradas.push({ x, y }),
+        }),
+      );
+      const mascota = host.querySelector<HTMLElement>('.prologo__mascot')!;
+      let ahora = desde;
+      const hasta = (t: number) => {
+        const n = Math.ceil((t - ahora) / 16);
+        cuadros.avanzar(n);
+        ahora += n * 16;
+      };
+
+      hasta(choque - 40);
+      expect(caras).toEqual(['silencio']);
+      expect(mascota.style.visibility).toBe('hidden');
+
+      hasta(choque + 200);
+      expect(mascota.style.visibility).toBe('visible');
+      expect(vida).not.toContain(true);
+      expect(miradas).toEqual([]);
+
+      hasta(choque + OJOS_MS + 200);
+      expect(caras).toEqual(['silencio', 'neutral']);
+      expect(vida.at(-1)).toBe(true);
+      expect(miradas).toHaveLength(1);
     });
   });
 

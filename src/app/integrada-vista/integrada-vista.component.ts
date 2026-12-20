@@ -242,6 +242,7 @@ export class IntegradaVistaComponent {
   private readonly guia = viewChild('guia', { read: MascotaVivaComponent });
   /** La de la colina: la escena la lleva hasta el borde, y el paso y la pose los pone ella. */
   private readonly angieInicio = viewChild('angieInicio', { read: MascotaVivaComponent });
+  private readonly angieEnElPrologo = viewChild('angieEnElPrologo', { read: MascotaVivaComponent });
 
   /** La escena de la colina, para que el aviso le avise cuando se va. */
   private inicio: InicioAngie | null = null;
@@ -904,6 +905,7 @@ export class IntegradaVistaComponent {
             void (await this.leerManual([pagina], SIGNAL_SPACE, 0, null, alTapar)),
           alCambiarMascota: (viva) => this.angiePrologo.set(viva),
           alCambiarCara: (cara) => this.caraEnElPrologo.set(cara),
+          alMirar: (x, y) => this.angieEnElPrologo()?.mirar(x, y, 850),
           // The journey always follows, and the landing underneath stopped being part of the story.
           fondoDelViaje: true,
           desde: (isDevMode() ? PROLOGO_PEDIDO : null) ?? historia?.desde ?? null,

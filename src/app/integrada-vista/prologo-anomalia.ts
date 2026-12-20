@@ -13,7 +13,22 @@ import { HUECOS_DEL_PROLOGO, type HuecoDelPrologo } from './operadores-del-prolo
 import { PAGINAS_DEL_MANUAL, type PaginaDelManual } from './manual-de-a-bordo';
 import { ARBOL_DE_SIGNAL_SPACE } from './arbol-de-signal-space';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
-import { COLORES_DE_LUZ } from './haces-de-luz';
+import { angieEnLuz, cintasDeLuz, type AngieEnLuz } from './angie-en-luz';
+import { cintaAfinada } from './estela-de-luz';
+import { COLORES_DE_LUZ, ejeRecto } from './haces-de-luz';
+import {
+  CUERPO_MS,
+  DESTEJE_MS,
+  LAMPARA_MS,
+  OJOS_MS,
+  colorDeHilo,
+  cuerpoQueNace,
+  destelloDelNacimiento,
+  hacesQueLlegan,
+  hiloDe,
+  orbitaQueQueda,
+  particulaEnHilo,
+} from './nacimiento-de-angie';
 import {
   CASA_EN_EL_CIELO,
   CIELO_DE_AFUERA,
@@ -100,7 +115,7 @@ import {
 /**
  * Prólogo de la intro: "la anomalía". Cuatro naves vuelven a casa, una anomalía se traga a tres, y
  * del otro lado lo que parecía caos resulta ser el par de Tusi visto de cerca. Termina con Angie
- * (que se había desarmado en luces en la colina) armándose del choque de dos moléculas y
+ * (que se había vuelto luz en la colina) volviendo de esa luz, en el choque de dos moléculas, y
  * ofreciéndose a enseñarles las reglas del lugar: el trato que la app le propone a quien la abre.
  *
  * Es una ilustración en SVG por planos (cielo, nebulosas, estrellas, la casa, rocas, la anomalía,
@@ -124,6 +139,8 @@ export interface PrologoOpciones {
   readonly alCambiarMascota?: (viva: boolean) => void;
   /** Each time Angie starts a line: the face she says it with (`caras-de-angie.ts`). */
   readonly alCambiarCara?: (cara: Expresion) => void;
+  /** Angie opens her eyes for the first time: where on the screen who she answers to is. */
+  readonly alMirar?: (x: number, y: number) => void;
   /**
    * El id de la línea donde arrancar: el punto donde quedó la partida, o en desarrollo
    * `?prologo=<id>` para revisar una escena sin mirar los minutos de antes. Lo decide quien monta:
@@ -187,6 +204,9 @@ const fijar = (n: Element, attrs: Atributos): void => {
 };
 
 /* ── reparto ──────────────────────────────────────────────────────────────────────────────────── */
+
+/** Angie's width, in the scene's units. */
+const ANCHO_DE_ANGIE = 300;
 
 const NOMBRES: Record<Hablante, string> = {
   cap: 'Capitán',
@@ -640,6 +660,12 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     el(g, 'circle', { r: 8.5, fill: `url(#pa-${color})` });
     return { g, cola, halo };
   };
+  // The threads the atoms come undone into, under the particles that pull them.
+  const hilosG = el(patron, 'g', { 'pointer-events': 'none' });
+  const hilos = Array.from({ length: CUERDAS * 2 }, (_, k) => ({
+    cuerpo: el(hilosG, 'path', { fill: colorDeHilo(k), 'fill-opacity': 0.85 }),
+    brillo: el(hilosG, 'path', { fill: '#ffffff', 'fill-opacity': 0.8 }),
+  }));
   const particulas = Array.from({ length: CUERDAS * 2 }, (_, k) => {
     const g = el(patron, 'g');
     const propia = cuerpoDeParticula(g, k % 2 ? 'bola-b' : 'bola-a');
@@ -658,22 +684,26 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   const atomos = [1, -1].map((s) => {
     const g = el(svg, 'g', { opacity: 0 });
     const trazo = s > 0 ? COLORES_DE_LUZ[0] : COLORES_DE_LUZ[1];
-    for (const rot of [0, 60, -60]) {
+    const orbitas = [0, 60, -60].map((rot) =>
       el(g, 'ellipse', {
         rx: 52,
         ry: 20,
         fill: 'none',
         stroke: trazo,
         'stroke-width': 2.6,
+        pathLength: 1,
+        'stroke-dasharray': 1,
         transform: `rotate(${rot})`,
-      });
-    }
+      }),
+    );
     const color = s > 0 ? 'luz-a' : 'luz-b';
     el(g, 'circle', { r: 44, fill: `url(#pa-${color}-halo)` });
     el(g, 'circle', { r: 15, fill: `url(#pa-${color})` });
     el(g, 'circle', { r: 10, fill: 'url(#pa-brasa)' });
-    return g;
+    return { g, orbitas };
   });
+  const trenza = el(svg, 'g', { opacity: 0, 'pointer-events': 'none' });
+  const cintas = cintasDeLuz(trenza, defs);
 
   // ── los personajes ──
   const efectos = el(svg, 'g');
@@ -845,6 +875,13 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     // tocar una nave caía en el cielo.
     'pointer-events': 'none',
   });
+  const puntoDeLuz = el(svg, 'circle', {
+    cx: CX,
+    cy: CY,
+    fill: 'url(#pa-destello)',
+    opacity: 0,
+    'pointer-events': 'none',
+  });
   const ondaChoque = el(svg, 'circle', {
     cx: CX,
     cy: CY,
@@ -917,7 +954,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       y0: caja.y0,
     };
     if (!cambiaLaLetra) return;
-    if (mascotaEl) mascotaEl.style.width = `${Math.round(300 * k)}px`;
+    if (mascotaEl) mascotaEl.style.width = `${Math.round(ANCHO_DE_ANGIE * k)}px`;
     escalaRotulo = letraConPiso(ROTULO_DISPARO, PISO_DISPARO_PX, k) / ROTULO_DISPARO;
     for (const d of [...disparos, fallido]) {
       fijar(d.rotulo, {
@@ -1510,7 +1547,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       unaVez('bala', () => {
         if (!tocarEfecto('bala')) ruido(0.9, 300, 3000, 0.14);
       });
-    if (t >= T.choque) {
+    if (t >= T.choque) unaVez('cierra', () => void tocarEfecto('brillo'));
+    if (t >= T.choque + LAMPARA_MS) {
       unaVez('choque', () => {
         if (tocarEfecto('choque')) return;
         ruido(0.5, 1800, 160, 0.22);
@@ -1611,37 +1649,103 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     return hablan;
   }
 
-  /* ── Angie: la misma de la colina, armada del choque ───────────────────────────────────────── */
+  /* ── Angie: la misma de la colina, que vuelve de la luz en que se fue ──────────────────────── */
 
-  const angieEscala = crearMuelle(0, 170, 10);
   const angieHabla = crearMuelle(0, 220, 12);
   let angieViva = false;
+  /** Her body while it comes back out of the light; `null` when she is whole, or not there. */
+  let enLuz: AngieEnLuz | null = null;
+  const EJE_DE_LUZ = ejeRecto({ x: CX, y: CY }, ALTO);
+
+  function soltarLaLuz(): void {
+    enLuz?.limpiar();
+    enLuz = null;
+  }
+
   function pintarAngie(t: number): void {
     if (!mascotaEl) return;
+    const tn = t - T.choque;
     const m = mascota(t, T);
-    const viva = !!m && !pausado;
+    // Whole first: her own gestures over a body half made of light would move loose parts.
+    const viva = !!m && tn >= OJOS_MS && !pausado;
     if (viva !== angieViva) {
       angieViva = viva;
       opts.alCambiarMascota?.(viva);
     }
+    // As she left the hill: eyes closed and the lamp at her chest. Set while nobody sees her, so her
+    // arms are already there when they appear.
+    if (tn >= -DESTEJE_MS && tn < OJOS_MS && !dichas.has('angie-duerme')) {
+      dichas.add('angie-duerme');
+      opts.alCambiarCara?.('silencio');
+    }
+    if (tn >= OJOS_MS && dichas.has('angie-duerme') && !dichas.has('angie-despierta')) {
+      dichas.add('angie-despierta');
+      opts.alCambiarCara?.('neutral');
+    }
+    // "Who are you?": she answers to the one who asked, before she says a word. A moment after her
+    // eyes open: in the same frame, the new face's rest would take her eyes back to the front.
+    if (tn >= OJOS_MS + 120 && dichas.has('angie-despierta') && !dichas.has('angie-mira')) {
+      dichas.add('angie-mira');
+      const cap = aPantalla(flota[0].pos);
+      opts.alMirar?.(cap.x + encuadre.x0, cap.y + encuadre.y0);
+    }
     if (!m) {
       mascotaEl.style.opacity = '0';
       mascotaEl.style.visibility = 'hidden';
-      angieEscala.x = 0.2;
-      angieEscala.v = 0;
+      soltarLaLuz();
       return;
     }
-    if (!dichas.has('angie-nace')) {
-      dichas.add('angie-nace');
-      angieEscala.x = 0.2;
-      angieEscala.v = 6;
-    }
-    angieEscala.destino = m.escala;
+    // Half made of light she does not react to a tap yet: it goes to the sky behind her.
+    mascotaEl.style.pointerEvents = tn < OJOS_MS ? 'none' : '';
+    if (tn < OJOS_MS) {
+      enLuz ??= angieEnLuz(mascotaEl, true);
+      enLuz.pintar(cuerpoQueNace(tn), tn / CUERPO_MS, tn / 1000);
+    } else if (enLuz) soltarLaLuz();
     const p = aPantalla(m);
-    const ancho = 300 * encuadre.k;
+    const ancho = ANCHO_DE_ANGIE * encuadre.k;
+    const { escala } = m;
     mascotaEl.style.visibility = 'visible';
-    mascotaEl.style.opacity = r2(m.a);
-    mascotaEl.style.transform = `translate(${r2(p.x - ancho / 2)}px, ${r2(p.y - ancho * 0.56 + angieHabla.x * 6)}px) scale(${r2(Math.max(0.05, angieEscala.x))}, ${r2(Math.max(0.05, angieEscala.x * (1 + angieHabla.x * 0.02)))})`;
+    mascotaEl.style.opacity = '1';
+    mascotaEl.style.transform = `translate(${r2(p.x - ancho / 2)}px, ${r2(p.y - ancho * 0.56 + angieHabla.x * 6)}px) scale(${r2(escala)}, ${r2(escala * (1 + angieHabla.x * 0.02))})`;
+  }
+
+  /* ── los hilos en que se destejen los átomos ───────────────────────────────────────────────── */
+
+  const PUNTOS_DEL_HILO = 14;
+  let hilosPintados = false;
+
+  function pintarHilos(t: number, radio: number, sync: number, ahora: readonly Punto[]): void {
+    hilosPintados = true;
+    // Each thread is the way its particle just came: the same instants for all, sampled once.
+    const colaMasLarga = Math.max(...hilos.map((_, k) => hiloDe(k, t - T.choque).cola));
+    const pasado = Array.from({ length: PUNTOS_DEL_HILO }, (_, j) => {
+      const ms = t - (colaMasLarga * (PUNTOS_DEL_HILO - j)) / PUNTOS_DEL_HILO;
+      return { ms, orbitas: bolas(ms, radio, sync, fusionEn(ms, T)) };
+    });
+    hilos.forEach(({ cuerpo, brillo }, k) => {
+      const h = hiloDe(k, t - T.choque);
+      if (h.opacidad <= 0) {
+        fijar(cuerpo, { d: '' });
+        fijar(brillo, { d: '' });
+        return;
+      }
+      const en = (orbita: Punto, ms: number): Punto =>
+        particulaEnHilo(k, ahora.length, orbita, ms - T.choque, EJE_DE_LUZ, ANCHO_DE_ANGIE);
+      const camino = [
+        ...pasado.filter((p) => t - p.ms <= h.cola).map((p) => en(p.orbitas[k], p.ms)),
+        en(ahora[k], t),
+      ];
+      fijar(cuerpo, { d: cintaAfinada(camino, 15), opacity: r2(h.opacidad) });
+      fijar(brillo, { d: cintaAfinada(camino, 5), opacity: r2(h.opacidad) });
+    });
+  }
+
+  function borrarHilos(): void {
+    hilosPintados = false;
+    for (const { cuerpo, brillo } of hilos) {
+      fijar(cuerpo, { d: '' });
+      fijar(brillo, { d: '' });
+    }
   }
 
   /* ── un cuadro de la escena ────────────────────────────────────────────────────────────────── */
@@ -1770,14 +1874,22 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     // With this instant's distance and order: the tail is what the particle ran, not the camera.
     const antes = bolas(t - COLA_MS, radio, sync, fusion);
     const rb = 9 * Math.min(z, 2.4);
-    todas.forEach((b, k) => {
-      const nace = t >= T.orden ? clamp01((cuantas - b.cuerda) * 0.9) : 1;
+    const tn = t - T.choque;
+    const nacen = tn >= -DESTEJE_MS && tn < 0;
+    if (nacen) pintarHilos(t, radio, sync, todas);
+    else if (hilosPintados) borrarHilos();
+    todas.forEach((orbita, k) => {
+      const hilo = nacen ? hiloDe(k, tn) : null;
+      const b = nacen
+        ? particulaEnHilo(k, todas.length, orbita, tn, EJE_DE_LUZ, ANCHO_DE_ANGIE)
+        : orbita;
+      const nace = t >= T.orden ? clamp01((cuantas - orbita.cuerda) * 0.9) : 1;
       const vivo = fusion ? fusion.vivo : 1;
-      const s = (rb / 10) * suave(nace) * tamanoDeBola(k, sync);
+      const s = (rb / 10) * suave(nace) * tamanoDeBola(k, sync) * (hilo ? hilo.bola : 1);
       const { g, propia, luz, brasa, contorno } = particulas[k];
       fijar(g, {
         transform: `translate(${r2(b.x)} ${r2(b.y)}) scale(${r2(Math.max(0.001, s))})`,
-        opacity: r2(vivo * (nace > 0 ? 1 : 0)),
+        opacity: r2(tn >= 0 && fusion ? 0 : vivo * (nace > 0 ? 1 : 0)),
       });
       const c = colaDe(antes[k], b);
       const cola = `rotate(${r2(c.giro)}) scale(${r2(Math.max(0.001, c.largo / Math.max(s, 0.001)))} 1)`;
@@ -1785,7 +1897,10 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       const enLuz = fusion ? clamp01(fusion.p / 0.3) : 0;
       // Over paper a glow only dirties the page: what is left there is the body, in its full color.
       for (const cuerpo of enLuz > 0 ? [propia, luz] : [propia]) {
-        fijar(cuerpo.cola, { transform: cola, opacity: r2(1 - claro * 0.45) });
+        fijar(cuerpo.cola, {
+          transform: cola,
+          opacity: r2((1 - claro * 0.45) * (hilo ? 1 - hilo.opacidad : 1)),
+        });
         fijar(cuerpo.halo, { transform: `scale(${r2(late)})`, opacity: r2(1 - claro * 0.8) });
       }
       // Its own color burns out to white before Angie's lights up: mixed, mint and gold made olive.
@@ -1809,7 +1924,11 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
         opacity: circ > 0 ? 1 : 0,
       });
     });
-    atomos.forEach((g, k) => {
+    atomos.forEach(({ g, orbitas }, k) => {
+      orbitas.forEach((o, j) => {
+        const queda = orbitaQueQueda(j, tn);
+        fijar(o, { 'stroke-dashoffset': r2(1 - queda), opacity: queda > 0.01 ? 1 : 0 });
+      });
       if (!fusion) {
         fijar(g, { opacity: 0 });
         return;
@@ -1822,18 +1941,36 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       });
     });
 
-    // El destello del salto y el del choque, y la onda que empuja a las naves.
-    const nacimiento = clamp01(1 - Math.abs(t - T.choque) / 320);
-    fijar(destello, { opacity: r2(Math.max(w * 0.85, nacimiento * 0.9)) });
-    const qo = clamp01((t - T.choque) / 900);
-    fijar(ondaChoque, {
-      r: r2(40 + suave(qo) * 900),
-      opacity: r2(qo > 0 && qo < 1 ? 1 - qo : 0),
-      'stroke-width': r2(2 + 34 * (1 - qo)),
+    if (nacen) {
+      const h = hacesQueLlegan(tn, ANCHO_DE_ANGIE);
+      cintas.pintar(EJE_DE_LUZ, h);
+      fijar(trenza, { opacity: r2(h.opacidad) });
+    } else fijar(trenza, { opacity: 0 });
+
+    // The warp's flash covers the scene; the one where the braid closes is a point, so the face that
+    // comes back is never under it.
+    fijar(destello, { opacity: r2(w * 0.85) });
+    // The wave that pushes the ships is the light of her lamp.
+    const lampara = T.choque + LAMPARA_MS;
+    const qo = clamp01((t - lampara) / 900);
+    const centro = mascota(Math.max(t, lampara), T) ?? { x: CX, y: CY };
+    const brilla = destelloDelNacimiento(tn);
+    const dondeBrilla = tn < LAMPARA_MS / 2 ? { x: CX, y: CY } : centro;
+    fijar(puntoDeLuz, {
+      cx: r2(dondeBrilla.x),
+      cy: r2(dondeBrilla.y),
+      r: r2(20 + brilla.r * 210),
+      opacity: r2(brilla.opacidad),
     });
-    if (t >= T.choque) {
-      unaVez('onda', () => impacto(CX, CY, 1.3, 1200));
-    }
+    fijar(ondaChoque, {
+      cx: r2(centro.x),
+      cy: r2(centro.y),
+      // It leaves from behind her body, thin: born small and thick it read as a disc behind her.
+      r: r2(90 + suave(qo) * 850),
+      opacity: r2(qo > 0 && qo < 1 ? (1 - qo) * clamp01(qo / 0.1) : 0),
+      'stroke-width': r2(2 + 20 * (1 - qo)),
+    });
+    if (t >= lampara) unaVez('onda', () => impacto(centro.x, centro.y, 1.3, 1200));
 
     // Las naves.
     const hablan = pintarDialogo(t);
@@ -1965,7 +2102,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     } else fijar(balaG, { opacity: 0 });
 
     moverCamara(dtS);
-    for (const m of [angieEscala, angieHabla]) avanzarMuelle(m, dtS);
+    avanzarMuelle(angieHabla, dtS);
     pintarAngie(t);
     pintarAudio(t, claro);
 
@@ -2492,6 +2629,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     raiz.classList.remove('prologo--terminado');
     if (terminado) ocultar();
     if (angieViva) opts.alCambiarMascota?.(false);
+    soltarLaLuz();
     soltarAudio();
     dejarDeOirSonido();
     observador?.disconnect();

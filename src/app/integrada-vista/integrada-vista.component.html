@@ -475,9 +475,13 @@
         role="img"
         aria-label="Prólogo animado: cuatro naves vuelven a casa, una anomalía se traga a tres, y del otro lado lo que parecía caos es un patrón con orden"
       ></svg>
-      <!-- Angie es la misma de la colina, con sus muelles: nace del choque de las dos moléculas. -->
+      <!-- Angie es la misma de la colina, con sus muelles: vuelve de su luz en el choque de las dos moléculas. -->
       <div class="prologo__mascot" aria-hidden="true">
-        <app-mascota-viva [vidaPropia]="angiePrologo()" [expresion]="caraEnElPrologo()" />
+        <app-mascota-viva
+          #angieEnElPrologo
+          [vidaPropia]="angiePrologo()"
+          [expresion]="caraEnElPrologo()"
+        />
       </div>
       <p class="prologo__voz" aria-live="polite"></p>
       <div class="prologo__dialogo" aria-live="polite">
