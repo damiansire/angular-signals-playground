@@ -22,30 +22,31 @@ describe('UpdateSignalComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('arranca en 0 y lo muestra como Valor', () => {
-    expect(component.count()).toBe(0);
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Valor: 0');
+  it('Remache starts with her savings', () => {
+    expect(component.monedas()).toBe(10);
+    expect(component.nodos().map((n) => n.valor)).toEqual(['10', '10']);
   });
 
-  it('al hacer click en Incrementar sube el contador y se refleja en pantalla', () => {
-    // El primer <button> es la mascota de la pista: apuntamos al de "Incrementar" por su texto.
+  it('each charge starts from what there was, and the chain shows it', async () => {
     const button = [...fixture.nativeElement.querySelectorAll('button')].find((b) =>
-      (b.textContent ?? '').includes('Incrementar'),
+      (b.textContent ?? '').includes('Cobrar'),
     ) as HTMLElement;
     button.click();
     button.click();
     button.click();
-    fixture.detectChanges();
+    await fixture.whenStable();
 
-    expect(component.count()).toBe(3);
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Valor: 3');
+    expect(component.monedas()).toBe(19);
+    expect(component.cadena()).toEqual([
+      { antes: 10, despues: 13 },
+      { antes: 13, despues: 16 },
+      { antes: 16, despues: 19 },
+    ]);
   });
 
   it('lines marca como activa la linea de update()', () => {
     const updateLine = component.lines.find(
-      (l) => typeof l.line === 'string' && l.line.includes('update((value)'),
+      (l) => typeof l.line === 'string' && l.line.includes('update((m)'),
     );
     expect(updateLine?.active).toBe(true);
   });

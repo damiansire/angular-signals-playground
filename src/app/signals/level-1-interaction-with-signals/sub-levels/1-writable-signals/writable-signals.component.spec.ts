@@ -1,72 +1,75 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 
+import { GUIA_DE_LA_PAGINA } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { WritableSignalsComponent } from './writable-signals.component';
 
 describe('WritableSignalsComponent', () => {
   let component: WritableSignalsComponent;
   let fixture: ComponentFixture<WritableSignalsComponent>;
+  const guia = signal<string | null>(null);
+  const host = () => fixture.nativeElement as HTMLElement;
+  const monedas = (id: string) => component.billeteras.find((b) => b.id === id)!.monedas();
 
   beforeEach(async () => {
+    guia.set(null);
     await TestBed.configureTestingModule({
       imports: [WritableSignalsComponent],
-      providers: [provideZonelessChangeDetection()],
+      providers: [provideZonelessChangeDetection(), { provide: GUIA_DE_LA_PAGINA, useValue: guia }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WritableSignalsComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    await fixture.whenStable();
   });
 
   function escribir(valor: string) {
-    const input = fixture.nativeElement.querySelector('#signalSetInput') as HTMLInputElement;
+    const input = host().querySelector('#signalSetInput') as HTMLInputElement;
     input.value = valor;
     input.dispatchEvent(new Event('input'));
   }
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('every wallet starts empty', () => {
+    expect(component.nodos().map((n) => n.valor)).toEqual(['0', '0', '0']);
   });
 
-  it('arranca el contador en 0 y lo muestra en pantalla', () => {
-    expect(component.count()).toBe(0);
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Valor: 0');
-  });
-
-  it('setValue toma el numero del input y lo asigna al signal', () => {
+  it('set gives a wallet exactly the number written, replacing what it had', () => {
     escribir('42');
-    component.setValue();
-    fixture.detectChanges();
-    expect(component.count()).toBe(42);
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Valor: 42');
+    component.setValue('naveA');
+    escribir('10');
+    component.setValue('naveA');
+    expect(monedas('naveA')).toBe(10);
+    expect(monedas('capitan')).toBe(0);
   });
 
-  it('setValue rechaza lo que no es un numero y lo avisa en pantalla', () => {
-    component.count.set(7);
+  it('rejects what is not a number and says so on screen', async () => {
     escribir('abc');
-    component.setValue();
-    fixture.detectChanges();
-    expect(component.count()).toBe(7);
+    component.setValue('capitan');
+    await fixture.whenStable();
+    expect(monedas('capitan')).toBe(0);
     expect(component.rejected()).toBe(true);
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Escribe un número');
+    expect(host().textContent).toContain('Escribe un número');
   });
 
-  it('setValue rechaza el input vacio en vez de escribir NaN', () => {
-    component.count.set(7);
+  it('rejects the empty field instead of writing NaN, and typing again clears the notice', () => {
     escribir('');
-    component.setValue();
-    expect(component.count()).toBe(7);
-    expect(component.rejected()).toBe(true);
-  });
-
-  it('escribir de nuevo borra el aviso de rechazo', () => {
-    escribir('');
-    component.setValue();
+    component.setValue('capitan');
     expect(component.rejected()).toBe(true);
     escribir('3');
     expect(component.rejected()).toBe(false);
+  });
+
+  it('the hand writes the starting 10, then sets each wallet, then lets go', async () => {
+    expect(guia()).toBe('#signalSetInput');
+    host().querySelector<HTMLElement>(guia()!)!.click();
+    await fixture.whenStable();
+    expect(component.draft()).toBe(10);
+    for (const id of ['capitan', 'naveA', 'naveB']) {
+      expect(guia()).toBe(`[data-guia="set-${id}"]`);
+      host().querySelector<HTMLElement>(guia()!)!.click();
+      await fixture.whenStable();
+    }
+    expect(guia()).toBeNull();
+    expect(component.nodos().map((n) => n.valor)).toEqual(['10', '10', '10']);
   });
 });

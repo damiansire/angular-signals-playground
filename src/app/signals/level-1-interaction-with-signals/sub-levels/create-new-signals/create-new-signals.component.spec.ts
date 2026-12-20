@@ -24,22 +24,22 @@ describe('CreateNewSignalsComponent', () => {
 
   it('sin paréntesis lee la función; con paréntesis, el valor', () => {
     component.leerSinLlamar();
-    expect(component.lectura()).toEqual({ expresion: 'count', resultado: 'function' });
-    component.sumar();
+    expect(component.lectura()).toEqual({ expresion: 'monedas', resultado: 'function' });
+    component.cobrar();
     component.leer();
-    expect(component.lectura()).toEqual({ expresion: 'count()', resultado: '1' });
+    expect(component.lectura()).toEqual({ expresion: 'monedas()', resultado: '8' });
   });
 
   it('lines resalta la declaracion del signal', () => {
     const active = component.lines.filter((l) => l.active);
     expect(active.length).toBe(1);
-    expect(active[0].line).toBe('count = signal(0);');
+    expect(active[0].line).toBe('monedas = signal(7);');
   });
 
-  it('htmlLines resalta la lectura del getter count()', () => {
+  it('htmlLines resalta la lectura del getter monedas()', () => {
     const active = component.htmlLines.filter((l) => l.active);
     expect(active.length).toBe(1);
-    expect((active[0].line as string).trim()).toBe('count()');
+    expect((active[0].line as string).trim()).toBe('monedas()');
   });
 
   it('renderiza dos bloques de codigo (html + ts)', () => {

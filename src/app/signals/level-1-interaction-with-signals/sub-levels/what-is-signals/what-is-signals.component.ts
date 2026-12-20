@@ -1,20 +1,28 @@
 import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
-import { TextDescriptionComponent } from '../../../../components-atom/text-description/text-description.component';
 import { CircuitoComponent } from '../../../../components-draw/circuito/circuito.component';
 import { EnlaceCircuito, NodoCircuito } from '../../../../components-draw/circuito/circuito.modelo';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { CodeComponent } from '../../../../components-atom/code/code.component';
-import { ConceptCardComponent } from '../../../../components-atom/concept-card/concept-card.component';
+import { guiarConLaMano } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { WHAT_IS_SIGNAL_SYSTEM } from '../../signals-systems';
 
 /** Valores de muestra de cada tipo: tocar un signal lo hace pasar al siguiente. */
 const MUESTRAS: Record<string, readonly string[]> = {
-  Number: ['1', '6', '56'],
-  String: ['"A"', '"Hola"'],
-  Boolean: ['true', 'false'],
-  Object: ['{}', '{a: 1}'],
-  Array: ['[]', '[1, 2]'],
+  Number: ['0', '3', '10'],
+  String: ['"Remache"', '"Nave A"'],
+  Boolean: ['false', 'true'],
+  Object: ['{}', '{monedas: 3}'],
+  Array: ['[]', '["repuestos"]'],
+};
+
+/** What each value is on Remache's slate: the same five things the society keeps (1/1). */
+const NOMBRES: Record<string, string> = {
+  Number: 'monedas',
+  String: 'nave',
+  Boolean: 'vuela',
+  Object: 'ficha',
+  Array: 'carga',
 };
 
 /** Una estrella alrededor del consumidor: cada tipo tiene su propio cable hasta él. */
@@ -28,13 +36,7 @@ const LUGARES: Record<string, { col: number; fila: number }> = {
 
 @Component({
   selector: 'app-what-is-signals',
-  imports: [
-    ManipulableSystemComponent,
-    TextDescriptionComponent,
-    CircuitoComponent,
-    CodeComponent,
-    ConceptCardComponent,
-  ],
+  imports: [ManipulableSystemComponent, CircuitoComponent, CodeComponent],
   templateUrl: './what-is-signals.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -54,17 +56,18 @@ export class WhatIsSignalsComponent {
   readonly nodos = computed<NodoCircuito[]>(() => [
     ...this.dataTypes().map((type) => ({
       id: type.text,
-      nombre: type.text,
+      nombre: NOMBRES[type.text],
       valor: MUESTRAS[type.text][type.muestra],
       tono: type.isContainer ? ('fuente' as const) : ('caja' as const),
       ...LUGARES[type.text],
       accion: type.isContainer
-        ? `Cambiar el valor del signal ${type.text}`
-        : `Envolver ${type.text} en un signal`,
+        ? `Cambiar el valor de ${NOMBRES[type.text]}`
+        : `Guardar ${NOMBRES[type.text]} en una caja que avisa`,
     })),
     {
+      // The plaza's board: it only hears about what is in a box that warns.
       id: 'pantalla',
-      nombre: 'consumidor',
+      nombre: 'tablero',
       valor: this.ultimo(),
       tono: 'consumidor',
       col: 2,
@@ -76,6 +79,14 @@ export class WhatIsSignalsComponent {
   readonly enlaces = computed<EnlaceCircuito[]>(() =>
     this.dataTypes().map((type) => ({ de: type.text, a: 'pantalla', vivo: type.isContainer })),
   );
+
+  constructor() {
+    // Angie asks to put every value in a box: the hand goes to the first one still on the slate.
+    guiarConLaMano(() => {
+      const suelto = this.dataTypes().find((type) => !type.isContainer);
+      return suelto ? `[data-nodo="${suelto.text}"]` : null;
+    });
+  }
 
   alTocar(id: string) {
     const tipo = this.dataTypes().find((type) => type.text === id);

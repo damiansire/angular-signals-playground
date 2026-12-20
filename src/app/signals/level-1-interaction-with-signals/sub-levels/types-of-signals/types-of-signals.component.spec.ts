@@ -32,13 +32,13 @@ describe('TypesOfSignalsComponent', () => {
 
     component.select('readonly');
     component.probarSet();
-    expect(valor('writable')).toBe('0');
+    expect(valor('writable')).toBe('10');
 
     component.select('writable');
     component.probarSet();
-    expect(valor('writable')).toBe('1');
-    expect(valor('readonly')).toBe('1');
-    expect(valor('computed')).toBe('2');
+    expect(valor('writable')).toBe('11');
+    expect(valor('readonly')).toBe('11');
+    expect(valor('computed')).toBe('31');
   });
 
   it('al elegir computed muestra un tipo de solo lectura', () => {

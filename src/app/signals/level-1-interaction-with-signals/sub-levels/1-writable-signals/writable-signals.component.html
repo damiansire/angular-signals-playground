@@ -1,29 +1,28 @@
-<app-column-and-code-layout
-  [codeLines]="lines"
-  concept="signal.set() reemplaza el valor de un writable signal por uno nuevo."
-  action="Escribe un número y toca Set."
-  observe="El contador toma exactamente el valor que escribiste."
->
+<app-column-and-code-layout [codeLines]="lines()">
   <div class="lab lab__demo">
-    <app-circuito #circuito [nodos]="nodos()" [enlaces]="enlaces" />
+    <app-circuito #circuito [nodos]="nodos()" />
     <div class="lab__acciones">
-      <label class="sr-only" for="signalSetInput">Número a escribir en el signal</label>
+      <label class="sr-only" for="signalSetInput">Cuántas monedas da set</label>
       <div class="lab__campo">
         <input
           id="signalSetInput"
           [formField]="draftField"
           type="number"
-          placeholder="Escribe un número"
+          placeholder="¿Cuánto?"
           [attr.aria-invalid]="rejected() ? 'true' : null"
+          (click)="escribirPorMi($event)"
           (input)="clearRejected()"
-          (keyup.enter)="setValue()"
+          (keyup.enter)="setValue(billeteras[0].id)"
         />
       </div>
-      <button type="button" (click)="setValue()">Set</button>
-      <span class="lab__lectura">Valor: {{ count() }}</span>
+      @for (b of billeteras; track b.id) {
+        <button type="button" [attr.data-guia]="'set-' + b.id" (click)="setValue(b.id)">
+          <code>{{ b.id }}.set()</code>
+        </button>
+      }
     </div>
     @if (rejected()) {
-      <p class="lab__error" role="alert">Escribe un número: el signal quedó como estaba.</p>
+      <p class="lab__error" role="alert">Escribe un número: la billetera quedó como estaba.</p>
     }
   </div>
 </app-column-and-code-layout>

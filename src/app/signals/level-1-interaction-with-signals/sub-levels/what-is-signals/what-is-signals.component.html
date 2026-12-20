@@ -1,9 +1,3 @@
-<app-concept-card
-  concept="Un signal es un envoltorio alrededor de un valor que avisa a sus consumidores cuando ese valor cambia."
-  action="Clickea las cajitas para convertirlas en contenedores."
-  observe="Cualquier tipo de valor puede ir adentro de un signal."
-/>
-
 <!-- Demo agrupado en UN contenedor: en la vista integrada la card reparte el contenido en un grid, y
      suelto se apilaba a lo alto y la descripción caía debajo del título vertical del nivel. -->
 <div class="lab">
@@ -16,12 +10,6 @@
         [enlaces]="enlaces()"
         (tocado)="alTocar($event)"
       />
-      @if (clickCount() > 0) {
-        <app-text-description
-          text="Un signal puede contener cualquier valor, desde primitivos hasta estructuras complejas."
-        >
-        </app-text-description>
-      }
     </div>
     @if (clickCount() > 0) {
       <div class="lab__codigos">

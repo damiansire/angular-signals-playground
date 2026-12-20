@@ -1,9 +1,4 @@
-<app-column-and-code-layout
-  [codeLines]="lines()"
-  concept="No todos los signals son iguales: hay escribibles (WritableSignal) y de solo lectura (Signal y computed)."
-  action="Toca cada tipo para ver cómo se crea."
-  observe="Solo el WritableSignal se puede escribir; los otros dos son de solo lectura."
->
+<app-column-and-code-layout [codeLines]="lines()">
   <div class="lab lab__demo">
     <!-- Más chico que en el resto: dos filas de nodos, y es la pantalla más alta del capítulo. -->
     <app-circuito

@@ -3,79 +3,85 @@ import { CircuitoComponent } from '../../../../components-draw/circuito/circuito
 import { NodoCircuito } from '../../../../components-draw/circuito/circuito.modelo';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { CodeComponent } from '../../../../components-atom/code/code.component';
-import { ConceptCardComponent } from '../../../../components-atom/concept-card/concept-card.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
+import { guiarConLaMano } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { PLAIN_VARIABLE_SYSTEM } from '../../signals-systems';
 
-interface DataTypeExample {
-  name: string;
-  examples: string[];
+/** What the society keeps on Remache's slate: each type of value, with the name it goes by. */
+interface LoQueSeGuarda {
+  readonly tipo: string;
+  /** The variable's name in the code. */
+  readonly nombre: string;
+  readonly ejemplos: readonly string[];
 }
 
+const LO_QUE_SE_GUARDA: readonly LoQueSeGuarda[] = [
+  { tipo: 'Number', nombre: 'monedas', ejemplos: ['0', '3', '10', '1000'] },
+  { tipo: 'String', nombre: 'nave', ejemplos: ['"Remache"', '"Nave A"'] },
+  { tipo: 'Boolean', nombre: 'vuela', ejemplos: ['false', 'true'] },
+  { tipo: 'Object', nombre: 'ficha', ejemplos: ['{ monedas: 10 }', '{ nave: "Remache" }'] },
+  { tipo: 'Array', nombre: 'carga', ejemplos: ['[]', '["repuestos", "combustible"]'] },
+];
+
+/**
+ * 1/1 · Remache's slate: before signals, a value lives in a variable. `const` is a name that does
+ * not change; `let`, the coins, which do. Writing it down tells nobody.
+ */
 @Component({
   selector: 'app-variables',
-  imports: [ManipulableSystemComponent, CircuitoComponent, CodeComponent, ConceptCardComponent],
+  imports: [ManipulableSystemComponent, CircuitoComponent, CodeComponent],
   templateUrl: './variables.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VariablesComponent {
   readonly closingSystem = PLAIN_VARIABLE_SYSTEM;
-  readonly typesExamples: Readonly<Record<string, DataTypeExample>> = {
-    Number: {
-      name: 'Number',
-      examples: ['1', '6', '56', '5.4', '10.1'],
-    },
-    String: {
-      name: 'String',
-      examples: ['"A"', '"B"', '"C"', '"Hello"', '"Count$"'],
-    },
-    Boolean: {
-      name: 'Boolean',
-      examples: ['true', 'false'],
-    },
-    Object: {
-      name: 'Object',
-      examples: ['{}', '{name: "Damian"}', '{surname: "Sire", age: 26}'],
-    },
-    Array: {
-      name: 'Array',
-      examples: ['[]', '[1,2,3,4,5]', '[true, false]', '[ 1 , 2 , true  ]'],
-    },
-  };
-  readonly dataTypes = Object.keys(this.typesExamples);
-  readonly selectedType = signal(this.typesExamples['Number']);
-  readonly selectedExampleValue = signal(this.selectedType().examples[0]);
-  readonly lines = computed<CodeLine[]>(() => [
-    { line: `var value = ${this.selectedExampleValue()}`, active: false },
-    {
-      line: `const value = ${this.selectedExampleValue()}`,
-      active: false,
-    },
-    { line: `let value = ${this.selectedExampleValue()}`, active: false },
-  ]);
+  readonly loQueSeGuarda = LO_QUE_SE_GUARDA;
+  readonly elegido = signal(LO_QUE_SE_GUARDA[0]);
+  readonly valor = signal(LO_QUE_SE_GUARDA[0].ejemplos[0]);
+  /** Angie asks for two touches: what to keep, and then a value (J9). */
+  private readonly tocoElTipo = signal(false);
+  private readonly tocoElValor = signal(false);
 
-  /** Tres cajas y ningún enlace: una variable guarda el valor y no le avisa a nadie. */
+  readonly lines = computed<CodeLine[]>(() =>
+    ['var', 'const', 'let'].map((clave) => ({
+      line: `${clave} ${this.elegido().nombre} = ${this.valor()}`,
+      active: false,
+    })),
+  );
+
+  /** Three boxes and no link: a variable keeps the value and tells nobody. `const` is locked. */
   readonly cajas = computed<NodoCircuito[]>(() =>
     ['var', 'const', 'let'].map((nombre, i) => ({
       id: nombre,
       nombre,
-      valor: this.selectedExampleValue(),
+      valor: this.valor(),
       tono: 'caja',
+      cerrado: nombre === 'const',
       col: i + 1,
       fila: 1,
     })),
   );
 
-  selectExample(example: string) {
-    this.selectedExampleValue.set(example);
+  constructor() {
+    // The first chip that is not chosen yet: touching it is the point, not which one.
+    guiarConLaMano(() =>
+      !this.tocoElTipo()
+        ? '[data-guia="tipo"]:not([aria-pressed="true"])'
+        : !this.tocoElValor()
+          ? '[data-guia="valor"]:not([aria-pressed="true"])'
+          : null,
+    );
   }
 
-  selectType(type: string) {
-    const newSelectedType = this.typesExamples[type];
-    if (!newSelectedType) return;
-    this.selectedType.set(newSelectedType);
-    // El código de abajo tiene que hablar del tipo recién elegido. Sin esto seguía mostrando el valor
-    // del tipo anterior hasta que además tocaras un ejemplo, y parecía que elegir tipo no hacía nada.
-    this.selectedExampleValue.set(newSelectedType.examples[0]);
+  elegirTipo(tipo: LoQueSeGuarda) {
+    this.elegido.set(tipo);
+    // The code below has to speak about the type just chosen, with one of its values.
+    this.valor.set(tipo.ejemplos[0]);
+    this.tocoElTipo.set(true);
+  }
+
+  elegirValor(valor: string) {
+    this.valor.set(valor);
+    if (this.tocoElTipo()) this.tocoElValor.set(true);
   }
 }

@@ -1,28 +1,15 @@
-<app-column-and-code-layout
-  [codeLines]="lines"
-  concept="asReadonly() expone un signal que se lee pero no se escribe desde afuera."
-  action="Incrementa (interno) y resetea."
-  observe="count() refleja los cambios; quien lo recibe no puede llamar .set()."
->
+<app-column-and-code-layout [codeLines]="lines">
   <div class="lab lab__demo">
     <app-circuito #circuito [nodos]="nodos()" [enlaces]="enlaces" />
 
     <div class="lab__acciones">
-      <button
-        type="button"
-        class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2 px-4 rounded"
-        (click)="increment()"
-      >
-        Incrementar (interno)
+      <button type="button" data-guia="sumar" (click)="sumarDesdeLaTesoreria()">
+        Sumar uno (tesorería)
       </button>
-      <button type="button" class="boton-tinta" (click)="reset()">Reiniciar</button>
-      <button type="button" (click)="escribirDesdeAfuera()"><code>count.set(5)</code></button>
+      <button type="button" data-guia="afuera" (click)="escribirDesdeAfuera()">
+        <code>monedas.set(1000)</code>
+      </button>
     </div>
-
-    <p class="lab__nota">
-      Solo el dueño lo modifica, vía el signal privado. <code>count.set(…)</code> ni siquiera
-      compila: <code>Signal&lt;T&gt;</code> no tiene <code>set</code>.
-    </p>
   </div>
 </app-column-and-code-layout>
 

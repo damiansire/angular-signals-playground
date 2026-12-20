@@ -13,7 +13,11 @@ import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-cod
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { CircuitoComponent } from '../../../../components-draw/circuito/circuito.component';
 import { EnlaceCircuito, NodoCircuito } from '../../../../components-draw/circuito/circuito.modelo';
+import { guiarConLaMano } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { SIGNAL_TYPES_SYSTEM } from '../../signals-systems';
+
+/** What the other two ships hold: the society's total adds them to this wallet. */
+const LAS_OTRAS = 20;
 
 interface SignalKind {
   id: string;
@@ -31,44 +35,48 @@ interface SignalKind {
 })
 export class TypesOfSignalsComponent {
   readonly closingSystem = SIGNAL_TYPES_SYSTEM;
+  /** 1/3 · The three boxes of the society: a ship's wallet, what the neighbor sees, the total. */
   readonly kinds: SignalKind[] = [
     {
       id: 'writable',
       label: 'WritableSignal',
       writable: true,
-      description: 'Se crea con signal(). Puedes leerlo y escribirlo con set() / update().',
+      description: 'La billetera: nace con signal(). Se lee y se escribe.',
       code: [
-        { line: 'count = signal(0);', active: true },
-        { line: 'count.set(5);', active: false },
-        { line: 'count.update((c) => c + 1);', active: false },
+        { line: 'billetera = signal(10);', active: true },
+        { line: 'billetera.set(5);', active: false },
+        { line: 'billetera.update((m) => m + 1);', active: false },
       ],
     },
     {
       id: 'readonly',
       label: 'Signal (solo lectura)',
       writable: false,
-      description: 'Un Signal<T> sin set/update. Se obtiene con asReadonly().',
+      description: 'Lo que ve el vecino: nace con asReadonly(). Solo se lee.',
       code: [
-        { line: 'private _count = signal(0);', active: false },
-        { line: 'count = this._count.asReadonly();', active: true },
+        { line: 'private _billetera = signal(10);', active: false },
+        { line: 'vecino = this._billetera.asReadonly();', active: true },
       ],
     },
     {
       id: 'computed',
       label: 'Computed',
       writable: false,
-      description: 'Derivado de otros signals con computed(). Siempre es de solo lectura.',
-      code: [{ line: 'double = computed(() => this.count() * 2);', active: true }],
+      description: 'El total de la sociedad: nace con computed(). Solo se lee.',
+      code: [{ line: 'total = computed(() => billetera() + otras());', active: true }],
     },
   ];
 
   // Instancias reales de cada tipo, para introspeccionarlas con los helpers.
-  private readonly writableSample = signal(0);
+  private readonly writableSample = signal(10);
+  private readonly otras = signal(LAS_OTRAS);
   private readonly samples: Record<string, Signal<number>> = {
     writable: this.writableSample,
     readonly: this.writableSample.asReadonly(),
-    computed: computed(() => this.writableSample() * 2),
+    computed: computed(() => this.writableSample() + this.otras()),
   };
+  /** Angie asks to touch every box (J9): the hand goes to the first one not seen yet. */
+  private readonly vistos = signal<ReadonlySet<string>>(new Set());
 
   private readonly circuito = viewChild<CircuitoComponent>('circuito');
 
@@ -94,9 +102,9 @@ export class TypesOfSignalsComponent {
   ];
 
   readonly nodos = computed<NodoCircuito[]>(() => [
-    { ...this.nodoDe('writable', 'WritableSignal', 'fuente'), col: 1, fila: 1, alto: 2 },
-    { ...this.nodoDe('readonly', 'Signal', 'fuente'), col: 2, fila: 1, cerrado: true },
-    { ...this.nodoDe('computed', 'Computed', 'derivado'), col: 2, fila: 2, cerrado: true },
+    { ...this.nodoDe('writable', 'billetera', 'fuente'), col: 1, fila: 1, alto: 2 },
+    { ...this.nodoDe('readonly', 'vecino', 'fuente'), col: 2, fila: 1, cerrado: true },
+    { ...this.nodoDe('computed', 'total', 'derivado'), col: 2, fila: 2, cerrado: true },
   ]);
 
   private nodoDe(id: string, nombre: string, tono: NodoCircuito['tono']) {
@@ -110,8 +118,16 @@ export class TypesOfSignalsComponent {
     };
   }
 
+  constructor() {
+    guiarConLaMano(() => {
+      const falta = this.kinds.find((k) => !this.vistos().has(k.id));
+      return falta ? `[data-nodo="${falta.id}"]` : null;
+    });
+  }
+
   select(id: string) {
     this.selectedId.set(id);
+    this.vistos.update((vistos) => new Set(vistos).add(id));
   }
 
   /** Se lo pregunta a la instancia real, no a un booleano nuestro: `set` existe o no existe. */

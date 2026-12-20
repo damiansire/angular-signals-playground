@@ -22,16 +22,14 @@ describe('ReadOnlySignalsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('expone un signal de solo lectura que refleja los cambios internos', () => {
-    expect(component.count()).toBe(0);
-    component.increment();
-    component.increment();
-    expect(component.count()).toBe(2);
-    component.reset();
-    expect(component.count()).toBe(0);
+  it('the treasury writes, and the read-only view follows it', () => {
+    expect(component.monedas()).toBe(10);
+    component.sumarDesdeLaTesoreria();
+    component.sumarDesdeLaTesoreria();
+    expect(component.monedas()).toBe(12);
   });
 
   it('el signal expuesto no tiene metodo set (solo lectura)', () => {
-    expect((component.count as unknown as { set?: unknown }).set).toBeUndefined();
+    expect((component.monedas as unknown as { set?: unknown }).set).toBeUndefined();
   });
 });

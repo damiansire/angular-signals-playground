@@ -1,33 +1,28 @@
-<app-concept-card
-  concept="Repaso pre-signals: en JS guardas un valor en una variable (var / const / let)."
-  action="Elige un tipo y después un valor de ejemplo."
-  observe="El valor elegido aparece en las tres declaraciones (var/const/let difieren en alcance y reasignación)."
-/>
-
-<!-- Demo agrupado en UN contenedor: en la vista integrada la card reparte el contenido en un grid, y
-     sin este wrapper los bloques caían en filas separadas y se pasaban del fold en laptop. -->
+<!-- Remache's slate: what the society keeps, and how it is written down before signals. -->
 <div class="lab">
   <div class="lab__fila">
     <div class="lab__demo">
-      <div class="lab__chips" role="group" aria-label="Tipo de dato">
-        @for (type of dataTypes; track type) {
+      <div class="lab__chips" role="group" aria-label="Qué guardar">
+        @for (cosa of loQueSeGuarda; track cosa.tipo) {
           <button
             type="button"
             class="lab__chip"
-            [attr.aria-pressed]="type === selectedType().name"
-            (click)="selectType(type)"
+            data-guia="tipo"
+            [attr.aria-pressed]="cosa === elegido()"
+            (click)="elegirTipo(cosa)"
           >
-            {{ type }}
+            {{ cosa.nombre }} · {{ cosa.tipo }}
           </button>
         }
       </div>
-      <div class="lab__chips" role="group" aria-label="Valor de ejemplo">
-        @for (item of selectedType().examples; track $index) {
+      <div class="lab__chips" role="group" aria-label="Valor">
+        @for (item of elegido().ejemplos; track $index) {
           <button
             type="button"
             class="lab__chip"
-            [attr.aria-pressed]="item === selectedExampleValue()"
-            (click)="selectExample(item)"
+            data-guia="valor"
+            [attr.aria-pressed]="item === valor()"
+            (click)="elegirValor(item)"
           >
             {{ item }}
           </button>

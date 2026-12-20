@@ -1,51 +1,58 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 
+import { GUIA_DE_LA_PAGINA } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { VariablesComponent } from './variables.component';
 
 describe('VariablesComponent', () => {
   let component: VariablesComponent;
   let fixture: ComponentFixture<VariablesComponent>;
+  const guia = signal<string | null>(null);
+  const host = () => fixture.nativeElement as HTMLElement;
+  const objetivo = () => host().querySelector<HTMLElement>(guia()!);
 
   beforeEach(async () => {
+    guia.set(null);
     await TestBed.configureTestingModule({
       imports: [VariablesComponent],
-      providers: [provideZonelessChangeDetection()],
+      providers: [provideZonelessChangeDetection(), { provide: GUIA_DE_LA_PAGINA, useValue: guia }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(VariablesComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    await fixture.whenStable();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('the slate keeps the society’s things, each with its name', () => {
+    expect(component.loQueSeGuarda.map((c) => `${c.nombre}:${c.tipo}`)).toEqual([
+      'monedas:Number',
+      'nave:String',
+      'vuela:Boolean',
+      'ficha:Object',
+      'carga:Array',
+    ]);
   });
 
-  it('dataTypes lista todas las claves de typesExamples', () => {
-    expect(component.dataTypes).toEqual(['Number', 'String', 'Boolean', 'Object', 'Array']);
+  it('choosing a type writes its name and first value in the three declarations', () => {
+    component.elegirTipo(component.loQueSeGuarda[1]);
+    expect(component.lines().map((l) => l.line)).toEqual([
+      'var nave = "Remache"',
+      'const nave = "Remache"',
+      'let nave = "Remache"',
+    ]);
   });
 
-  it('selectType cambia el tipo seleccionado y sus ejemplos', () => {
-    component.selectType('Boolean');
-    expect(component.selectedType().name).toBe('Boolean');
-    expect(component.selectedType().examples).toEqual(['true', 'false']);
+  it('const is the one locked: the name does not change', () => {
+    expect(component.cajas().map((c) => c.cerrado)).toEqual([false, true, false]);
   });
 
-  it('selectExample fija el valor seleccionado y lo refleja en lines', () => {
-    component.selectExample('42');
-    expect(component.selectedExampleValue()).toBe('42');
-
-    const lines = component.lines().map((l) => l.line as string);
-    expect(lines).toContain('var value = 42');
-    expect(lines).toContain('const value = 42');
-    expect(lines).toContain('let value = 42');
-  });
-
-  it('renderiza una cajita por cada tipo de dato', () => {
-    fixture.detectChanges();
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Number');
-    expect(text).toContain('Boolean');
+  it('the hand asks for a type, then a value, then lets go', async () => {
+    expect(objetivo()?.textContent).toContain('nave · String');
+    objetivo()!.click();
+    await fixture.whenStable();
+    expect(guia()).toContain('valor');
+    objetivo()!.click();
+    await fixture.whenStable();
+    expect(guia()).toBeNull();
   });
 });

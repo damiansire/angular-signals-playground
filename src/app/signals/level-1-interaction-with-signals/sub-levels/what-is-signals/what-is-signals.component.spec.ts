@@ -62,7 +62,18 @@ describe('WhatIsSignalsComponent', () => {
 
     nodo('Number').click();
     fixture.detectChanges();
-    expect(consumidor()).toBe('6');
+    expect(consumidor()).toBe('3');
+  });
+
+  it('names each value as the society keeps it, and the consumer is the plaza’s board', () => {
+    expect(component.nodos().map((n) => n.nombre)).toEqual([
+      'monedas',
+      'nave',
+      'vuela',
+      'ficha',
+      'carga',
+      'tablero',
+    ]);
   });
 
   it('no muestra el bloque de código del wrapper hasta el primer click', () => {

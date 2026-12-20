@@ -290,9 +290,9 @@ const REAL: Readonly<Record<string, CorridaReal>> = {
   },
 
   UPDATE_SIGNAL_SYSTEM: (posicion, n) => {
-    const total = signal(0);
-    veces(n, () => (posicion === 1 ? total.update((v) => v + 1) : total.set(1)));
-    return { valor: total() };
+    const monedas = signal(10);
+    veces(n, () => (posicion === 1 ? monedas.update((m) => m + 3) : monedas.set(3)));
+    return { valor: monedas() };
   },
 
   READONLY_SIGNAL_SYSTEM: (posicion, n) => {
