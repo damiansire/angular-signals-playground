@@ -1,19 +1,12 @@
 /**
- * Dominio de la ley 2: el DOM está vivo. Cada línea busca un nodo con un selector y le cambia el
- * texto; si el selector no encuentra nada, `querySelector` devuelve `null` y la línea no toca nada.
- * Funciones puras, sin DOM real.
+ * Domain of law 2: the DOM is alive. One line looks a node up by its selector and changes its text.
+ * The selector decides which node changes: pointing at the title, 'activo' lands in the title and
+ * the lamp stays off. Pure functions, no real DOM.
  */
 export interface DomNodeState {
   readonly id: string;
   readonly selector: string;
   readonly text: string;
-}
-
-/** Una línea del código: con qué selector busca y qué texto le pone a lo que encuentre. */
-export interface DomMutation {
-  readonly id: string;
-  readonly selector: string;
-  readonly value: string;
 }
 
 export const INITIAL_DOM: readonly DomNodeState[] = [
@@ -22,68 +15,77 @@ export const INITIAL_DOM: readonly DomNodeState[] = [
   { id: 'status', selector: '#status', text: 'inactivo' },
 ];
 
-/** El hueco rota por estos selectores del título; el primero es el roto y solo `h1` lo encuentra. */
-export const SELECTORES_DEL_TITULO = ['#titulo', 'h1', '.titulo'] as const;
-export type SelectorDelTitulo = (typeof SELECTORES_DEL_TITULO)[number];
+/** What the line writes: it only makes sense in the node of the lamp. */
+export const VALOR = 'activo';
+/** The line starts pointing at the wrong node. */
+export const SELECTOR_INICIAL = 'h1';
+export const SELECTOR_SANO = '#status';
 
-/** Las tres líneas de la consola; la del título lleva el selector que esté en el hueco. */
-export function lineas(selectorDelTitulo: string): DomMutation[] {
-  return [
-    { id: 'count', selector: '#count', value: '1' },
-    { id: 'status', selector: '#status', value: 'activo' },
-    { id: 'title', selector: selectorDelTitulo, value: 'Listo' },
-  ];
-}
-
-/** El renglón de código de una línea, como se ve en la consola. */
-export function codigoDe(mutation: DomMutation): string {
-  return `querySelector('${mutation.selector}').textContent = '${mutation.value}'`;
-}
-
-/** Lo que devuelve `querySelector`: el nodo con ese selector, o `null`. */
+/** What `querySelector` returns: the node with that selector, or `null`. */
 export function encontrar(dom: readonly DomNodeState[], selector: string): DomNodeState | null {
   return dom.find((n) => n.selector === selector) ?? null;
 }
 
-/** Devuelve un DOM nuevo con el nodo que encuentra la línea cambiado; si no encuentra, el mismo. */
-export function applyMutation(
-  dom: readonly DomNodeState[],
-  mutation: DomMutation,
-): readonly DomNodeState[] {
-  const nodo = encontrar(dom, mutation.selector);
-  if (!nodo) return dom;
-  return dom.map((n) => (n === nodo ? { ...n, text: mutation.value } : n));
-}
-
-/** Adónde fue a parar cada línea: el id del nodo que encontró, o `null`. */
-export interface Envio {
-  readonly selector: string;
+export interface Corrida {
+  readonly dom: readonly DomNodeState[];
+  /** The id of the node the line found, or `null`. */
   readonly destino: string | null;
 }
 
-export interface Corrida {
-  readonly dom: readonly DomNodeState[];
-  readonly envios: readonly Envio[];
+/**
+ * Loads the page and runs its line. Every run starts from the page as it was loaded: a script runs
+ * once per load, so the text a previous run left in the wrong node is gone.
+ */
+export function correr(selector: string): Corrida {
+  const nodo = encontrar(INITIAL_DOM, selector);
+  return {
+    dom: INITIAL_DOM.map((n) => (n === nodo ? { ...n, text: VALOR } : n)),
+    destino: nodo?.id ?? null,
+  };
 }
 
-/** Corre las líneas en orden sobre el DOM. */
-export function correr(dom: readonly DomNodeState[], mutations: readonly DomMutation[]): Corrida {
-  const envios: Envio[] = [];
-  let actual = dom;
-  for (const m of mutations) {
-    envios.push({ selector: m.selector, destino: encontrar(actual, m.selector)?.id ?? null });
-    actual = applyMutation(actual, m);
+/** The next node the selector can point at, when it is changed from the code. */
+export function siguienteSelector(selector: string): string {
+  const i = INITIAL_DOM.findIndex((n) => n.selector === selector);
+  return INITIAL_DOM[(i + 1) % INITIAL_DOM.length].selector;
+}
+
+/** A box in the layout of the page, without transforms. */
+export interface Caja {
+  readonly x: number;
+  readonly y: number;
+  readonly ancho: number;
+  readonly alto: number;
+}
+
+export interface Hilo {
+  readonly d: string;
+  /** The tree is next to the code; `false` when the columns are stacked. */
+  readonly alLado: boolean;
+}
+
+/**
+ * The thread from the code to the node it points at. Side by side, it runs below the tree and comes
+ * up to the node, so it never crosses the other ones; stacked, it goes straight down to it. `borde`
+ * is where the code ends: it turns down past it, not over the line below.
+ */
+export function trazoDelHilo(codigo: Caja, borde: number, arbol: Caja, nodo: Caja): Hilo {
+  const r = (v: number) => Math.round(v * 10) / 10;
+  const x0 = codigo.x + codigo.ancho;
+  const y0 = codigo.y + codigo.alto / 2;
+  const x = nodo.x + nodo.ancho / 2;
+  if (arbol.x < x0) {
+    const medio = r((y0 + nodo.y) / 2);
+    const d = `M ${r(x0)} ${r(y0)} C ${r(x0)} ${medio} ${r(x)} ${medio} ${r(x)} ${r(nodo.y)}`;
+    return { d, alLado: false };
   }
-  return { dom: actual, envios };
-}
-
-/** Alguna línea no encontró su nodo. */
-export function algunaFallo(corrida: Corrida): boolean {
-  return corrida.envios.some((e) => e.destino === null);
-}
-
-/** El selector que sigue en la rueda del hueco. */
-export function siguienteSelector(selector: SelectorDelTitulo): SelectorDelTitulo {
-  const i = SELECTORES_DEL_TITULO.indexOf(selector);
-  return SELECTORES_DEL_TITULO[(i + 1) % SELECTORES_DEL_TITULO.length];
+  const bajo = nodo.y + nodo.alto;
+  const carril = r(bajo + nodo.alto * 0.5);
+  const sale = Math.max(x0, borde);
+  const curva = (arbol.x - sale) / 2;
+  const giro = Math.min(nodo.ancho / 3, 16);
+  const d =
+    `M ${r(x0)} ${r(y0)} L ${r(sale)} ${r(y0)} C ${r(sale + curva)} ${r(y0)} ${r(arbol.x - curva)} ${carril}` +
+    ` ${r(arbol.x)} ${carril} L ${r(x - giro)} ${carril} Q ${r(x)} ${carril} ${r(x)} ${r(bajo)}`;
+  return { d, alLado: true };
 }

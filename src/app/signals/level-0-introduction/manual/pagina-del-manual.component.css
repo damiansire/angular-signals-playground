@@ -419,6 +419,15 @@
   clip-path: polygon(0 100%, 50% 0, 100% 100%);
   translate: 0 2px;
 }
+.pm-cierre {
+  max-width: 11.5em;
+  margin: 0;
+  font-family: var(--font-editorial, Georgia, serif);
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
 .pm-globo .pm-etapas {
   flex-direction: column;
   align-items: flex-start;

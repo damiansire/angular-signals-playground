@@ -53,6 +53,8 @@ export class PaginaDelManualComponent {
   readonly paso = input<1 | 2>(1);
   /** El arreglo funcionó: los dos pasos quedan hechos. */
   readonly resuelta = input(false);
+  /** The idea of the page in one sentence: once solved, the ship says it instead of the steps. */
+  readonly cierre = input<string | null>(null);
   /** Lo que "Mostrame" espera entre un toque y el siguiente: que la demo responda y se vea. */
   readonly respiro = input(280);
   /**

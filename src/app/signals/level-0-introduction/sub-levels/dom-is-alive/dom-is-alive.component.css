@@ -6,11 +6,12 @@
 }
 
 .dia {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 1rem 1.75rem;
+  gap: 1.4rem 3.2em;
   /* Crece con la ventana, como el código de la ley 1: a 3440 de ancho, con un tope de 1rem quedaba
      chico en el medio del vidrio. */
   font-size: clamp(0.85rem, min(1.1vw, 2.3vh), 1.9rem);
@@ -28,76 +29,173 @@
 .dia-codigo {
   display: flex;
   flex-direction: column;
-  padding: 0.35rem 0.4rem;
+  align-items: flex-start;
+  /* Room for the longest selector, '#status': without it the columns moved with every node pointed
+     at. */
+  min-width: 25ch;
   font:
-    500 1em / 1.65 'JetBrains Mono',
+    500 1.1em / 1.75 'JetBrains Mono',
     'Cascadia Mono',
     Consolas,
     monospace;
   color: #f2ecff;
-  overflow-wrap: break-word;
+  white-space: nowrap;
+}
+.dia-linea--selector {
+  padding-right: 0.4em;
+}
+.dia-linea--sigue {
+  padding-left: 2ch;
 }
 
-/* Lo que muestra la pantalla: los nodos, del alto de las líneas y la corrida juntas. */
+/* Lo que se dibuja: los instrumentos, un poco más altos que el árbol. */
 .dia-render {
+  /* Above the thread: the value that travels along it was crossed by its own line. */
+  position: relative;
   flex: 0 1 auto;
-  height: 15em;
-  aspect-ratio: 174 / 216;
+  height: 14em;
+  aspect-ratio: 174 / 178;
   max-width: 100%;
   overflow: visible;
 }
 
-/* Un renglón por bloque con sangría colgante: la continuación de un renglón largo arranca
-   corrida, no en la columna 0 como si fuera otra sentencia. */
-.dia-linea {
-  display: block;
-  padding-left: 4ch;
-  text-indent: -4ch;
-}
-
-/* El hueco es el renglón del título; lo que se cambia es su selector, en dorado y subrayado como
-   los tokens de los desafíos, y en verde cuando encuentra el nodo. Sale por los costados lo mismo
-   que su relleno, así su texto arranca en la columna de los otros renglones. Tres clases más el
-   elemento: le gana a la pastilla oscura que la hoja le pone a todo botón. */
-.dia .dia-codigo button.dia-hueco {
-  display: block;
-  width: calc(100% + 0.8rem);
-  margin: 0.1rem -0.4rem;
-  padding: 0.1rem 0.4rem;
+/* The selector, golden and underlined like every token that can be touched, and green when it points
+   at the node of the lamp. Three classes plus the element: it beats the dark pill the sheet gives
+   every button. */
+.dia .dia-codigo button.dia-sel {
+  display: inline-block;
+  margin: 0;
+  padding: 0 0.15em;
   border: 0;
-  border-radius: 6px;
+  border-radius: 5px;
   background: rgb(255 210 122 / 8%);
   font: inherit;
-  text-align: left;
-  color: inherit;
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-.dia .dia-codigo button.dia-hueco:hover {
-  background: rgb(255 210 122 / 16%);
-}
-.dia .dia-codigo button.dia-hueco:focus-visible {
-  outline: 2px solid #ffd27a;
-  outline-offset: 2px;
-}
-.dia-sel {
+  line-height: 1.4;
   color: #ffd27a;
   text-decoration: underline dashed 1.5px;
   text-underline-offset: 0.3em;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
-.dia .dia-codigo button.dia-hueco.dia-hueco--encuentra {
+.dia .dia-codigo button.dia-sel:hover {
+  background: rgb(255 210 122 / 18%);
+}
+.dia .dia-codigo button.dia-sel.dia-sel--bien {
   background: rgb(106 209 154 / 10%);
-}
-.dia-hueco--encuentra .dia-sel {
   color: #8be0b3;
 }
 
-/* Lo que devolvió la línea, como lo imprime la consola del navegador. En una pieza: partido, el
-   "//" quedaba solo al final del renglón. */
-.dia-null {
-  margin-left: 1ch;
-  white-space: nowrap;
-  color: #ff8ac9;
+/* ── The thread ───────────────────────────────────────────────────────────────────────────────
+   From the selector to the node it points at. Stacked, the columns leave it no room: the border of
+   the node says it, and the line stays invisible because the value still travels along it. */
+.dia-hilo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.dia-hilo path {
+  fill: none;
+  stroke: #ffd27a;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+}
+.dia-hilo--oculto {
+  opacity: 0;
+}
+
+/* ── The tree ─────────────────────────────────────────────────────────────────────────────────
+   The same nodes as law 1, now with the text each one holds. In `em`, like its branches. */
+.dia-arbol {
+  position: relative;
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 19em;
+  height: 10.6em;
+}
+.dia-ramas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dia-ramas path {
+  fill: none;
+  stroke: #7d6cc4;
+  stroke-width: 1.4;
+}
+.dia-raiz {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.35em 1.1em;
+  border: 1.5px solid #9b87f5;
+  border-radius: 999px;
+  background: #2c2352;
+  font:
+    700 0.95em / 1.2 'JetBrains Mono',
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+  color: #f2ecff;
+}
+.dia .dia-arbol button.dia-nodo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  width: 6em;
+  height: 3.6em;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid #9b87f5;
+  border-radius: 1.1em;
+  background: #3e3170;
+  font: inherit;
+  color: #f2ecff;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.dia .dia-arbol button.dia-nodo:hover {
+  background: #4b3c86;
+}
+.dia .dia-arbol button.dia-nodo.dia-nodo--apuntado {
+  border-color: #ffd27a;
+  box-shadow: 0 0 0 1.5px #ffd27a;
+}
+.dia .dia-arbol button.dia-nodo.dia-nodo--bien {
+  border-color: #6ad19a;
+  box-shadow: 0 0 0 1.5px #6ad19a;
+}
+.dia-nodo-selector {
+  font:
+    700 0.92em / 1.1 'JetBrains Mono',
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+}
+.dia-nodo-texto {
+  font-size: max(11px, 0.85em);
+  line-height: 1.1;
+  color: #cbc0f0;
+}
+.dia .dia-codigo button.dia-sel:focus-visible,
+.dia .dia-arbol button.dia-nodo:focus-visible {
+  outline: 3px solid #fff8ec;
+  outline-offset: 3px;
 }
 
 /* La corrida: el botón dorado de la consola, con su sombra de tinta. */
@@ -131,17 +229,26 @@
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dia .dia-codigo button.dia-hueco,
-  .dia .dia-mando button.dia-correr {
-    transition: none;
+/* On a phone the columns are stacked: tighter, so that what the line changes is still in sight. */
+@media (max-width: 759.98px) {
+  .dia {
+    gap: 0.7rem 1rem;
+  }
+  .dia-izq {
+    gap: 0.5rem;
+  }
+  .dia-arbol {
+    height: 9em;
+  }
+  .dia-render {
+    height: 10em;
   }
 }
 
-/* El molde: la versión más larga de lo que cambia, invisible y sin alto. El código mide eso desde el
-   arranque, así la pantalla no cambia de ancho al arreglar (y el haz no salta con ella). */
-.dia-molde {
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
+@media (prefers-reduced-motion: reduce) {
+  .dia .dia-codigo button.dia-sel,
+  .dia .dia-arbol button.dia-nodo,
+  .dia .dia-mando button.dia-correr {
+    transition: none;
+  }
 }

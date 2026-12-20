@@ -15,8 +15,17 @@ describe('DomIsAliveComponent', () => {
     await new Promise((listo) => setTimeout(listo, 450));
     fixture.detectChanges();
   };
+  const mano = () => (fixture.componentInstance as unknown as { guia: () => string | null }).guia();
+  /** Corre la línea y espera a que el valor llegue a su nodo. */
+  const correr = async () => {
+    click('.dia-correr');
+    await vi.waitFor(() => expect(mano()).not.toBe('[data-guia="en-camino"]'), { timeout: 4000 });
+    fixture.detectChanges();
+  };
   const etapas = () => [...el.querySelectorAll('.pm-etapa')];
-  const pantalla = () => el.querySelector('app-escena-vivo svg')?.getAttribute('aria-label') ?? '';
+  const nodo = (id: string) =>
+    el.querySelector(`[data-nodo="${id}"] .dia-nodo-texto`)?.textContent?.trim();
+  const selector = () => el.querySelector('.dia-sel')?.textContent?.trim();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [DomIsAliveComponent] }).compileComponents();
@@ -36,71 +45,54 @@ describe('DomIsAliveComponent', () => {
   describe('con la portada abierta', () => {
     beforeEach(leer);
 
-    it('es una sola pieza: escena, pantalla y sin desafío aparte', () => {
+    it('es una sola pieza: el código, el árbol y lo que se dibuja', () => {
       expect(el.querySelector('.pm-escenario app-escena-vivo')).not.toBeNull();
-      expect(el.querySelector('.pm-pantalla .dia-codigo')).not.toBeNull();
+      expect(el.querySelector('.pm-pantalla .dia-arbol')).not.toBeNull();
       expect(el.querySelector('.pm-consola')).toBeNull();
-      expect(el.querySelector('app-manipulable-system')).toBeNull();
-      expect(el.querySelector('.dia-dom')).toBeNull();
+      expect([nodo('title'), nodo('count'), nodo('status')]).toEqual(['Contador', '0', 'inactivo']);
     });
 
-    it('la pantalla de la nave muestra los tres nodos con su selector', () => {
-      expect(pantalla()).toContain('h1 Contador');
-      expect(pantalla()).toContain('#count 0');
-      expect(pantalla()).toContain('#status inactivo');
+    it('tocar un nodo le apunta, y tocar el selector pasa al siguiente', () => {
+      expect(selector()).toBe("'h1'");
+      click('[data-nodo="status"]');
+      expect(selector()).toBe("'#status'");
+      expect(el.querySelector('[data-nodo="status"]')?.getAttribute('aria-pressed')).toBe('true');
+      click('.dia-sel');
+      expect(selector()).toBe("'h1'");
     });
 
-    it('arranca con un selector que no está, y el hueco lo rota', () => {
-      expect(el.querySelector('.dia-sel')?.textContent).toBe("'#titulo'");
-      click('.dia-hueco');
-      expect(el.querySelector('.dia-sel')?.textContent).toBe("'h1'");
-      expect(el.querySelector('.dia-hueco')?.classList).toContain('dia-hueco--encuentra');
-    });
-
-    it('con el selector roto, dos nodos cambian y el título da null', () => {
-      click('.dia-correr');
-      expect(pantalla()).toContain('#count 1');
-      expect(pantalla()).toContain('#status activo');
-      expect(pantalla()).toContain('h1 Contador');
-      expect(pantalla()).toContain('#titulo no encontró nada (null)');
-      expect(el.querySelector('.dia-linea:not(.dia-molde) .dia-null')).not.toBeNull();
-      expect(etapas()[1].classList).toContain('pm-etapa--ahora');
+    it('apuntando al título, el valor cae ahí y se prende el paso de arreglar', async () => {
+      await correr();
+      expect([nodo('title'), nodo('status')]).toEqual(['activo', 'inactivo']);
       expect(etapas()[0].classList).toContain('pm-etapa--hecho');
+      expect(etapas()[1].classList).toContain('pm-etapa--ahora');
     });
 
-    it('el paso de arreglar nombra el último selector que dio null', () => {
-      expect(etapas()[1].textContent).toContain("'#titulo'");
-      click('.dia-hueco');
-      click('.dia-hueco');
+    it('nada cambia hasta que el valor llega al nodo', async () => {
       click('.dia-correr');
-      expect(etapas()[1].textContent).toContain("'.titulo'");
+      expect(mano()).toBe('[data-guia="en-camino"]');
+      expect(nodo('title')).toBe('Contador');
+      await vi.waitFor(() => expect(mano()).toBe('[data-nodo="status"]'), { timeout: 4000 });
     });
 
-    it('con h1, el título cambia y se resuelve', () => {
-      click('.dia-correr');
-      click('.dia-hueco');
-      expect(el.querySelector('.dia-linea:not(.dia-molde) .dia-null')).toBeNull();
-      expect(etapas()[1].classList).not.toContain('pm-etapa--hecho');
-      click('.dia-correr');
-      expect(pantalla()).toContain('h1 Listo');
-      expect(pantalla()).not.toContain('null');
-      expect(etapas()[1].classList).toContain('pm-etapa--hecho');
-    });
-
-    it('la mano dice lo mismo que los pasos: correr, el hueco, correr', () => {
-      const mano = () =>
-        (fixture.componentInstance as unknown as { guia: () => string | null }).guia();
-      expect(mano()).toBe('.dia-correr[data-cuenta="0"]');
-      click('.dia-correr');
-      expect(mano()).toBe('[data-guia="selector"]');
-      click('.dia-hueco');
-      expect(mano()).toBe('.dia-correr[data-cuenta="1"]');
-      click('.dia-hueco');
-      expect(mano()).toBe('[data-guia="selector"]');
-      click('.dia-hueco');
-      click('.dia-hueco');
-      click('.dia-correr');
+    it('apuntando al estado se resuelve, y la nave dice la idea en vez de los pasos', async () => {
+      await correr();
+      click('[data-nodo="status"]');
+      await correr();
+      expect([nodo('title'), nodo('status')]).toEqual(['Contador', 'activo']);
+      expect(el.querySelector('.pm-cierre')?.textContent).toBe(
+        'El selector elige qué nodo cambia.',
+      );
+      expect(etapas()).toEqual([]);
       expect(mano()).toBeNull();
+    });
+
+    it('la mano dice lo mismo que los pasos: correr, el nodo, correr', async () => {
+      expect(mano()).toBe('.dia-correr[data-cuenta="0"]');
+      await correr();
+      expect(mano()).toBe('[data-nodo="status"]');
+      click('[data-nodo="status"]');
+      expect(mano()).toBe('.dia-correr[data-cuenta="1"]');
     });
   });
 });

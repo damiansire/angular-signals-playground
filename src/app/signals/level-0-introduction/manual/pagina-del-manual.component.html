@@ -70,9 +70,13 @@
             <!-- Lo que hay que hacer lo dice la nave, con su ayuda al pie: cambia de paso, y el globo
                  salta. -->
             <div class="pm-globo" aria-live="polite">
-              <ol class="pm-etapas">
-                <ng-container [ngTemplateOutlet]="pasos" />
-              </ol>
+              @if (resuelta() && cierre(); as frase) {
+                <p class="pm-cierre">{{ frase }}</p>
+              } @else {
+                <ol class="pm-etapas">
+                  <ng-container [ngTemplateOutlet]="pasos" />
+                </ol>
+              }
               <ng-container [ngTemplateOutlet]="mostrame" />
             </div>
             <!-- Cumplida la página, la nave puede seguir viaje: un vidrio que late, con flechas que

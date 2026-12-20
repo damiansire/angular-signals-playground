@@ -5,6 +5,8 @@
   [resuelta]="sano()"
   [enPantalla]="true"
   [portada]="true"
+  cierre="El selector elige qué nodo cambia."
+  (seAbre)="alAbrir()"
 >
   <!-- La portada: los tres instrumentos de la pantalla, y una línea que sale hacia el suyo. -->
   <svg portada class="pmp" viewBox="0 0 300 128" aria-hidden="true">
@@ -73,45 +75,41 @@
   </svg>
 
   <p hacer>Corre.</p>
-  <!-- Nombra el selector que dio null, tal como está en el código: el que hay que tocar. -->
   <p arreglo>
-    Cambia <code>'{{ fallido() }}'</code>.
+    Apunta a <code>{{ selectorSano }}</code>.
   </p>
 
-  <app-escena-vivo escena [render]="render" [nodos]="dom()" [corrida]="corrida()" [sano]="sano()" />
+  <app-escena-vivo
+    escena
+    [render]="render"
+    [hilo]="trazo"
+    [corrida]="corrida()"
+    [sano]="sano()"
+    (llego)="alLlegar($event)"
+  />
 
-  <!-- La pantalla de la nave: las tres líneas, con el selector del título como hueco, y la corrida;
-       al lado, los nodos, una sola vez (`escena-vivo` los dibuja en `render`). -->
+  <!-- The ship's screen: the line that changes a node, the tree with the nodes and what they draw
+       (`escena-vivo`). The thread joins the selector with its node. -->
   <section consola class="dia">
-    <div class="dia-izq">
-      <div class="dia-codigo" role="group" aria-label="Las líneas que cambian los nodos">
-        @for (r of fijas; track $index) {
-          <span class="dia-linea" [innerHTML]="r"></span>
-        }
-        <button
-          type="button"
-          class="dia-hueco"
-          [class.dia-hueco--encuentra]="encuentra()"
-          [attr.aria-label]="'Cambiar el selector: ' + selector()"
-          (click)="cambiarSelector()"
-        >
-          <!-- La mano señala el selector, no la punta del renglón: lo que se cambia es eso. -->
-          <span class="dia-linea"
-            ><span [innerHTML]="antesDelSelector"></span
-            ><span class="dia-sel" data-guia="selector">'{{ selector() }}'</span
-            ><span [innerHTML]="despuesDelSelector"></span>
-            @if (dioNull()) {
-              <span class="dia-null">// null</span>
-            }
-          </span>
-          <span class="dia-linea dia-molde" aria-hidden="true"
-            ><span [innerHTML]="antesDelSelector"></span><span>'{{ selectorMasLargo }}'</span
-            ><span [innerHTML]="despuesDelSelector"></span>
-            <span class="dia-null">// null</span>
-          </span>
-        </button>
-      </div>
+    <svg class="dia-hilo" [class.dia-hilo--oculto]="!hilo()?.alLado" aria-hidden="true">
+      <path #trazo [attr.d]="hilo()?.d" />
+    </svg>
 
+    <div class="dia-izq">
+      <code class="dia-codigo" role="group" aria-label="La línea que cambia un nodo">
+        <span class="dia-linea--selector"
+          >querySelector(<button
+            type="button"
+            class="dia-sel"
+            [class.dia-sel--bien]="apuntaBien()"
+            [attr.aria-label]="'Cambiar el selector: ' + selector()"
+            (click)="cambiarSelector()"
+          >
+            '{{ selector() }}'</button
+          >)</span
+        >
+        <span class="dia-linea--sigue">.textContent = '{{ valor }}'</span>
+      </code>
       <div class="dia-mando">
         <button
           type="button"
@@ -122,6 +120,27 @@
           &#9654; correr
         </button>
       </div>
+    </div>
+
+    <div class="dia-arbol" role="group" aria-label="Los nodos: toca uno para apuntarle">
+      <svg class="dia-ramas" viewBox="0 0 190 106" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M95 20C95 48 30 38 30 70M95 20V70M95 20C95 48 160 38 160 70" />
+      </svg>
+      <code class="dia-raiz">main</code>
+      @for (n of nodos(); track n.id) {
+        <button
+          type="button"
+          class="dia-nodo"
+          [class.dia-nodo--apuntado]="n.apuntado"
+          [class.dia-nodo--bien]="n.apuntado && apuntaBien()"
+          [attr.aria-pressed]="n.apuntado"
+          [attr.data-nodo]="n.id"
+          (click)="apuntar(n.selector)"
+        >
+          <code class="dia-nodo-selector">{{ n.selector }}</code>
+          <span class="dia-nodo-texto">{{ n.text }}</span>
+        </button>
+      }
     </div>
 
     <svg #render class="dia-render" [attr.viewBox]="pantallaVivo" aria-hidden="true"></svg>

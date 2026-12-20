@@ -1,28 +1,35 @@
-import { Component, ChangeDetectionStrategy, computed, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   INITIAL_DOM,
-  SELECTORES_DEL_TITULO,
-  type DomNodeState,
-  type SelectorDelTitulo,
-  codigoDe,
+  SELECTOR_INICIAL,
+  SELECTOR_SANO,
+  VALOR,
+  type Caja,
+  type Corrida,
+  type Hilo,
   correr,
-  encontrar,
-  lineas,
   siguienteSelector,
+  trazoDelHilo,
 } from './dom-is-alive.data';
 import { PaginaDelManualComponent } from '../../manual/pagina-del-manual.component';
-import {
-  EscenaVivoComponent,
-  PANTALLA_VIVO,
-  type CorridaVivo,
-} from '../../manual/escena-vivo.component';
-import { conCortes, masLargo } from '../../../../libs/cortes-de-codigo';
+import { EscenaVivoComponent, PANTALLA_VIVO } from '../../manual/escena-vivo.component';
 
 /**
- * La ley 2 en una sola pieza: la pantalla de la nave tiene las tres líneas que cambian los nodos y,
- * al lado, los nodos, rotulados con su selector. Probar es correrlas: la del título busca un
- * selector que no está, recibe `null` y no cambia nada. Arreglar es cambiar ese selector por el del
- * nodo y volver a correr.
+ * Law 2 in one piece: the ship's screen has the line that changes a node, the tree with the nodes,
+ * and what they draw. A thread goes from the selector to the node it points at. Trying it is running
+ * the line: it points at the title, so 'activo' lands there and the lamp stays off. Fixing it is
+ * pointing at the node of the lamp and running it again.
  */
 @Component({
   selector: 'app-dom-is-alive',
@@ -33,59 +40,109 @@ import { conCortes, masLargo } from '../../../../libs/cortes-de-codigo';
 })
 export class DomIsAliveComponent {
   protected readonly pantallaVivo = PANTALLA_VIVO;
-  protected readonly selector = signal<SelectorDelTitulo>(SELECTORES_DEL_TITULO[0]);
-  protected readonly dom = signal<readonly DomNodeState[]>(INITIAL_DOM);
-  protected readonly corrida = signal<CorridaVivo | null>(null);
-  /** Ya se vio una línea que no encontró nada: el paso de arreglar se prende. */
+  protected readonly valor = VALOR;
+  protected readonly selectorSano = SELECTOR_SANO;
+  protected readonly selector = signal<string>(SELECTOR_INICIAL);
+  protected readonly corrida = signal<(Corrida & { readonly n: number }) | null>(null);
+  /** The last run whose value already reached its node: until then, nothing has changed. */
+  private readonly llegada = signal(0);
+  /** A run already landed in the wrong node: the fixing step turns on. */
   private readonly vioElBug = signal(false);
-  /** El último selector que dio `null`: el paso de arreglar lo nombra. */
-  protected readonly fallido = signal<string>(SELECTORES_DEL_TITULO[0]);
 
-  // Las dos que andan no cambian; la del título va partida para que el hueco sea su selector.
-  protected readonly fijas = lineas('')
-    .slice(0, 2)
-    .map((m) => conCortes(codigoDe(m)));
-  protected readonly antesDelSelector = conCortes('querySelector(');
-  protected readonly despuesDelSelector = conCortes(").textContent = 'Listo'");
-  protected readonly selectorMasLargo = masLargo(SELECTORES_DEL_TITULO);
-
-  /** El selector del hueco encuentra un nodo. */
-  protected readonly encuentra = computed(() => encontrar(INITIAL_DOM, this.selector()) !== null);
-  /** La última corrida de la línea del título, con el selector de ahora, dio `null`. */
-  protected readonly dioNull = computed(() => {
-    const titulo = this.corrida()?.envios.at(-1);
-    return titulo?.destino === null && titulo.selector === this.selector();
-  });
-  protected readonly sano = computed(() => {
-    const envios = this.corrida()?.envios ?? [];
-    return envios.length > 0 && envios.every((e) => e.destino !== null) && this.encuentra();
-  });
-  protected readonly paso = computed<1 | 2>(() => (this.vioElBug() ? 2 : 1));
   protected readonly cuenta = computed(() => this.corrida()?.n ?? 0);
+  private readonly enCamino = computed(() => this.cuenta() !== this.llegada());
+  /** The nodes as they are right now: a new run loads the page again. */
+  protected readonly nodos = computed(() => {
+    const corrida = this.corrida();
+    const dom = corrida && !this.enCamino() ? corrida.dom : INITIAL_DOM;
+    return dom.map((n) => ({ ...n, apuntado: n.selector === this.selector() }));
+  });
+  protected readonly apuntaBien = computed(() => this.selector() === SELECTOR_SANO);
+  protected readonly sano = computed(
+    () => !this.enCamino() && this.corrida()?.destino === 'status',
+  );
+  protected readonly paso = computed<1 | 2>(() => (this.vioElBug() ? 2 : 1));
 
   /**
-   * La mano dice lo mismo que los pasos: correr, el hueco mientras su selector no encuentre nada, y
-   * correr otra vez. El botón lleva las corridas, así cada una es un toque distinto.
+   * The hand says the same as the steps: run, the right node, and run again. The button carries the
+   * run count, so each run is a different touch.
    */
   protected readonly guia = computed(() => {
+    // With the value on its way there is nothing to touch. A selector without a box hides the hand
+    // and keeps "Muéstrame": taking it away made the bubble jump halfway.
+    if (this.enCamino()) return '[data-guia="en-camino"]';
     if (this.sano()) return null;
-    if (this.vioElBug() && !this.encuentra()) return '[data-guia="selector"]';
+    if (this.vioElBug() && !this.apuntaBien()) return '[data-nodo="status"]';
     return `.dia-correr[data-cuenta="${this.cuenta()}"]`;
   });
 
-  protected correrCodigo(): void {
-    const { dom, envios } = correr(this.dom(), lineas(this.selector()));
-    this.dom.set(dom);
-    const perdido = envios.find((e) => e.destino === null);
-    if (perdido) {
-      this.vioElBug.set(true);
-      this.fallido.set(perdido.selector);
-    }
-    this.corrida.update((antes) => ({ n: (antes?.n ?? 0) + 1, envios }));
+  protected readonly hilo = signal<Hilo | null>(null);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  private observador: ResizeObserver | null = null;
+
+  constructor() {
+    effect(() => {
+      this.selector();
+      afterNextRender(() => this.tenderElHilo(), { injector: this.injector });
+    });
+    inject(DestroyRef).onDestroy(() => this.observador?.disconnect());
   }
 
-  /** El hueco rota al selector siguiente. */
+  /** "Leer": the demo enters, and from then on the thread follows its size. */
+  protected alAbrir(): void {
+    afterNextRender(
+      () => {
+        const marco = this.host.querySelector('.dia');
+        if (!marco) return;
+        this.observador = new ResizeObserver(() => this.tenderElHilo());
+        this.observador.observe(marco);
+      },
+      { injector: this.injector },
+    );
+  }
+
+  protected apuntar(selector: string): void {
+    this.selector.set(selector);
+  }
+
   protected cambiarSelector(): void {
     this.selector.update(siguienteSelector);
+  }
+
+  protected correrCodigo(): void {
+    this.corrida.update((antes) => ({ ...correr(this.selector()), n: (antes?.n ?? 0) + 1 }));
+  }
+
+  /** The value of run `n` reached its node: now the tree and the steps tell it. */
+  protected alLlegar(n: number): void {
+    const corrida = this.corrida();
+    if (corrida?.n !== n) return;
+    this.llegada.set(n);
+    if (corrida.destino !== 'status') this.vioElBug.set(true);
+  }
+
+  /**
+   * Measures the layout and not the screen: the columns enter growing, and with
+   * `getBoundingClientRect` the thread stayed where they were halfway.
+   */
+  private tenderElHilo(): void {
+    const marco = this.host.querySelector<HTMLElement>('.dia');
+    const codigo = marco?.querySelector<HTMLElement>('.dia-codigo');
+    const linea = codigo?.querySelector<HTMLElement>('.dia-linea--selector');
+    const arbol = marco?.querySelector<HTMLElement>('.dia-arbol');
+    const nodo = marco?.querySelector<HTMLElement>('.dia-nodo--apuntado');
+    if (!marco || !codigo || !linea || !arbol || !nodo) return;
+    const caja = (e: HTMLElement): Caja => {
+      let x = 0;
+      let y = 0;
+      for (let p: Element | null = e; p instanceof HTMLElement && p !== marco; p = p.offsetParent) {
+        x += p.offsetLeft;
+        y += p.offsetTop;
+      }
+      return { x, y, ancho: e.offsetWidth, alto: e.offsetHeight };
+    };
+    const { x, ancho } = caja(codigo);
+    this.hilo.set(trazoDelHilo(caja(linea), x + ancho, caja(arbol), caja(nodo)));
   }
 }

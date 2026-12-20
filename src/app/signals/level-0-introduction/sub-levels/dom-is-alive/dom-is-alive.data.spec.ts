@@ -1,66 +1,67 @@
 import {
   INITIAL_DOM,
-  SELECTORES_DEL_TITULO,
-  type DomNodeState,
-  algunaFallo,
-  applyMutation,
-  codigoDe,
+  SELECTOR_INICIAL,
+  SELECTOR_SANO,
   correr,
   encontrar,
-  lineas,
   siguienteSelector,
+  trazoDelHilo,
 } from './dom-is-alive.data';
 
 describe('dom-is-alive (dominio "el DOM está vivo")', () => {
-  const texto = (dom: readonly DomNodeState[], id: string) => dom.find((n) => n.id === id)!.text;
-  const [ROTO, BIEN] = SELECTORES_DEL_TITULO;
+  const textos = (selector: string) => correr(selector).dom.map((n) => n.text);
 
   it('querySelector encuentra el nodo por su selector, o devuelve null', () => {
     expect(encontrar(INITIAL_DOM, 'h1')?.id).toBe('title');
-    expect(encontrar(INITIAL_DOM, '#count')?.id).toBe('count');
     expect(encontrar(INITIAL_DOM, '#titulo')).toBeNull();
+    expect(correr('#titulo')).toEqual({ dom: INITIAL_DOM, destino: null });
   });
 
-  it('una línea cambia solo el nodo que encuentra, sin tocar el DOM de antes', () => {
-    const [count] = lineas(BIEN);
-    const next = applyMutation(INITIAL_DOM, count);
-    expect(texto(next, 'count')).toBe('1');
-    expect(texto(next, 'status')).toBe('inactivo');
-    expect(texto(INITIAL_DOM, 'count')).toBe('0');
+  it('arranca apuntando al título: cambia el título y la lámpara sigue apagada', () => {
+    expect(correr(SELECTOR_INICIAL).destino).toBe('title');
+    expect(textos(SELECTOR_INICIAL)).toEqual(['activo', '0', 'inactivo']);
   });
 
-  it('una línea que no encuentra nada deja el DOM como estaba', () => {
-    const titulo = lineas(ROTO)[2];
-    expect(applyMutation(INITIAL_DOM, titulo)).toBe(INITIAL_DOM);
+  it('apuntando al estado cambia solo ese nodo, sin restos de la corrida anterior', () => {
+    correr(SELECTOR_INICIAL);
+    expect(textos(SELECTOR_SANO)).toEqual(['Contador', '0', 'activo']);
   });
 
-  it('con el selector roto, dos líneas llegan y la del título no', () => {
-    const corrida = correr(INITIAL_DOM, lineas(ROTO));
-    expect(corrida.envios.map((e) => e.destino)).toEqual(['count', 'status', null]);
-    expect(texto(corrida.dom, 'title')).toBe('Contador');
-    expect(algunaFallo(corrida)).toBe(true);
-  });
-
-  it('con h1, las tres llegan y el título cambia', () => {
-    const corrida = correr(INITIAL_DOM, lineas(BIEN));
-    expect(corrida.envios.map((e) => e.destino)).toEqual(['count', 'status', 'title']);
-    expect(texto(corrida.dom, 'title')).toBe('Listo');
-    expect(algunaFallo(corrida)).toBe(false);
-  });
-
-  it('solo h1 encuentra el título: los otros selectores de la rueda fallan', () => {
-    for (const sel of SELECTORES_DEL_TITULO) {
-      expect(encontrar(INITIAL_DOM, sel) !== null, sel).toBe(sel === 'h1');
+  it('hace lo mismo que querySelector en un DOM de verdad', () => {
+    for (const { selector } of INITIAL_DOM) {
+      const main = document.createElement('main');
+      main.innerHTML = '<h1>Contador</h1><p id="count">0</p><p id="status">inactivo</p>';
+      main.querySelector(selector)!.textContent = 'activo';
+      expect(textos(selector), selector).toEqual([...main.children].map((n) => n.textContent));
     }
   });
 
-  it('el renglón muestra el selector con que busca', () => {
-    expect(codigoDe(lineas(ROTO)[2])).toBe("querySelector('#titulo').textContent = 'Listo'");
+  it('desde el código, el selector pasa por todos los nodos y vuelve', () => {
+    expect(siguienteSelector('h1')).toBe('#count');
+    expect(siguienteSelector('#count')).toBe('#status');
+    expect(siguienteSelector('#status')).toBe('h1');
   });
 
-  it('el hueco rota por todos los selectores y vuelve al primero', () => {
-    expect(siguienteSelector(ROTO)).toBe(BIEN);
-    const vuelta = SELECTORES_DEL_TITULO.reduce((s) => siguienteSelector(s), ROTO);
-    expect(vuelta).toBe(ROTO);
+  describe('el hilo', () => {
+    const codigo = { x: 0, y: 40, ancho: 200, alto: 20 };
+    const nodo = { x: 420, y: 100, ancho: 60, alto: 40 };
+
+    it('al lado del árbol, pasa el borde del código, corre por debajo y sube a su nodo', () => {
+      const { d, alLado } = trazoDelHilo(
+        codigo,
+        230,
+        { x: 260, y: 0, ancho: 300, alto: 140 },
+        nodo,
+      );
+      expect(alLado).toBe(true);
+      expect(d).toMatch(/^M 200 50 L 230 50 C /);
+      expect(d).toMatch(/L 434 160 Q 450 160 450 140$/);
+    });
+
+    it('con las columnas apiladas, baja derecho al nodo', () => {
+      const { d, alLado } = trazoDelHilo(codigo, 230, { x: 0, y: 80, ancho: 300, alto: 140 }, nodo);
+      expect(alLado).toBe(false);
+      expect(d).toMatch(/450 100$/);
+    });
   });
 });
