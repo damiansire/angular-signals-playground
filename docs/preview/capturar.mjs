@@ -1,15 +1,16 @@
 // Regenerates the pictures of the README, captured from the game instead of drawn, so the README
 // shows it as it is:
 //
-//   angie-viaja.webp   what follows the touch on the headphones notice: Angie turns into light,
-//                      falls on her planet and the title comes in. It loops.
-//   lore.jpg, cinematica.jpg, pagina.jpg   one scene of each kind
+//   angie-viaja.webp   the adventure, from choosing it: the planet turns to the night, Angie becomes
+//                      light, falls on her hill and the title comes in. It loops.
+//   angie-musica.webp  the music, from the choice: the night goes away and she walks to her rose.
+//   lore.jpg, cinematica.jpg, pagina.jpg   one scene of each kind of the adventure
 //
 //   node docs/preview/capturar.mjs [base-url] [only-this-file …]
 //
 // The default base is the dev server (`npm start`), so a change shows before it is published; the
 // lore only opens at a given second there. Uses Playwright's Chromium, the one of the tests. The
-// animation also needs ffmpeg with libwebp: in the PATH, or FFMPEG=<path>.
+// animations also need ffmpeg with libwebp: in the PATH, or FFMPEG=<path>.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -23,15 +24,27 @@ const aca = dirname(fileURLToPath(import.meta.url));
 const ffmpeg = process.env.FFMPEG ?? 'ffmpeg';
 const TAMANO = { width: 1280, height: 720 };
 
-/** The notice only listens after 6 s, and a synthetic click does not pass it. */
+/** The first screen only listens after 6 s, and a synthetic click does not pass it. */
 const AVISO_MS = 6500;
-/**
- * How long the loop is, in seconds. It starts with Angie already alone, about to jump: the notice
- * before it, with its bubble and its headphones, is another screen. It ends with the title whole, and
- * time to read it.
- */
-const DURA = 13.5;
 const CUADROS_POR_SEGUNDO = 25;
+
+/**
+ * The loops, one for each side of the first screen, in seconds: how much of the choice shows before
+ * the click (`antes`) and how long it goes on (`despues`).
+ */
+const ANIMACIONES = [
+  // It ends with the title whole and time to read it.
+  { archivo: 'angie-viaja.webp', opcion: 'aventura', antes: 0, despues: 15.5, ver: '.ini__angie' },
+  // Smaller: it goes further down the README, and each one weighs megabytes.
+  {
+    archivo: 'angie-musica.webp',
+    opcion: 'musica',
+    antes: 1.5,
+    despues: 7.5,
+    ver: '.pl__escena',
+    ancho: 800,
+  },
+];
 
 const FOTOS = [
   { archivo: 'lore.jpg', url: '?lore=3000&quieto', espera: 3000, ver: '.lore' },
@@ -57,17 +70,14 @@ async function abrir(navegador, { url, sonido }) {
   return pagina;
 }
 
-/** A real click: on the adventure if the first screen gives a choice, or anywhere if it does not. */
-async function pasarElAviso(pagina) {
+async function elegir(pagina, opcion) {
   await pagina.waitForTimeout(AVISO_MS);
-  const aventura = pagina.locator('.aa__opcion--aventura');
-  if (await aventura.count()) await aventura.click({ timeout: 5000 });
-  else await pagina.mouse.click(TAMANO.width / 2, TAMANO.height - 80);
+  await pagina.locator(`.aa__opcion--${opcion}`).click({ timeout: 5000 });
 }
 
 async function sacarFoto(navegador, foto) {
   const pagina = await abrir(navegador, foto);
-  if (foto.aviso) await pasarElAviso(pagina);
+  if (foto.aviso) await elegir(pagina, 'aventura');
   await pagina.waitForTimeout(foto.espera);
   if (!(await pagina.locator(foto.ver).first().isVisible())) {
     throw new Error(`${foto.ver} is not on screen: ${foto.archivo} would be wrong.`);
@@ -77,7 +87,7 @@ async function sacarFoto(navegador, foto) {
 }
 
 /** Every frame the browser painted, each with its second, counted from where the loop starts. */
-async function grabar(navegador) {
+async function grabar(navegador, { archivo, opcion, antes, despues, ver }) {
   const pagina = await abrir(navegador, { url: '', sonido: true });
   const cdp = await pagina.context().newCDPSession(pagina);
   const cuadros = [];
@@ -86,33 +96,23 @@ async function grabar(navegador) {
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95 });
-  await pasarElAviso(pagina);
-  // Seen from the page and not counted from the touch: a slow machine takes longer to get there.
-  const sola = await pagina.waitForFunction(
-    () => {
-      const globo = document.querySelector('.aa__dicho');
-      return (!globo || Number(getComputedStyle(globo).opacity) < 0.02) && Date.now() / 1000;
-    },
-    null,
-    { polling: 'raf', timeout: 10_000 },
-  );
-  // A couple of frames later: the bubble's last trace is still in the one being painted.
-  const inicio = (await sola.jsonValue()) + 0.08;
-  await pagina.waitForTimeout(DURA * 1000 + 300);
+  await elegir(pagina, opcion);
+  const inicio = Date.now() / 1000 - antes;
+  await pagina.waitForTimeout(despues * 1000 + 300);
   await cdp.send('Page.stopScreencast');
-  if (!(await pagina.locator('.ini__angie').first().isVisible())) {
-    throw new Error('Angie is not on her hill: the animation would be wrong.');
+  if (!(await pagina.locator(ver).first().isVisible())) {
+    throw new Error(`${ver} is not on screen: ${archivo} would be wrong.`);
   }
   await pagina.context().close();
   return cuadros.map(({ t, data }) => ({ t: t - inicio, data }));
 }
 
-async function sacarAnimacion(navegador, archivo) {
-  const cuadros = await grabar(navegador);
-  const carpeta = mkdtempSync(join(tmpdir(), 'angie-viaja-'));
+async function sacarAnimacion(navegador, animacion) {
+  const cuadros = await grabar(navegador, animacion);
+  const carpeta = mkdtempSync(join(tmpdir(), 'angie-'));
   try {
     // The browser paints when it can; the loop needs a frame every so often.
-    const cuantos = Math.round(DURA * CUADROS_POR_SEGUNDO);
+    const cuantos = Math.round((animacion.antes + animacion.despues) * CUADROS_POR_SEGUNDO);
     for (let i = 0, k = 0; i < cuantos; i++) {
       const t = i / CUADROS_POR_SEGUNDO;
       while (cuadros[k + 1]?.t <= t) k++;
@@ -123,9 +123,14 @@ async function sacarAnimacion(navegador, archivo) {
     // every frame whole: `libwebp_anim` keeps only what changed, and left blocks all over the sky.
     execFileSync(ffmpeg, [
       ...['-v', 'error', '-y', '-framerate', String(CUADROS_POR_SEGUNDO)],
-      ...['-i', join(carpeta, '%04d.jpg'), '-vf', 'scale=960:-1:flags=lanczos'],
+      ...[
+        '-i',
+        join(carpeta, '%04d.jpg'),
+        '-vf',
+        `scale=${animacion.ancho ?? 960}:-1:flags=lanczos`,
+      ],
       ...['-c:v', 'libwebp', '-quality', '75', '-compression_level', '6', '-loop', '0'],
-      join(aca, archivo),
+      join(aca, animacion.archivo),
     ]);
   } finally {
     rmSync(carpeta, { recursive: true });
@@ -133,7 +138,7 @@ async function sacarAnimacion(navegador, archivo) {
 }
 
 const tareas = [
-  ['angie-viaja.webp', sacarAnimacion],
+  ...ANIMACIONES.map((a) => [a.archivo, (navegador) => sacarAnimacion(navegador, a)]),
   ...FOTOS.map((foto) => [foto.archivo, (navegador) => sacarFoto(navegador, foto)]),
 ];
 const pedidas = tareas.filter(([archivo]) => !solo.length || solo.includes(archivo));
@@ -144,7 +149,7 @@ const navegador = await chromium.launch({
 });
 try {
   for (const [archivo, sacar] of pedidas) {
-    await sacar(navegador, archivo);
+    await sacar(navegador);
     console.log(`Done: docs/preview/${archivo}`);
   }
 } finally {

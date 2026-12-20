@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://damiansire.github.io/angular-signals-playground/">
-  <img src="docs/preview/angie-viaja.webp" width="820" alt="Angie, a pink gem with a face, jumps and turns into a star. She crosses the night sky, falls through the clouds onto a small green planet and sits on her stone while the sun comes up. The title comes in: Las aventuras de Angie por el SignalVerso.">
+  <img src="docs/preview/angie-viaja.webp" width="820" alt="Angie, a pink gem with a face, stands on her tiny planet while it turns from sunset to night. She becomes a star, crosses the sky, falls through the clouds and sits on her stone while the sun comes up. The title comes in: Las aventuras de Angie por el SignalVerso.">
 </a>
 
 # Angular Signals, the adventure
@@ -58,6 +58,17 @@ the crew.
 - **It waits for you.** Your browser remembers the trip: close the tab and it goes on where you left it.
   It plays on a phone too.
 
+## Or just stay a while
+
+The first thing Angie asks is what you want to do today. If you came to work and not to learn, pick
+_Música para programar_: she goes on with her day on her little planet, and you get the music. She
+waters her garden, naps under the apple tree and watches the sunset more than once. If you make it
+rain, she goes home and watches it from the window with a cup of coffee.
+
+<p align="center">
+  <img src="docs/preview/angie-musica.webp" width="720" alt="The first screen: Angie stands on her planet, half day and half night. On the side of the day, music comes out of her headphones; on the side of the night, a trail of eleven little planets comes out of her lamp. Someone picks the music: the night goes away and she walks to her rose, with the music controls below.">
+</p>
+
 ## The trip
 
 Eleven chapters. In each one the crew runs into a thing of that world, and the thing turns out to be an
@@ -88,6 +99,7 @@ Teaching a class, or looking for one thing? Any page opens from its URL, and you
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | A page of the trip              | [`/?nivel=2&sub-nivel=1`](https://damiansire.github.io/angular-signals-playground/?nivel=2&sub-nivel=1) (chapter 2, page 1) |
 | The cinematic of a chapter      | `/cine/6`, or frozen on one frame with `/cine/6?cuadro=cruce`                                                               |
+| Angie's planet, with music      | `/planeta`                                                                                                                  |
 | A shopping cart made of signals | `/practica/carrito`                                                                                                         |
 
 ## Run it on your machine
@@ -142,9 +154,9 @@ lives in signals, and nothing calls `markForCheck()`.
 
 ```
 src/app/
-├── integrada-vista/  # The game (/): the hill, the lore, the prologue, the trip and the workshop
+├── integrada-vista/  # The game (/): the first screen, the hill, the lore, the prologue, the trip and the workshop
 │   ├── cinematicas/  # The chapter cinematics: player, scripts and one lazy scene per chapter
-│   └── planeta/      # Angie's planet (/planeta), a work in progress
+│   └── planeta/      # Angie's day on her planet, with music (/planeta)
 ├── signals/          # The chapters: one real component per page, and the concept tree
 ├── practice/         # Applied examples (/practica/*)
 ├── components/       # Feature components (histories, forms, dependency trackers)

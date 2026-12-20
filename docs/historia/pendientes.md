@@ -53,7 +53,7 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
 - **T7. Cómo suenan Angie y la exploradora** (2026-11-22). La exploradora habla con la voz de Angie,
   rápida e impaciente (`scripts/voces.json`). Está en el canon, en "Pistas sembradas".
 - **T10. La foto del README** (2026-11-22). Se regenera con `node docs/preview/capturar.mjs`, con
-  el servidor local corriendo. Desde el 2026-12-21 son una animación y tres fotos, en `docs/preview/`.
+  el servidor local corriendo. Desde el 2026-12-21 son dos animaciones y tres fotos, en `docs/preview/`.
 - **H9 y H10. Tú y femenino** (2026-11-22). El juego entero habla de tú, y en el prólogo el capitán
   le dice "¿Estás loca?" y "tan tranquila". Las 18 líneas que cambiaron tienen voz nueva.
 - **T8. Los colores de la fusión** (2026-11-22). Las bolas y los átomos del choque usan
