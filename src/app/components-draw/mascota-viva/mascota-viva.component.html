@@ -231,11 +231,7 @@
                 </g>
               </g>
             </g>
-            <path
-              class="mv__extremidad"
-              fill="#e90464"
-              d="M153.79,510.5s4.22,6.48,11.06,16.15c.04.05,17.44,23.21,42.45,19.74,7.46-1.04,14.19-5.24,18.39-11.5,14.09-20.98.92-46.78.89-46.84,0,0,0,0,0,0,1.94-8.75,5.38-30.48-6.62-37.11-4.27-2.36-8.62-.7-12.67,2.89-.73-1.17-1.46-2.32-2.19-3.43-27.06-41.11-89.68-1.95-64.63,40.41,3.63,6.14,8.03,12.7,13.33,19.68Z"
-            />
+            <path class="mv__extremidad" fill="#e90464" [attr.d]="punos.l" />
           </g>
         </g>
       </g>
@@ -516,27 +512,31 @@
               stroke-linecap="round"
               d="M828.71,623.84c17.17,36.82,42.87,69.63,74.51,95.12"
             />
-            <path
-              fill="#e90464"
-              d="M931.24,696.59s-5.53-5.41-14.31-13.35c-.05-.04-22.07-18.85-45.73-10.04-7.06,2.63-12.71,8.19-15.44,15.2-9.18,23.51,9.29,45.81,9.33,45.86,0,0,0,0,0,0,0,8.95,1.39,30.88,14.54,34.75,4.68,1.37,8.57-1.18,11.74-5.57.97.98,1.93,1.94,2.89,2.87,35.36,34.21,87.95-17.54,54.28-53.42-4.88-5.2-10.6-10.64-17.29-16.3Z"
-            />
+            <path fill="#e90464" [attr.d]="punos.r" />
           </g>
         </g>
       </g>
 
-      <!-- Silence: both arms hold the lamp against her chest. The arm with the lamp is drawn behind
-           the gem, so turned over to the front it was hidden: the hug is drawn here, in front, and
-           fades in as the arms fade out. It goes below the face so the hands never cover it. -->
-      <g class="mv__abrazo">
-        <g fill="none" stroke="#eadbe7" stroke-width="60" stroke-linecap="round">
-          <path d="M290 590Q340 800 498 806" />
-          <path d="M826 640Q780 826 604 814" />
-        </g>
-        <g
-          class="mv__abrazo-lampara"
-          transform="translate(550 772) scale(.64) translate(-184 -357)"
-        >
-          <circle [attr.fill]="'url(#' + uid + 'halo)'" cx="184" cy="330" r="150" />
+      <!-- The hug: both arms hold the lamp against her chest. The arm with the lamp is drawn behind
+           the gem, so turned over to the front it was hidden: these arms, in front, take over where
+           the others are and carry the lamp all the way (`abrazo.ts`). Below the face, so the hands
+           never cover it. -->
+      <g #abrazo class="mv__abrazo">
+        <path #abrazoBrazoL class="mv__abrazo-brazo" />
+        <path #abrazoBrazoR class="mv__abrazo-brazo" />
+        <g #abrazoLampara class="mv__abrazo-lampara">
+          <circle
+            class="mv__abrazo-halo"
+            [attr.fill]="'url(#' + uid + 'halo)'"
+            cx="184"
+            cy="330"
+            r="150"
+          />
+          <g class="mv__abrazo-rayos" stroke="#ffb900" stroke-width="10" stroke-linecap="round">
+            <line x1="183.43" y1="212.1" x2="183.43" y2="178.53" />
+            <line x1="151.26" y1="226.34" x2="130.04" y2="202.46" />
+            <line x1="215.6" y1="226.34" x2="236.82" y2="202.46" />
+          </g>
           <path
             [attr.fill]="'url(#' + uid + 'foco)'"
             d="M256.25,317.73c0-33.48-27.66-69.62-72.83-69.62s-72.82,36.15-72.82,69.62,13.29,43.05,30.29,60.59c12.03,12.41,14.76,25.36,15.32,35.44.21,3.82,3.36,6.81,7.19,6.81h40.04c3.82,0,6.98-2.99,7.19-6.81.56-10.09,3.29-23.04,15.32-35.44,17.01-17.54,30.29-27.1,30.29-60.59Z"
@@ -546,11 +546,10 @@
             d="M157.87,427.65h53.64v11.5c0,14.8-12.02,26.82-26.82,26.82h0c-14.8,0-26.82-12.02-26.82-26.82v-11.5h0Z"
           />
           <rect fill="#5c44e4" x="150.79" y="413.49" width="66.17" height="14.17" rx="7.08" />
+          <rect fill="#5c44e4" x="150.79" y="435.33" width="66.17" height="14.17" rx="7.08" />
         </g>
-        <g fill="#e90464" stroke="#b8004f" stroke-width="5">
-          <ellipse cx="500" cy="810" rx="31" ry="37" transform="rotate(-18 500 810)" />
-          <ellipse cx="602" cy="816" rx="31" ry="37" transform="rotate(16 602 816)" />
-        </g>
+        <path #abrazoManoL class="mv__abrazo-mano" [attr.d]="punos.l" />
+        <path #abrazoManoR class="mv__abrazo-mano" [attr.d]="punos.r" />
       </g>
 
       <ng-content select="[mvDelante]" />

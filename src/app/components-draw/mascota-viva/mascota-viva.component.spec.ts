@@ -81,6 +81,26 @@ describe('MascotaVivaComponent', () => {
     expect(se('.mv__boca-neutral')).toBe('none');
   });
 
+  it('la lamparita se queda donde la escena dice, aunque cambie de cara; si no, la decide la cara', () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    const fixture = montar();
+    const raiz: HTMLElement = fixture.nativeElement;
+    const mascota = fixture.componentInstance;
+    const abraza = (): boolean => raiz.classList.contains('mv--abraza');
+    mascota.expresar('silencio');
+    expect(abraza()).toBe(true);
+    mascota.expresar('neutral');
+    expect(abraza()).toBe(false);
+    mascota.guardarLaIdea('pecho');
+    for (const cara of ['neutral', 'guia', 'nostalgia', 'silencio'] as const) {
+      mascota.expresar(cara);
+      expect(abraza(), cara).toBe(true);
+    }
+    mascota.guardarLaIdea('arriba');
+    expect(abraza()).toBe(false);
+    vi.restoreAllMocks();
+  });
+
   it('saludar y saltar se pueden pedir apenas montada', () => {
     const mascota = montar().componentInstance;
     expect(() => {

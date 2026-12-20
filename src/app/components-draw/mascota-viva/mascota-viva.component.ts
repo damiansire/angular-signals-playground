@@ -27,6 +27,7 @@ import {
   type DetalleDeImpacto,
 } from '../../libs/muelle';
 import { chispas, palabra } from '../../libs/rastros';
+import { PUNO_L, PUNO_R, abrazar, type ManoLibre } from './abrazo';
 import { posturaDePaso, type PosturaDePaso } from './caminar';
 import { reposoCon, type Expresion } from './expresiones';
 import { CENTRO_DE_LA_GEMA, CONTORNO_DE_LA_GEMA, facetas } from './gema';
@@ -94,6 +95,15 @@ const REPOSO: Record<Postura, Readonly<Record<string, number>>> = {
   caminando: { cara: 12, mirarX: 12, mirarY: 1 },
   // Thoughtful, she looks at the sun: the sky they are going to arrive from.
   sentada: { mirarX: 13, mirarY: -10, cara: 10, giro: 3 },
+};
+
+/** Where she keeps her idea: raised in her hand, held to her chest, or wherever her face says. */
+export type LugarDeLaIdea = 'arriba' | 'pecho' | null;
+
+/** Her two fists, one path each: the arms and the hug draw the same ones. */
+const PUNOS = {
+  l: 'M153.79,510.5s4.22,6.48,11.06,16.15c.04.05,17.44,23.21,42.45,19.74,7.46-1.04,14.19-5.24,18.39-11.5,14.09-20.98.92-46.78.89-46.84,0,0,0,0,0,0,1.94-8.75,5.38-30.48-6.62-37.11-4.27-2.36-8.62-.7-12.67,2.89-.73-1.17-1.46-2.32-2.19-3.43-27.06-41.11-89.68-1.95-64.63,40.41,3.63,6.14,8.03,12.7,13.33,19.68Z',
+  r: 'M931.24,696.59s-5.53-5.41-14.31-13.35c-.05-.04-22.07-18.85-45.73-10.04-7.06,2.63-12.71,8.19-15.44,15.2-9.18,23.51,9.29,45.81,9.33,45.86,0,0,0,0,0,0,0,8.95,1.39,30.88,14.54,34.75,4.68,1.37,8.57-1.18,11.74-5.57.97.98,1.93,1.94,2.89,2.87,35.36,34.21,87.95-17.54,54.28-53.42-4.88-5.2-10.6-10.64-17.29-16.3Z',
 };
 
 /** The moments a scene can give a face to, besides her gestures: she looks at you, she is touched. */
@@ -175,6 +185,7 @@ export class MascotaVivaComponent {
   /** Ancha y con las comisuras arriba: la boca abierta y la lengua se recortan con la misma forma. */
   protected readonly sonrisa = 'M490 650Q527 668 564 650C562 674 548 690 527 690S492 674 490 650Z';
   // What she becomes when she turns into light (the hill drives it): crystal, glow and sparkles.
+  protected readonly punos = PUNOS;
   protected readonly facetas = facetas();
   protected readonly lineasDeFaceta =
     facetas()
@@ -219,6 +230,12 @@ export class MascotaVivaComponent {
   private readonly elParpados = viewChild.required<ElementRef<SVGPathElement>>('parpados');
   private readonly elPiernaL = viewChild.required<ElementRef<SVGGElement>>('piernaL');
   private readonly elPiernaR = viewChild.required<ElementRef<SVGGElement>>('piernaR');
+  private readonly elAbrazo = viewChild.required<ElementRef<SVGGElement>>('abrazo');
+  private readonly elAbrazoBrazoL = viewChild.required<ElementRef<SVGPathElement>>('abrazoBrazoL');
+  private readonly elAbrazoBrazoR = viewChild.required<ElementRef<SVGPathElement>>('abrazoBrazoR');
+  private readonly elAbrazoManoL = viewChild.required<ElementRef<SVGPathElement>>('abrazoManoL');
+  private readonly elAbrazoManoR = viewChild.required<ElementRef<SVGPathElement>>('abrazoManoR');
+  private readonly elAbrazoLampara = viewChild.required<ElementRef<SVGGElement>>('abrazoLampara');
 
   // Poca amortiguación en el cuerpo: que oscile varias veces antes de quedarse es la gelatina.
   // Sentarse no es gelatina: baja y rebota una sola vez, como quien se deja caer despacio.
@@ -243,6 +260,8 @@ export class MascotaVivaComponent {
     pena: crearMuelle(0, 60, 12),
     /** Only the brows' inner ends go up, the eyes stay open: sorry, not sad. */
     empatia: crearMuelle(0, 120, 14),
+    /** How far into the hug her arms are, 0 to 1. Unhurried and with no rebound: it is a lamp. */
+    abrazo: crearMuelle(0, 62, 16),
   };
   private readonly muelles = Object.values(this.m);
 
@@ -271,6 +290,10 @@ export class MascotaVivaComponent {
   /** Where the music puts her face and body on this beat, and how much the pointer turns them. */
   private baile = { cara: 0, giro: 0 };
   private haciaElPuntero = { cara: 0, giro: 0 };
+
+  private lugarDeLaIdea: LugarDeLaIdea = null;
+  /** The last hug drawn: still in it, there is nothing to measure or paint again. */
+  private abrazoPintado = 0;
 
   private readonly destroyRef = inject(DestroyRef);
   /** Until the first render the parts are not there: the first expression is a rest, not a move. */
@@ -325,6 +348,28 @@ export class MascotaVivaComponent {
    */
   darCaras(caras: Partial<Record<MomentoDeLaCara, Expresion>>): void {
     this.carasDeMomentos = caras;
+  }
+
+  /**
+   * Keeps her idea raised or at her chest whatever her face says (`null`: the face decides, and only
+   * silence hugs it). A scene where her face changes often says it once, so the lamp does not go up
+   * and down with every face.
+   */
+  guardarLaIdea(donde: LugarDeLaIdea): void {
+    if (donde === this.lugarDeLaIdea) return;
+    this.lugarDeLaIdea = donde;
+    this.calmar();
+    if (!this.nacida) return;
+    if (sinMovimiento()) {
+      asentar(this.m.abrazo);
+      this.pintar();
+      return;
+    }
+    this.despertar();
+  }
+
+  private get abraza(): boolean {
+    return (this.lugarDeLaIdea ?? (this.cara() === 'silencio' ? 'pecho' : 'arriba')) === 'pecho';
   }
 
   private terminarElRato(): void {
@@ -797,9 +842,9 @@ export class MascotaVivaComponent {
     // Se acuerda de su idea: la mira, se le levantan las cejas y la sacude un poco.
     mirarIdea: () => {
       const m = this.m;
-      m.mirarX.destino = -14;
-      m.mirarY.destino = -11;
-      m.cara.destino = -10;
+      m.mirarX.destino = this.abraza ? 3 : -14;
+      m.mirarY.destino = this.abraza ? 11 : -11;
+      m.cara.destino = this.abraza ? 0 : -10;
       m.cejas.destino = -10;
       this.paso(650, () => {
         m.cejas.destino = -20;
@@ -887,6 +932,8 @@ export class MascotaVivaComponent {
    */
   private calmar(): void {
     const reposo = reposoCon(REPOSO[this.postura], this.cara());
+    // In the hug her arms are the hug's: the free ones wait at rest, where she comes back to.
+    if (this.abraza) Object.assign(reposo, { abrazo: 1, brazoL: 0, brazoR: 0 });
     const caminando = this.postura === 'caminando';
     for (const [nombre, k] of Object.entries(this.m)) {
       if (k === this.m.y || k === this.m.sentar) continue;
@@ -1006,6 +1053,44 @@ export class MascotaVivaComponent {
       this.elPiernaR(),
       `${colgar(650, 790)} rotate(${n(m.piernas.x + p.piernaR - m.vaiven.x)} 650 790)`,
     );
+    this.pintarAbrazo();
+  }
+
+  /**
+   * Her arms into the hug and out of it. It starts and ends where the free hands are at that very
+   * frame, sway included, so the change of drawing does not show.
+   */
+  private pintarAbrazo(): void {
+    const p = limitar(this.m.abrazo.x, 0, 1);
+    this.host.classList.toggle('mv--abraza', p > 0);
+    if (p === this.abrazoPintado && (p === 0 || p === 1)) return;
+    this.abrazoPintado = p;
+    if (p === 0) return;
+    const a = abrazar(
+      p,
+      this.manoLibre(this.elFoco(), PUNO_L),
+      this.manoLibre(this.elBrazoR(), PUNO_R),
+    );
+    this.elAbrazo().nativeElement.style.setProperty('--abrazo', n(p));
+    this.elAbrazoBrazoL().nativeElement.setAttribute('d', a.brazoL);
+    this.elAbrazoBrazoR().nativeElement.setAttribute('d', a.brazoR);
+    set(this.elAbrazoManoL(), a.manoL);
+    set(this.elAbrazoManoR(), a.manoR);
+    set(this.elAbrazoLampara(), a.lampara);
+  }
+
+  /** Where a free hand is right now, in the hug's drawing. Not drawn (a cup in her hands), as born. */
+  private manoLibre(parte: ElementRef<SVGGElement>, puno: { x: number; y: number }): ManoLibre {
+    const suya = parte.nativeElement.getCTM();
+    const abrazo = this.elAbrazo().nativeElement.getCTM();
+    if (!suya || !abrazo || abrazo.a * abrazo.d === abrazo.b * abrazo.c)
+      return { ...puno, giro: 0 };
+    const m = abrazo.inverse().multiply(suya);
+    return {
+      x: m.a * puno.x + m.c * puno.y + m.e,
+      y: m.b * puno.x + m.d * puno.y + m.f,
+      giro: (Math.atan2(m.b, m.a) * 180) / Math.PI,
+    };
   }
 }
 

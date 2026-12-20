@@ -248,55 +248,37 @@
 .mv__boca-base,
 .mv__boca-chica,
 .mv__boca-triste,
-.mv__brazo,
-.mv__abrazo,
 .mv__halo {
   transition: opacity 180ms ease-out;
 }
 .mv__ojos-cerrados,
 .mv__boca-chica,
 .mv__boca-triste,
-.mv__abrazo,
-.mv__halo {
+.mv__halo,
+.mv__abrazo-halo {
   opacity: 0;
 }
 :host([data-expresion='silencio']) .mv__ojos-abiertos,
 :host(
     :is([data-expresion='nostalgia'], [data-expresion='silencio'], [data-expresion='no_intervenir'])
   )
-  .mv__boca-base,
-:host([data-expresion='silencio']) .mv__brazo {
+  .mv__boca-base {
   opacity: 0;
 }
 :host([data-expresion='silencio']) .mv__ojos-cerrados,
 :host(:is([data-expresion='nostalgia'], [data-expresion='silencio'])) .mv__boca-chica,
 :host([data-expresion='no_intervenir']) .mv__boca-triste,
-:host([data-expresion='silencio']) .mv__abrazo,
 :host([data-expresion='guia']) .mv__halo {
   opacity: 1;
 }
-/* Into silence the lamp arm swings behind the gem first (`POSE_DE_EXPRESION`): the hug comes in
-   once the lamp is hidden, about 150ms in, and the arm only fades after. The eyes close after the
-   open ones have mostly gone. Crossfaded together, two arms, two lamps and two pairs of eyes showed
-   at once. */
+/* Closed eyes come in after the open ones have mostly gone, and the other way round: crossfaded
+   together, two pairs of eyes showed at once. */
 @media (prefers-reduced-motion: no-preference) {
-  :host([data-expresion='silencio']) .mv__abrazo {
-    transition: opacity 150ms ease-out 120ms;
-  }
-  :host([data-expresion='silencio']) .mv__brazo {
-    transition: opacity 100ms linear 180ms;
-  }
   :host([data-expresion='silencio']) .mv__ojos-abiertos {
     transition: opacity 90ms ease-in;
   }
   :host([data-expresion='silencio']) .mv__ojos-cerrados {
     transition: opacity 120ms ease-out 60ms;
-  }
-  /* Out of silence the arm comes back from behind the gem, and the lamp shows again ~80ms in: the
-     hug has to be gone by then. The eyes open the same way they closed, one pair after the other
-     (only silence hides the open ones, so these rules only act on the way out). */
-  .mv__abrazo {
-    transition-duration: 80ms;
   }
   .mv__ojos-cerrados {
     transition: opacity 90ms ease-in;
@@ -305,9 +287,39 @@
     transition: opacity 120ms ease-out 60ms;
   }
 }
-/* In silence her arms are hidden in the hug: their loops (the lamp's rays, the sway) wait unseen. */
-:host([data-expresion='silencio']) .mv__brazo * {
+/* The hug takes over from her arms in one frame, drawn exactly where they are, and nothing fades:
+   there is always one lamp and one pair of arms. */
+.mv__abrazo {
+  visibility: hidden;
+}
+:host(.mv--abraza) .mv__abrazo {
+  visibility: visible;
+}
+:host(.mv--abraza) .mv__brazo {
+  visibility: hidden;
+}
+:host(.mv--abraza) .mv__brazo * {
   animation-play-state: paused;
+}
+.mv__abrazo-brazo {
+  fill: none;
+  stroke: #eadbe7;
+  stroke-width: calc(68.81px - 8.81px * var(--abrazo, 0));
+  stroke-linecap: round;
+}
+.mv__abrazo-mano {
+  fill: #e90464;
+  stroke: #b8004f;
+  stroke-width: 6;
+  /* Against her other arm and her chest the fist needs its edge; against the sky it has none. */
+  stroke-opacity: var(--abrazo, 0);
+}
+.mv__abrazo-halo {
+  opacity: var(--abrazo, 0);
+}
+/* The raised lamp's rays gather into the glow as it comes to her chest, and spread as it leaves. */
+.mv__abrazo-rayos {
+  opacity: calc(0.75 - var(--abrazo, 0) * 1.5);
 }
 /* Guiding, the lamp shines faster. */
 :host([data-expresion='guia']) .mv__rayos {
@@ -319,8 +331,6 @@
   .mv__boca-base,
   .mv__boca-chica,
   .mv__boca-triste,
-  .mv__brazo,
-  .mv__abrazo,
   .mv__halo {
     transition: none;
   }
