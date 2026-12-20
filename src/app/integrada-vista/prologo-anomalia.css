@@ -249,20 +249,21 @@
   transition: opacity 0.3s;
 }
 
+/* Every button of the game in one bar, top right. */
 .prologo__hud--controles {
-  left: 1rem;
-}
-
-.prologo__hud--salida {
   right: 1rem;
+  /* The bar is one box over the corner: only its buttons take the pointer, so the skip button of an
+     open ship can sit in the place held for «adelantar» and still be reached. */
+  pointer-events: none;
 }
-
-/* At the height of the box and right past its widest (1320px), where the eyes already are: at the edge
-   of an ultrawide screen it was a thousand pixels away. */
-.prologo__hud--adelanta {
-  top: auto;
-  right: max(1rem, 50% - 660px - 44px - 1rem);
-  bottom: 5.5%;
+.prologo__hud--controles button {
+  pointer-events: auto;
+}
+/* In a gap of the operators the skip button of the open ship takes the place of «adelantar» (it
+   skips that gap, not a line), so its place stays held, empty, to keep the others where they are. */
+.prologo--operadores .prologo__hud .prologo__adelanta[hidden] {
+  display: grid;
+  visibility: hidden;
 }
 
 /* On a narrow screen the box needs the whole width: the button goes under it. */

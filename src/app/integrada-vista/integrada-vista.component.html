@@ -520,6 +520,19 @@
                `aria-label` y `title`, que el prólogo reescribe con el estado; el ícono lo elige
                `aria-pressed`. -->
       <div class="prologo__hud prologo__hud--controles">
+        <!-- One bar for every button, top right: the box changes size with each line, so the
+             skip button cannot live beside it, and a button that moves cannot be pressed several
+             times in a row. It goes first, before the pause. -->
+        <button
+          class="prologo__adelanta prologo__icono"
+          type="button"
+          aria-label="Adelantar el diálogo"
+          title="Adelantar el diálogo"
+        >
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5.5 5.5 12 12l-6.5 6.5M12.5 5.5 19 12l-6.5 6.5" />
+          </svg>
+        </button>
         <button
           class="prologo__pause prologo__icono"
           type="button"
@@ -597,22 +610,6 @@
             <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />
           </svg>
         </button>
-      </div>
-      <!-- Next to the box and never inside it: the box changes size with each line, and a button that
-               moves cannot be pressed several times in a row. -->
-      <div class="prologo__hud prologo__hud--adelanta">
-        <button
-          class="prologo__adelanta prologo__icono"
-          type="button"
-          aria-label="Adelantar el diálogo"
-          title="Adelantar el diálogo"
-        >
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5.5 5.5 12 12l-6.5 6.5M12.5 5.5 19 12l-6.5 6.5" />
-          </svg>
-        </button>
-      </div>
-      <div class="prologo__hud prologo__hud--salida">
         <!-- Va al inicio sin borrar nada: la partida queda guardada y ahí aparece «Continuar». Borrar
              todo vive en el menú del planeta, que pide confirmación con palabras. -->
         <button
