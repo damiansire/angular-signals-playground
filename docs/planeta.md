@@ -10,19 +10,41 @@ está cerca: Damian lo aprobó el 2026-12-20 y está en el [canon](./historia/RE
 
 ## Cómo funciona
 
-Una vuelta al planeta es un día (unos dos minutos y medio): caminar es lo que mueve el sol. La lógica
+Una vuelta al planeta es un día (unos tres minutos y medio): caminar es lo que mueve el sol. La lógica
 está en `integrada-vista/planeta/rutina.ts`, sin DOM y con tests; `planeta.component.ts` la dibuja.
 
-| Lugar      | Qué hace                                                                    | `?desde=`                      |
-| ---------- | --------------------------------------------------------------------------- | ------------------------------ |
-| La casa    | Sale a la mañana y vuelve a dormir                                          | `salir`, `dormir`              |
-| El huerto  | Cosecha lo maduro, planta lo vacío y riega lo que crece, que crece de noche | `cosechar`, `plantar`, `regar` |
-| La mesa    | Come lo último que cosechó                                                  | `comer`                        |
-| El árbol   | Duerme la siesta hasta que le cae una manzana                               | `siesta`                       |
-| La piedra  | Escucha la radio mirando el atardecer                                       | `escuchar`                     |
-| El mirador | Mira el cielo y hace señales con la lamparita                               | `mirar`                        |
+| Lugar        | Qué hace                                                                    | `?desde=`                      |
+| ------------ | --------------------------------------------------------------------------- | ------------------------------ |
+| La casa      | Sale a la mañana y vuelve a dormir                                          | `salir`, `dormir`              |
+| La rosa      | Le saca la campana de vidrio a la mañana y se la pone antes de dormir       | `destapar`, `arropar`          |
+| Los volcanes | Barre el hollín de uno y hace el café en otro; el tercero duerme            | `deshollinar`, `desayunar`     |
+| El huerto    | Cosecha lo maduro, planta lo vacío y riega lo que crece, que crece de noche | `cosechar`, `plantar`, `regar` |
+| La mesa      | Come lo último que cosechó                                                  | `comer`                        |
+| El árbol     | Duerme la siesta hasta que le cae una manzana                               | `siesta`                       |
+| La piedra    | Escucha la radio mirando el atardecer                                       | `escuchar`                     |
+| El banquito  | Camina unos pasos hacia atrás, el sol vuelve a subir y lo mira de nuevo     | `atardecer`                    |
+| El mirador   | Mira el cielo y hace señales con la lamparita                               | `mirar`                        |
 
 `/planeta?desde=comer` abre el día en ese momento, para revisarlo sin esperar la vuelta.
+
+## Los guiños a El principito
+
+Aprobados por Damian el 2026-12-20. El planeta le recordó al del libro, y ya funcionaba igual: caminar
+mueve el sol, y ella está sola y espera.
+
+- **Los atardeceres.** Ve ponerse el sol tres veces: desde la piedra, desde el banquito y desde unos pasos
+  más atrás, con el banquito a cuestas. Es lo único que hace volver la hora (`atardecer` en `rutina.ts`).
+  La piedra está a 68° del árbol para que la copa no tape el sol en 16:9.
+- **La rosa.** Hay una sola, con espinas. Es lo primero que visita a la mañana y lo último a la noche.
+- **Los tres volcanes.** Dos activos y uno dormido, con una flor. Amanecen con hollín.
+- **El número de la casa, 46610.** En hexadecimal es B612, y es el número del asteroide real (46610)
+  Bésixdouze. No se explica en la pantalla.
+
+**Son ideas con dibujo propio.** El libro sigue protegido en Estados Unidos y en Francia, y este repo es
+público: no van frases suyas, ni ilustraciones calcadas, ni su nombre en la pantalla. Tampoco el zorro, el
+principito ni otro visitante: la soledad de Angie sostiene la revelación.
+
+Queda como idea el brote de baobab: un yuyo que aparece en el huerto y arranca antes de regar.
 
 ## La lluvia
 

@@ -113,6 +113,10 @@ comunicarse con la amiga que tienen al lado, sin poder decírselo.
 Mientras los esperaba, todas las noches le hacía señales con la lamparita a la tripulación, por si
 estaban cerca (2026-12-20). Se ve en [su planeta](../planeta.md).
 
+Ahí también cuidaba una rosa, la única del planeta: la destapaba a la mañana y la tapaba antes de
+dormir. Y cuando el sol se iba, caminaba unos pasos hacia atrás para verlo ponerse otra vez
+(2026-12-20).
+
 ## Pistas sembradas
 
 Permiten adivinar la revelación antes de que llegue. Ninguna lo dice; juntas lo cuentan.

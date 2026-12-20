@@ -2188,3 +2188,8 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       empiezan sintetizados y pasan a la grabación apenas llega (medido: el viento a los 1,7 s de
       empezar la caída, el zumbido antes de la anomalía). Un archivo roto no se pide en cada cuadro:
       espera 10 s.
+- [x] (2026-12-20) En el planeta, el sol de los tres atardeceres se ve entero a 1663×875, 3396×1355 y
+      390×844. Defecto resuelto: con la piedra a 58° del manzano, al caminar hacia atrás la copa subía
+      y tapaba el sol en 16:9; ahora está a 68°.
+- [x] (2026-12-20) Cada volcán echa su propio humo: negro solo el que tiene hollín, y blanco al barrerlo.
+      Defecto resuelto: el `$first` del `@for` de adentro tapaba al de afuera y la cafetera humeaba negro.
