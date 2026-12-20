@@ -795,6 +795,25 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       sus puntos. (4) La escarcha tapaba las cortinas y las manos: empieza en el borde del vidrio.
       Las capas fuera de pantalla se recortaron: con 2000 MB de video el cierre de la ventana en
       3396×1355 no pierde cuadros y con el límite normal sí; queda pendiente (`docs/planeta.md`).
+- [x] (2026-12-21) La ventana de la lluvia y de la nieve abre y cierra sin pedazos de menos a 3396×1355
+      y a 1663×875. Defecto resuelto: al cerrarse faltaban por unos cuadros el cielo, el techo o la
+      ventana (5 a 14 de ~70 en cada cierre, 1 a 3 al abrir). Era memoria de video, que tocaba el tope
+      de 512 MB: (1) el `clip-path` animado del círculo se dibujaba como una máscara del tamaño del
+      círculo más grande, 110 MB; ahora el círculo es una caja redonda (`.vl__circulo`) cuyo radio anima
+      `--vl-radio`, y lo de adentro (`.vl__todo`) tiene capa propia: sin ella la caja agrandaba la capa
+      de la pared al tamaño del círculo y se volvía a dibujar en cada cuadro. (2) El cielo gris y el
+      velo gris cambian de opacidad cuadro a cuadro mientras se nubla y se despeja: con la opacidad
+      dibujada adentro, eran dos pantallas enteras redibujadas en cada cuadro; van con
+      `will-change: opacity`, y lo mismo la lluvia. (3) El arcoíris esperaba su segundo y pico a
+      opacidad 0 y se dibujaba igual (25 MB): está oculto hasta que empieza a verse. Medido en Edge sin
+      pantalla, tres vueltas alternadas: de 7, 9 y 7 (lluvia) y 5, 7 y 14 (nieve) cuadros rotos por
+      cierre a 0 en las 24 grabaciones; el pico de memoria, de ~510 a ~375 MB. Contar cuadros rotos
+      con `destellos.py` de la skill `zoom-extremo-web` y mirar las hojas. Queda: con la PC cargada
+      (`--gpu 256` o `320`) el cierre con lluvia todavía pierde 1 a 3 cuadros, en el primero (la pared
+      se redibuja una vez al arrancar el cierre; ya pasaba antes, y no es el recorte que aparece: con
+      un radio que recorta siempre pasa igual) y cerca del final (una franja de cielo). Descartado:
+      la caja redonda sin capa propia (agranda la capa de la pared); `pointer-events: none` en la
+      caja (no cambia sus límites).
 - [ ] Antes que nada, la elección en el planeta de Angie (`app-aviso-auriculares`, ADR 0040, 2026-12-21;
       reemplaza a la pantalla donde solo ofrecía los auriculares, ADR 0037): ella parada donde el día se
       encuentra con la noche, con los auriculares en una mano y la lamparita en la otra

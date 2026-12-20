@@ -106,7 +106,8 @@ Pedido de Damian (2026-12-21): «es Navidad, así que esto tiene que tener su ve
 - Un botón para pausar el movimiento (WCAG 2.2.2); con movimiento reducido ya queda quieto.
 - El huerto no se guarda: cada visita empieza el mismo día.
 - Sin efectos de sonido (regar, masticar, la manzana).
-- **Al cerrarse la ventana en una pantalla ultra ancha faltan pedazos unos cuadros** (cielo, techo):
-  ya pasaba antes de la nieve. Es memoria de video: con `--force-gpu-mem-available-mb=2000` no pasa.
-  Se recortó lo que las capas dibujaban fuera de la pantalla (lluvia de 394 a 329 MB, nieve 279 MB),
-  pero no alcanzó. Falta medirlo en Opera Neon.
+- **Con la PC cargada, al cerrarse la ventana con lluvia en una pantalla ultra ancha todavía pueden
+  faltar pedazos uno o dos cuadros.** Con la memoria normal ya no (2026-12-21, `DESIGN-CHECKLIST.md`):
+  se sacó la máscara del círculo y los redibujados de cada cuadro. Con `--gpu 256` pierde 1 a 3: la pared
+  se redibuja una vez al arrancar el cierre (ya pasaba antes) y las dos cortinas de lluvia ocupan 143 MB.
+  Falta mirarlo en Opera Neon: sin pantalla no toma el tamaño de la ventana.
