@@ -11,6 +11,9 @@ todos lados, estilada con Tailwind. No es una librería ni un monorepo.
   de datos en `libs/`) se valida como **función pura sobre fixtures**, sin
   `TestBed` ni navegador. La pantalla se prueba aparte.
 - Si tocás lógica de dominio, dejá un test que la cubra.
+- **Un desafío no dice nada que Angular no haga:** su `settle` se escribe a mano, así que
+  `signals/desafios-contra-angular.spec.ts` corre el código de cada posición de la perilla en Angular
+  real y compara las lecturas. Un desafío nuevo suma ahí su corrida.
 - Antes de dar por terminado un cambio de código, corré lo mismo que CI, sin
   errores ni warnings nuevos (`npm test` corre una vez; `npm run test:watch` queda mirando). Los
   tests son Vitest en un Chromium headless de Playwright ([ADR 0031](./docs/adr/0031-los-tests-corren-con-vitest-en-chromium.md)):
@@ -71,6 +74,13 @@ Esto es lo que funciona:
   (el `captureBeyondViewport` agranda la página un instante). Y no edites el
   código mientras un barrido mide contra el dev server: un error de compilación
   a mitad de camino pone su overlay oscuro encima y contamina las capturas.
+- **Todas las escenas de una vez:** con el dev server corriendo, `npm run escenas` captura cada
+  momento del juego (inicio, lore, prólogo, cinemáticas, las 36 páginas, el planeta y la práctica)
+  en escritorio y celular, y deja una hoja por grupo en `pruebas/escenas/`. Mirala después de un
+  cambio visual para encontrar lo que se rompió en una pantalla que no abriste. Para un grupo solo,
+  `npm run escenas -- cine`; para la pantalla ancha, `--tamano ultra`. Falla si una escena no abre o
+  la página tira un error; si se ve bien, lo decide quien mira. Un momento nuevo se suma a
+  `ESCENAS`, en `scripts/escenas.mjs`.
 - **Al terminar una revisión, actualizá `DESIGN-CHECKLIST.md`** con cada defecto
   detectado Y resuelto: es la regla del propio archivo, y es lo que evita que
   la familia de defectos vuelva.
