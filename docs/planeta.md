@@ -63,8 +63,9 @@ caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de 
   (`planeta.component.ts`). Suena a medida que baja (`tocarEnLinea`), desde el minuto 3:00, y no se
   repite mientras llueve. Ya trae la lluvia de fondo, por eso no hay otra encima.
   - Si no llega, llueve con el lo-fi del manual y sin el crédito.
-  - El bucket solo acepta `https://damiansire.github.io` y `http://localhost:4200` (su política CORS):
-    en otro puerto suena el del manual.
+  - El bucket solo acepta `https://damiansire.github.io` (su política CORS): en local suena el del
+    manual. `http://localhost:4200` se sacó el 2026-12-21, antes de publicar; para probar el tema en
+    local hay que volver a sumarlo.
   - La dirección `r2.dev` tiene un límite de uso. Con muchas visitas conviene un dominio propio.
   - No encontramos un permiso escrito del autor: «no copyright» está solo entre las palabras de
     búsqueda del video (mirado el 2026-12-20). Conviene pedírselo.

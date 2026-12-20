@@ -310,6 +310,15 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
 - [ ] El HUD del prólogo son íconos de 44 px (pausa, sonido, pantalla completa; a la derecha, empezar
       de cero) con su nombre en `aria-label` y `title`, que cambia con el estado. No hay "Saltar
       intro" ni "Velocidad": el prólogo es el comienzo de la historia, no una intro que se saltea.
+- [ ] (2026-12-21, pedido de Damian) El prólogo se adelanta línea por línea, con `»` a la altura de la
+      caja o con la flecha derecha. Corre el reloj rápido (`ADELANTO_MS`) hasta que empieza la línea
+      siguiente, nunca salta: con un salto, las naves y las moléculas cambiaban de lugar de un cuadro
+      al otro. Corta la voz, y una línea pasada de largo no suena. Se frena en el minijuego, el manual
+      y el árbol, y ahí el botón se va. Va fuera de la caja, que cambia de ancho con cada frase: un
+      botón que se mueve no se puede apretar varias veces seguidas. Defecto resuelto: contra el borde
+      de una pantalla de 3396 px quedaba a más de 1000 px de la caja; va pegado a su ancho máximo, y
+      por debajo de 700 px, abajo de ella. Medido a 3396×1355, 1663×875, 1280×640, 820×1180, 390×844
+      y 844×390: no pisa nada y recibe el toque.
 - [ ] Con el manual abierto en el prólogo, la fila de arriba es solo del HUD (pausa, sonido,
       pantalla completa, empezar de cero), por encima de la pantalla del libro. El libro, sus marcas
       y "1 de 5" van debajo del título de la ley, adentro de la página: en la fila del HUD se
@@ -1112,6 +1121,15 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
 - [ ] (2026-11-22) Las fichas de sonido y pausa de la colina no reciben toques cuando se apagan al
       salir (`pointer-events: none`) ni el foco (`inert`): un toque en esa esquina silenciaba sin
       que se viera nada, y Tab caía en ellas invisibles.
+
+- [ ] (2026-12-21) El inicio entero en Opera Neon (build de producción, 3440×1300, aparte y sin
+      ventana): la colina corre a 120–165 cuadros por segundo y ningún tramo se traba seguido. Quedan
+      cuadros largos sueltos, medidos en ocho corridas: 60–195 ms en el primer toque (el navegador abre
+      la salida de audio, y sólo deja hacerlo ahí), 60–97 ms al armar el lore mientras Angie piensa,
+      100–330 ms en el corte de la colina al lore, con el destello sostenido, y 190–376 ms en el
+      parpadeo a negro de «dejó de necesitarlos» (la espera es de Windows al presentar el cuadro, con
+      la página ociosa). Probado y descartado: apagar antes de abrir las escenas del lore que no se
+      ven (la mitad del dibujo) no bajó el corte en corridas alternadas.
 
 ## Overlays que tapan el recorrido (prólogo, modales a pantalla completa)
 

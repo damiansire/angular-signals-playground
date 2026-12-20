@@ -131,7 +131,8 @@ Para leer un tramo de la vista integrada toque por toque (la skill general `guio
 
 Trampas propias: en el viaje, la tarjeta de la página (`concept`/`action`/`observe`) no está a la
 vista: es la pista de Angie, que se abre tocando a la mascota. El prólogo corre con reloj
-(`armarReloj`): tocar no pasa ni acelera sus líneas, sólo hace reaccionar a las naves. La colina y
+(`armarReloj`): tocar la escena no pasa ni acelera sus líneas, sólo hace reaccionar a las naves; la
+línea se adelanta con el botón `»` o la flecha derecha (`adelantar`). La colina y
 las cinemáticas sí se pasan por toques (`toque-de-dialogo.ts`). Con movimiento reducido el prólogo
 salta de parada en parada y la colina no se ve: miralo aparte.
 
