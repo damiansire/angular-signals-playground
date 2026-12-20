@@ -62,11 +62,17 @@ const TEMAS = (['colina', 'manual', 'arco1', 'casa'] as const).flatMap(
  */
 const LLUVIA_LOCAL: Emisora = {
   id: 'lluvia',
-  nombre: 'Lluvia en Tokio',
+  nombre: 'Tokyo Rain Lofi',
   ruta: 'musica/local/lluvia.mp3',
   desde: 1,
   hasta: 145,
 };
+/** Who made the rain's theme. It opens at the stretch that plays here. */
+const CREDITO_DE_LA_LLUVIA = {
+  tema: LLUVIA_LOCAL.nombre,
+  autor: 'RainZen Lofi',
+  enlace: 'https://www.youtube.com/watch?v=DvfSPb8VWC4&t=180s',
+} as const;
 const LLUVIA_PUBLICA: Emisora = MUSICA_EMISORAS.manual.emisoras[0];
 const VOLUMEN = 0.34;
 /** Times each theme goes round before the next one comes in by itself. */
@@ -186,6 +192,10 @@ export class PlanetaComponent {
     this.suenaLaLluvia() ? this.temaDeLluvia() : TEMAS[this.indice()],
   );
   protected readonly sonando = signal(false);
+  /** Only while the theme of somebody else is what plays. */
+  protected readonly credito = computed(() =>
+    this.sonando() && this.tema() === LLUVIA_LOCAL ? CREDITO_DE_LA_LLUVIA : null,
+  );
   private musica: Musica | null = null;
   private siguiente: ReturnType<typeof setTimeout> | undefined;
 

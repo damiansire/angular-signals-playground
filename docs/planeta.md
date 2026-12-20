@@ -33,8 +33,12 @@ caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de 
   casa por el camino más corto; la cámara se mete por su ventana (`ventana-con-lluvia.component.ts`).
 - El día espera: la hora no avanza mientras llueve. Al parar sale, hay arcoíris (si es de día), el
   huerto creció una etapa y ella vuelve a lo que estaba haciendo. De noche, de la ventana va a la cama.
-- **El tema no se publica.** Es de un video de internet, sin licencia conocida, y este repo es público:
-  vive solo en la PC de Damian, en `public/musica/local/lluvia.mp3`, que git ignora. En el sitio
+- **El crédito:** mientras suena ese tema, un cuadradito arriba a la derecha dice de quién es y lleva al
+  video original. No se va con los controles.
+- **El tema no se publica.** Es [este video](https://www.youtube.com/watch?v=DvfSPb8VWC4) de RainZen Lofi.
+  «No copyright» aparece solo entre sus palabras de búsqueda: ni el video ni el canal dan permiso de
+  uso y la licencia figura vacía (mirado el 2026-12-20), y el crédito no lo reemplaza. Lo que el autor
+  sí permite es insertar el video. Este repo es público: el archivo vive solo en la PC de Damian, en `public/musica/local/lluvia.mp3`, que git ignora. En el sitio
   publicado llueve con el lo-fi del manual. Ya trae la lluvia de fondo, por eso no hay otra encima.
   Es el tramo 3:00 a 5:25 del original (una canción entera entre dos silencios), hecho así:
 

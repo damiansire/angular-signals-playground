@@ -513,6 +513,7 @@
 /* ─── The controls ─────────────────────────────────────────────────────────────────────────────── */
 
 .pl__volver,
+.pl__credito,
 .pl__radio {
   position: absolute;
   color: #22302a;
@@ -530,6 +531,33 @@
   top: 24px;
   padding: 14px 18px;
   text-decoration: none;
+}
+/* It does not leave with the controls: whose music it is stays in sight while it plays. */
+.pl__credito {
+  right: 24px;
+  top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 14px;
+  text-decoration: none;
+}
+.pl__credito svg {
+  width: 26px;
+  flex: none;
+  color: #2c6f9c;
+}
+.pl__credito :is(b, small) {
+  display: block;
+  line-height: 1.3;
+}
+.pl__credito small {
+  font-size: 14px;
+  font-weight: 500;
+}
+.pl__credito:hover b {
+  text-decoration: underline;
 }
 .pl__radio {
   left: 50%;

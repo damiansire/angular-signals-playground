@@ -758,6 +758,27 @@
   </div>
 
   <a class="pl__volver" routerLink="/">← Volver</a>
+  @if (credito(); as c) {
+    <a class="pl__credito" [href]="c.enlace" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M9 17.5V6l10-2v11.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="currentColor" />
+        <ellipse cx="16.5" cy="15.5" rx="3" ry="2.4" fill="currentColor" />
+      </svg>
+      <span>
+        <b>{{ c.tema }}</b>
+        <small>{{ c.autor }} · YouTube</small>
+      </span>
+      <span class="pl__oculto">(abre el video original en otra pestaña)</span>
+    </a>
+  }
   <div class="pl__radio" role="group" aria-label="Música y lluvia">
     <button type="button" aria-label="Tema anterior" (click)="cambiarTema(-1)">
       <svg viewBox="0 0 24 24" aria-hidden="true">

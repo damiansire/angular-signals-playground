@@ -54,6 +54,29 @@ describe('PlanetaComponent', () => {
     expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Escuchar la música');
   });
 
+  it('el tema de otro autor muestra su crédito mientras suena, y los del juego no', async () => {
+    vi.spyOn(window, 'fetch').mockImplementation(() =>
+      Promise.resolve(new Response(null, { headers: { 'content-type': 'audio/mpeg' } })),
+    );
+    const el = await abrir();
+    const credito = () => el.querySelector<HTMLAnchorElement>('.pl__credito');
+    const boton = (clase: string) => el.querySelector<HTMLButtonElement>(clase)!;
+
+    boton('.pl__tocar').click();
+    await vi.waitFor(() =>
+      expect(boton('.pl__tocar').getAttribute('aria-label')).toBe('Pausar la música'),
+    );
+    expect(credito()).toBeNull();
+
+    boton('.pl__llover').click();
+    await vi.waitFor(() => expect(credito()).not.toBeNull());
+    expect(credito()!.textContent).toContain('RainZen Lofi');
+    expect(credito()!.href).toContain('youtube.com/watch?v=DvfSPb8VWC4');
+
+    boton('.pl__llover').click();
+    await vi.waitFor(() => expect(credito()).toBeNull());
+  });
+
   it('con la lluvia Angie termina en su ventana, con la taza, y al parar la ventana se va', async () => {
     const el = await abrir();
     const boton = el.querySelector<HTMLButtonElement>('.pl__llover')!;
