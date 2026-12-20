@@ -20,31 +20,63 @@
   /* Drawn once and not at every size it goes through: in an ultrawide, drawing it again as it closed
      took the video memory of the sky and the planet, and pieces of both were missing. */
   will-change: transform;
-  animation:
-    vl-acerca 1.5s var(--acercarse) both,
-    vl-abre 1.5s linear both;
+  animation: vl-acerca 1.5s var(--acercarse) both;
 }
 :host(.vl--se-va) .vl {
-  animation:
-    vl-aleja 1.1s cubic-bezier(0.6, 0, 0.4, 1) both,
-    vl-cierra 1.1s linear both;
+  animation: vl-aleja 1.1s cubic-bezier(0.6, 0, 0.4, 1) both;
+}
+/* The circle is a round box and not an animated clip-path: the browser drew that clip as a mask as big
+   as its widest circle, 110 MB in an ultrawide, and the planet ran out of video memory while it closed.
+   A round box clips without a mask; what is inside stays where it was while the box changes size. */
+@property --vl-radio {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.vl__circulo {
+  /* Like `circle(130%)`: 130% of the diagonal over the square root of two. */
+  --vl-lleno: calc(1.3 * hypot(100cqw, 100cqh) / 1.41421356);
+  --vl-radio: var(--vl-lleno);
+  position: absolute;
+  left: calc(50% - var(--vl-radio));
+  top: calc(47% - var(--vl-radio));
+  width: calc(2 * var(--vl-radio));
+  height: calc(2 * var(--vl-radio));
+  border-radius: 50%;
+  overflow: hidden;
+  animation: vl-abre 1.5s linear both;
+}
+:host(.vl--se-va) .vl__circulo {
+  animation: vl-cierra 1.1s linear both;
+}
+.vl__todo {
+  /* Half the box is its radius: this undoes where the box is, without the radius reaching every
+     drawing inside to be worked out again at each frame. */
+  position: absolute;
+  left: calc(50% - 50cqw);
+  top: calc(50% - 47cqh);
+  width: 100cqw;
+  height: 100cqh;
+  /* A layer of its own, the size of the wall: in the layer of `.vl` the box made it as big as the
+     circle, and it was drawn again at each frame while the circle closed. */
+  will-change: transform;
 }
 @keyframes vl-abre {
   0%,
   38% {
-    clip-path: circle(calc(376 * var(--v)) at 50% 47%);
+    --vl-radio: calc(376 * var(--v));
   }
   100% {
-    clip-path: circle(130% at 50% 47%);
+    --vl-radio: var(--vl-lleno);
   }
 }
 @keyframes vl-cierra {
   0% {
-    clip-path: circle(130% at 50% 47%);
+    --vl-radio: var(--vl-lleno);
   }
   45%,
   100% {
-    clip-path: circle(calc(376 * var(--v)) at 50% 47%);
+    --vl-radio: calc(376 * var(--v));
   }
 }
 @keyframes vl-acerca {
