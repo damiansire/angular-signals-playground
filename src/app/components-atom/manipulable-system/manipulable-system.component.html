@@ -1,4 +1,4 @@
-<section class="ms" [class.ms--banco]="banco()">
+<section class="ms">
   <p class="ms__eyebrow">{{ healthy() ? 'Desafío · sano' : 'Desafío · toca el código' }}</p>
 
   <div class="ms__code">
@@ -49,16 +49,7 @@
       </ul>
     </div>
 
-    <!-- Quien muestra el desafío solo (el minijuego del prólogo) pone acá la meta: al lado del
-         número que da el código, se comparan sin leer. -->
-    <ng-content select="[msMeta]" />
-
-    <button
-      type="button"
-      class="ms__act"
-      [class.ms__act--quieta]="!accionDestacada()"
-      (click)="press()"
-    >
+    <button type="button" class="ms__act" (click)="press()">
       {{ system().action }}
     </button>
   </div>
@@ -66,7 +57,7 @@
   <!-- La ayuda al fallar: orienta hacia dónde mirar sin decir qué tocar. Al
        acertar no hay nada: la lectura sana es la única respuesta. Tiene su propia región viva para
        que quien usa lector de pantalla también la escuche, una vez. -->
-  @if (ayuda()) {
+  @if (ayuda) {
     <div class="ms__pista-zona" aria-live="polite">
       @if (health() === 'broken') {
         <p class="ms__pista">

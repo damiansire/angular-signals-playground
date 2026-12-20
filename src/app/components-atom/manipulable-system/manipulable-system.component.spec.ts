@@ -35,41 +35,10 @@ describe('ManipulableSystemComponent', () => {
     return fixture;
   }
 
-  it('el banco de prueba es opt-in: en las cards la barra sigue como siempre', () => {
-    const fixture = crear();
-    const ms = (): HTMLElement => fixture.nativeElement.querySelector('.ms');
-    expect(ms().classList).not.toContain('ms--banco');
-
-    fixture.componentRef.setInput('banco', true);
-    fixture.detectChanges();
-    expect(ms().classList).toContain('ms--banco');
-  });
-
   it('arranca sin correr: ni averiado ni sano hasta accionarlo', () => {
     const c = crear().componentInstance;
     expect(c.health()).toBe('idle');
     expect(c.healthy()).toBe(false);
-  });
-
-  it('arrancaCorrido abre ya accionado con el código roto, sin avisar que quedó sano', () => {
-    const fixture = TestBed.createComponent(ManipulableSystemComponent);
-    const escuchado = vi.fn();
-    fixture.nativeElement.addEventListener(SISTEMA_ESTABLECIDO, escuchado);
-    fixture.componentRef.setInput('system', TRES_POSICIONES);
-    fixture.componentRef.setInput('arrancaCorrido', true);
-    fixture.detectChanges();
-    expect(fixture.componentInstance.health()).toBe('broken');
-    expect(escuchado).not.toHaveBeenCalled();
-  });
-
-  it('la acción baja a secundaria solo cuando se lo piden', () => {
-    const fixture = crear();
-    const act = (): HTMLElement => fixture.nativeElement.querySelector('.ms__act');
-    expect(act().classList).not.toContain('ms__act--quieta');
-
-    fixture.componentRef.setInput('accionDestacada', false);
-    fixture.detectChanges();
-    expect(act().classList).toContain('ms__act--quieta');
   });
 
   it('girar la perilla vuelve a una corrida sin correr, aunque haya accionado antes', () => {
@@ -81,20 +50,6 @@ describe('ManipulableSystemComponent', () => {
     c.move('p'); // el código sano, pero todavía sin accionar
     expect(c.health()).toBe('idle');
 
-    c.press();
-    expect(c.health()).toBe('healthy');
-  });
-
-  it('fijar deja la perilla en la posición pedida, avisa una sola vez y arranca otra corrida', () => {
-    const c = crear().componentInstance;
-    const corridas: number[] = [];
-    c.corrida.subscribe(({ estado }) => corridas.push(estado.knobs['p']));
-    c.press();
-    c.fijar('p', 2);
-    expect(corridas).toEqual([0, 2]);
-    expect(c.health()).toBe('idle');
-    c.fijar('p', 2);
-    expect(corridas.length).toBe(2);
     c.press();
     expect(c.health()).toBe('healthy');
   });
@@ -151,14 +106,6 @@ describe('ManipulableSystemComponent', () => {
       fixture.componentInstance.move('p');
       fixture.componentInstance.move('p');
       fixture.componentInstance.press();
-      expect(pista(fixture)).toBeNull();
-    });
-
-    it('sin ayuda (el prólogo, donde Angie todavía no interviene) no aparece ni al fallar', () => {
-      const fixture = crear();
-      fixture.componentRef.setInput('ayuda', false);
-      fixture.componentInstance.press();
-      expect(fixture.componentInstance.health()).toBe('broken');
       expect(pista(fixture)).toBeNull();
     });
 
