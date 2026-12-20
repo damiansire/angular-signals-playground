@@ -57,17 +57,17 @@ caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de 
   huerto creció una etapa y ella vuelve a lo que estaba haciendo. De noche, de la ventana va a la cama.
 - **El crédito:** mientras suena ese tema, un cuadradito arriba a la derecha dice de quién es y lleva al
   video original. No se va con los controles.
-- **El tema no se publica.** Es [este video](https://www.youtube.com/watch?v=DvfSPb8VWC4) de RainZen Lofi.
-  «No copyright» aparece solo entre sus palabras de búsqueda: ni el video ni el canal dan permiso de
-  uso y la licencia figura vacía (mirado el 2026-12-20), y el crédito no lo reemplaza. Lo que el autor
-  sí permite es insertar el video. Este repo es público: el archivo vive solo en la PC de Damian, en `public/musica/local/lluvia.mp3`, que git ignora. En el sitio
-  publicado llueve con el lo-fi del manual. Ya trae la lluvia de fondo, por eso no hay otra encima.
-  Es el tramo 3:00 a 5:25 del original (una canción entera entre dos silencios), hecho así:
-
-  ```bash
-  ffmpeg -ss 180 -t 145 -i tema.webm -ss 180 -t 2 -i tema.webm \
-    -filter_complex "[0][1]acrossfade=d=1:c1=qsin:c2=qsin[o]" -map "[o]" -b:a 160k lluvia.mp3
-  ```
+- **El tema está afuera del repositorio.** Es «Tokyo Rain Lofi», de RainZen Lofi
+  ([el video](https://www.youtube.com/watch?v=DvfSPb8VWC4)), 3 horas en un bucket de Cloudflare R2 de
+  Damian (`angular-signals-playground-audio/rain.webm`); la dirección está en `LLUVIA`
+  (`planeta.component.ts`). Suena a medida que baja (`tocarEnLinea`), desde el minuto 3:00, y no se
+  repite mientras llueve. Ya trae la lluvia de fondo, por eso no hay otra encima.
+  - Si no llega, llueve con el lo-fi del manual y sin el crédito.
+  - El bucket solo acepta `https://damiansire.github.io` y `http://localhost:4200` (su política CORS):
+    en otro puerto suena el del manual.
+  - La dirección `r2.dev` tiene un límite de uso. Con muchas visitas conviene un dominio propio.
+  - No encontramos un permiso escrito del autor: «no copyright» está solo entre las palabras de
+    búsqueda del video (mirado el 2026-12-20). Conviene pedírselo.
 
 `/planeta?llueve` abre ya lloviendo.
 
@@ -78,5 +78,4 @@ caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de 
   adelante tienen nombres que cuentan el final («Siempre fuiste tú»).
 - Un botón para pausar el movimiento (WCAG 2.2.2); con movimiento reducido ya queda quieto.
 - El huerto no se guarda: cada visita empieza el mismo día.
-- Un tema de lluvia que se pueda publicar: hacerlo con Lyria o conseguir el permiso del actual.
 - Sin efectos de sonido (regar, masticar, la manzana).

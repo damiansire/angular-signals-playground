@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { sonido } from '../../libs/sonido';
 import { PlanetaComponent } from './planeta.component';
 
 async function abrir(desde?: string): Promise<HTMLElement> {
@@ -19,6 +20,12 @@ async function abrir(desde?: string): Promise<HTMLElement> {
 }
 
 describe('PlanetaComponent', () => {
+  // The rain's theme is on another server: no test goes out to get it.
+  beforeEach(() => {
+    vi.spyOn(HTMLMediaElement.prototype, 'src', 'set').mockImplementation(() => undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  });
+
   it('abre a la mañana, con la casa arriba y el huerto plantado', async () => {
     const el = await abrir();
     expect(el.querySelector<HTMLElement>('.pl__mundo')!.style.transform).toMatch(/^rotate\(0/);
@@ -81,9 +88,6 @@ describe('PlanetaComponent', () => {
   });
 
   it('el tema de otro autor muestra su crédito mientras suena, y los del juego no', async () => {
-    vi.spyOn(window, 'fetch').mockImplementation(() =>
-      Promise.resolve(new Response(null, { headers: { 'content-type': 'audio/mpeg' } })),
-    );
     const el = await abrir();
     const credito = () => el.querySelector<HTMLAnchorElement>('.pl__credito');
     const boton = (clase: string) => el.querySelector<HTMLButtonElement>(clase)!;
@@ -101,6 +105,22 @@ describe('PlanetaComponent', () => {
 
     boton('.pl__llover').click();
     await vi.waitFor(() => expect(credito()).toBeNull());
+  });
+
+  it('si el tema de la lluvia no se puede oír, llueve con el del manual y sin crédito', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('sin conexión'));
+    // A click made by a test does not let the page sound: the output is given already running.
+    const ctx = new AudioContext();
+    Object.defineProperty(ctx, 'state', { value: 'running' });
+    vi.spyOn(sonido(), 'salidaDeMusica').mockReturnValue({ ctx, salida: ctx.createGain() });
+    const el = await abrir();
+    el.querySelector<HTMLButtonElement>('.pl__llover')!.click();
+    await vi.waitFor(
+      () => expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi para estudiar'),
+      4000,
+    );
+    expect(el.querySelector('.pl__credito')).toBeNull();
+    expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Pausar la música');
   });
 
   it('con la lluvia Angie termina en su ventana, con la taza, y al parar la ventana se va', async () => {

@@ -6,7 +6,6 @@ import {
   afterNextRender,
   computed,
   inject,
-  isDevMode,
   linkedSignal,
   signal,
   viewChild,
@@ -19,7 +18,7 @@ import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
 import type { Emisora } from '../musica-de-fondo';
 import { MUSICA_EMISORAS } from '../musica-emisoras';
-import { tocarGrabada } from '../musica-grabada';
+import { tocarEnLinea, tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
 import { PIEDRA_DE_LA_COLINA } from '../piedra-de-la-colina';
 import { BanquitoComponent } from './banquito.component';
@@ -61,23 +60,19 @@ const TEMAS = (['colina', 'manual', 'arco1', 'casa'] as const).flatMap(
   (m) => MUSICA_EMISORAS[m].emisoras,
 );
 /**
- * The rain's own theme is only on Damian's computer: it has no license to be published, so it is not in
- * the repository (docs/planeta.md). Everywhere else it rains with the lo-fi of the manual.
+ * The rain's own theme: three hours hosted outside the repository (docs/planeta.md), from its second
+ * song on. If it cannot be heard, it rains with the lo-fi of the manual.
  */
-const LLUVIA_LOCAL: Emisora = {
-  id: 'lluvia',
+const LLUVIA = {
   nombre: 'Tokyo Rain Lofi',
-  ruta: 'musica/local/lluvia.mp3',
-  desde: 1,
-  hasta: 145,
-};
-/** Who made the rain's theme. It opens at the stretch that plays here. */
-const CREDITO_DE_LA_LLUVIA = {
-  tema: LLUVIA_LOCAL.nombre,
-  autor: 'RainZen Lofi',
-  enlace: 'https://www.youtube.com/watch?v=DvfSPb8VWC4&t=180s',
+  direccion: 'https://pub-d59025ac274a4d7396fc8113d5f7facb.r2.dev/rain.webm',
+  desde: 180,
+  credito: {
+    autor: 'RainZen Lofi',
+    enlace: 'https://www.youtube.com/watch?v=DvfSPb8VWC4&t=180s',
+  },
 } as const;
-const LLUVIA_PUBLICA: Emisora = MUSICA_EMISORAS.manual.emisoras[0];
+const LLUVIA_DE_REPUESTO: Emisora = MUSICA_EMISORAS.manual.emisoras[0];
 const VOLUMEN = 0.34;
 /** Times each theme goes round before the next one comes in by itself. */
 const VUELTAS = 2;
@@ -206,7 +201,7 @@ export class PlanetaComponent {
   // ─── The music ───────────────────────────────────────────────────────────────────────────────
 
   private readonly indice = signal(0);
-  private readonly temaDeLluvia = signal<Emisora>(LLUVIA_PUBLICA);
+  private readonly temaDeLluvia = signal<typeof LLUVIA | Emisora>(LLUVIA);
   /** The rain brings its theme, until another one is chosen or it stops. */
   private readonly suenaLaLluvia = signal(false);
   private sonabaAntes = false;
@@ -215,9 +210,10 @@ export class PlanetaComponent {
   );
   protected readonly sonando = signal(false);
   /** Only while the theme of somebody else is what plays. */
-  protected readonly credito = computed(() =>
-    this.sonando() && this.tema() === LLUVIA_LOCAL ? CREDITO_DE_LA_LLUVIA : null,
-  );
+  protected readonly credito = computed(() => {
+    const tema = this.tema();
+    return this.sonando() && 'credito' in tema ? { tema: tema.nombre, ...tema.credito } : null;
+  });
   private musica: Musica | null = null;
   private siguiente: ReturnType<typeof setTimeout> | undefined;
 
@@ -237,8 +233,6 @@ export class PlanetaComponent {
     afterNextRender(() => {
       // Without movement the planet is one still picture: Angie on her stone, at sunset.
       const quieta = sinMovimiento();
-      // Asking for it where it cannot be would leave an error in the console.
-      if (isDevMode()) void this.buscarLaLluviaLocal();
       const rutina = crearRutina(this.canteros, quieta ? 'escuchar' : desde);
       this.pintar(rutina.avanzar(0));
       // `?llueve` opens with rain, to review it.
@@ -677,6 +671,8 @@ export class PlanetaComponent {
     this.arcoiris.set(!llueve && !this.deNoche());
     if (llueve) {
       this.sonabaAntes = this.sonando();
+      // Each rain tries again: the connection may be back.
+      this.temaDeLluvia.set(LLUVIA);
       this.suenaLaLluvia.set(true);
       sonido().desbloquear();
       this.tocar();
@@ -693,16 +689,6 @@ export class PlanetaComponent {
     if (sinMovimiento()) {
       this.asomada.set(llueve);
       this.ventanaPuesta.set(llueve);
-    }
-  }
-
-  private async buscarLaLluviaLocal(): Promise<void> {
-    try {
-      const r = await fetch(LLUVIA_LOCAL.ruta, { method: 'HEAD' });
-      // The dev server answers with the page itself for a file that is not there.
-      if (r.headers.get('content-type')?.startsWith('audio')) this.temaDeLluvia.set(LLUVIA_LOCAL);
-    } catch {
-      // It rains with the public theme.
     }
   }
 
@@ -730,14 +716,19 @@ export class PlanetaComponent {
   private tocar(): void {
     clearTimeout(this.siguiente);
     this.musica?.apagar(0.8);
-    const { ruta, desde, hasta } = this.tema();
-    this.musica = tocarGrabada(
-      () => sonido().salidaDeMusica(),
-      { ruta, desde, hasta, volumen: VOLUMEN },
-      0.8,
-    );
+    const salida = () => sonido().salidaDeMusica();
+    const tema = this.tema();
     this.sonando.set(true);
     this.mostrarControles();
+    if ('direccion' in tema) {
+      this.musica = tocarEnLinea(salida, { ...tema, volumen: VOLUMEN }, 0.8, () => {
+        this.temaDeLluvia.set(LLUVIA_DE_REPUESTO);
+        this.tocar();
+      });
+      return;
+    }
+    const { ruta, desde, hasta } = tema;
+    this.musica = tocarGrabada(salida, { ruta, desde, hasta, volumen: VOLUMEN }, 0.8);
     // The rain's goes on for as long as it rains.
     if (this.suenaLaLluvia()) return;
     this.siguiente = setTimeout(() => this.cambiarTema(1), (hasta - desde) * VUELTAS * 1000);

@@ -114,6 +114,108 @@ export function tocarGrabada(
   };
 }
 
+export interface PistaEnLinea {
+  /** Full address of the recording. Its server has to allow this origin (CORS). */
+  readonly direccion: string;
+  /** Second it starts from. */
+  readonly desde: number;
+  readonly volumen: number;
+}
+
+/** How long a recording from outside may take to start before it counts as missing, in ms. */
+const ESPERA_EN_LINEA_MS = 12_000;
+
+/**
+ * Plays a long recording hosted outside the game while it downloads: decoded whole, like the loops,
+ * hours of music would fill the memory. It goes through the same output, so it ducks and mutes like
+ * the rest, and it stops downloading when it is switched off or the tab is hidden. If it cannot be
+ * heard, `alFallar` runs once, and only while nobody has switched it off.
+ */
+export function tocarEnLinea(
+  salida: () => SalidaDeAudio | null,
+  pista: PistaEnLinea,
+  entra: number,
+  alFallar: () => void,
+  crear: () => HTMLAudioElement = () => new Audio(),
+): Musica {
+  let terminada = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let soltar = (): void => undefined;
+  let bajar: (sale: number) => void = () => undefined;
+
+  const empezar = ({ ctx, salida: destino }: SalidaDeAudio): void => {
+    const audio = crear();
+    const volumen = ctx.createGain();
+    const seguir = (): void => {
+      if (ctx.state !== 'running') {
+        audio.pause();
+        return;
+      }
+      audio.play().catch((e: unknown) => {
+        // Hiding the tab before it had started: it plays when the tab comes back.
+        if (!(e instanceof DOMException && e.name === 'AbortError')) fallar();
+      });
+    };
+    const fallar = (): void => {
+      if (terminada) return;
+      terminada = true;
+      soltar();
+      alFallar();
+    };
+    const suena = (): void => {
+      clearTimeout(timer);
+      const ahora = ctx.currentTime;
+      volumen.gain.setValueAtTime(0, ahora);
+      volumen.gain.linearRampToValueAtTime(pista.volumen, ahora + entra);
+    };
+    soltar = () => {
+      clearTimeout(timer);
+      ctx.removeEventListener('statechange', seguir);
+      audio.removeEventListener('error', fallar);
+      audio.pause();
+      // Without its source it stops downloading.
+      audio.removeAttribute('src');
+      audio.load();
+      volumen.disconnect();
+    };
+    bajar = (sale) => {
+      const ahora = ctx.currentTime;
+      volumen.gain.cancelScheduledValues(ahora);
+      volumen.gain.setValueAtTime(volumen.gain.value, ahora);
+      volumen.gain.linearRampToValueAtTime(0, ahora + sale);
+    };
+    volumen.gain.value = 0;
+    volumen.connect(destino);
+    audio.crossOrigin = 'anonymous';
+    audio.loop = true;
+    audio.addEventListener('error', fallar);
+    audio.addEventListener('playing', suena, { once: true });
+    timer = setTimeout(fallar, ESPERA_EN_LINEA_MS);
+    audio.src = pista.direccion;
+    audio.currentTime = pista.desde;
+    ctx.createMediaElementSource(audio).connect(volumen);
+    ctx.addEventListener('statechange', seguir);
+    seguir();
+  };
+
+  const esperar = (): void => {
+    const s = salida();
+    if (s) empezar(s);
+    else timer = setTimeout(esperar, REVISA_MS);
+  };
+  esperar();
+
+  return {
+    apagar(sale = 0.6) {
+      if (terminada) return;
+      terminada = true;
+      clearTimeout(timer);
+      bajar(sale);
+      setTimeout(soltar, sale * 1000 + 50);
+    },
+  };
+}
+
 /**
  * A short recorded sting (a cinematic's title, Angie turning into light, the prologue's last chord):
  * plays once, now. With the sound off or the file not ready it is skipped, never played late
