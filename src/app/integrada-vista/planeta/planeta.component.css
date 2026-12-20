@@ -50,15 +50,19 @@
   background: linear-gradient(#10123a, #2a2560 55%, #5a3f86);
 }
 
-/* The rain closes the sky, also the one of the night. */
+/* The rain closes the sky, also the one of the night. It and `.pl__gris` fade frame by frame while the
+   rain comes and goes: with the opacity drawn into them, both were drawn again at each frame, a whole
+   screen each, right while the window opened and closed. */
 .pl__cielo--gris {
   opacity: 0;
+  will-change: opacity;
   background: linear-gradient(#4f5f80, #8496ad 55%, #b9c6ca);
 }
 .pl__gris {
   position: absolute;
   inset: 0;
   opacity: 0;
+  will-change: opacity;
   background: rgba(32, 42, 86, 0.5);
   pointer-events: none;
 }
@@ -97,6 +101,7 @@
   display: none;
   overflow: hidden;
   pointer-events: none;
+  will-change: opacity;
 }
 .pl__cortina {
   /* No bigger than what it takes to cover the screen turned, plus the tile it slides by: in an
@@ -220,10 +225,16 @@
   top: calc(var(--suelo) - 440 * var(--u));
   width: calc(2160 * var(--u));
   opacity: 0;
-  transition: opacity 3s;
+  /* Not drawn while it cannot be seen: waiting at zero for its delay, it took 25 MB of video memory
+     right while the window closed. */
+  visibility: hidden;
+  transition:
+    opacity 3s,
+    visibility 0s 3s;
 }
 .pl__arcoiris--sale {
   opacity: 0.55;
+  visibility: visible;
   transition-delay: 1.2s;
 }
 .pl__arcoiris svg {
