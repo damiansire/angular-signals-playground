@@ -11,11 +11,6 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
 - **H13. La IA en el epílogo.** En el lore la IA se queda con la Tierra; en el Angular de hoy es una
   ayuda más. **Propuesta:** en la flota vuelve la carita cian del lore, esta vez preguntando. Cambia
   el sentido del comienzo, por eso se decide aparte del epílogo (2026-12-21).
-- **H14. La sociedad de los varados** (2026-12-21). Los capítulos 1 y 2 pasan a contar cómo la
-  tripulación funda una sociedad con los varados de Signal Space: una moneda y después una red de
-  mercado ([propuesta](./propuesta-la-sociedad.md)). Falta decidir el destino. **Propuesta:** la
-  sociedad es el hogar que buscaba la flota, y el epílogo de H12 los trae de a poco, una nave a la
-  vez.
 - **H15. Remache** (2026-12-21). La nave varada que encuentran, que todavía piensa como en Zone.js.
   Falta decidir el nombre y si tiene voz propia (una voz nueva gasta crédito).
 - **H16. Una sola moneda** (2026-12-21). **Propuesta:** la moneda que funda la sociedad es la de los
@@ -53,6 +48,10 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
 
 ## Cerrados
 
+- **H14. El destino de la sociedad** (2026-12-21). La sociedad que la tripulación funda con los
+  varados es el hogar que buscaba la flota, y el epílogo los trae de a poco, una nave a la vez. Está
+  en el canon, en "La vuelta a casa"; cómo se funda, en los capítulos 1 y 2, sigue en la
+  [propuesta](./propuesta-la-sociedad.md).
 - **H12. Cómo se cuenta la vuelta a casa** (2026-12-21). En dos escenas: la colina, todos juntos, y
   la flota, donde no convencen a nadie sino que preguntan qué les pesa y migran una nave a la vez.
   Las 15 líneas las aprobó Damian. Está en el canon, en "La vuelta a casa", y en el recorrido, en

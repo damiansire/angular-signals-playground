@@ -1,6 +1,6 @@
 # Propuesta: la sociedad de los varados (capítulos 1 y 2)
 
-**Estado: propuesta, sin decidir.** Nada de esto es canon todavía: el [README](./README.md) y el
+**Estado: propuesta.** Solo está decidido el destino (H14, 2026-12-21: la sociedad es el hogar); lo demás no es canon todavía: el [README](./README.md) y el
 [recorrido](./recorrido.md) siguen mandando hasta que Damian apruebe cada pieza. Las líneas son
 borradores: cada una se le muestra con su texto exacto antes de entrar a un guion.
 
@@ -11,14 +11,14 @@ dinero inicial por nave, y después una red de mercado entre planetas, con preci
 La meta de fondo es construir la sociedad interplanetaria y traer después a todos sus amigos. Son
 naves que recién llegan a un espacio desconocido y solo conocían Zone.js.
 
-Los puntos abiertos tienen id en [pendientes](./pendientes.md): H14, H15, H16 y J9.
+Los puntos abiertos tienen id en [pendientes](./pendientes.md): H15, H16 y J9. H14 se cerró el 2026-12-21.
 
 ## Cómo encaja en el canon
 
 - **Los varados ya tienen explicación.** Si la anomalía arrastró a la tripulación, arrastró a otros
   antes. Angie lo sabe porque estuvo sola ahí muchísimo tiempo.
 - **"Traer a todos sus amigos" cierra el lore.** El lore dice que la flota busca "un planeta al que
-  llamar hogar"; la sociedad que fundan puede ser ese hogar (H14).
+  llamar hogar"; la sociedad que fundan es ese hogar (H14, decidido el 2026-12-21).
 - **Angie guía sin intervenir.** Por el bucle no puede intervenir: ellos construyen y ella les dice
   qué probar. Es la guía continua de J9, ahora con historia.
 - **La moneda de la historia es la del juego** (H16). La que se gana en cada desafío
@@ -119,7 +119,7 @@ pierde sentido y pasaría a contar cuándo alguien usa "Mostrame".
 
 ## Orden de aprobación
 
-1. Las decisiones H14, H15 y H16.
+1. Las decisiones H15 y H16 (H14 ya está: la sociedad es el hogar).
 2. La cinemática 1, línea por línea.
 3. Las páginas 1/1 a 1/7: la llegada, las líneas de Angie y la resuelta de cada una.
 4. La cinemática 2 y las páginas 2/1 a 2/3.

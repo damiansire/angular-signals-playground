@@ -128,6 +128,11 @@ pesa. Lo primero que se arregla es el miedo, no la flota: el manual pasa a ser u
 flota cambia una nave a la vez, empezando por la ventana del niño que saludaba en el lore (H12,
 2026-12-21). Las líneas están en el [recorrido](./recorrido.md), en "Epílogo".
 
+**El hogar** (H14, 2026-12-21). En Signal Space hay otros varados, y con ellos la tripulación funda
+una sociedad. Esa sociedad es el hogar que la flota buscaba desde el [lore](./lore-inicial.md), y el
+epílogo los trae de a poco, una nave a la vez. Las líneas del epílogo no cambian por esto; cómo se
+funda la sociedad, en los capítulos 1 y 2, sigue siendo una [propuesta](./propuesta-la-sociedad.md).
+
 Cuenta el renacimiento de Angular **sin nombrarlo**: ni "comunidad" ni "DevRel" ni personas reales.
 Quien conoce Angular lo reconoce; quien no, ve una flota que deja de tener miedo.
 
