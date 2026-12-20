@@ -2,6 +2,7 @@ import { signalsRoutesTree } from '../signals/signals-routes-tree';
 import type { RouteItem } from '../interfaces/route-item.interface';
 import {
   CAPITULO_DE_CONCEPTO,
+  cierraUnArco,
   conceptoDeCapitulo,
   ETAPAS_DEL_VIAJE,
   esElFin,
@@ -58,6 +59,14 @@ describe('el viaje', () => {
     expect(siguienteEtapa(0, subs)).toEqual({ concepto: 1, pagina: -1 });
     expect(siguienteEtapa(1, subs)).toEqual({ concepto: 3, pagina: -1 });
     expect(siguienteEtapa(3, subs)).toEqual({ concepto: 4, pagina: -1 });
+  });
+
+  it('the workshop opens after the first two arcs, and nothing comes before the revelation', () => {
+    const subs = signalsRoutesTree.map((c) => c.subLevels?.length ?? 0);
+    const cierran = subs.flatMap((_, c) =>
+      cierraUnArco(c, subs) ? [CAPITULO_DE_CONCEPTO[c]] : [],
+    );
+    expect(cierran).toEqual([4, 8]);
   });
 
   it('un link abre la página de la hoja, o la cinemática si trae solo el nivel', () => {

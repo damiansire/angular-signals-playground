@@ -58,6 +58,10 @@
   align-items: center;
   gap: clamp(0.75rem, 2vw, 1.5rem);
 }
+.etapa__monedas {
+  font: 700 14px/1 var(--font-display, system-ui, sans-serif);
+  color: #ffd873;
+}
 .prologo__manual--viaje .etapa__practica {
   font:
     600 12px/1 ui-monospace,

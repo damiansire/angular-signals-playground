@@ -92,9 +92,13 @@ import {
   conceptosEstablecidos,
   guardarPartida,
   PARTIDA_VACIA,
+  saldoDe,
   type LugarDelViaje,
   type Partida,
 } from '../libs/partida';
+import { vestirLasNaves } from '../components-draw/tripulacion/hangar';
+import { ContadorDeMonedasComponent } from './taller/contador-de-monedas.component';
+import { TallerComponent } from './taller/taller.component';
 import { CinematicaComponent } from './cinematicas/cinematica.component';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
 import { despuesDelAviso, entradaDeLaHistoria, vaElLore } from './retomar';
@@ -108,6 +112,7 @@ import {
 } from './cinematicas/cinematica-guion';
 import {
   CAPITULO_DE_CONCEPTO,
+  cierraUnArco,
   conceptoDeCapitulo,
   esElFin,
   etapaDe,
@@ -202,6 +207,8 @@ function momentoQuieto(): Promise<void> {
     HojaDelHuecoComponent,
     TripulacionComponent,
     RetratoDeNaveComponent,
+    ContadorDeMonedasComponent,
+    TallerComponent,
   ],
   templateUrl: './integrada-vista.component.html',
   styleUrls: [
@@ -355,12 +362,12 @@ export class IntegradaVistaComponent {
 
   /**
    * La colina está tapada mientras el viaje ocupa la pantalla entera: una cinemática o la hoja de una
-   * etapa. Tapada, deja de dibujar, de sonar y de animar: debajo de una capa opaca seguía
+   * etapa, o el taller. Tapada, deja de dibujar, de sonar y de animar: debajo de una capa opaca seguía
    * redibujándose, y con poca memoria de GPU a lo de arriba le faltaban tiles. El prólogo no la tapa:
    * vive adentro de ella.
    */
   protected readonly colinaTapada = computed(
-    () => this.cinematica() !== null || this.paginaSuelta() !== null,
+    () => this.cinematica() !== null || this.paginaSuelta() !== null || this.tallerAbierto(),
   );
   /** Angie's radio: each bar draws its button and they all change the same music (ADR 0032). */
   protected readonly radio = crearRadio();
@@ -1039,6 +1046,9 @@ export class IntegradaVistaComponent {
         .find((a) => a.startsWith('_ngcontent')) ?? null;
     const subCounts = this.subComponents.map((subs) => subs.length);
     this.partida.set(cargarPartida(this.almacen, subCounts));
+    vestirLasNaves(this.partida().equipo);
+    this.contarMonedas();
+    this.contarMonedas();
     this.medicion.alCargar(this.partida());
     // La molécula ya no existe (ADR 0019): un link `?nivel=` lleva a la misma pantalla, en la hoja
     // del viaje. Se guarda como el lugar del viaje, y el aviso sigue directo ahí (ADR 0015).
@@ -1211,6 +1221,7 @@ export class IntegradaVistaComponent {
           continue;
         }
         await this.leerEtapa(lugar.concepto, lugar.pagina);
+        if (cierraUnArco(lugar.concepto, subs)) await this.abrirElTaller();
         lugar = siguienteEtapa(lugar.concepto, subs);
       }
       if (!esElFin(lugar, subs)) {
@@ -1258,6 +1269,41 @@ export class IntegradaVistaComponent {
     await this.abrirCinematica(CAPITULO_FINAL);
   }
 
+  /**
+   * The coins on the bar, up to the last chapter closed: solving stays silent (ADR 0002), and what a
+   * chapter paid is counted all together, on the next one's bar or in the workshop (ADR 0039).
+   */
+  protected readonly monedas = signal({ antes: 0, ahora: 0 });
+  private contarMonedas(): void {
+    const ahora = saldoDe(this.partida());
+    this.monedas.update((m) => ({ antes: m.ahora, ahora }));
+  }
+
+  /** The ships' workshop, at the end of an arc and from the story's last frame. */
+  protected readonly tallerAbierto = signal(false);
+  private alCerrarElTaller: (() => void) | null = null;
+  private async abrirElTaller(): Promise<void> {
+    this.contarMonedas();
+    this.escenarioInerte(true);
+    this.tallerAbierto.set(true);
+    await new Promise<void>((listo) => (this.alCerrarElTaller = listo));
+    this.alCerrarElTaller = null;
+    this.contarMonedas();
+    this.tallerAbierto.set(false);
+    this.escenarioInerte(false);
+  }
+  protected cerrarElTaller(): void {
+    this.alCerrarElTaller?.();
+  }
+
+  /** The last frame leaves and comes back, so it draws the ships again with what they wear now. */
+  protected async irAlTallerDesdeElFin(): Promise<void> {
+    if (this.tallerAbierto()) return;
+    this.cinematica.set(null);
+    await this.abrirElTaller();
+    await this.abrirCinematica(CAPITULO_FINAL);
+  }
+
   /** La hoja de una etapa, desde la página donde quedó; cada página que se abre queda guardada. */
   private async leerEtapa(concepto: number, desde: number): Promise<void> {
     const capitulo = CAPITULO_DE_CONCEPTO[concepto];
@@ -1268,6 +1314,7 @@ export class IntegradaVistaComponent {
       concepto,
       ayuda: true,
     };
+    this.contarMonedas();
     const paginas = paginasDeEtapa(capitulo, this.subComponents[concepto] ?? []);
     // Where the player stays reading and solving there is music (sonido.md, rule 8): one theme per arc.
     musicaDeFondo().tocar(momentoDelArco(etapaDe(capitulo)?.arco ?? 'I'));
@@ -1325,9 +1372,10 @@ export class IntegradaVistaComponent {
     if (stage) stage.inert = inerte;
   }
 
-  private guardar(partida: Partida): void {
+  protected guardar(partida: Partida): void {
     this.medicion.alGuardar(this.partida(), partida);
     this.partida.set(partida);
+    vestirLasNaves(partida.equipo);
     guardarPartida(this.almacen, partida);
   }
 

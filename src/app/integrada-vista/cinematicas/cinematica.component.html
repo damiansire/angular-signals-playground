@@ -43,6 +43,9 @@
         </button>
         <span class="sr-only" aria-live="polite">{{ radio.anuncio() }}</span>
       }
+      @if (conTaller()) {
+        <button class="cine__saltar" type="button" (click)="taller.emit()">El taller</button>
+      }
       @if (accionFinal(); as texto) {
         <button class="cine__saltar" type="button" (click)="accion.emit()">{{ texto }}</button>
       } @else {

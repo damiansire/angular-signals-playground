@@ -98,6 +98,17 @@ export function lugarDelLink(
   return { concepto, pagina: sub > 0 ? Math.min(sub, paginas) - 1 : -1 };
 }
 
+/**
+ * Whether an arc ends with this concept and another one follows: there the ships' workshop opens
+ * (ADR 0039). The last arc ends with the story itself, and nothing comes between its last page and
+ * the revelation.
+ */
+export function cierraUnArco(concepto: number, subPorConcepto: readonly number[]): boolean {
+  const { concepto: sigue } = siguienteEtapa(concepto, subPorConcepto);
+  const otra = ETAPAS_DEL_VIAJE[sigue];
+  return otra !== undefined && otra.arco !== ETAPAS_DEL_VIAJE[concepto]?.arco;
+}
+
 export function siguienteEtapa(
   concepto: number,
   subPorConcepto: readonly number[],

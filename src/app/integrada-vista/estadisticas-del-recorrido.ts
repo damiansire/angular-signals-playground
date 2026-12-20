@@ -1,4 +1,5 @@
 import {
+  comprasNuevas,
   dondeRetoma,
   type FormaDelRecorrido,
   hitosNuevos,
@@ -129,6 +130,7 @@ export function medirElRecorrido(
         if (masAdelante(lugar, masLejos)) hitos.push(`pagina-${pagina}`);
       }
       if (lugar && masAdelante(lugar, masLejos)) masLejos = lugar;
+      hitos.push(...comprasNuevas(antes, despues));
       if (hitos.length) contar(hitos);
       for (const resuelto of resueltosNuevos(antes, despues, FORMA)) {
         const entro = entradas.get(resuelto);

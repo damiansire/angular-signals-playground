@@ -801,3 +801,14 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* The last frame has three buttons: at 390 px each of their names broke in two lines. */
+@media (max-width: 640px) {
+  .cine__acciones {
+    gap: 6px;
+  }
+  .cine__acciones .cine__saltar {
+    padding: 6px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}

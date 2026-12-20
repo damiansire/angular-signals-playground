@@ -574,6 +574,21 @@ describe('IntegradaVistaComponent', () => {
       fixture.destroy();
     });
 
+    it('solving stays silent: the coins are counted when the next chapter opens (ADR 0039)', async () => {
+      const fixture = await montar();
+      const host: HTMLElement = fixture.nativeElement;
+      const subhost = await abrirEtapa(fixture, 0);
+      subhost.dispatchEvent(new CustomEvent('sistema-establecido', { bubbles: true }));
+      await fixture.whenStable();
+      expect(host.querySelector('app-contador-de-monedas')).toBeNull();
+
+      await abrirEtapa(fixture, 1);
+      await vi.waitFor(() =>
+        expect(host.querySelector('app-contador-de-monedas')?.textContent).toContain('1 moneda'),
+      );
+      fixture.destroy();
+    });
+
     it('abrir otra página de la etapa la escribe en la barra y en la partida', async () => {
       const fixture = await montar();
       void viaje(fixture).leerEtapa(3, 1);

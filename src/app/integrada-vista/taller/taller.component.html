@@ -1,0 +1,115 @@
+<section class="taller" role="dialog" aria-modal="true" aria-labelledby="taller-titulo">
+  <header class="taller__barra">
+    <h2 #titulo class="taller__titulo" id="taller-titulo" tabindex="-1">El taller</h2>
+    <app-contador-de-monedas class="taller__saldo" [valor]="saldo()" [desde]="vistas()" />
+  </header>
+
+  <div class="taller__cuerpo">
+    <div class="taller__escena" role="group" aria-label="La nave">
+      <div class="taller__cielo" aria-hidden="true">
+        @for (e of estrellas; track $index) {
+          <i
+            [style.left.%]="e.x"
+            [style.top.%]="e.y"
+            [style.width.px]="e.r"
+            [style.height.px]="e.r"
+            [style.opacity]="e.o"
+          ></i>
+        }
+      </div>
+      @for (nombre of naves; track nombre; let i = $index) {
+        <button
+          type="button"
+          class="taller__nave"
+          [class.taller__nave--elegida]="nave() === i"
+          [attr.aria-pressed]="nave() === i"
+          [style.--i]="i"
+          (click)="elegirNave(i)"
+        >
+          <span class="taller__luz" aria-hidden="true"></span>
+          <span class="taller__flota">
+            <span class="taller__casco">
+              <app-retrato-de-nave [indice]="i" [equipo]="equipos()[i]" />
+            </span>
+          </span>
+          <span class="taller__nombre">{{ nombre }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="taller__mesa">
+      @for (estante of estantes; track estante.parte) {
+        <div class="taller__estante" role="group" [attr.aria-label]="estante.nombre">
+          <h3 class="taller__parte">{{ estante.nombre }}</h3>
+          <div class="taller__piezas">
+            @for (pieza of estante.piezas; track pieza.id) {
+              @let estado = estadoDe(pieza);
+              <button
+                type="button"
+                class="taller__pieza taller__pieza--{{ estado }}"
+                [attr.aria-pressed]="estado === 'puesta' || estado === 'probando'"
+                (click)="tocarPieza(pieza)"
+              >
+                <app-dibujo-de-pieza class="taller__dibujo" [pieza]="pieza.id" />
+                <span class="taller__nombre-de-pieza">{{ nombreDe[pieza.id] }}</span>
+                <span class="taller__estado">
+                  @switch (estado) {
+                    @case ('puesta') {
+                      Puesta
+                    }
+                    @case ('tuya') {
+                      Tuya
+                    }
+                    @default {
+                      <app-moneda /> {{ pieza.precio }}
+                      <span class="sr-only">monedas</span>
+                    }
+                  }
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="taller__accion" aria-live="polite">
+        @if (enPrueba(); as pieza) {
+          @if (faltan() > 0) {
+            <p>
+              Te {{ faltan() === 1 ? 'falta' : 'faltan' }} {{ faltan() }}. Cada desafío resuelto da
+              una.
+            </p>
+          } @else {
+            <button type="button" class="taller__comprar" (click)="comprarLaProbada()">
+              Comprar {{ nombreDe[pieza.id] }} <app-moneda /> {{ pieza.precio }}
+            </button>
+          }
+        } @else {
+          <p>Elige una nave y pruébale una pieza.</p>
+        }
+      </div>
+
+      <!-- The balance is a computed: buying changes two of the three values, and only those blink. -->
+      <div class="taller__codigo" role="group" aria-label="Cómo se calcula el saldo">
+        @for (r of renglones; track r.codigo) {
+          <div class="taller__renglon">
+            <code>
+              @for (t of r.tokens; track $index) {
+                <span [class]="'tk-' + t.tipo">{{ t.texto }}</span>
+              }
+            </code>
+            @for (v of [r.valor()]; track v) {
+              <b>{{ v }}</b>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <footer class="taller__barra taller__barra--pie">
+    <button type="button" class="taller__seguir" (click)="cerrar.emit()">
+      {{ salida() }} &rarr;
+    </button>
+  </footer>
+</section>

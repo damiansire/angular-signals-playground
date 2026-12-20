@@ -2193,3 +2193,15 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       y tapaba el sol en 16:9; ahora está a 68°.
 - [x] (2026-12-20) Cada volcán echa su propio humo: negro solo el que tiene hollín, y blanco al barrerlo.
       Defecto resuelto: el `$first` del `@for` de adentro tapaba al de afuera y la cafetera humeaba negro.
+
+## El taller de las naves (ADR 0039)
+
+- [x] (2026-12-20) Lo que adorna un grid va fuera del flujo: el cielo ocupaba una celda y la tercera
+      nave caía a otra fila.
+- [x] (2026-12-20) La antena es de tinta y sobre el cielo de las cinemáticas desaparecía: el molinete
+      y la estrella quedaban flotando. El cielo del taller es más claro.
+- [x] (2026-12-20) Qué hacer con la pieza elegida está siempre a la vista, aunque los estantes no
+      entren: a 390×844 y a 1366×650 el código quedaba debajo del corte, sin aviso. Ahora entra todo.
+- [x] (2026-12-20) La letra y las piezas crecen con el alto: a 3396×1355 era un estante chico en una
+      pared enorme.
+- [x] (2026-12-20) En el último cuadro, a 390 px, los tres botones de la barra van en un renglón.

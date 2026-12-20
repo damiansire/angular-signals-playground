@@ -1,0 +1,409 @@
+/* The workshop between two arcs (ADR 0039): the ships hang in the night sky, as in the cinematics,
+   and the pieces lie on the paper of the journey's sheets, between the same two bars. */
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: block;
+}
+.taller {
+  --tinta: #201d16;
+  --tinta-suave: #5f5747;
+  --barra: #1b1813;
+  --dorado: #f2c27a;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  color: var(--tinta);
+  background: #f5f0e2;
+  font-family: var(--font-display, system-ui, sans-serif);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.taller button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* ── Bars ── */
+.taller__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: clamp(40px, 6vh, 52px);
+  padding: 0 clamp(12px, 3vw, 36px);
+  background: var(--barra);
+  color: #efe6d6;
+}
+.taller__barra--pie {
+  justify-content: flex-end;
+  min-height: clamp(60px, 8vh, 80px);
+}
+.taller__titulo {
+  margin: 0;
+  font:
+    600 12px/1 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.18em;
+  outline: none;
+}
+.taller__saldo {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffd873;
+}
+.taller .taller__seguir {
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--dorado);
+  border-radius: 999px;
+  background: var(--dorado);
+  color: var(--barra);
+  font-size: 14px;
+  font-weight: 700;
+}
+.taller__seguir:hover {
+  background: #f7d39b;
+}
+.taller__seguir:focus-visible {
+  outline: 2px solid #efe6d6;
+  outline-offset: 3px;
+}
+
+/* ── The ships ── */
+.taller__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  min-height: 0;
+}
+.taller__escena {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  padding-left: 3%;
+  overflow: hidden;
+  /* Lighter than the cinematics' night: the antennas are ink, and what goes on their tip floated. */
+  background:
+    radial-gradient(60% 30% at 50% 100%, rgb(255 190 120 / 16%), transparent 70%),
+    linear-gradient(180deg, #2c2352 0%, #4a3a7c 55%, #7a5488 100%);
+}
+.taller__cielo {
+  position: absolute;
+  inset: 0;
+}
+.taller__cielo i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff6dc;
+}
+.taller .taller__nave {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vh, 22px);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ded4ec;
+  /* Flying in formation: in a straight row they read as a menu. */
+  --fila: calc((var(--i) - 1) * 9vh);
+}
+/* The lamp over the chosen ship: which one gets the piece is said by the light, not by a frame. */
+.taller__luz {
+  position: absolute;
+  inset: 0 -14% calc(24% - var(--fila));
+  background: linear-gradient(180deg, rgb(255 226 160 / 42%), rgb(255 226 160 / 0%) 96%);
+  clip-path: polygon(44% 0, 56% 0, 96% 100%, 4% 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+.taller__nave--elegida .taller__luz {
+  opacity: 1;
+}
+.taller__flota {
+  position: relative;
+  top: var(--fila);
+  width: 60%;
+  /* The trail leaves backwards, out of the portrait's frame. */
+  translate: 17% 0;
+  scale: 0.82;
+  transition: scale 0.35s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.taller__nave--elegida .taller__flota {
+  scale: 1.12;
+}
+.taller__casco {
+  display: block;
+  aspect-ratio: 166 / 116;
+  transform-origin: 50% 85%;
+}
+.taller__nombre {
+  position: relative;
+  top: var(--fila);
+  padding: 0.3em 0.9em;
+  border-radius: 999px;
+  font-size: clamp(13px, 1.9vh, 25px);
+  font-weight: 700;
+}
+.taller__nave--elegida .taller__nombre {
+  background: #ffe2a0;
+  color: #2b1b33;
+}
+.taller__nave:hover .taller__nombre {
+  color: #fff6dc;
+}
+.taller__nave--elegida:hover .taller__nombre {
+  color: #2b1b33;
+}
+.taller__nave:focus-visible {
+  outline: none;
+}
+.taller__nave:focus-visible .taller__nombre {
+  outline: 2px solid #ffe2a0;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .taller__casco app-retrato-de-nave {
+    animation: taller-flota 2.6s ease-in-out calc(var(--i) * -0.9s) infinite alternate;
+  }
+}
+@keyframes taller-flota {
+  from {
+    translate: 0 4px;
+  }
+  to {
+    translate: 0 -5px;
+  }
+}
+
+/* ── The pieces ── */
+.taller__mesa {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  /* The type grows with the height, so a wide monitor does not get a tiny shelf in a big wall. */
+  --letra: clamp(14px, 1.7vh, 23px);
+  --pad: clamp(8px, 2.4vh, 28px);
+  gap: clamp(8px, 1.6vh, 18px);
+  min-height: 0;
+  padding: var(--pad) clamp(14px, 2.4vw, 40px);
+  overflow-y: auto;
+}
+.taller__mesa > * {
+  width: min(100%, 70rem);
+  margin-inline: auto;
+}
+.taller__parte {
+  margin: 0 0 0.35rem;
+  font:
+    500 clamp(1.05rem, 2.7vh, 2.2rem) / 1.1 'Iowan Old Style',
+    'Palatino Linotype',
+    Palatino,
+    Georgia,
+    serif;
+}
+.taller__piezas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 16px);
+}
+.taller .taller__pieza {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 6px 7px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 14px;
+  background: #fffdf7;
+  box-shadow: 0 4px 0 rgb(32 29 22 / 16%);
+  transition: translate 0.12s ease-out;
+}
+@media (hover: hover) {
+  .taller__pieza:hover {
+    translate: 0 -2px;
+  }
+}
+.taller__pieza:active {
+  translate: 0 2px;
+}
+.taller__pieza:focus-visible,
+.taller__comprar:focus-visible {
+  outline: 3px solid #7a4bd0;
+  outline-offset: 2px;
+}
+.taller__dibujo {
+  width: 100%;
+  height: clamp(38px, 6.6vh, 92px);
+}
+.taller__nombre-de-pieza {
+  font-size: var(--letra);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.taller__estado {
+  font-size: var(--letra);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+}
+.taller .taller__pieza--puesta {
+  background: #ffe2a0;
+}
+.taller__pieza--puesta .taller__estado {
+  color: var(--tinta);
+}
+.taller .taller__pieza--probando {
+  border-style: dashed;
+  background: #efe6ff;
+}
+
+/* ── What to do with it ── */
+.taller__accion {
+  display: grid;
+  align-items: center;
+  min-height: 46px;
+  /* What to do stays at hand when the shelves do not fit: buying is never below the fold. */
+  position: sticky;
+  bottom: calc(-1 * var(--pad));
+  z-index: 1;
+  flex: none;
+  background: #f5f0e2;
+}
+.taller__accion p {
+  margin: 0;
+  font-size: calc(var(--letra) * 1.07);
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+.taller .taller__comprar {
+  justify-self: start;
+  padding: 0.5rem 1.2rem;
+  border: 2.5px solid var(--tinta);
+  border-radius: 999px;
+  background: #ffc65c;
+  box-shadow: 0 4px 0 rgb(32 29 22 / 20%);
+  font-size: calc(var(--letra) * 1.12);
+  font-weight: 800;
+}
+.taller__comprar:active {
+  translate: 0 2px;
+}
+
+/* ── The balance, as code ── */
+.taller__codigo {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #221d33;
+  color: #cfc6e4;
+  font:
+    calc(var(--letra) * 0.92) / 1.45 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+}
+.taller__renglon {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.taller__renglon code {
+  min-width: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.taller__renglon b {
+  align-self: start;
+  min-width: 2.2em;
+  border-radius: 6px;
+  text-align: center;
+  color: #ffd873;
+}
+.tk-llamada {
+  color: #8fdcc7;
+}
+.tk-nombre {
+  color: #f0eaff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .taller__renglon b {
+    animation: taller-cambio 0.9s ease-out;
+  }
+}
+@keyframes taller-cambio {
+  from {
+    background: #ffd873;
+    color: #221d33;
+  }
+}
+
+/* ── Short and wide: the name and its price share a line ── */
+@media (max-height: 760px) and (min-width: 761px) {
+  .taller .taller__pieza {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: baseline;
+    column-gap: 10px;
+    padding-block: 5px;
+  }
+  .taller__dibujo {
+    grid-column: 1 / -1;
+  }
+  .taller__parte {
+    margin-bottom: 0.2rem;
+  }
+}
+
+/* ── Phone: the ships above and the shelf under them ── */
+@media (max-width: 760px) {
+  .taller__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(120px, 19vh, 220px) minmax(0, 1fr);
+  }
+  .taller .taller__nave {
+    --fila: 0px;
+    gap: 4px;
+  }
+  .taller__mesa {
+    --pad: 8px;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .taller__parte {
+    margin-bottom: 0.15rem;
+    font-size: 1rem;
+  }
+  .taller .taller__pieza {
+    gap: 0;
+    padding: 5px 4px 4px;
+  }
+  .taller__dibujo {
+    height: clamp(34px, 5vh, 60px);
+  }
+  .taller__accion {
+    min-height: 42px;
+  }
+  .taller__accion p {
+    font-size: 14px;
+  }
+  .taller__codigo {
+    gap: 2px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+  }
+  .taller__barra--pie {
+    min-height: 56px;
+  }
+}

@@ -643,6 +643,15 @@
           ><b>{{ libro().nombre }}</b></span
         >
         <span class="etapa__derecha">
+          @if (monedas().ahora > 0) {
+            @defer (on immediate) {
+              <app-contador-de-monedas
+                class="etapa__monedas"
+                [valor]="monedas().ahora"
+                [desde]="monedas().antes"
+              />
+            }
+          }
           <!-- La práctica se abre desde la hoja (ADR 0019). -->
           <!-- Angie's radio (ADR 0032): the arc's station. -->
           @if (radio.enLaRadio(); as r) {
@@ -799,8 +808,22 @@
       [accionFinal]="
         enElFin() ? (confirmandoBorrado() ? '¿Seguro? Se borra todo' : 'Empezar de cero') : null
       "
+      [conTaller]="enElFin()"
       (accion)="pedirEmpezarDeCero()"
+      (taller)="irAlTallerDesdeElFin()"
       (termino)="alTerminarCinematica()"
+    />
+  }
+}
+<!-- El taller de las naves, afuera del escenario como la cinemática (ADR 0039). -->
+@if (tallerAbierto()) {
+  @defer (on immediate) {
+    <app-taller
+      [partida]="partida()"
+      [vistas]="monedas().antes"
+      [salida]="enElFin() ? 'Volver' : 'Seguir el viaje'"
+      (cambio)="guardar($event)"
+      (cerrar)="cerrarElTaller()"
     />
   }
 }

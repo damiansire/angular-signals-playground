@@ -131,6 +131,9 @@ export class CinematicaComponent {
    */
   readonly accionFinal = input<string | null>(null);
   readonly accion = output<void>();
+  /** The last frame also leads to the ships' workshop (ADR 0039). */
+  readonly conTaller = input(false);
+  readonly taller = output<void>();
   readonly termino = output<FinDeCinematica>();
 
   private readonly host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
