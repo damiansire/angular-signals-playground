@@ -390,7 +390,8 @@ Dos escenas, aprobadas por Damian el 2026-12-21 (H12): la colina y la flota. Cue
 cómo cambió Angular: primero la actitud, después la API ([canon](./README.md), "La vuelta a casa").
 Están en el juego desde el 2026-12-21, después del final y en sus dos ramas
 ([ADR 0041](../adr/0041-el-epilogo-va-en-las-dos-ramas-del-final.md)): son las cinemáticas 14 y 15, y
-la flota queda como el último cuadro. Todavía hablan con blips: les falta la voz.
+la flota queda como el último cuadro. Tienen voz desde el mismo día; la del niño es provisoria
+([voces](../voces.md)).
 
 ### La colina, todos juntos
 

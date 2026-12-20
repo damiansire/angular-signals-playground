@@ -119,10 +119,15 @@ colina mientras suena la radio.
 | Exploradora | `nave4`          | `es-419-csagent-7`    |
 | Angie       | `voz`, `mascota` | `es-419-commercial-6` |
 | Narrador    | `narrador`       | `es-419-csagent-9`    |
+| Niño        | `nino`           | `es-419-commercial-8` |
 
 La voz del narrador del lore la eligió Damian de oído entre cuatro muestras (2026-12-18). No tiene
 que parecerse a la de Angie: quemaría el twist. `--grupo lore` con `--go` genera y limpia solo ese
 grupo, para no gastar en líneas que otra sesión todavía está escribiendo.
+
+La voz del niño de la flota (epílogo) es provisoria: no hay voces de chicos, y `commercial-8` salió de
+cuatro muestras de su línea que Damian todavía no escuchó (2026-12-21), en
+`pruebas/voces/nino/`. Si elige otra, cambiarla en `voces.json` regenera solo `ep-manual`.
 
 La lista de voces de un idioma (no gasta cupo):
 `GET https://generativelanguage.googleapis.com/v1beta/voices?language_code=es-419&page_size=200`
