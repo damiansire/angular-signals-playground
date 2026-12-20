@@ -25,6 +25,11 @@
     opacity 0.3s,
     translate 0.3s;
 }
+/* The bar is at the right edge: the hint hangs from the radio towards the screen, not off it. */
+.prologo__hud .prologo__radio-aviso {
+  left: auto;
+  right: 0;
+}
 .prologo__radio-aviso--visible {
   opacity: 1;
   translate: 0 0;
