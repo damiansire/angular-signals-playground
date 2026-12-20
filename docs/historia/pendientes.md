@@ -15,9 +15,6 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
   no cómo: el epílogo aprobado no menciona a los varados ni la mudanza, y "una nave a la vez" se
   usa para migrar a signals y para trasladar naves al hogar sin que nada lo explique. Para después.
   Está en la [propuesta](./propuesta-la-sociedad.md#pendiente-cómo-traen-a-la-sociedad-al-hogar-h17).
-- **J9. Angie guía en cada página** (2026-12-21). En lugar de la pista que se abre tocándola, Angie
-  dice qué tocar y qué mirar en la barra de diálogo, y la mano del manual señala. Está en la
-  [propuesta](./propuesta-la-sociedad.md#angie-guía-en-cada-página-j9).
 
 ## Decidido, falta en el código
 
@@ -29,6 +26,9 @@ Lo decidido que todavía no está hecho:
 - **J6.** La heladería de la colina.
 - **H15** (2026-12-21). La voz de Remache: se elige y se genera cuando su texto esté aprobado, porque
   generar gasta crédito.
+- **J9** (2026-12-21). Angie guía en cada página. Al hacerlo va un ADR que reemplaza el punto 4 de
+  [ADR 0010](../adr/0010-la-hoja-del-viaje-habla-como-el-libro-de-leyes.md) (la pista en la hoja) y
+  cambia el evento `pista-NN-P` de [ADR 0035](../adr/0035-el-recorrido-de-cada-visita-se-sigue-por-la-sesion-de-goatcounter.md).
 
 ## Arreglos de docs
 
@@ -50,6 +50,9 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
 
 ## Cerrados
 
+- **J9. Angie guía en cada página** (2026-12-21). Angie dice qué tocar y qué mirar en la barra de
+  diálogo sin que haya que tocarla, la mano del manual señala qué tocar, y tocar a Angie repite su
+  última línea. Está en la [propuesta](./propuesta-la-sociedad.md#angie-guía-en-cada-página-j9).
 - **H16. Una sola moneda** (2026-12-21). La moneda que funda la sociedad es la que se gana en cada
   desafío. Está en el canon, en "La vuelta a casa", y en
   [ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md).

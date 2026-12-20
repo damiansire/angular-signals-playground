@@ -11,7 +11,7 @@ dinero inicial por nave, y después una red de mercado entre planetas, con preci
 La meta de fondo es construir la sociedad interplanetaria y traer después a todos sus amigos. Son
 naves que recién llegan a un espacio desconocido y solo conocían Zone.js.
 
-Los puntos abiertos tienen id en [pendientes](./pendientes.md): J9 y H17. H14, H15 y H16 se cerraron el 2026-12-21.
+El punto abierto tiene id en [pendientes](./pendientes.md): H17. H14, H15, H16 y J9 se cerraron el 2026-12-21.
 
 ## Cómo encaja en el canon
 
@@ -175,6 +175,8 @@ El código de los desafíos conserva su forma y solo cambian los nombres (`total
 que `signals/desafios-contra-angular.spec.ts` sigue valiendo.
 
 ## Angie guía en cada página (J9)
+
+**Aprobado por Damian el 2026-12-21.** Vale para todo el viaje, no solo para la sociedad.
 
 Hoy la explicación de cada página (Concepto, Qué hacer, Qué observar) está escondida en la tarjeta
 de `app-concept-card` y solo se abre tocando a Angie. La propuesta: Angie habla sola, en la misma
