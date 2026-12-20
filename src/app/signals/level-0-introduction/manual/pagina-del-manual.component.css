@@ -427,24 +427,27 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.6rem;
+  /* Everything inside is in em, so the balloon grows as one piece with the screen (see the wide
+     layout): in rem, at 3396 wide it stayed at 16 px next to a demo in 54. */
+  font-size: 1rem;
+  gap: 0.6em;
   width: max-content;
-  max-width: min(100%, 24rem);
-  padding: 0.75rem 1rem 0.85rem;
+  max-width: min(100%, 24em);
+  padding: 0.75em 1em 0.85em;
   border: 2.5px solid #2b1b33;
-  border-radius: 18px;
+  border-radius: 1.125em;
   background: #fff8ec;
-  box-shadow: 4px 5px 0 rgb(11 6 24 / 45%);
+  box-shadow: 0.25em 0.3em 0 rgb(11 6 24 / 45%);
   color: #2b1b33;
 }
 /* La cola apunta a la nave: arriba en el celular, abajo con la nave al costado. */
 .pm-globo::after {
   content: '';
   position: absolute;
-  left: 2.2rem;
+  left: 2.2em;
   bottom: 100%;
-  width: 18px;
-  height: 14px;
+  width: 1.125em;
+  height: 0.875em;
   background: #fff8ec;
   border: 2.5px solid #2b1b33;
   border-bottom: 0;
@@ -463,11 +466,19 @@
 .pm-globo .pm-etapas {
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.45rem;
+  gap: 0.45em;
   min-height: 0;
 }
 .pm-globo .pm-etapa {
+  gap: 0.6em;
+  font-size: 1.05em;
   color: #8a7aa8;
+}
+/* The same 0.95rem number in a 1.9rem circle, measured from the step's 1.05em. */
+.pm-globo .pm-num {
+  width: 2em;
+  height: 2em;
+  font-size: 0.905em;
 }
 .pm-globo .pm-etapa--ahora {
   color: #2b1b33;
@@ -486,6 +497,9 @@
 }
 .pm .pm-globo .pm-mostrar {
   margin-left: 0;
+  padding: 0.45em 1em 0.5em;
+  border-radius: 0.625em;
+  font-size: 1em;
 }
 
 /* Volver, como pestaña de papel sobre el borde de abajo de la pantalla. "Siguiente" no va acá: es
@@ -501,16 +515,16 @@
 }
 /* Tres clases: le gana a la pastilla oscura de todo botón de la hoja (`.subhost button:not(...)`). */
 .pm .pm-pantalla .pm-atras {
-  padding: 0.45rem 1rem 0.5rem;
+  padding: 0.45em 1em 0.5em;
   border: 2px solid #5d4a5e;
-  border-radius: 10px;
+  border-radius: 0.625em;
   outline: 1.4px dashed #c9b49a;
   outline-offset: -6px;
   background: #fffaf2;
-  box-shadow: 3px 4px 0 rgb(6 3 14 / 40%);
+  box-shadow: 0.19em 0.25em 0 rgb(6 3 14 / 40%);
   rotate: 1.5deg;
   font:
-    800 1rem / 1.2 'Baloo 2',
+    800 1em / 1.2 'Baloo 2',
     var(--font-display, system-ui, sans-serif);
   color: #2b2230;
   cursor: pointer;
@@ -779,9 +793,16 @@
     inset: auto 0 calc(50% + min(22.5cqw, 41.4cqh) + 1.4rem);
     margin-inline: auto;
     max-width: calc(100% - 2rem);
+    /* It grows with the ship's lane, as the demo grows with the projection: by the lane's width
+       and its height, so on a low screen it does not climb up to the law. */
+    font-size: clamp(1rem, min(4.8cqw, 4.8cqh), 1.7rem);
+  }
+  /* "Anterior" grows with the projection too: at 3396 wide it stayed at 16 px under a demo in 48. */
+  .pm-paginas {
+    font-size: clamp(1rem, min(1.1cqi, 2.6cqh), 1.6rem);
   }
   .pm-globo::after {
-    left: calc(50% - 9px);
+    left: calc(50% - 0.5625em);
     top: 100%;
     bottom: auto;
     border-top: 0;
