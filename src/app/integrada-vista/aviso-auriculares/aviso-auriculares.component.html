@@ -351,6 +351,8 @@
       }
     </g>
   </svg>
+  <!-- At rest the two worlds are dimmed: the side the pointer or the cursor is on lights up. -->
+  <div class="aa__vela"></div>
 </div>
 <!-- Las nubes que la cámara atraviesa: tapan el paso del planeta a la colina. -->
 <svg class="aa__nubes-del-paso" aria-hidden="true">
@@ -385,95 +387,60 @@
     class="aa__angie"
     [vidaPropia]="momento() === 'esperando'"
     [conLamparita]="enSuPlaneta()"
-    [lamparitaALaDerecha]="!enSuPlaneta()"
   >
-    <!-- Her headphones, held up by the band where the bulb usually is: they hang from her fist and
-         swing with her arm. Taking them is the touch that lets the page sound. -->
-    <svg:g mvEnLaMano class="aa__auriculares-mano">
+    <!-- Her headphones, worn: the band goes over her gem under the hat and a cup sits on each side.
+         Lending them is the touch that lets the page sound, and the cups fly from her ears. -->
+    <svg:g mvDelante class="aa__auriculares-puestos">
       <defs>
-        <!-- Lighter than on her head: against the night a dark band was lost. -->
         <linearGradient
           id="aa-banda"
           x1="0"
-          y1="440"
+          y1="120"
           x2="0"
-          y2="600"
+          y2="470"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0" stop-color="#a48ad0" />
-          <stop offset="1" stop-color="#5a4280" />
+          <stop offset="0" stop-color="#7a62e6" />
+          <stop offset="1" stop-color="#4a34c4" />
         </linearGradient>
-        <!-- The glow of something precious being lent: warm at the heart, pink at the edge. -->
-        <radialGradient id="aa-brillo-mano">
-          <stop offset="0" stop-color="#fff3c4" stop-opacity=".7" />
-          <stop offset=".45" stop-color="#ff8ac9" stop-opacity=".35" />
-          <stop offset="1" stop-color="#ff5fa8" stop-opacity="0" />
-        </radialGradient>
         <linearGradient id="aa-copa" x1="0" y1="-58" x2="0" y2="58" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#ff5fa8" />
-          <stop offset="1" stop-color="#b0004f" />
+          <stop offset="0" stop-color="#6d54e0" />
+          <stop offset="1" stop-color="#3d2ecc" />
         </linearGradient>
       </defs>
-      <!-- Bigger than on her head and tilted out from her body: they are what is being offered, and
-           hanging straight, the right cup went behind her. -->
-      <g transform="translate(188 470) rotate(12) scale(1.35) translate(-188 -470)">
-        <circle class="aa__brillo-mano" cx="188" cy="610" r="170" fill="url(#aa-brillo-mano)" />
-        <path
-          d="M110 596C96 510 140 468 188 468C236 468 278 510 264 596"
-          fill="none"
-          stroke="url(#aa-banda)"
-          stroke-width="26"
-          stroke-linecap="round"
-        />
-        <path
-          d="M128 532Q150 486 188 482"
-          fill="none"
-          stroke="#fff"
-          stroke-opacity=".22"
-          stroke-width="7"
-          stroke-linecap="round"
-        />
-        <g transform="translate(108 644) rotate(8)">
-          <g class="aa__copa aa__copa-mano aa__copa-mano--izquierda">
-            <rect x="-37" y="-58" width="74" height="116" rx="34" fill="url(#aa-copa)" />
-            <rect x="22" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
-            <path
-              d="M-22 -32Q-21 -46 -8 -49"
-              fill="none"
-              stroke="#fff"
-              stroke-opacity=".55"
-              stroke-width="7"
-              stroke-linecap="round"
-            />
-            <text class="aa__letra" x="-4" y="16">L</text>
-          </g>
+      <path
+        d="M322 380C300 210 470 118 640 140C820 164 936 300 914 430"
+        fill="none"
+        stroke="url(#aa-banda)"
+        stroke-width="30"
+        stroke-linecap="round"
+      />
+      <g transform="translate(322 438) rotate(-6)">
+        <g class="aa__copa aa__copa-puesta aa__copa-puesta--izquierda">
+          <rect x="-36" y="-58" width="72" height="116" rx="34" fill="url(#aa-copa)" />
+          <rect x="16" y="-44" width="24" height="88" rx="12" fill="#f6dbe9" />
+          <path
+            d="M-22 -32Q-21 -46 -8 -49"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity=".45"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
         </g>
-        <g transform="translate(268 644) rotate(-8)">
-          <g class="aa__copa aa__copa-mano aa__copa-mano--derecha">
-            <rect x="-37" y="-58" width="74" height="116" rx="34" fill="url(#aa-copa)" />
-            <rect x="-42" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
-            <path
-              d="M-18 -32Q-17 -46 -4 -49"
-              fill="none"
-              stroke="#fff"
-              stroke-opacity=".55"
-              stroke-width="7"
-              stroke-linecap="round"
-            />
-            <text class="aa__letra" x="4" y="16">R</text>
-          </g>
-        </g>
-        <!-- Sparkles around them, one after the other: what is lent shines. -->
-        <g class="aa__chispas-mano" fill="#fff3c4">
-          @for (c of chispasDeLaMano; track $index) {
-            <!-- In a group of its own: the turn and the size of the spark go around its middle. -->
-            <g [attr.transform]="'translate(' + c.x + ' ' + c.y + ') scale(' + c.k + ')'">
-              <path
-                [style.animation-delay.s]="c.retraso"
-                d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z"
-              />
-            </g>
-          }
+      </g>
+      <g transform="translate(914 486) rotate(6)">
+        <g class="aa__copa aa__copa-puesta aa__copa-puesta--derecha">
+          <rect x="-36" y="-58" width="72" height="116" rx="34" fill="url(#aa-copa)" />
+          <rect x="-40" y="-44" width="24" height="88" rx="12" fill="#f6dbe9" />
+          <path
+            d="M-18 -32Q-17 -46 -4 -49"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity=".45"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
         </g>
       </g>
     </svg:g>
@@ -481,26 +448,6 @@
       <svg:g mvDelante appGorro class="aa__gorro" />
     }
   </app-mascota-viva>
-  <!-- What she holds is also what is touched: over each thing, the same as its title. Only for the
-       pointer; the keyboard and the reader have the titles. -->
-  <button
-    type="button"
-    tabindex="-1"
-    aria-hidden="true"
-    class="aa__en-su-mano aa__en-su-mano--musica"
-    (click)="elegirMusica()"
-    (pointerenter)="mirar('musica')"
-    (pointerleave)="mirar(null)"
-  ></button>
-  <button
-    type="button"
-    tabindex="-1"
-    aria-hidden="true"
-    class="aa__en-su-mano aa__en-su-mano--aventura"
-    (click)="elegirAventura(conSonido())"
-    (pointerenter)="mirar('aventura')"
-    (pointerleave)="mirar(null)"
-  ></button>
 </div>
 
 <!-- The start menu, as in a game: a cursor goes through it with the pointer or the arrows. -->
@@ -524,7 +471,42 @@
         <svg class="aa__cursor" viewBox="-1 -1 2 2" aria-hidden="true">
           <path d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z" />
         </svg>
-        <span class="aa__titulo">{{ item.titulo }}</span>
+        <span class="aa__titulo">
+          <span>{{ item.titulo }}</span>
+          @if (item.id === 'musica') {
+            <svg class="aa__notas" viewBox="0 0 64 64" aria-hidden="true">
+              <g class="aa__nota-principal">
+                <path d="M22 46V16L48 10V40M22 24L48 18" />
+                <ellipse cx="15" cy="47" rx="9" ry="6.8" transform="rotate(-18 15 47)" />
+                <ellipse cx="41" cy="41" rx="9" ry="6.8" transform="rotate(-18 41 41)" />
+              </g>
+              <g transform="translate(40 10) scale(1.6)">
+                <g class="aa__nota-sube" style="--i: 0; --dx: 12px">
+                  <path d="M0 0V-16Q2 -9 9 -6" />
+                  <ellipse cx="-4" cy="1" rx="5" ry="3.8" transform="rotate(-18 -4 1)" />
+                </g>
+              </g>
+              <g transform="translate(26 12) scale(1.6)">
+                <g class="aa__nota-sube" style="--i: 1; --dx: -10px">
+                  <path d="M0 0V-16Q2 -9 9 -6" />
+                  <ellipse cx="-4" cy="1" rx="5" ry="3.8" transform="rotate(-18 -4 1)" />
+                </g>
+              </g>
+              <g transform="translate(50 20) scale(1.6)">
+                <g class="aa__nota-sube" style="--i: 2; --dx: 8px">
+                  <path d="M0 0V-16Q2 -9 9 -6" />
+                  <ellipse cx="-4" cy="1" rx="5" ry="3.8" transform="rotate(-18 -4 1)" />
+                </g>
+              </g>
+              <g transform="translate(34 6) scale(1.6)">
+                <g class="aa__nota-sube" style="--i: 3; --dx: -4px">
+                  <path d="M0 0V-16Q2 -9 9 -6" />
+                  <ellipse cx="-4" cy="1" rx="5" ry="3.8" transform="rotate(-18 -4 1)" />
+                </g>
+              </g>
+            </svg>
+          }
+        </span>
         <span class="aa__bajada">{{ item.bajada }}</span>
       </button>
     </li>

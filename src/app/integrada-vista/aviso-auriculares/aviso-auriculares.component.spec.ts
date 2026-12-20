@@ -84,16 +84,6 @@ describe('AvisoAuricularesComponent al retomar', () => {
     expect(desbloquear).toHaveBeenCalledOnce();
   });
 
-  it('la lamparita que tiene en la mano hace lo mismo que Continuar', async () => {
-    const alternar = vi.spyOn(sonido(), 'alternar').mockReturnValue(true);
-    const desbloquear = vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
-
-    await retomar((host) => boton(host, '.aa__en-su-mano--aventura').click());
-
-    expect(vi.mocked(alternar).mock.calls).toEqual([[true]]);
-    expect(desbloquear).toHaveBeenCalledOnce();
-  });
-
   it('con el parlante apagado sigue callado: ni lo prende ni lo desbloquea', async () => {
     const alternar = vi.spyOn(sonido(), 'alternar').mockReturnValue(false);
     const desbloquear = vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
@@ -296,6 +286,6 @@ describe('AvisoAuricularesComponent, las dos opciones', () => {
     };
     expect(await mira('pointerenter', '.aa__item--musica')).toBe('musica');
     expect(await mira('pointerleave', '.aa__item--musica')).toBeUndefined();
-    expect(await mira('pointerenter', '.aa__en-su-mano--aventura')).toBe('aventura');
+    expect(await mira('pointerenter', '.aa__item--nueva')).toBe('aventura');
   });
 });

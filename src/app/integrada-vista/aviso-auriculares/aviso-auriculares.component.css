@@ -21,6 +21,18 @@
   inherits: false;
   initial-value: 0deg;
 }
+/* How much each world is dimmed: numbers that travel, so the veil is one plain painted layer and the
+   side that is looked at lights up without a layer of its own. */
+@property --vela-dia {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.5;
+}
+@property --vela-noche {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.5;
+}
 /* The ground she stands on and her size are lengths that travel: all that hangs from them moves as one. */
 @property --suelo {
   syntax: '<length>';
@@ -239,6 +251,37 @@
 }
 .aa__noche {
   background: var(--aa-noche);
+}
+/* Too much light at rest: the sun, the planets and the path fought with her and with the menu. Both
+   worlds wait dimmed and calm, and the one that is looked at (its title, with the pointer or the
+   keys) lights up. Its edge is the sky's own, so it moves with it. */
+.aa__vela {
+  --filo: 46%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    97deg,
+    rgba(52, 36, 92, var(--vela-dia)) calc(var(--filo) - 6%),
+    rgba(18, 20, 58, var(--vela-noche)) calc(var(--filo) + 12%)
+  );
+  transition:
+    --vela-dia 0.5s ease-out,
+    --vela-noche 0.5s ease-out,
+    --filo 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+}
+:host([data-mira='musica']) .aa__vela {
+  --filo: 54%;
+  --vela-dia: 0;
+}
+:host([data-mira='aventura']) .aa__vela {
+  --filo: 36%;
+  --vela-noche: 0;
+}
+/* Chosen: the world answers at full light. */
+:host(:is(.aa--musica, .aa--aventura)) .aa__vela {
+  --vela-dia: 0;
+  --vela-noche: 0;
 }
 /* Low on the left, coming out behind her house; with the music it goes up to where the planet's
    screen has it. */
@@ -618,7 +661,7 @@
   pointer-events: none;
 }
 
-/* The headphones in her hand. Its letters and the ones on the edges, the same. */
+/* The headphones on her head. Against the sky they are lent, so on a touch of the music they light up. */
 .aa__copa {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -632,42 +675,11 @@
   fill-opacity: 0.9;
   text-anchor: middle;
 }
-.aa__auriculares-mano {
+.aa__auriculares-puestos {
   transition: opacity 0.12s ease-out;
 }
-/* What is offered shines: a soft glow, brighter while her side is looked at, and sparkles that come out
-   one after the other. */
-.aa__brillo-mano {
-  opacity: 0.25;
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  transition:
-    opacity 0.3s ease-out,
-    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-:host([data-mira='musica']) .aa__brillo-mano {
-  opacity: 0.75;
-  scale: 1.15;
-}
-.aa__chispas-mano path {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: aa-chispa-mano 2.6s ease-in-out infinite;
-}
-@keyframes aa-chispa-mano {
-  0%,
-  60%,
-  100% {
-    opacity: 0;
-    scale: 0.3;
-    rotate: 0deg;
-  }
-  75% {
-    opacity: 1;
-    scale: 1;
-    rotate: 45deg;
-  }
+:host([data-mira='musica']) .aa__auriculares-puestos .aa__copa {
+  filter: brightness(1.3);
 }
 .aa__aterriza {
   opacity: 0;
@@ -675,23 +687,20 @@
   transform-origin: 50% 50%;
 }
 
-/* Without sound she keeps them, switched off: cups without colour, and no sparkle. */
+/* Without sound she keeps them, switched off: cups without colour. */
 :host(.aa--mudo) .aa__copa {
   filter: saturate(0.2) brightness(0.75);
 }
-:host(.aa--mudo) :is(.aa__chispas-mano, .aa__brillo-mano) {
-  visibility: hidden;
-}
 
-/* Taken: they leave her hand in the same frame the cups start flying from it, and do not come back. On
+/* Taken: they leave her head in the same frame the cups start flying from it, and do not come back. On
    her planet she puts them away: what plays is the radio. */
-:host(.aa--dados) .aa__auriculares-mano,
+:host(.aa--dados) .aa__auriculares-puestos,
 /* The hat stays on her planet: the light she turns into does not wear it. */
 :host(.aa--cayendo) .aa__gorro {
   opacity: 0;
   transition: opacity 0.3s;
 }
-.aa__escena--en-su-planeta .aa__auriculares-mano {
+.aa__escena--en-su-planeta .aa__auriculares-puestos {
   opacity: 0;
 }
 
@@ -892,26 +901,6 @@
   }
 }
 
-/* What she holds, as targets: over the headphones that hang from one hand and the lamp in the other,
-   with room for their swing. */
-.aa__en-su-mano {
-  position: absolute;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.aa__en-su-mano--musica {
-  left: -8%;
-  top: 42%;
-  width: 42%;
-  height: 40%;
-}
-.aa__en-su-mano--aventura {
-  left: 76%;
-  top: 20%;
-  width: 30%;
-  height: 42%;
-}
-
 /* The start menu, in the sky of the night: words of the place with a cursor, not buttons in boxes. */
 .aa__opciones {
   position: absolute;
@@ -931,7 +920,8 @@
   display: block;
   width: 100%;
   border: 0;
-  padding: 0.3em 0.6em 0.3em 1.5em;
+  /* Room for the star: its own width and a gap, so it never touches the first letter. */
+  padding: 0.3em 0.6em 0.3em calc(0.2em + 26 * var(--u) + 16 * var(--u));
   background: none;
   font-family: 'Baloo 2', var(--font-display, system-ui, sans-serif);
   text-align: left;
@@ -983,6 +973,88 @@
 }
 .aa__item--musica .aa__titulo {
   font-size: calc(32 * var(--u));
+}
+.aa__item--musica {
+  padding-left: calc(0.2em + 26 * var(--u) + 16 * var(--u) + 46 * var(--u) + 8 * var(--u));
+}
+/* The music says what it is: its note and the ones that rise from it, one after the other. */
+.aa__titulo {
+  position: relative;
+}
+/* Between the star and the words, in the room its item leaves for it (both of its lines stay aligned). */
+.aa__notas {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  translate: 0 -50%;
+  margin-right: calc(8 * var(--u));
+  width: calc(46 * var(--u));
+  height: calc(46 * var(--u));
+  overflow: visible;
+  fill: currentColor;
+  stroke: currentColor;
+}
+.aa__nota-principal {
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: aa-nota-baila 1.1s ease-in-out infinite alternate;
+}
+.aa__nota-principal ellipse {
+  fill: currentColor;
+  stroke: none;
+}
+@keyframes aa-nota-baila {
+  from {
+    rotate: -6deg;
+    translate: 0 1px;
+  }
+  to {
+    rotate: 6deg;
+    translate: 0 -2px;
+  }
+}
+.aa__nota-sube {
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: aa-nota-sube 2.4s ease-out calc(var(--i) * -0.6s) infinite;
+}
+.aa__nota-sube ellipse {
+  fill: currentColor;
+  stroke: none;
+}
+/* Up and to the side, swaying, growing a little and fading before they reach the title above. */
+@keyframes aa-nota-sube {
+  0% {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.5;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    translate: calc(var(--dx) * 0.4) -18px;
+    rotate: 12deg;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) -40px;
+    rotate: -10deg;
+    scale: 1;
+  }
+}
+/* Looked at, they go up faster: it is on. */
+.aa__item--cursor .aa__nota-sube {
+  animation-duration: 1.6s;
 }
 /* What cannot be undone turns pink when it asks. */
 .aa__item--confirmar,
@@ -1090,6 +1162,15 @@
   }
   .aa__item {
     white-space: normal;
+    padding-left: calc(0.2em + 0.9rem + 0.55rem);
+  }
+  .aa__item--musica {
+    padding-left: calc(0.2em + 0.9rem + 0.55rem + 1.9rem + 0.35rem);
+  }
+  .aa__notas {
+    width: 1.9rem;
+    height: 1.9rem;
+    margin-right: 0.35rem;
   }
   .aa__cursor {
     top: calc(0.3em + clamp(0.62rem, min(1.8cqh, 3.2cqw), 1rem));
@@ -1115,9 +1196,6 @@
     opacity 0.25s ease-in,
     --suelo 1.1s cubic-bezier(0.4, 0, 0.3, 1);
 }
-:host(:is(.aa--musica, .aa--aventura)) .aa__en-su-mano {
-  display: none;
-}
 /* Which side sounds, on the ground at her feet. */
 .aa__lado {
   position: absolute;
@@ -1139,8 +1217,9 @@
   .aa__fugaz,
   .aa__aurora,
   .aa__nota,
+  .aa__nota-principal,
+  .aa__nota-sube,
   .aa__planetita,
-  .aa__chispas-mano path,
   .aa__item--cursor .aa__cursor {
     animation: none;
   }

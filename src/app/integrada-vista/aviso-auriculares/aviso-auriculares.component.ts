@@ -229,13 +229,6 @@ export class AvisoAuricularesComponent {
   protected readonly teclaMs = TECLA_MS;
   protected readonly pausaDelDichoMs = PAUSA_DEL_DICHO_MS;
   protected readonly lados = ['izquierda', 'derecha'] as const;
-  /** Around the headphones in her hand, in their drawing: where, how big, and when each one shines. */
-  protected readonly chispasDeLaMano = [
-    { x: 52, y: 520, k: 16, retraso: 0 },
-    { x: 330, y: 548, k: 12, retraso: 0.7 },
-    { x: 150, y: 752, k: 10, retraso: 1.3 },
-    { x: 296, y: 736, k: 14, retraso: 1.9 },
-  ];
   private ultimoTiento = 0;
   protected readonly cortinas = CORTINAS_DE_LA_AURORA;
   protected readonly constelaciones = CONSTELACIONES;
@@ -324,7 +317,7 @@ export class AvisoAuricularesComponent {
       this.luego(TIEMPO_MS, () => this.marcarTiempo(0));
       // Greeting is a kind gesture: she guides with it. Her other gestures keep her calm face.
       this.angie().darCaras({ saludo: 'guia' });
-      // She holds the headphones out as her bubble gets to the question.
+      // She leans toward her headphones as her bubble gets to the question.
       this.luego(
         ENTRA_EL_DICHO_MS + this.letrasDelPrimero * TECLA_MS + PAUSA_DEL_DICHO_MS,
         () => this.momento() === 'esperando' && this.ofrecer(),
@@ -333,8 +326,8 @@ export class AvisoAuricularesComponent {
   }
 
   /**
-   * The music in the headphones she holds, one beat at a time: the sky beats with it, and every few
-   * bars she holds them out again, in case the first time went unseen.
+   * The music in the headphones she wears, one beat at a time: the sky beats with it, and every few
+   * bars she leans toward them again, in case the first time went unseen.
    */
   private marcarTiempo(tiempo: number): void {
     if (this.momento() !== 'esperando') return;
@@ -495,10 +488,10 @@ export class AvisoAuricularesComponent {
     if (!this.host.classList.contains('aa--sin-anillo')) this.mirar(opcion);
   }
 
-  /** She holds them out kindly: the warm face of guiding, and then the gesture on top of it. */
+  /** She nods toward her headphones, on the side of the day: the warm face of guiding, and a lean. */
   private ofrecer(): void {
     this.angie().expresarUnRato('guia');
-    this.angie().ofrecer();
+    this.angie().inclinarse(-1);
   }
 
   /**
@@ -690,12 +683,12 @@ export class AvisoAuricularesComponent {
 
   /**
    * The cups fly from her hand to the edges of the screen, each to its side, growing on the way: the
-   * screen is the head of whoever plays. Measured from where they are in her hand, which swings.
+   * screen is the head of whoever plays. Measured from where they are on her head, which moves.
    */
   private ponerseLosAuriculares(): void {
-    const enLaMano = (lado: string): DOMRect | undefined =>
-      this.host.querySelector(`.aa__copa-mano--${lado}`)?.getBoundingClientRect();
-    const desde = { izquierda: enLaMano('izquierda'), derecha: enLaMano('derecha') };
+    const enLaCabeza = (lado: string): DOMRect | undefined =>
+      this.host.querySelector(`.aa__copa-puesta--${lado}`)?.getBoundingClientRect();
+    const desde = { izquierda: enLaCabeza('izquierda'), derecha: enLaCabeza('derecha') };
     this.host.classList.add('aa--puestos');
     for (const lado of this.lados) {
       const copa = this.host.querySelector(`.aa__puesto--${lado} .aa__copa-vuelo`);
