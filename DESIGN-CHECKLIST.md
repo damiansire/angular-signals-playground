@@ -2123,6 +2123,13 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
 - [ ] (2026-12-21) Una escena que no pasa en el cielo del prólogo (la colina del epílogo) pinta su
       fondo más allá del 16:9 (`overflow: visible` en su SVG): si no, a 3396×1355 quedaban bandas
       de noche a los costados de un atardecer.
+- [ ] (2026-12-21) La cámara de una escena de capítulo es UNA transición de `transform` sobre el mundo
+      entero (`.k-mundo`), encendida por un beat y apagada por otro, y con movimiento reducido no se
+      mueve (`@media (prefers-reduced-motion: reduce)`, no `.cine--quieta`: los fotogramas congelados
+      sí la muestran). Se mide con `grabar-zoom.mjs` a 3396×1355 con memoria normal, `--gpu 256` y
+      `--gpu 128`, y `destellos.py --desde --hasta` sobre el tramo del acercamiento: el epílogo da 0.
+      Lo que se ve de cerca se mira de cerca: el brazo del niño, un trazo pelado, de lejos saludaba y
+      de cerca era un palito; ahora tiene mano.
 
 ## La cinemática del lore (`lore-inicial/`, 2026-12-18)
 
