@@ -110,6 +110,12 @@ export const GUION: readonly LineaGuion[] = [
   // Each order opens its sheet of the minigame (`abre` in `operadores-del-prologo.ts`) and the
   // story waits on it; what follows each sheet is what the crew notices, so every operator has a
   // reason in the story: doubling does not help, measuring says by how much, and water is getting in.
+  // Why a wrong operator sits in each engine: without a cause, the first sheet opened out of nowhere.
+  {
+    id: 'anom-cambio',
+    quien: 'naveA',
+    txt: 'La anomalía nos cambió los operadores del motor.',
+  },
   { id: 'anom-dupliquen', quien: 'cap', txt: '¡Dupliquen la velocidad!' },
   { id: 'anom-duplicada', quien: 'cap', txt: '¡Velocidad duplicada con éxito!' },
   { id: 'anom-por-que', quien: 'naveB', txt: 'Pero entonces… ¿por qué seguimos siendo atraídos?' },
