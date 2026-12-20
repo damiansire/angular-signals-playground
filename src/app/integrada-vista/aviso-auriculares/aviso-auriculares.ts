@@ -1,5 +1,5 @@
 import type { SalidaDeAudio } from '../../libs/sonido';
-import { azar } from '../inicio-angie';
+import { azar } from '../haces-de-luz';
 
 /**
  * La prueba de auriculares que suena al activar el sonido: una cajita de música primero en el oído

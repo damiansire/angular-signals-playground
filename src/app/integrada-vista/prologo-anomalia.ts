@@ -13,7 +13,7 @@ import { HUECOS_DEL_PROLOGO, type HuecoDelPrologo } from './operadores-del-prolo
 import { PAGINAS_DEL_MANUAL, type PaginaDelManual } from './manual-de-a-bordo';
 import { ARBOL_DE_SIGNAL_SPACE } from './arbol-de-signal-space';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
-import { COLORES_DE_LUZ } from './inicio-angie';
+import { COLORES_DE_LUZ } from './haces-de-luz';
 import {
   CASA_EN_EL_CIELO,
   CIELO_DE_AFUERA,
