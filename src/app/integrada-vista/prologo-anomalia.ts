@@ -58,7 +58,15 @@ import {
   RADIO,
   adentro,
   bala,
+  type Intento,
   bolas,
+  IDA_MS,
+  QUIEN_INTENTA,
+  intento,
+  planearIntentos,
+  COLA_MS,
+  colaDe,
+  tamanoDeBola,
   circulos,
   clamp01,
   claridad,
@@ -344,6 +352,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   );
   const T: Anclajes = anclajesDe(reloj);
   const M: Momentos = momentosDe(reloj);
+  const intentos = planearIntentos(T, M);
   const trasElLore = opts.trasElLore === true;
   const presagios = trasElLore ? presagiosDe(reloj) : [];
   const linea = (id: string): LineaEnReloj => {
@@ -429,43 +438,49 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     ],
     centrado,
   );
-  radial(
-    'pa-bola-a',
-    [
-      [0, '#ffe6bd'],
-      [0.45, '#eb9b3c'],
-      [1, '#9a4f18'],
-    ],
-    { cx: 0.36, cy: 0.32, r: 0.75 },
-  );
-  radial(
-    'pa-bola-b',
-    [
-      [0, '#c4f4e3'],
-      [0.48, '#2f9a80'],
-      [1, '#135246'],
-    ],
-    { cx: 0.36, cy: 0.32, r: 0.75 },
-  );
-  // Angie's hill lights (`COLORES_DE_LUZ`), shaded like the balls so the fusion reads as the same matter.
-  radial(
-    'pa-luz-a',
-    [
-      [0, '#ffd9ec'],
-      [0.45, COLORES_DE_LUZ[0]],
-      [1, '#9c2560'],
-    ],
-    { cx: 0.36, cy: 0.32, r: 0.75 },
-  );
-  radial(
-    'pa-luz-b',
-    [
-      [0, '#fff1cc'],
-      [0.45, COLORES_DE_LUZ[1]],
-      [1, '#a06a12'],
-    ],
-    { cx: 0.36, cy: 0.32, r: 0.75 },
-  );
+  // The particles: each one burns from the center out, with a glow and a tail of its own color.
+  // `luz` are Angie's hill lights (`COLORES_DE_LUZ`), built alike so the fusion reads as the same matter.
+  for (const [id, claro, medio] of [
+    ['bola-a', '#ffe3b0', '#f39a2b'],
+    ['bola-b', '#c9ffec', '#35c49c'],
+    ['luz-a', '#ffd9ec', COLORES_DE_LUZ[0]],
+    ['luz-b', '#fff1cc', COLORES_DE_LUZ[1]],
+  ]) {
+    radial(`pa-${id}`, [
+      [0, claro],
+      [0.5, medio],
+      [0.8, medio],
+      [1, medio, 0.2],
+    ]);
+    radial(`pa-${id}-halo`, [
+      [0, medio, 0.75],
+      [0.3, medio, 0.5],
+      [0.6, medio, 0.14],
+      [1, medio, 0],
+    ]);
+    // Brightest at the head and gone before every edge: with a plain taper it read as a paper cone.
+    radial(
+      `pa-${id}-cola`,
+      [
+        [0, claro, 0.95],
+        [0.25, medio, 0.6],
+        [0.6, medio, 0.2],
+        [1, medio, 0],
+      ],
+      { cx: 0.5, cy: 0.5, r: 0.5, fx: 0.94, fy: 0.5 },
+    );
+  }
+  radial('pa-brasa', [
+    [0, '#ffffff', 1],
+    [0.3, '#ffffff', 0.85],
+    [1, '#ffffff', 0],
+  ]);
+  // Nave B's failed tries: ice, not mint, or the shot passed for one more particle.
+  radial('pa-intento', [
+    [0, '#ffffff', 1],
+    [0.3, '#a9c8ff', 0.8],
+    [1, '#5b8cff', 0],
+  ]);
   radial('pa-bokeh-a', [
     [0, '#eb9b3c', 0.5],
     [0.7, '#eb9b3c', 0.18],
@@ -612,30 +627,51 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   );
   // Each ball carries its hill-light twin, faded in while the fusion gathers them: what collides
   // when Angie is born are her lights, not the anomaly's amber and mint.
-  const bolasLuz: SVGElement[] = [];
-  const bolasG = Array.from({ length: CUERDAS * 2 }, (_, k) => {
+  const cuerpoDeParticula = (padre: SVGElement, color: string, opacity = 1) => {
+    const g = el(padre, 'g', { opacity });
+    // One unit long, pointing back from the head: each frame stretches it along the path just run.
+    const cola = el(g, 'ellipse', {
+      cx: -0.47,
+      rx: 0.53,
+      ry: 8,
+      fill: `url(#pa-${color}-cola)`,
+    });
+    const halo = el(g, 'circle', { r: 27, fill: `url(#pa-${color}-halo)` });
+    el(g, 'circle', { r: 8.5, fill: `url(#pa-${color})` });
+    return { g, cola, halo };
+  };
+  const particulas = Array.from({ length: CUERDAS * 2 }, (_, k) => {
     const g = el(patron, 'g');
-    el(g, 'circle', { r: 10, fill: k % 2 ? 'url(#pa-bola-b)' : 'url(#pa-bola-a)' });
-    bolasLuz.push(
-      el(g, 'circle', { r: 10, fill: k % 2 ? 'url(#pa-luz-b)' : 'url(#pa-luz-a)', opacity: 0 }),
-    );
-    el(g, 'circle', { cx: -3.2, cy: -3.6, r: 2.6, fill: '#fff', opacity: 0.7 });
-    return g;
+    const propia = cuerpoDeParticula(g, k % 2 ? 'bola-b' : 'bola-a');
+    const luz = cuerpoDeParticula(g, k % 2 ? 'luz-b' : 'luz-a', 0);
+    const brasa = el(g, 'circle', { r: 6, fill: 'url(#pa-brasa)' });
+    // Over the paper of the ending there is no glow to hold the shape: an outline does it.
+    const contorno = el(g, 'circle', {
+      r: 8,
+      fill: 'none',
+      stroke: k % 2 ? '#1c7a64' : '#c06a14',
+      'stroke-width': 1.6,
+      opacity: 0,
+    });
+    return { g, propia, luz, brasa, contorno };
   });
   const atomos = [1, -1].map((s) => {
     const g = el(svg, 'g', { opacity: 0 });
-    const color = s > 0 ? COLORES_DE_LUZ[0] : COLORES_DE_LUZ[1];
+    const trazo = s > 0 ? COLORES_DE_LUZ[0] : COLORES_DE_LUZ[1];
     for (const rot of [0, 60, -60]) {
       el(g, 'ellipse', {
         rx: 52,
         ry: 20,
         fill: 'none',
-        stroke: color,
+        stroke: trazo,
         'stroke-width': 2.6,
         transform: `rotate(${rot})`,
       });
     }
-    el(g, 'circle', { r: 15, fill: s > 0 ? 'url(#pa-luz-a)' : 'url(#pa-luz-b)' });
+    const color = s > 0 ? 'luz-a' : 'luz-b';
+    el(g, 'circle', { r: 44, fill: `url(#pa-${color}-halo)` });
+    el(g, 'circle', { r: 15, fill: `url(#pa-${color})` });
+    el(g, 'circle', { r: 10, fill: 'url(#pa-brasa)' });
     return g;
   });
 
@@ -766,11 +802,11 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   );
   /** Cuánto crecen los rótulos de los disparos sobre sus 19 unidades: lo fija `medir()`. */
   let escalaRotulo = 1;
-  const disparos = Array.from({ length: 6 }, () => {
+  const nuevoDisparo = (color = 'pa-proyectil', onda = '#9ff0d8') => {
     const g = el(efectos, 'g', { opacity: 0 });
-    el(g, 'circle', { r: 22, fill: 'url(#pa-proyectil)' });
+    el(g, 'circle', { r: 22, fill: `url(#${color})` });
     el(g, 'circle', { r: 6, fill: '#e9fff8' });
-    const pff = el(g, 'circle', { r: 10, fill: 'none', stroke: '#9ff0d8', 'stroke-width': 2 });
+    const pff = el(g, 'circle', { r: 10, fill: 'none', stroke: onda, 'stroke-width': 2 });
     const rotulo = el(g, 'text', {
       'font-family': '"JetBrains Mono","Cascadia Mono",Consolas,monospace',
       'font-size': ROTULO_DISPARO,
@@ -781,7 +817,12 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       'paint-order': 'stroke',
     });
     return { g, pff, rotulo };
-  });
+  };
+  const disparos = Array.from({ length: 6 }, () => nuevoDisparo());
+  /** Nave B's `switchMap`s inside: only one is ever in the air. */
+  const ESCALA_INTENTO = 1.6;
+  const fallido = nuevoDisparo('pa-intento', '#cfe0ff');
+  fallido.rotulo.textContent = 'switchMap';
 
   const balaG = el(svg, 'g', { opacity: 0 });
   const estela = el(balaG, 'line', {
@@ -790,8 +831,9 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     'stroke-linecap': 'round',
   });
   const balaBola = el(balaG, 'g');
-  el(balaBola, 'circle', { r: 24, fill: 'url(#pa-bola-a)', stroke: TINTA, 'stroke-width': 2 });
-  el(balaBola, 'circle', { cx: -8, cy: -9, r: 6, fill: '#fff', opacity: 0.7 });
+  el(balaBola, 'circle', { r: 68, fill: 'url(#pa-bola-a-halo)' });
+  el(balaBola, 'circle', { r: 22, fill: 'url(#pa-bola-a)' });
+  el(balaBola, 'circle', { r: 15, fill: 'url(#pa-brasa)' });
 
   const destello = el(svg, 'circle', {
     cx: CX,
@@ -877,7 +919,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     if (!cambiaLaLetra) return;
     if (mascotaEl) mascotaEl.style.width = `${Math.round(300 * k)}px`;
     escalaRotulo = letraConPiso(ROTULO_DISPARO, PISO_DISPARO_PX, k) / ROTULO_DISPARO;
-    for (const d of disparos) {
+    for (const d of [...disparos, fallido]) {
       fijar(d.rotulo, {
         'font-size': r2(ROTULO_DISPARO * escalaRotulo),
         'stroke-width': r2(4 * escalaRotulo),
@@ -1333,6 +1375,57 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     }
   }
 
+  /** The tries with `switchMap` inside: each one hits a particle, bounces and falls, spent. */
+  function pintarIntentos(t: number): void {
+    const i = intentoVivo(t);
+    if (!i) fijar(fallido.g, { opacity: 0 });
+    else {
+      const golpe = i.rebote > 0;
+      fijar(fallido.g, {
+        opacity: r2(Math.min(clamp01(i.ida / 0.15), clamp01((1 - i.rebote) / 0.45))),
+        transform: `translate(${r2(i.x)} ${r2(i.y)}) rotate(${r2(i.rebote * 24)}) scale(${r2(ESCALA_INTENTO - i.rebote * 0.35)})`,
+      });
+      fijar(fallido.pff, {
+        r: r2(10 + i.rebote * 44),
+        opacity: r2(golpe ? clamp01(1 - i.rebote * 1.6) : 0),
+      });
+      fijar(fallido.rotulo, {
+        x: 0,
+        // Below it: above flies the captain, and the name went behind the ship.
+        y: r2(28 * Math.max(1, escalaRotulo / ESCALA_INTENTO)),
+        'font-size': r2((ROTULO_DISPARO * Math.max(ESCALA_INTENTO, escalaRotulo)) / ESCALA_INTENTO),
+        'text-anchor': 'middle',
+        // Once it clears her hull: before that the ship covered half the name.
+        opacity: r2(clamp01((i.ida - 0.25) / 0.2)),
+        // Spent: the name loses its light at the hit, so it reads as failed and not as fired.
+        fill: golpe ? '#b3a6c2' : '#e6eeff',
+      });
+    }
+    intentos.forEach(({ sale }, k) => {
+      if (t >= sale)
+        unaVez(`intento-${k}`, () => {
+          const n = flota[QUIEN_INTENTA];
+          n.m.dx.v -= 260;
+          n.m.sq.v = Math.min(n.m.sq.v + 2.5, 6.5);
+          // Each one a little lower: the opposite of the volley outside, which climbs.
+          if (!tocarEfecto('disparo', { tono: 1 - k * 0.07 }))
+            pip(640 - k * 50, 0.12, 'square', 0.035, 320);
+        });
+      if (t >= sale + IDA_MS)
+        unaVez(`intento-pff-${k}`, () => {
+          if (!tocarEfecto('pff')) ruido(0.25, 3200, 900, 0.05);
+        });
+    });
+  }
+
+  function intentoVivo(t: number): Intento | null {
+    for (const plan of intentos) {
+      const i = intento(plan, t);
+      if (i) return i;
+    }
+    return null;
+  }
+
   /**
    * Cuánto deja sonar el zumbido, de 0 a 1. Con el manual abierto baja a cero: ahí suena la música
    * para estudiar, y la tensión de la anomalía, sostenida mientras se lee, cansaba (`docs/sonido.md`).
@@ -1674,16 +1767,35 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       });
     });
     const todas = bolas(t, radio, sync, fusion);
+    // With this instant's distance and order: the tail is what the particle ran, not the camera.
+    const antes = bolas(t - COLA_MS, radio, sync, fusion);
     const rb = 9 * Math.min(z, 2.4);
     todas.forEach((b, k) => {
       const nace = t >= T.orden ? clamp01((cuantas - b.cuerda) * 0.9) : 1;
       const vivo = fusion ? fusion.vivo : 1;
-      const s = (rb / 10) * suave(nace);
-      fijar(bolasG[k], {
+      const s = (rb / 10) * suave(nace) * tamanoDeBola(k, sync);
+      const { g, propia, luz, brasa, contorno } = particulas[k];
+      fijar(g, {
         transform: `translate(${r2(b.x)} ${r2(b.y)}) scale(${r2(Math.max(0.001, s))})`,
         opacity: r2(vivo * (nace > 0 ? 1 : 0)),
       });
-      fijar(bolasLuz[k], { opacity: r2(fusion ? clamp01(fusion.p / 0.3) : 0) });
+      const c = colaDe(antes[k], b);
+      const cola = `rotate(${r2(c.giro)}) scale(${r2(Math.max(0.001, c.largo / Math.max(s, 0.001)))} 1)`;
+      const late = 1 + 0.14 * Math.sin(t * 0.0042 + k * 2.4) * (1 - sync);
+      const enLuz = fusion ? clamp01(fusion.p / 0.3) : 0;
+      // Over paper a glow only dirties the page: what is left there is the body, in its full color.
+      for (const cuerpo of enLuz > 0 ? [propia, luz] : [propia]) {
+        fijar(cuerpo.cola, { transform: cola, opacity: r2(1 - claro * 0.45) });
+        fijar(cuerpo.halo, { transform: `scale(${r2(late)})`, opacity: r2(1 - claro * 0.8) });
+      }
+      // Its own color burns out to white before Angie's lights up: mixed, mint and gold made olive.
+      fijar(propia.g, { opacity: r2(fusion ? clamp01(1 - enLuz / 0.55) : 1) });
+      fijar(luz.g, { opacity: r2(clamp01((enLuz - 0.35) / 0.4)) });
+      fijar(brasa, {
+        opacity: r2(1 - claro * 0.75),
+        transform: `scale(${r2(1 + 0.7 * Math.sin(Math.PI * enLuz))})`,
+      });
+      fijar(contorno, { opacity: r2(claro) });
     });
     const ph = t * 0.0011;
     const circ = circulos(t, T);
@@ -1729,6 +1841,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     const cercanasA = b ? [...todas, b] : todas;
     pintarGags(t);
     pintarDisparos(t);
+    pintarIntentos(t);
 
     const fueraHasta = T.zoom + 900;
     flota.forEach((n) => {
@@ -1803,7 +1916,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
           rumbo,
           { estira: 0, llama: 0.7 + d.suelta * 0.3, mira: d.mira },
           hablan,
-          masCercana(pos),
+          // She follows her own shot with her eyes, up to where it dies.
+          (i === QUIEN_INTENTA && intentoVivo(t)) || masCercana(pos),
         );
         // La bola que pasa rozando es un golpe: el grito tiene causa.
         if (b && Math.hypot(b.x - pos.x, b.y - pos.y) < 170) {

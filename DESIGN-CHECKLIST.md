@@ -1846,6 +1846,19 @@ Del minijuego de operadores (2026-11-08):
       del prólogo y no se pintaba.
 - [ ] (2026-11-22) Retomar el prólogo no repite lo que ya pasó: en el primer cuadro después de
       recargar, los efectos de una sola vez y la línea anterior se marcan como dichos sin sonar.
+- [x] (2026-12-21) Lo de adentro de la anomalía son partículas y no pelotas: centro incandescente, halo
+      que late y una estela que es el tramo recién corrido (ninguna en la punta de la cuerda). En el
+      caos cada una tiene su tamaño y el orden las iguala. Defectos resueltos: el degradado corrido con
+      un punto de brillo se leía como plástico; la estela en punta, como un cono de papel (ahora se apaga
+      antes de cada borde); el borde más oscuro que el halo, como un LED; y verde fundiéndose en dorado
+      daba oliva (cada una se quema a blanco y se prende con la luz de Angie). Sobre el papel del final
+      el halo se va y la forma la da un contorno.
+- [x] (2026-12-21) Cuando la nave B dice que `switchMap` no funciona, ya se la vio tirar tres: cada uno
+      pega en una partícula, rebota y cae apagado, y la partícula sigue igual. Van en azul hielo (en
+      menta pasaban por una partícula más) y con el nombre debajo (arriba lo tapaba el capitán).
+- [x] (2026-12-21) Lo que apunta a algo que se mueve elige su blanco, no un instante fijo: una línea
+      nueva en el guion corre el reloj, y el primer `switchMap` salía por el borde de arriba. Lo prueba
+      `prologo-escena.spec.ts` con 60 relojes.
 
 ## Cinemáticas de capítulo (que se sienta un juego, no un video)
 

@@ -10,6 +10,13 @@ import {
   RADIO,
   bala,
   bolas,
+  IDA_MS,
+  INTENTOS,
+  REBOTE_MS,
+  intento,
+  planearIntentos,
+  colaDe,
+  tamanoDeBola,
   circulos,
   crecimiento,
   encuadreVertical,
@@ -180,6 +187,45 @@ describe('prologo-escena', () => {
       expect(mas).toBeLessThan(150);
     });
 
+    // Any line added before this one moves the clock, and with it where every particle is.
+    const RELOJES = Array.from({ length: 60 }, (_, k) =>
+      armarReloj(GUION.map((l, n) => (n === 0 ? { ...l, dur: 2000 + k * 173 } : l))),
+    );
+
+    it('Nave B has tried switchMap several times, one by one, before she says it fails', () => {
+      expect(INTENTOS.length).toBeGreaterThanOrEqual(3);
+      for (const r of RELOJES) {
+        const m = momentosDe(r);
+        const planes = planearIntentos(anclajesDe(r), m);
+        // Once the ships have braked: during the dash the shot would leave from the wrong place.
+        expect(planes[0].sale).toBeGreaterThan(m.frena + 400);
+        planes.forEach((p, k) => {
+          const siguiente = planes[k + 1]?.sale ?? m.noFunciona;
+          expect(p.sale + IDA_MS + REBOTE_MS).toBeLessThanOrEqual(siguiente);
+        });
+      }
+    });
+
+    it('whatever the clock, each try hits a particle in sight and bounces off it', () => {
+      RELOJES.forEach((r, n) => {
+        const t = anclajesDe(r),
+          m = momentosDe(r);
+        planearIntentos(t, m).forEach((p, k) => {
+          const cual = `clock ${n}, try ${k}`;
+          const pega = p.sale + IDA_MS;
+          const golpe = intento(p, pega)!;
+          const cerca = Math.min(
+            ...bolas(pega, RADIO * zoom(pega, t), 0, null).map((b) => distancia(b, golpe)),
+          );
+          expect(cerca, cual).toBeLessThan(1);
+          expect(golpe.x - p.boca.x, cual).toBeGreaterThan(90);
+          expect(golpe.y, cual).toBeGreaterThan(90);
+          expect(golpe.y, cual).toBeLessThan(620);
+          expect(intento(p, pega + 300)!.x, cual).toBeLessThan(golpe.x);
+        });
+      });
+    });
+
     it('esquivar empuja lejos de la bola, no hacia ella', () => {
       const e = esquive({ x: 100, y: 100 }, [{ x: 140, y: 100 }]);
       expect(e.x).toBeLessThan(0);
@@ -218,6 +264,22 @@ describe('prologo-escena', () => {
   });
 
   describe('el final', () => {
+    it('the tail is the path just run: none when it stops, and never endless', () => {
+      const quieta = colaDe({ x: 5, y: 5 }, { x: 5, y: 5 });
+      expect(quieta.largo).toBe(0);
+      const sube = colaDe({ x: 0, y: 0 }, { x: 0, y: -40 });
+      expect(sube.largo).toBe(40);
+      expect(sube.giro).toBe(-90);
+      expect(colaDe({ x: 0, y: 0 }, { x: 5000, y: 0 }).largo).toBeLessThan(200);
+    });
+
+    it('each particle has its own size in the chaos and the order makes them equal', () => {
+      const tamanos = (sync: number) =>
+        new Set(Array.from({ length: 24 }, (_, k) => tamanoDeBola(k, sync)));
+      expect(tamanos(0).size).toBeGreaterThan(6);
+      expect([...tamanos(1)]).toEqual([1]);
+    });
+
     it('sincronizadas, las bolas caen exactamente sobre el par de Tusi', () => {
       const t = T.orden + 5000;
       expect(sincronia(t, T)).toBe(1);

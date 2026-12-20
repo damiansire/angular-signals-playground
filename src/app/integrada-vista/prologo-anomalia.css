@@ -83,6 +83,9 @@
   color: #f6c26e;
   text-shadow:
     0 3px 0 rgb(60 20 10 / 70%),
+    /* It has no box, and the white-hot particles pass right behind it. */ 0 0 5px
+      rgb(25 8 40 / 95%),
+    0 0 12px rgb(25 8 40 / 85%),
     0 0 26px rgb(246 181 98 / 45%),
     0 12px 34px rgb(25 8 40 / 60%);
   opacity: 0;

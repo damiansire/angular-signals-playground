@@ -98,6 +98,8 @@ export interface Momentos {
   readonly bala: Tramo;
   readonly lanza: number;
   readonly frena: number;
+  /** "`switchMap` no funciona": by then she already tried it (`INTENTOS`). */
+  readonly noFunciona: number;
   readonly voz: number;
   readonly tirados: Tramo;
   readonly listos: Tramo;
@@ -126,6 +128,7 @@ export function momentosDe(reloj: readonly LineaEnReloj[]): Momentos {
     bala: { t0: en('dentro-cuidado').t0 - 300, t1: en('dentro-cuidado').t0 + 1300 },
     lanza: en('dentro-escapemos').t0,
     frena: en('dentro-esquivar').t0,
+    noFunciona: en('dentro-switchmap').t0,
     voz: en('voz-supongo').t0,
     tirados: tramo('leccion-tirados'),
     listos: tramo('leccion-listos'),
@@ -381,6 +384,29 @@ export function bolas(t: number, radio: number, sync: number, fusion: Fusion | n
   return fuera;
 }
 
+/** How far back in time the tail of a particle reaches. */
+export const COLA_MS = 85;
+const COLA_MAXIMA = 130;
+
+/** The tail, from where the particle was to where it is: long in full flight, none at the turn. */
+export function colaDe(
+  antes: Punto,
+  ahora: Punto,
+): { readonly largo: number; readonly giro: number } {
+  const dx = ahora.x - antes.x,
+    dy = ahora.y - antes.y;
+  return {
+    largo: Math.min(COLA_MAXIMA, Math.hypot(dx, dy)),
+    giro: (Math.atan2(dy, dx) * 180) / Math.PI,
+  };
+}
+
+/** In the chaos each particle has its own size; the order makes them all the same. */
+export function tamanoDeBola(k: number, sync: number): number {
+  const suelto = 0.74 + ((k * 7) % 12) * 0.045;
+  return suelto + (1 - suelto) * suave(sync);
+}
+
 /** La bola que dispara el grito: cruza en diagonal justo por donde derivan las naves. */
 export function bala(t: number, M: Momentos): Punto | null {
   if (t < M.bala.t0 || t > M.bala.t1) return null;
@@ -543,6 +569,89 @@ export function proyectiles(
     });
   }
   return fuera;
+}
+
+/**
+ * The `switchMap`s Nave B throws before saying it does not work, while Nave A is still talking:
+ * `antes` of her line, each one at a particle near `hacia` (from her ship).
+ */
+export const INTENTOS = [
+  { antes: 3500, hacia: { x: 330, y: -60 } },
+  { antes: 2320, hacia: { x: 370, y: 100 } },
+  { antes: 1140, hacia: { x: 310, y: 20 } },
+] as const;
+export const QUIEN_INTENTA = 2;
+/** How much a shot may wait or hurry for a particle to come within reach. */
+const ESPERA_INTENTO = 120;
+/** From her ship to the particle, and from there bouncing off until it goes out. */
+export const IDA_MS = 360;
+export const REBOTE_MS = 560;
+
+export interface PlanDeIntento {
+  readonly sale: number;
+  readonly boca: Punto;
+  /** Where the particle is when the shot reaches it. */
+  readonly blanco: Punto;
+}
+
+/**
+ * When each try leaves and which particle it hits. Where the particles are hangs from the clock, and
+ * every line added to the script moves it: aimed at a fixed instant, a new line sent the first shot
+ * off the top of the screen. So each one looks for the moment with a particle best at hand.
+ */
+export function planearIntentos(T: Anclajes, M: Momentos): PlanDeIntento[] {
+  const en = (ms: number): Bola[] => bolas(ms, RADIO * zoom(ms, T), sincronia(ms, T), null);
+  return INTENTOS.map(({ antes, hacia }) => {
+    let mejor: PlanDeIntento | null = null;
+    let menos = Infinity;
+    for (let corre = -ESPERA_INTENTO; corre <= ESPERA_INTENTO; corre += 10) {
+      const sale = M.noFunciona - antes + corre;
+      const nave = naveAdentro(QUIEN_INTENTA, sale, T, M);
+      if (!nave) continue;
+      const empuje = esquive(nave, en(sale));
+      const boca = { x: nave.x + empuje.x + 46, y: nave.y + empuje.y - 12 };
+      for (const b of en(sale + IDA_MS)) {
+        // Ahead of her and well inside the picture, above the dialogue box.
+        const adelante = b.x - boca.x;
+        if (adelante < 140 || adelante > 760 || b.y < 120 || b.y > 600) continue;
+        const lejos = Math.hypot(b.x - nave.x - hacia.x, b.y - nave.y - hacia.y);
+        if (lejos < menos) {
+          menos = lejos;
+          mejor = { sale, boca, blanco: { x: b.x, y: b.y } };
+        }
+      }
+    }
+    if (!mejor) throw new Error('prologo-escena: Nave B is not there to try switchMap');
+    return mejor;
+  });
+}
+
+export interface Intento extends Punto {
+  /** 0 to 1 on the way there. */
+  readonly ida: number;
+  /** 0 until it hits; then up to 1 as it falls, spent. */
+  readonly rebote: number;
+}
+
+/**
+ * Where a try is, or null if it is not in the air. It reaches its particle exactly where the
+ * particle is at that instant and bounces back: the particle goes on as if nothing had happened.
+ */
+export function intento({ sale, boca, blanco }: PlanDeIntento, t: number): Intento | null {
+  const pega = sale + IDA_MS;
+  if (t < sale || t >= pega + REBOTE_MS) return null;
+  const ida = clamp01((t - sale) / IDA_MS);
+  const rebote = clamp01((t - pega) / REBOTE_MS);
+  const dx = blanco.x - boca.x,
+    dy = blanco.y - boca.y,
+    d = Math.hypot(dx, dy) || 1;
+  const atras = 90 * (1 - (1 - rebote) ** 2);
+  return {
+    x: boca.x + dx * ida - (dx / d) * atras,
+    y: boca.y + dy * ida - (dy / d) * atras + 110 * rebote * rebote,
+    ida,
+    rebote,
+  };
 }
 
 /* ── la mascota ─────────────────────────────────────────────────────────────────────────────── */
