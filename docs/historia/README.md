@@ -131,7 +131,8 @@ flota cambia una nave a la vez, empezando por la ventana del niño que saludaba 
 
 **El hogar** (H14, 2026-12-21). En Signal Space hay otros varados, y con ellos la tripulación funda
 una sociedad. Esa sociedad es el hogar que la flota buscaba desde el [lore](./lore-inicial.md), y el
-epílogo los trae de a poco, una nave a la vez. Las líneas del epílogo no cambian por esto; cómo se
+epílogo los trae de a poco, una nave a la vez. La moneda con que la fundan es la misma que se gana
+en cada desafío (H16, 2026-12-21; [ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)). Las líneas del epílogo no cambian por esto; cómo se
 funda la sociedad, en los capítulos 1 y 2, sigue siendo una [propuesta](./propuesta-la-sociedad.md).
 
 Cuenta el renacimiento de Angular **sin nombrarlo**: ni "comunidad" ni "DevRel" ni personas reales.

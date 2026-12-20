@@ -1,6 +1,6 @@
 # Propuesta: la sociedad de los varados (capítulos 1 y 2)
 
-**Estado: propuesta.** Están decididos el destino (H14: la sociedad es el hogar) y Remache, con voz propia (H15), los dos el 2026-12-21; lo demás no es canon todavía: el [README](./README.md) y el
+**Estado: propuesta.** Están decididos el destino (H14: la sociedad es el hogar), Remache con voz propia (H15) y una sola moneda (H16), todo el 2026-12-21; lo demás no es canon todavía: el [README](./README.md) y el
 [recorrido](./recorrido.md) siguen mandando hasta que Damian apruebe cada pieza. Las líneas son
 borradores: cada una se le muestra con su texto exacto antes de entrar a un guion.
 
@@ -11,7 +11,7 @@ dinero inicial por nave, y después una red de mercado entre planetas, con preci
 La meta de fondo es construir la sociedad interplanetaria y traer después a todos sus amigos. Son
 naves que recién llegan a un espacio desconocido y solo conocían Zone.js.
 
-Los puntos abiertos tienen id en [pendientes](./pendientes.md): H16 y J9. H14 y H15 se cerraron el 2026-12-21.
+El punto abierto tiene id en [pendientes](./pendientes.md): J9. H14, H15 y H16 se cerraron el 2026-12-21.
 
 ## Cómo encaja en el canon
 
@@ -21,7 +21,7 @@ Los puntos abiertos tienen id en [pendientes](./pendientes.md): H16 y J9. H14 y 
   llamar hogar"; la sociedad que fundan es ese hogar (H14, decidido el 2026-12-21).
 - **Angie guía sin intervenir.** Por el bucle no puede intervenir: ellos construyen y ella les dice
   qué probar. Es la guía continua de J9, ahora con historia.
-- **La moneda de la historia es la del juego** (H16). La que se gana en cada desafío
+- **La moneda de la historia es la del juego** (H16, decidido el 2026-12-21). La que se gana en cada desafío
   ([ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)) es la que funda la sociedad, y
   su saldo ya es un `computed()`: el capítulo 2 lo enseña con algo que quien juega tiene.
 - **Una pista nueva.** La nave varada vio durante años una lucecita que hacía señales de noche: la
@@ -122,7 +122,7 @@ pierde sentido y pasaría a contar cuándo alguien usa "Mostrame".
 
 ## Orden de aprobación
 
-1. La decisión H16 (H14 y H15 ya están: la sociedad es el hogar, y Remache tiene voz propia).
+1. ~~Las decisiones H14, H15 y H16~~: cerradas el 2026-12-21.
 2. La cinemática 1, línea por línea.
 3. Las páginas 1/1 a 1/7: la llegada, las líneas de Angie y la resuelta de cada una.
 4. La cinemática 2 y las páginas 2/1 a 2/3.

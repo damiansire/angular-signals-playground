@@ -44,3 +44,7 @@ silencio al acertar y no bloquear el avance
 
 La base: la flota, que se migra de Zone.js a signals por partes. Más adelante, una nave propia para
 quien juega. Las dos tocan la historia y se deciden con Damian antes.
+
+La moneda ya entró a la historia (H16, 2026-12-21): es la que la tripulación usa para fundar la
+sociedad de los varados ([propuesta](../historia/propuesta-la-sociedad.md)). Las reglas de arriba no
+cambian: se gana una por desafío y sigue el silencio al acertar.

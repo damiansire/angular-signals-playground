@@ -11,8 +11,6 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
 - **H13. La IA en el epílogo.** En el lore la IA se queda con la Tierra; en el Angular de hoy es una
   ayuda más. **Propuesta:** en la flota vuelve la carita cian del lore, esta vez preguntando. Cambia
   el sentido del comienzo, por eso se decide aparte del epílogo (2026-12-21).
-- **H16. Una sola moneda** (2026-12-21). **Propuesta:** la moneda que funda la sociedad es la de los
-  desafíos ([ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)).
 - **J9. Angie guía en cada página** (2026-12-21). En lugar de la pista que se abre tocándola, Angie
   dice qué tocar y qué mirar en la barra de diálogo, y la mano del manual señala. Está en la
   [propuesta](./propuesta-la-sociedad.md#angie-guía-en-cada-página-j9).
@@ -48,6 +46,9 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
 
 ## Cerrados
 
+- **H16. Una sola moneda** (2026-12-21). La moneda que funda la sociedad es la que se gana en cada
+  desafío. Está en el canon, en "La vuelta a casa", y en
+  [ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md).
 - **H15. Remache** (2026-12-21). La nave varada se llama Remache y tiene voz propia. Está en el
   canon, en "Personajes"; lo que dice sigue en la [propuesta](./propuesta-la-sociedad.md).
 - **H14. El destino de la sociedad** (2026-12-21). La sociedad que la tripulación funda con los
