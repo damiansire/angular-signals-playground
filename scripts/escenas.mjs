@@ -108,13 +108,18 @@ export const ESCENAS = [
   ),
   ...[
     'salir',
+    'destapar',
+    'deshollinar',
+    'desayunar',
     'cosechar',
     'plantar',
     'regar',
     'comer',
     'siesta',
     'escuchar',
+    'atardecer',
     'mirar',
+    'arropar',
     'dormir',
   ].map((accion) => ({
     id: `planeta-${accion}`,
