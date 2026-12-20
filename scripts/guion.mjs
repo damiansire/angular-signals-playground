@@ -8,7 +8,7 @@
 //   node scripts/guion.mjs --desde prologo --hasta 4        a stretch
 //   node scripts/guion.mjs --salida docs/guiones/x.md       to a file
 //
-// Stretch keys, in play order: colina, lore, prologo, 1 … 11, revelacion, final.
+// Stretch keys, in play order: colina, lore, prologo, 1 … 11, revelacion, final, epilogo.
 
 import { build } from 'esbuild';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -61,6 +61,7 @@ const QUIEN = {
   voz: 'La voz',
   mascota: 'Angie',
   narrador: 'Narrador',
+  nino: 'Niño de la flota',
 };
 
 /** The page card is Angie's hint, closed until the player taps the mascot. */
@@ -73,6 +74,7 @@ export const TRAMOS = [
   ...Array.from({ length: 11 }, (_, i) => String(i + 1)),
   'revelacion',
   'final',
+  'epilogo',
 ];
 
 const una = (txt) => String(txt).replace(/\n/g, ' / ');
@@ -363,6 +365,17 @@ export async function armarGuion({ desde = TRAMOS[0], hasta = TRAMOS.at(-1) } = 
     w('');
     cinematica(cine.cinematicaDe(cap));
     tabla.push([clave === 'final' ? 'Final' : 'Revelación', cine.cinematicaDe(cap).ley, 'Mirar']);
+  }
+
+  // After the ending, in both of its branches: the hill with all of them, then the fleet (14, 15).
+  if (elegidos.has('epilogo')) {
+    w('## El epílogo');
+    w('');
+    for (const cap of [14, 15]) {
+      const c = cine.cinematicaDe(cap);
+      cinematica(c);
+      tabla.push([`Epílogo · ${c.titulo}`, c.ley, 'Mirar']);
+    }
   }
 
   w('## Qué aprendes en cada paso');

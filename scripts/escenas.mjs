@@ -26,7 +26,10 @@ export const TAMANOS = {
 /** Pages of each chapter of the journey, from chapter 1. */
 export const PAGINAS = [7, 3, 3, 2, 2, 3, 6, 4, 2, 3, 1];
 
-/** The frame of each cinematic where its world object is already on screen; 13 is the revelation. */
+/**
+ * The frame of each cinematic where its world object is already on screen; 13 is the revelation,
+ * 14 and 15 the epilogue.
+ */
 const CUADROS = [
   'aviso-pulso',
   'hilo-lectura',
@@ -41,6 +44,8 @@ const CUADROS = [
   'zone-se-apaga',
   'regreso',
   'nave4-entra',
+  'sol-puerta',
+  'ventana-signal',
 ];
 
 const PARTIDA = {
