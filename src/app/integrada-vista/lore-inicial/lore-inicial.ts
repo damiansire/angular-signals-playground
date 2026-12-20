@@ -33,8 +33,11 @@ import {
   FRIO,
 } from './lore-dibujo';
 
+import { cintaAfinada } from '../estela-de-luz';
 import { LUGAR_DE_LA_AYUDA } from './lore-detalles';
+import { chispaDe, latidoAntesDeDespegar, ritmoDelDespegue, zoneALaVista } from './lore-huida';
 import { pintarMarca } from './lore-marca';
+import { dibujarZone } from './lore-zone';
 import {
   ALTO,
   ANCHO,
@@ -43,7 +46,6 @@ import {
   camaraDeLaRuta,
   camaraDeLaTierra,
   casaALaVista,
-  chispaDe,
   ciudadFria,
   codigoSolo,
   conRebote,
@@ -64,12 +66,10 @@ import {
   giroDeLaSilla,
   grillaDelPlaneta,
   instanteQuieto,
-  latidoAntesDeDespegar,
   fichaEnVuelo,
   loQueAprendio,
   luzDeVentanaDelArca,
   matricesDe,
-  ritmoDelDespegue,
   vueloHaciaLaVentana,
   naveEnLaRuta,
   posicionesDelPrologo,
@@ -203,17 +203,15 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   const nivelMarco = el(tierra, 'g');
   const marco = dibujarMarco(nivelMarco);
 
-  // The sparks in flight, in the planet's drawing: a trail and a head each.
+  // Zone.js space is up there, in the planet's drawing: the lights fly into it, over its rocks.
+  const zone = dibujarZone(planeta.chispas);
+  // The sparks in flight, in the planet's drawing: a trail, a glow and a head each.
   const vuelan = planeta.ciudades
     .filter((c) => c.sobrevive)
     .map((c) => ({
       c,
-      estela: el(planeta.chispas, 'line', {
-        stroke: CALIDO,
-        'stroke-width': 2.4,
-        'stroke-linecap': 'round',
-        opacity: 0,
-      }),
+      estela: el(planeta.chispas, 'path', { fill: CALIDO, opacity: 0 }),
+      brillo: el(planeta.chispas, 'circle', { r: 16, fill: 'url(#lore-luz-calida)', opacity: 0 }),
       cabeza: el(planeta.chispas, 'circle', { r: 3, fill: CALIDO_CLARO, opacity: 0 }),
     }));
 
@@ -602,20 +600,33 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       }
     });
     const enVuelo = tt >= M.despegan && tt < M.flota + 400;
+    const cerca = enVuelo ? zoneALaVista(tt, M) : 0;
+    fijar(zone.raiz, { opacity: r2(cerca), display: cerca > 0 ? 'inline' : 'none' });
+    if (cerca > 0) {
+      for (const { g, p } of zone.piedras) {
+        const f = tt * 0.0006 + p.semilla * 1.9;
+        fijar(g, {
+          transform: `translate(${r2(p.x + Math.sin(f) * 9)} ${r2(p.y + Math.cos(f * 1.3) * 7)}) rotate(${r2(Math.sin(f * 0.6) * 14)})`,
+        });
+      }
+      zone.corrientes.forEach((p, k) =>
+        fijar(p, { 'stroke-dashoffset': r2((k % 2 ? 1 : -1) * tt * 0.006) }),
+      );
+    }
     for (const v of vuelan) {
       const ch = enVuelo ? chispaDe(v.c, tt, M) : null;
       if (!ch) {
         fijar(v.cabeza, { opacity: 0 });
+        fijar(v.brillo, { opacity: 0 });
         fijar(v.estela, { opacity: 0 });
         continue;
       }
-      fijar(v.cabeza, { cx: r2(ch.x), cy: r2(ch.y), opacity: r2(ch.opacidad) });
+      const [x, y, opacity] = [r2(ch.x), r2(ch.y), r2(ch.opacidad)];
+      fijar(v.cabeza, { cx: x, cy: y, r: r2(3 + ch.dentro * 2), opacity });
+      fijar(v.brillo, { cx: x, cy: y, opacity: r2(ch.opacidad * ch.dentro) });
       fijar(v.estela, {
-        x1: r2(ch.antes.x),
-        y1: r2(ch.antes.y),
-        x2: r2(ch.x),
-        y2: r2(ch.y),
-        opacity: r2(ch.opacidad * 0.8),
+        d: cintaAfinada(ch.camino, 4 + ch.dentro * 2),
+        opacity: r2(ch.opacidad * 0.75),
       });
     }
   }

@@ -53,7 +53,18 @@ export const LORE_INICIAL: readonly LineaDelLore[] = [
     txt: 'Y poco a poco se quedó\ncon la Tierra entera.',
     dur: 3600,
   },
-  { id: 'lore-huyeron', quien: 'narrador', txt: 'Ellos huyeron al desconocido\nespacio Zone.js.' },
+  // One sentence over two lines, Damian's words (approved 2026-12-20): it was too long for one. The
+  // second is two words over the ceiling, as he wrote it.
+  {
+    id: 'lore-huyeron',
+    quien: 'narrador',
+    txt: 'Entonces la humanidad\nse vio obligada a huir',
+  },
+  {
+    id: 'lore-zone',
+    quien: 'narrador',
+    txt: 'al espacio Zone.js, un espacio lento\ny difícil de navegar.',
+  },
   { id: 'lore-flota', quien: 'narrador', txt: 'Desde entonces, viven en una flota…', dur: 3400 },
   { id: 'lore-hogar', quien: 'narrador', txt: '…buscando un planeta al que llamar hogar.' },
   // Silence first: the four of them in front of a dead planet, before anyone names it.
@@ -124,6 +135,8 @@ export interface MomentosDelLore {
   readonly planeta: number;
   /** The warm lights that are left start lifting off. */
   readonly despegan: number;
+  /** They are in Zone.js space: slow, and hard to get through. */
+  readonly zone: number;
   /** The whip pan into the fleet. */
   readonly latigo: number;
   readonly flota: number;
@@ -176,6 +189,7 @@ export function momentosDelLore(reloj: readonly LineaDelLoreEnReloj[]): Momentos
     seAleja: tierra.t0 + 250,
     planeta: tierra.t0 + 3000,
     despegan: huyeron.t0 - 150,
+    zone: en('lore-zone').t0,
     latigo: flota.t0,
     flota: flota.t0,
     hangar: hogar.t0 - 500,

@@ -12,12 +12,15 @@ import {
 } from './lore-guion';
 
 /**
- * The only line allowed past the word ceiling, and by how much: Damian wrote it this way and chose
- * the exception over splitting it (2026-12-18). Any other line over the ceiling still fails.
+ * The only lines allowed past the word ceiling, and by how much: Damian wrote them this way
+ * (2026-12-18 and 2026-12-20). Any other line over the ceiling still fails.
  */
-const CON_PALABRAS_DE_MAS: Readonly<Record<string, number>> = { 'lore-tierra': 10 };
+const CON_PALABRAS_DE_MAS: Readonly<Record<string, number>> = {
+  'lore-tierra': 10,
+  'lore-zone': 10,
+};
 
-/** The narrator's lines as Damian approved them on 2026-12-18; only the line breaks are ours. */
+/** The narrator's lines as Damian approved them (2026-12-18, the flight on 2026-12-20); only the line breaks are ours. */
 const APROBADAS = [
   'Al principio, la IA necesitaba a los programadores.',
   'Los programadores le enseñaban a entender el mundo…',
@@ -25,7 +28,8 @@ const APROBADAS = [
   'Después, dejó de necesitarlos.',
   'Primero fue una ventana. Luego, la ciudad.',
   'Y poco a poco se quedó con la Tierra entera.',
-  'Ellos huyeron al desconocido espacio Zone.js.',
+  'Entonces la humanidad se vio obligada a huir',
+  'al espacio Zone.js, un espacio lento y difícil de navegar.',
   'Desde entonces, viven en una flota…',
   '…buscando un planeta al que llamar hogar.',
   'Esta vez tampoco lo encontraron.',
@@ -81,6 +85,7 @@ describe('lore-guion', () => {
       M.seAleja,
       M.planeta,
       M.despegan,
+      M.zone,
       M.flota,
       M.hangar,
       M.muerto,

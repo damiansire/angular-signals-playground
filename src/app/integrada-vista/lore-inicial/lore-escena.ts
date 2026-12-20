@@ -153,10 +153,9 @@ const UNA_VENTANA: Camara = enElEdificio(5.5, {
 const LA_CIUDAD: Camara = enElEdificio(0.3, { x: 800, y: 420 });
 /** How long the pull back from the window takes: the city is there as the narrator names it. */
 export const HASTA_LA_CIUDAD_MS = 1150;
-/** Up and to the left, after the lights: where the fleet waits. */
-const ARRIBA: Camara = { s: 0.82, x: 520, y: -330 };
-/** Where the lights go once they leave the frame. */
-export const RUMBO_DE_LAS_CHISPAS: Punto = { x: 120, y: -1250 };
+/** Zone.js space, above the Earth: where the lights flee to, and the camera after them. */
+export const ZONE: Punto = { x: 430, y: -1560 };
+const EN_ZONE: Camara = { s: 0.92, x: ZONE.x, y: ZONE.y };
 
 /** The camera from the caret to the whip into the fleet. */
 export function camaraDeLaTierra(t: number, M: MomentosDelLore): Camara {
@@ -200,8 +199,11 @@ export function camaraDeLaTierra(t: number, M: MomentosDelLore): Camara {
   if (t < llega) return viaje(ventana, LA_CIUDAD, suave(tramo(t, M.ciudad, llega)));
   if (t < M.seAleja) return ciudad;
   if (t < M.planeta) return viaje(ciudad, PLANETA_ENTERO, suave(tramo(t, M.seAleja, M.planeta)));
-  const u = suave(tramo(t, M.planeta + 250, M.latigo - 200));
-  const sube = viaje(PLANETA_ENTERO, ARRIBA, u);
+  // Up after the lights, and into Zone.js space with them; there it only drifts.
+  const sube =
+    t < M.zone + 700
+      ? viaje(PLANETA_ENTERO, EN_ZONE, suave(tramo(t, M.despegan + 500, M.zone + 700)))
+      : viaje(EN_ZONE, { s: 1, x: ZONE.x - 70, y: ZONE.y - 20 }, tramo(t, M.zone + 700, M.latigo));
   // The whip: the last stretch accelerates up and away, and everything turns into streaks.
   const latigo = entra(tramo(t, M.latigo - 550, M.latigo));
   return { s: sube.s, x: sube.x - latigo * 900, y: sube.y - latigo * 1400 };
@@ -247,8 +249,8 @@ export interface Ciudad {
   readonly demora: number;
   /** How long its flight lasts. */
   readonly vuelo: number;
-  /** Where in the stream it ends, around `RUMBO_DE_LAS_CHISPAS`. */
-  readonly destino: Punto;
+  /** Where it comes into Zone.js space. */
+  readonly entrada: Punto;
 }
 
 /**
@@ -285,9 +287,9 @@ export function ciudadesDelPlaneta(): readonly Ciudad[] {
         demora:
           azar(k * 5 + 15) * 1500 + clamp01((x - PLANETA.x + PLANETA.r) / (2 * PLANETA.r)) * 500,
         vuelo: 1700 + azar(k * 5 + 16) * 900,
-        destino: {
-          x: RUMBO_DE_LAS_CHISPAS.x + (azar(k * 5 + 17) - 0.5) * 520,
-          y: RUMBO_DE_LAS_CHISPAS.y + (azar(k * 5 + 18) - 0.5) * 260,
+        entrada: {
+          x: ZONE.x + 150 + (azar(k * 5 + 17) - 0.5) * 1500,
+          y: ZONE.y - 50 + (azar(k * 5 + 18) - 0.5) * 520,
         },
       });
     }
@@ -309,57 +311,6 @@ export function grillaDelPlaneta(t: number, M: MomentosDelLore): number {
 /** Whether a city has gone cold at `t`: the wave passes it, and the survivors stay warm. */
 export function ciudadFria(c: Ciudad, t: number, M: MomentosDelLore): boolean {
   return !c.sobrevive && frioDelPlaneta(t, M) >= c.frio;
-}
-
-export interface Chispa {
-  readonly x: number;
-  readonly y: number;
-  /** Where it was a moment ago: the trail goes from there. */
-  readonly antes: Punto;
-  readonly opacidad: number;
-}
-
-function puntoDeChispa(c: Ciudad, u: number): Punto {
-  // Out of the planet first (along its normal), then bent toward the fleet: a quadratic curve.
-  const nx = c.x - PLANETA.x,
-    ny = c.y - PLANETA.y;
-  const d = Math.hypot(nx, ny) || 1;
-  const control = { x: c.x + (nx / d) * 220 - 80, y: c.y + (ny / d) * 220 - 260 };
-  const k = entra(u);
-  const a = 1 - k;
-  return {
-    x: a * a * c.x + 2 * a * k * control.x + k * k * c.destino.x,
-    y: a * a * c.y + 2 * a * k * control.y + k * k * c.destino.y,
-  };
-}
-
-/** A surviving light in flight, or `null` while it is still on the ground or already gone. */
-export function chispaDe(c: Ciudad, t: number, M: MomentosDelLore): Chispa | null {
-  if (!c.sobrevive) return null;
-  const k = ritmoDelDespegue(M);
-  const u = (t - M.despegan - c.demora * k) / (c.vuelo * k);
-  if (u <= 0 || u >= 1) return null;
-  return {
-    ...puntoDeChispa(c, u),
-    antes: puntoDeChispa(c, Math.max(0, u - 0.07)),
-    opacidad: clamp01(u * 8) * clamp01((1 - u) * 5),
-  };
-}
-
-/**
- * The lift-off is timed for a shot of about 3.7 s; with the narrator's voice the shot lasts what the
- * line lasts, and the lights spread over it instead of leaving an empty sky before the whip.
- */
-export function ritmoDelDespegue(M: MomentosDelLore): number {
-  return Math.max(1, (M.latigo - M.despegan) / 3700);
-}
-
-/** Before lifting off, a warm light swells: the gesture of someone getting up. */
-export function latidoAntesDeDespegar(c: Ciudad, t: number, M: MomentosDelLore): number {
-  if (!c.sobrevive) return 0;
-  const despega = M.despegan + c.demora * ritmoDelDespegue(M);
-  const u = tramo(t, despega - 420, despega);
-  return Math.sin(Math.PI * u);
 }
 
 /* ── the building ─────────────────────────────────────────────────────────────────────────────── */
@@ -749,7 +700,8 @@ export function instanteQuieto(t: number, M: MomentosDelLore): number {
   if (t < M.ciudad) return M.ciudad - 100;
   if (t < M.seAleja) return M.ciudad + 1700;
   if (t < M.despegan) return M.planeta - 60;
-  if (t < M.flota) return M.despegan + 1500;
+  if (t < M.zone) return M.despegan + 2300;
+  if (t < M.flota) return M.zone + 2600;
   if (t < M.hangar) return M.flota + 2000;
   if (t < M.muerto) return M.hangar + 2100;
   if (t < M.vuelta) return M.cruz + 1000;
