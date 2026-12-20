@@ -1485,6 +1485,13 @@ Del minijuego de operadores (2026-11-08):
       Medido con "Leer" real en las seis leyes a 3396×1355, 2000×1040, 1920×1055, 1663×875, 1440×900
       y 1280×640: sin scroll, el holograma adentro de la proyección, sin tocar la ley ni el globo, y
       sin errores; y la 6 resuelta de punta a punta a 3396×1355 (2/7, "Seguir").
+- [ ] (2026-12-21) Lo que acompaña a la demo crece con ella: el globo de la nave mide su letra contra
+      el carril (`min(4.8cqw, 4.8cqh)`, de 1rem a 1.7rem) y "Anterior" contra la proyección; adentro
+      de los dos todo va en `em` (pasos, números, "Mostrame", la cola), así crecen enteros. Defecto
+      resuelto (Damian): en `rem`, a 3396×1355 el globo quedaba en 16 px y "Anterior" también, al lado
+      de una demo en 48 a 54. Ahora el globo va en 26 px; por el alto del carril, en una pantalla
+      baja se queda en 16 y no sube hasta la ley. Medido en las seis leyes en los seis tamaños del
+      ítem de arriba: el globo no toca la ley ni el holograma, no sale por arriba y no hay scroll.
 - [ ] (2026-11-11) Revisión de Damian sobre la ley 1 y la 3, defectos resueltos: (1) el globo de la
       nave quedaba a la izquierda y lejos de ella, medido contra la ventanilla: ahora el carril tiene
       la caja de la nave y es su contenedor (`container-type: size`), y el globo va centrado sobre
