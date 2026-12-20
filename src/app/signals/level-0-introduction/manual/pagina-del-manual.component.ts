@@ -101,6 +101,13 @@ export class PaginaDelManualComponent {
     effect(() => {
       if (this.resuelta()) untracked(() => this.datos?.alCumplir?.());
     });
+    // The first time the fixing step turns on, the demo just went wrong: the crew talks about it.
+    let fallo = false;
+    effect(() => {
+      if (fallo || this.paso() !== 2 || this.resuelta()) return;
+      fallo = true;
+      untracked(() => this.datos?.decir?.('falla'));
+    });
     // Cambia lo que hay que hacer: el globo de la nave salta, para que se vea sin leerlo de nuevo.
     let pasoAntes: string | null = null;
     effect(() => {
@@ -136,6 +143,7 @@ export class PaginaDelManualComponent {
     if (!pantalla || this.quieta) {
       this.abierta.set(true);
       this.seAbre.emit();
+      this.datos?.decir?.('abre');
       return;
     }
     const antes = pantalla.getBoundingClientRect();
@@ -180,6 +188,10 @@ export class PaginaDelManualComponent {
           // La mano se midió con la pantalla todavía creciendo: el tamaño del marco no cambia y el
           // observador no avisa, así que señalaba un hueco al lado del primer tag.
           onComplete: () => this.medir(),
+        });
+        // The crew talks once the screen has grown: over the cover, the box sat on its border.
+        gsap.delayedCall(0.55, () => {
+          if (this.viva) this.datos?.decir?.('abre');
         });
         // La nave dice qué hacer recién con la demo a la vista.
         gsap.from(this.marco().nativeElement.querySelector('.pm-globo'), {

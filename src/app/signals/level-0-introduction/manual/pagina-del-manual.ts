@@ -28,6 +28,11 @@ export interface DatosDeLaPagina {
   readonly pasar?: (paso: 1 | -1) => void;
   readonly atras?: () => string | null;
   readonly siguiente?: () => string | null;
+  /**
+   * The crew talks over the page: as it opens (`abre`) and the first time its demo goes wrong
+   * (`falla`). The book decides what is said; the page only says when.
+   */
+  readonly decir?: (momento: 'abre' | 'falla') => void;
 }
 
 export const PAGINA_DEL_MANUAL = new InjectionToken<DatosDeLaPagina>('PAGINA_DEL_MANUAL');
