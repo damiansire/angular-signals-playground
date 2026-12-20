@@ -20,7 +20,8 @@
  * - **Se congela con la pestaña oculta** y se respeta la preferencia guardada.
  */
 
-export type Voz = 'cap' | 'naveA' | 'naveB' | 'nave4' | 'mascota' | 'voz' | 'todos' | 'nino';
+export type Voz =
+  'cap' | 'naveA' | 'naveB' | 'nave4' | 'mascota' | 'voz' | 'todos' | 'nino' | 'remache';
 
 export type Efecto = 'toque' | 'titulo' | 'beat' | 'transmision' | 'cierre';
 
@@ -52,6 +53,9 @@ export const PERFILES: Readonly<Record<Voz, PerfilVoz>> = {
   todos: { onda: 'sawtooth', base: 196, abanico: 9, blip: 46, paso: 60, volumen: 0.03 },
   // The kid of the fleet (epilogue): high and quick, but under the scout, who stays the highest.
   nino: { onda: 'triangle', base: 349, abanico: 8, blip: 42, paso: 62, volumen: 0.085 },
+  // Remache, the old stranded cargo ship: low for a woman's voice, worn and unhurried, between the
+  // captain and Nave B, until her recorded voice is chosen by ear (H15).
+  remache: { onda: 'triangle', base: 185, abanico: 5, blip: 62, paso: 90, volumen: 0.095 },
 };
 
 export interface Blip {
