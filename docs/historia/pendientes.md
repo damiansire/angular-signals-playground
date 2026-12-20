@@ -14,10 +14,10 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
 
 ## Decidido, falta en el código
 
-- **H12.** Las dos escenas del epílogo, con la voz de sus 15 líneas y una voz nueva para el niño, y
-  la mejora de la flota.
-  Lo decidido el 2026-11-22 que todavía no está hecho:
+Lo decidido que todavía no está hecho:
 
+- **H12** (2026-12-21). Las dos escenas del epílogo, con la voz de sus 15 líneas y una voz nueva
+  para el niño, y la mejora de la flota.
 - **J3 y J4.** El desafío final, como lo describe el recorrido en "La salida".
 - **J6.** La heladería de la colina.
 
