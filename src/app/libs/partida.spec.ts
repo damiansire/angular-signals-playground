@@ -150,13 +150,13 @@ describe('partida', () => {
     const crudo = JSON.stringify({
       v: 3,
       establecidos: ['10/0', '10/1', '11/0', '2/9', 'x/y', 7, '3/1', '3/1'],
-      cinematicas: [0, 1, 12, 13, 14, -1, 2.5, 'tres'],
+      cinematicas: [0, 1, 12, 13, 14, 15, 16, -1, 2.5, 'tres'],
       prologo: 'si',
     });
     expect(leerPartida(crudo, SUBS)).toEqual({
       ...PARTIDA_VACIA,
       establecidos: ['3/1', '10/0'],
-      cinematicas: [1, 12, 13],
+      cinematicas: [1, 12, 13, 14, 15],
       prologo: false,
       punto: null,
       viaje: null,

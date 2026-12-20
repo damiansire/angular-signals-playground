@@ -20,7 +20,7 @@
  * - **Se congela con la pestaña oculta** y se respeta la preferencia guardada.
  */
 
-export type Voz = 'cap' | 'naveA' | 'naveB' | 'nave4' | 'mascota' | 'voz' | 'todos';
+export type Voz = 'cap' | 'naveA' | 'naveB' | 'nave4' | 'mascota' | 'voz' | 'todos' | 'nino';
 
 export type Efecto = 'toque' | 'titulo' | 'beat' | 'transmision' | 'cierre';
 
@@ -50,6 +50,8 @@ export const PERFILES: Readonly<Record<Voz, PerfilVoz>> = {
   mascota: { onda: 'sine', base: 330, abanico: 4, blip: 92, paso: 108, volumen: 0.12 },
   voz: { onda: 'sine', base: 110, abanico: 3, blip: 120, paso: 140, volumen: 0.14 },
   todos: { onda: 'sawtooth', base: 196, abanico: 9, blip: 46, paso: 60, volumen: 0.03 },
+  // The kid of the fleet (epilogue): high and quick, but under the scout, who stays the highest.
+  nino: { onda: 'triangle', base: 349, abanico: 8, blip: 42, paso: 62, volumen: 0.085 },
 };
 
 export interface Blip {

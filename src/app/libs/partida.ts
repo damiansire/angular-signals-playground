@@ -61,14 +61,14 @@ const DESDE_EL_MANUAL: Punto = { lugar: 'prologo', linea: 'anom-manual' };
 
 /**
  * El capítulo 0 era la Introducción: su cinemática se fue con ella. 12 es el final y 13 la
- * revelación, que va antes.
+ * revelación, que va antes; 14 and 15 are the epilogue, after the ending.
  */
-const CINEMATICAS = { primera: 1, ultima: 13 } as const;
+const CINEMATICAS = { primera: 1, ultima: 15 } as const;
 
 export interface Partida {
   /** Sub-niveles establecidos como `"concepto/sub"`, ambos desde 0 (la URL usa sub desde 1). */
   readonly establecidos: readonly string[];
-  /** Cinemáticas ya vistas, por número de capítulo (del 1 al 11; 12 es el final, 13 la revelación). */
+  /** Cinemáticas ya vistas, por número de capítulo (del 1 al 11; 12 es el final, 13 la revelación, 14-15 el epílogo). */
   readonly cinematicas: readonly number[];
   /** Ya vio el prólogo completo o lo salteó a propósito: al volver, la historia sigue en el viaje. */
   readonly prologo: boolean;
