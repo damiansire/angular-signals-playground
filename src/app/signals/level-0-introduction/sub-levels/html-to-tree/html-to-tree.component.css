@@ -58,6 +58,14 @@
   gap: 0.75rem;
   font-size: clamp(0.85rem, min(1.25vw, 2.6vh), 2.2rem);
 }
+/* On the ship's projection the demo grows into the room it has, by width or by height (`cqi`/`cqh`
+   of `.pm-pantalla`): it measures about 54.5 by 16.8 em. Against the window it stayed small in the
+   middle of a sky that had twice its room. */
+@media (min-width: 760.02px) {
+  .htt {
+    font-size: clamp(0.85rem, min((90cqi - 3.2rem) / 54.5, (92cqh - 4.8rem) / 16.8), 3.4rem);
+  }
+}
 
 .htt-codigo {
   flex: 0 1 auto;

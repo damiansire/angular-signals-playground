@@ -15,6 +15,14 @@
      chico en el medio del vidrio. */
   font-size: clamp(0.85rem, min(1.1vw, 2.3vh), 1.9rem);
 }
+/* On the ship's projection the demo grows into the room it has, by width or by height (`cqi`/`cqh`
+   of `.pm-pantalla`): it measures about 48 by 15.5 em. Against the window it stayed small in the
+   middle of a sky that had twice its room. */
+@media (min-width: 760.02px) {
+  .dtp {
+    font-size: clamp(0.85rem, min((90cqi - 3.2rem) / 48, (92cqh - 4.8rem) / 15.5), 3.4rem);
+  }
+}
 .dtp-izq {
   flex: 0 1 auto;
   display: flex;

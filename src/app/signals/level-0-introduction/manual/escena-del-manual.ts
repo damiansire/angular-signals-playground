@@ -32,6 +32,9 @@ export const PANTALLA = { x: 214, y: 26, ancho: 174, alto: 178 } as const;
 /** La punta de la nave en su propio dibujo (`.esc-nave`): de ahí sale el haz hacia la pantalla. */
 export const NARIZ_DE_LA_NAVE = { x: 66, y: 0 } as const;
 
+/** Each beam's gradient needs an id of its own in the document: two pages overlap while turning. */
+let hacesArmados = 0;
+
 /**
  * La base de las láminas: la noche de la ventanilla, la nave del capitán en su carril y lo que
  * muestra su pantalla, con el ciclo de vida de GSAP atado al componente. La nave va en su propio
@@ -56,6 +59,7 @@ export abstract class EscenaDelManual {
   private readonly pasoDeHoja = inject(VueloDeLaNave);
   private soltarDespegue: (() => void) | null = null;
   private haz: SVGPathElement | null = null;
+  private degradadoDelHaz: SVGLinearGradientElement | null = null;
 
   constructor() {
     const destruir = inject(DestroyRef);
@@ -100,7 +104,18 @@ export abstract class EscenaDelManual {
   private armarHaz(): void {
     const svg = this.naveSvg();
     if (!svg) return;
-    this.haz = el(svg, 'path', { fill: PALETA.luz, opacity: 0, 'pointer-events': 'none' });
+    // The light thins out where it lands, into the hologram's own glow: at full strength to the end,
+    // the beam stopped at a straight edge in the middle of the sky.
+    const id = `haz-${++hacesArmados}`;
+    const degradado = el(el(svg, 'defs'), 'linearGradient', {
+      id,
+      gradientUnits: 'userSpaceOnUse',
+    });
+    el(degradado, 'stop', { offset: 0, 'stop-color': PALETA.luz });
+    el(degradado, 'stop', { offset: 0.55, 'stop-color': PALETA.luz, 'stop-opacity': 0.75 });
+    el(degradado, 'stop', { offset: 1, 'stop-color': PALETA.luz, 'stop-opacity': 0 });
+    this.degradadoDelHaz = degradado;
+    this.haz = el(svg, 'path', { fill: `url(#${id})`, opacity: 0, 'pointer-events': 'none' });
     svg.insertBefore(this.haz, svg.querySelector('[data-nave]'));
     this.trazarHaz();
     gsap.to(this.haz, { opacity: 0.1, duration: 0.6, delay: this.quieta ? 0 : 0.9 });
@@ -120,6 +135,8 @@ export abstract class EscenaDelManual {
       abajo: abajo.y,
     });
     this.haz.setAttribute('d', d ?? '');
+    this.degradadoDelHaz?.setAttribute('x1', String(NARIZ_DE_LA_NAVE.x));
+    this.degradadoDelHaz?.setAttribute('x2', arriba.x.toFixed(1));
   }
 
   /** Un punto de un SVG en las coordenadas de otro: la nave y su pantalla son dibujos distintos. */
