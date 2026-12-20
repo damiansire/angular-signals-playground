@@ -250,9 +250,10 @@ export class PlanetaComponent {
           ? crearRutina(this.canteros, 'destapar', DESDE_LA_ELECCION)
           : crearRutina(this.canteros, quieta ? 'escuchar' : desde);
       this.pintar(rutina.avanzar(0));
-      // `?llueve` opens with rain, and `?nieva` with snow, to review them.
+      // `?llueve` opens with rain, and `?nieva` with snow, to review them. Whoever chose to listen
+      // to music at Christmas finds the snow already falling: that is the weather it was made for.
       if (parametros.has('llueve')) this.alternar('lluvia');
-      if (parametros.has('nieva') && this.navidad) this.alternar('nieve');
+      else if ((parametros.has('nieva') || llega) && this.navidad) this.alternar('nieve');
       if (quieta) return;
       let ultimo = performance.now();
       const correr = (ahora: number): void => {

@@ -1,6 +1,6 @@
 # El planeta de Angie
 
-Una pantalla aparte, `/planeta`: Angie vive en su planetita mientras suena la música. Pedido
+Una pantalla aparte, `/music`: Angie vive en su planetita mientras suena la música. Pedido
 de Damian (2026-12-20): «escuchar la música mientras Angie camina alrededor del planeta y hace cosas»;
 después, que tenga una casa y un huerto, plante, coma, se siente y disfrute de la vida; y que sea una
 pantalla distinta, sin tocar la colina.
@@ -30,7 +30,7 @@ está en `integrada-vista/planeta/rutina.ts`, sin DOM y con tests; `planeta.comp
 | El banquito  | Camina unos pasos hacia atrás, el sol vuelve a subir y lo mira de nuevo     | `atardecer`                    |
 | El mirador   | Mira el cielo y hace señales con la lamparita                               | `mirar`                        |
 
-`/planeta?desde=comer` abre el día en ese momento, para revisarlo sin esperar la vuelta.
+`/music?desde=comer` abre el día en ese momento, para revisarlo sin esperar la vuelta.
 
 ## Los guiños a El principito
 
@@ -76,7 +76,7 @@ caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de 
   - No encontramos un permiso escrito del autor: «no copyright» está solo entre las palabras de
     búsqueda del video (mirado el 2026-12-20). Conviene pedírselo.
 
-`/planeta?llueve` abre ya lloviendo.
+`/music?llueve` abre ya lloviendo.
 
 ## La Navidad
 
@@ -97,7 +97,10 @@ Pedido de Damian (2026-12-21): «es Navidad, así que esto tiene que tener su ve
 - **La lluvia no cambia:** su tema, su crédito y su arcoíris son los de siempre.
 - Las capturas del README salen con `?navidad=no`: duran todo el año.
 
-`/planeta?nieva&navidad` abre ya nevando.
+`/music?nieva&navidad` abre ya nevando. En Navidad, quien llega eligiendo «Escuchar música» la
+encuentra ya nevando (pedido de Damian, 2026-12-21): Angie corre a casa y la cámara se acerca a su
+ventana. `?llueve` lo cambia por lluvia. La dirección era `/planeta`, y esa sigue llevando acá con su
+query.
 
 ## Falta decidir o hacer
 
