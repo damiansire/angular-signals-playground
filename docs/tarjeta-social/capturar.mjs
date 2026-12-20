@@ -77,11 +77,16 @@ try {
     mobile: false,
   });
   await cdp('Page.navigate', { url });
-  // El aviso de auriculares se pasa con un click real en cualquier lado, que toma los auriculares:
-  // uno sintético no lo cierra. Antes de los 6 s el aviso todavía no escucha y el click se pierde.
+  // The choice on Angie's planet takes a real click on the adventure: a synthetic one does not close
+  // it. Before 6 s it does not listen yet and the click is lost.
   await dormir(6500);
+  const boton = await cdp('Runtime.evaluate', {
+    expression: `(() => { const r = document.querySelector('.aa__opcion--aventura').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`,
+    returnByValue: true,
+  });
+  const [x, y] = boton.result.result.value;
   for (const type of ['mousePressed', 'mouseReleased']) {
-    await cdp('Input.dispatchMouseEvent', { type, x: 600, y: 560, button: 'left', clickCount: 1 });
+    await cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
   }
   // El título entra de a una letra y la bajada termina de llegar recién pasados los 10 s. Con la
   // prueba de auriculares y la caída antes, contra el servidor de desarrollo 13 s no alcanzaban.

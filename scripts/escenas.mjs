@@ -56,7 +56,7 @@ const EN_EL_VIAJE = { ...PARTIDA, prologo: true, punto: { lugar: 'viaje' } };
 /** Left halfway through the prologue: entering goes straight on, without the hill. */
 const EN_EL_PROLOGO = { ...PARTIDA, punto: { lugar: 'prologo', linea: 'anom-manual' } };
 
-/** The headphones notice does not listen before this, and a synthetic click does not close it. */
+/** The choice on Angie's planet does not listen before this, and a synthetic click does not close it. */
 const AVISO_MS = 6500;
 
 /** The story already told: entering opens its last frame, and from there the workshop. */
@@ -85,8 +85,8 @@ const prologo = (linea, espera, ver = '.prologo') => ({
 });
 
 /**
- * Every scene: `url` from the base, `partida` saved before it opens, `aviso` if the headphones
- * notice comes first, `espera` until it has settled, `toca` a button to press after that and `ver`,
+ * Every scene: `url` from the base, `partida` saved before it opens, `aviso` if the choice on Angie's
+ * planet comes first (the adventure is taken), `espera` until it has settled, `toca` a button to press after that and `ver`,
  * what has to be on screen.
  */
 export const ESCENAS = [
@@ -234,8 +234,7 @@ async function capturar(navegador, escena, tamano, o) {
     await pagina.goto(o.base + escena.url, { waitUntil: 'load' });
     if (escena.aviso) {
       await pagina.waitForTimeout(AVISO_MS);
-      const { width, height } = TAMANOS[tamano];
-      await pagina.mouse.click(width / 2, height - 80);
+      await pagina.locator('.aa__opcion--aventura').click({ timeout: 5000 });
     }
     await pagina.waitForTimeout(escena.espera);
     if (escena.toca) {
