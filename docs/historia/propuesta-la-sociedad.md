@@ -1,6 +1,6 @@
 # Propuesta: la sociedad de los varados (capítulos 1 y 2)
 
-**Estado: propuesta.** Solo está decidido el destino (H14, 2026-12-21: la sociedad es el hogar); lo demás no es canon todavía: el [README](./README.md) y el
+**Estado: propuesta.** Están decididos el destino (H14: la sociedad es el hogar) y Remache, con voz propia (H15), los dos el 2026-12-21; lo demás no es canon todavía: el [README](./README.md) y el
 [recorrido](./recorrido.md) siguen mandando hasta que Damian apruebe cada pieza. Las líneas son
 borradores: cada una se le muestra con su texto exacto antes de entrar a un guion.
 
@@ -11,7 +11,7 @@ dinero inicial por nave, y después una red de mercado entre planetas, con preci
 La meta de fondo es construir la sociedad interplanetaria y traer después a todos sus amigos. Son
 naves que recién llegan a un espacio desconocido y solo conocían Zone.js.
 
-Los puntos abiertos tienen id en [pendientes](./pendientes.md): H15, H16 y J9. H14 se cerró el 2026-12-21.
+Los puntos abiertos tienen id en [pendientes](./pendientes.md): H16 y J9. H14 y H15 se cerraron el 2026-12-21.
 
 ## Cómo encaja en el canon
 
@@ -28,11 +28,14 @@ Los puntos abiertos tienen id en [pendientes](./pendientes.md): H15, H16 y J9. H
   lamparita de Angie ([su planeta](../planeta.md)). "¿Eras tú?" Angie esquiva: "Muchas luces se ven
   de noche." No revela nada y suma a las pistas sembradas.
 
-## Remache, la nave varada (H15)
+## Remache, la nave varada (H15, decidido el 2026-12-21)
 
 Una nave de carga vieja, estrellada hace años, que todavía piensa como en Zone.js: anota todo en una
 pizarra y grita cada cambio a todo el planeta. En cada página, **lo roto es la costumbre de Remache y
 el arreglo es signals**: cada desafío tiene un "antes" con cara.
+
+Tiene voz propia, distinta de la de la tripulación y de Angie. Se elige de oído y se genera
+cuando su texto esté aprobado, porque generar gasta crédito ([voces](../voces.md)).
 
 ## Capítulo 1 · La moneda que avisa (hoy "La caja que avisa")
 
@@ -119,7 +122,7 @@ pierde sentido y pasaría a contar cuándo alguien usa "Mostrame".
 
 ## Orden de aprobación
 
-1. Las decisiones H15 y H16 (H14 ya está: la sociedad es el hogar).
+1. La decisión H16 (H14 y H15 ya están: la sociedad es el hogar, y Remache tiene voz propia).
 2. La cinemática 1, línea por línea.
 3. Las páginas 1/1 a 1/7: la llegada, las líneas de Angie y la resuelta de cada una.
 4. La cinemática 2 y las páginas 2/1 a 2/3.

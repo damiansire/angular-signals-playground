@@ -11,8 +11,6 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
 - **H13. La IA en el epílogo.** En el lore la IA se queda con la Tierra; en el Angular de hoy es una
   ayuda más. **Propuesta:** en la flota vuelve la carita cian del lore, esta vez preguntando. Cambia
   el sentido del comienzo, por eso se decide aparte del epílogo (2026-12-21).
-- **H15. Remache** (2026-12-21). La nave varada que encuentran, que todavía piensa como en Zone.js.
-  Falta decidir el nombre y si tiene voz propia (una voz nueva gasta crédito).
 - **H16. Una sola moneda** (2026-12-21). **Propuesta:** la moneda que funda la sociedad es la de los
   desafíos ([ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)).
 - **J9. Angie guía en cada página** (2026-12-21). En lugar de la pista que se abre tocándola, Angie
@@ -27,6 +25,8 @@ Lo decidido que todavía no está hecho:
   muestras. Las dos escenas del epílogo ya están en el juego, con voz.
 - **J3 y J4.** El desafío final, como lo describe el recorrido en "La salida".
 - **J6.** La heladería de la colina.
+- **H15** (2026-12-21). La voz de Remache: se elige y se genera cuando su texto esté aprobado, porque
+  generar gasta crédito.
 
 ## Arreglos de docs
 
@@ -48,6 +48,8 @@ Textos que estaban desactualizados y no dependían de la historia nueva. Cerrado
 
 ## Cerrados
 
+- **H15. Remache** (2026-12-21). La nave varada se llama Remache y tiene voz propia. Está en el
+  canon, en "Personajes"; lo que dice sigue en la [propuesta](./propuesta-la-sociedad.md).
 - **H14. El destino de la sociedad** (2026-12-21). La sociedad que la tripulación funda con los
   varados es el hogar que buscaba la flota, y el epílogo los trae de a poco, una nave a la vez. Está
   en el canon, en "La vuelta a casa"; cómo se funda, en los capítulos 1 y 2, sigue en la
