@@ -1,6 +1,6 @@
 # Propuesta: la sociedad de los varados (capítulos 1 y 2)
 
-**Estado: propuesta.** Están decididos el destino (H14: la sociedad es el hogar), Remache con voz propia (H15) y una sola moneda (H16), y está aprobada la cinemática 1, todo el 2026-12-21; lo demás no es canon todavía: el [README](./README.md) y el
+**Estado: propuesta.** Están decididos el destino (H14: la sociedad es el hogar), Remache con voz propia (H15) y una sola moneda (H16), y está aprobado el texto entero del capítulo 1 (la cinemática y sus siete páginas), todo el 2026-12-21; lo demás no es canon todavía: el [README](./README.md) y el
 [recorrido](./recorrido.md) siguen mandando hasta que Damian apruebe cada pieza. Las líneas son
 borradores: cada una se le muestra con su texto exacto antes de entrar a un guion.
 
@@ -68,6 +68,84 @@ El objeto de apertura sigue siendo la caja ámbar: ahora es la alcancía.
 | 1/6 update           | El primer pago: Remache arregla un motor y cobra 3                                                                                                                                                                   | `set(3)`: "¡Me borraste los ahorros!" → `update((m) => m + 3)`       |
 | 1/7 asReadonly       | **La falsificación:** Nave B se da 1000 monedas sola                                                                                                                                                                 | Solo la tesorería del capitán escribe; el resto lee → `asReadonly()` |
 
+### Las líneas de cada página
+
+**Aprobadas por Damian tal cual el 2026-12-21.** Cada página tiene cinco momentos: la llegada (el
+problema), Angie dice qué tocar y qué mirar (J9), el desafío (la costumbre vieja, lo roto) y la
+resuelta (lo que entendieron). ♻ marca un texto que ya existe con voz grabada; las otras 30 líneas
+necesitan voz nueva. Remache habla en femenino, como en la cinemática ("Llevo años varada"). La
+pista de la lamparita no va en este capítulo: entra cuando la sociedad ya está armada.
+
+**1/1 · Variables: la pizarra de Remache**
+
+| Momento  | Quién   | Línea                                    |
+| -------- | ------- | ---------------------------------------- |
+| Llegada  | Remache | Mi pizarra. Ahí anoto todo lo mío.       |
+| Toca     | Angie   | Elige qué guardar. Después, un valor.    |
+| Mira     | Angie   | El nombre no cambia. Las monedas, sí.    |
+| Desafío  | Remache | Me pagaron uno. ¿Por qué nadie aplaudió? |
+| Resuelta | Capitán | En una caja que avisa, todos se enteran. |
+
+**1/2 · Qué es un signal: de la pizarra a las alcancías**
+
+| Momento  | Quién   | Línea                                  |
+| -------- | ------- | -------------------------------------- |
+| Llegada  | Nave A  | Pasemos la pizarra a cajas que avisen. |
+| Toca     | Angie   | Toca cada valor. Guárdalo en una caja. |
+| Mira     | Angie   | Número, texto o lista: todo entra.     |
+| Desafío  | Remache | Mi tablero copia el número. ¿Está mal? |
+| Resuelta | Nave B  | ¡El tablero se enteró solo!            |
+
+**1/3 · Tipos: la billetera, lo que ve el vecino y el total de la sociedad**
+
+| Momento  | Quién   | Línea                                             |
+| -------- | ------- | ------------------------------------------------- |
+| Llegada  | Capitán | ¿Todas las cajas se pueden escribir?              |
+| Toca     | Angie   | Toca cada caja. Mira cómo nace.                   |
+| Mira     | Angie   | Solo la billetera se escribe. Las otras, se leen. |
+| Desafío  | Nave B  | Voy a escribir el total de todos.                 |
+| Resuelta | Nave A  | El total no se escribe. Se calcula.               |
+
+**1/4 · Getter: contar lo que hay adentro**
+
+| Momento  | Quién   | Línea                                               |
+| -------- | ------- | --------------------------------------------------- |
+| Llegada  | Remache | ¿Y cómo cuento lo que hay adentro?                  |
+| Toca     | Angie   | Llama a la caja: abre y cierra paréntesis.          |
+| Mira     | Angie   | Sin paréntesis, tienes la caja. Con ellos, monedas. |
+| Desafío  | Remache | Quiero el doble, pero me sale cualquier cosa.       |
+| Resuelta | Nave B  | ♻ Con paréntesis. Así sabe quién la lee.            |
+
+**1/5 · set: el dinero inicial**
+
+| Momento  | Quién   | Línea                                       |
+| -------- | ------- | ------------------------------------------- |
+| Llegada  | Capitán | Cada nave arranca con 10.                   |
+| Toca     | Angie   | Escribe cuánto. Toca set en cada billetera. |
+| Mira     | Angie   | Mira: la billetera toma justo ese número.   |
+| Desafío  | Remache | Le sumo uno y se rompe.                     |
+| Resuelta | Capitán | ♻ Con set cambia, y todos se enteran.       |
+
+**1/6 · update: el primer pago**
+
+| Momento  | Quién   | Línea                               |
+| -------- | ------- | ----------------------------------- |
+| Llegada  | Remache | Arreglé tu motor. Son tres monedas. |
+| Toca     | Angie   | Toca cobrar varias veces.           |
+| Mira     | Angie   | Cada cobro parte de lo que había.   |
+| Desafío  | Nave A  | ¡Me borraste los ahorros!           |
+| Resuelta | Nave A  | ♻ update parte del valor de antes.  |
+
+**1/7 · asReadonly: la falsificación**
+
+| Momento  | Quién   | Línea                                           |
+| -------- | ------- | ----------------------------------------------- |
+| Llegada  | Nave B  | Me di mil monedas. ¿Soy rica?                   |
+| Toca     | Angie   | Suma desde la tesorería. Después, desde afuera. |
+| Mira     | Angie   | Afuera se lee. Solo la tesorería escribe.       |
+| Desafío  | Capitán | ♻ Que la lean todos. Que la escriba uno.        |
+| Resuelta | Nave B  | ♻ asReadonly: se mira, no se toca.              |
+
 ## Capítulo 2 · La red de mercado (hoy "La molécula punteada")
 
 La molécula punteada pasa a ser la red: planetas unidos por líneas punteadas.
@@ -127,7 +205,7 @@ pierde sentido y pasaría a contar cuándo alguien usa "Mostrame".
 
 1. ~~Las decisiones H14, H15 y H16~~: cerradas el 2026-12-21.
 2. ~~La cinemática 1, línea por línea~~: aprobada tal cual el 2026-12-21.
-3. Las páginas 1/1 a 1/7: la llegada, las líneas de Angie y la resuelta de cada una.
+3. ~~Las páginas 1/1 a 1/7~~: aprobadas tal cual el 2026-12-21.
 4. La cinemática 2 y las páginas 2/1 a 2/3.
 
 Recién con el texto aprobado se toca el código y se generan las voces.
