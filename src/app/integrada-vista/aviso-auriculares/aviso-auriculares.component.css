@@ -573,65 +573,6 @@
   mask-composite: intersect;
 }
 
-/* ─── Empezar de cero, arriba y aparte ─────────────────────────────────────────────────────────── */
-
-.aa__de-cero {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0.45rem 0.95rem 0.45rem 0.65rem;
-  border: 2px solid rgba(255, 248, 236, 0.3);
-  border-radius: 999px;
-  /* Fondo casi opaco y sin desenfocar lo de atrás: en Opera Neon, una capa que lee el fondo en cada
-     cuadro hacía que el aviso se dibujara a pedazos mientras aparecía. */
-  background: rgba(18, 23, 50, 0.78);
-  color: #fff8ec;
-  font-family: var(--font-display, system-ui, sans-serif);
-  font-weight: 800;
-  font-size: 0.95rem;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    border-color 0.2s ease-out,
-    scale 0.15s ease-out,
-    opacity 0.25s ease-in;
-}
-.aa__de-cero:hover {
-  border-color: #ffd46a;
-}
-.aa__de-cero:active {
-  scale: 0.94;
-}
-.aa__vuelta {
-  width: 1.2rem;
-  height: auto;
-}
-.aa__vuelta-arco {
-  fill: none;
-  stroke: #ffd46a;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-.aa__vuelta-punta {
-  fill: #ffd46a;
-}
-/* El "¿seguro?" en el rojo de lo que no se deshace, como en la colina y en la barra. */
-.aa__de-cero--confirmar {
-  border-color: #a3361c;
-  background: #a3361c;
-}
-.aa__de-cero--confirmar :is(.aa__vuelta-arco, .aa__vuelta-punta) {
-  stroke: #fff8ec;
-}
-.aa__de-cero--confirmar .aa__vuelta-punta {
-  fill: #fff8ec;
-}
-
 /* ─── Angie ──────────────────────────────────────────────────────────────────────────────────── */
 
 /* Her feet are where they are in `planeta/`: with the music she only gets to her size there. */
@@ -1062,7 +1003,84 @@
 .aa__sin-sonido:hover {
   color: #fff;
 }
-:is(.aa__opcion, .aa__sin-sonido, .aa__de-cero):focus-visible {
+
+/* With a saved game the link opens the menu of the quiet ways out, in the same place. */
+.aa__mas .aa__sin-sonido {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.aa__flechita {
+  width: 0.75em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: rotate 0.2s;
+}
+[aria-expanded='true'] .aa__flechita {
+  rotate: 180deg;
+}
+/* Opaque and without blurring what is behind: in Opera Neon a layer that reads the backdrop on
+   every frame made the notice draw itself in pieces. */
+.aa__menu {
+  position: absolute;
+  top: calc(var(--suelo) - 140 * var(--u));
+  left: calc(50% + var(--dx));
+  translate: -50% 0;
+  z-index: 2;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 2px solid rgba(255, 248, 236, 0.22);
+  border-radius: 18px;
+  background: #1c1a4a;
+  box-shadow: 0 12px 30px rgba(5, 5, 30, 0.55);
+}
+.aa__item {
+  --ico: #ffd46a;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  padding: 0.6em 0.9em 0.6em 0.7em;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #f2eaff;
+  font:
+    700 max(0.9rem, 16.5 * var(--u)) / 1.1 'Baloo 2',
+    var(--font-display, system-ui, sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aa__item:hover {
+  background: rgba(255, 248, 236, 0.1);
+}
+.aa__ico {
+  width: 1.25em;
+  fill: none;
+  stroke: var(--ico);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aa__ico-lleno {
+  fill: var(--ico);
+}
+/* What cannot be undone is told apart before it is touched, and turns red when it asks. */
+.aa__item--borrar {
+  --ico: #ff9a82;
+  color: #ffb4a3;
+}
+.aa__item--confirmar,
+.aa__item--confirmar:hover {
+  --ico: #fff8ec;
+  background: #a3361c;
+  color: #fff8ec;
+}
+
+:is(.aa__opcion, .aa__sin-sonido, .aa__item):focus-visible {
   outline: 3px solid #fffaf0;
   outline-offset: 2px;
 }
@@ -1121,6 +1139,13 @@
     margin-top: 0.25em;
     font-size: clamp(0.9rem, 2.1cqh, 1.15rem);
   }
+  .aa__mas {
+    position: relative;
+  }
+  .aa__menu {
+    top: 100%;
+    left: 50%;
+  }
   .aa__sin-sonido {
     position: static;
     translate: none;
@@ -1140,7 +1165,7 @@
 }
 
 /* Chosen: the question is answered, and the titles did their part. */
-:host(:is(.aa--musica, .aa--aventura)) :is(.aa__dicho, .aa__opcion, .aa__sin-sonido, .aa__de-cero) {
+:host(:is(.aa--musica, .aa--aventura)) :is(.aa__dicho, .aa__opcion, .aa__sin-sonido, .aa__mas) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease-in;

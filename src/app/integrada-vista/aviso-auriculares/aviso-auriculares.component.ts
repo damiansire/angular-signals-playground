@@ -151,7 +151,8 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
     '[style.--pausa.ms]': 'pausaDelDichoMs',
     '[style.--n1]': 'letrasDelPrimero',
     '(pointerdown)': '$event.stopPropagation()',
-    '(click)': '$event.stopPropagation()',
+    '(click)': 'alTocar($event)',
+    '(keydown.escape)': 'cerrarElMenu(true)',
   },
 })
 export class AvisoAuricularesComponent {
@@ -188,7 +189,7 @@ export class AvisoAuricularesComponent {
   protected readonly suena = signal<Lado | null>(null);
   protected readonly estrellas = estrellasDelAlba(11, 70);
   protected readonly radioDeLaLuz = RADIO_DE_LA_LUZ;
-  /** The biggest ones, away from the top strip: on a phone a cross fell on "Empezar de cero". */
+  /** The biggest ones, away from the top strip: the skip-link shows up there. */
   protected readonly destellos = this.estrellas.filter((e) => e.r >= 3 && e.y >= 110);
   protected readonly dicho = DICHO;
   protected readonly titulos = TITULOS;
@@ -599,6 +600,28 @@ export class AvisoAuricularesComponent {
   protected pedirEmpezarDeCero(e: MouseEvent): void {
     e.stopPropagation();
     this.empezarDeCero.emit();
+  }
+
+  /** The menu of the quiet ways out, under "Seguir la aventura": only with a saved game. */
+  protected readonly menuAbierto = signal(false);
+  private readonly abreMenu = viewChild<ElementRef<HTMLButtonElement>>('abreMenu');
+  protected alternarElMenu(): void {
+    this.menuAbierto.update((abierto) => !abierto);
+  }
+  /** Escape gives the focus back to the toggle: it was inside the menu that just went away. */
+  protected cerrarElMenu(devolverElFoco = false): void {
+    if (!this.menuAbierto()) return;
+    this.menuAbierto.set(false);
+    if (devolverElFoco) this.abreMenu()?.nativeElement.focus();
+  }
+
+  /**
+   * Nothing under the notice hears its touches. A touch anywhere but on the menu closes it, as any
+   * dropdown does.
+   */
+  protected alTocar(e: MouseEvent): void {
+    e.stopPropagation();
+    if (!(e.target instanceof Element && e.target.closest('.aa__mas'))) this.cerrarElMenu();
   }
 
   private probar(): void {

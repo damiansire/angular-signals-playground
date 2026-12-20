@@ -361,23 +361,6 @@
     </g>
   }
 </svg>
-<!-- Con partida guardada el aviso sigue directo a la historia: borrarla va acá, porque la colina que
-     tenía su ficha ya no se ve. La confirmación es corta: a 375 px, la de la colina no entraba. -->
-@if (retoma()) {
-  <button
-    class="aa__de-cero"
-    type="button"
-    [class.aa__de-cero--confirmar]="confirmandoBorrado()"
-    (click)="pedirEmpezarDeCero($event)"
-  >
-    <svg class="aa__vuelta" viewBox="0 0 24 24" aria-hidden="true">
-      <path class="aa__vuelta-arco" d="M5.5 12a6.5 6.5 0 1 0 2-4.7" />
-      <path class="aa__vuelta-punta" d="M4 4.5v5h5z" />
-    </svg>
-    <span>{{ confirmandoBorrado() ? '¿Borrar todo?' : 'Empezar de cero' }}</span>
-  </button>
-}
-
 <!-- What Angie says, in the same dialogue bubble as on the hill: it is written one letter at a time,
      and the second line is the question. It names the dialog. -->
 <p id="aa-titulo" class="aa__dicho">
@@ -548,10 +531,60 @@
       >
       <span class="aa__bajada">{{ bajadas.aventura }}</span>
     </button>
-    <!-- The way out, small and quiet: she keeps her headphones. -->
-    <button class="aa__sin-sonido" type="button" (click)="elegirAventura(false)">
-      {{ sinSonido }}
-    </button>
+    @if (retoma()) {
+      <!-- With a saved game the quiet ways out share a menu: going on without sound, and wiping the
+           game, which the hill that had its own button no longer shows. -->
+      <div class="aa__mas">
+        <button
+          #abreMenu
+          class="aa__sin-sonido aa__abre-menu"
+          type="button"
+          aria-controls="aa-menu"
+          [attr.aria-expanded]="menuAbierto()"
+          (click)="alternarElMenu()"
+        >
+          Más opciones
+          <svg class="aa__flechita" viewBox="0 0 12 8" aria-hidden="true">
+            <path d="M1.5 1.5 6 6l4.5-4.5" />
+          </svg>
+        </button>
+        @if (menuAbierto()) {
+          <ul id="aa-menu" class="aa__menu">
+            <li>
+              <button class="aa__item" type="button" (click)="elegirAventura(false)">
+                <svg class="aa__ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+                  <path d="m16 9.5 5 5m0-5-5 5" />
+                </svg>
+                {{ sinSonido }}
+              </button>
+            </li>
+            <li>
+              <!-- Wiping asks twice in words, the same as everywhere else in the view. -->
+              <button
+                class="aa__item aa__item--borrar"
+                type="button"
+                [class.aa__item--confirmar]="confirmandoBorrado()"
+                (click)="pedirEmpezarDeCero($event)"
+              >
+                <svg class="aa__ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" />
+                  <path class="aa__ico-lleno" d="M4 4.5v5h5z" />
+                </svg>
+                {{
+                  confirmandoBorrado() ? '¿Borrar todo? Toca otra vez' : 'Borrar todo el progreso'
+                }}
+              </button>
+            </li>
+          </ul>
+        }
+      </div>
+    } @else {
+      <!-- The way out, small and quiet: she keeps her headphones. -->
+      <button class="aa__sin-sonido" type="button" (click)="elegirAventura(false)">
+        {{ sinSonido }}
+      </button>
+    }
   </div>
 </div>
 <p class="aa__lado" aria-live="polite">

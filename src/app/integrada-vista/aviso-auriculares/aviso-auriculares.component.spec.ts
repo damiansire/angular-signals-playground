@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 
 import { sonido } from '../../libs/sonido';
@@ -27,7 +27,19 @@ describe('AvisoAuricularesComponent al retomar', () => {
     pantalla.remove();
   });
 
-  async function retomar(tocar = elegirLaAventura): Promise<HTMLElement> {
+  type Toque = (
+    host: HTMLElement,
+    fixture: ComponentFixture<AvisoAuricularesComponent>,
+  ) => void | Promise<void>;
+
+  /** With a saved game, going on without sound is inside the menu under the adventure. */
+  const sinSonidoDelMenu: Toque = async (host, fixture) => {
+    boton(host, '.aa__abre-menu').click();
+    await fixture.whenStable();
+    boton(host, '.aa__item').click();
+  };
+
+  async function retomar(tocar: Toque = elegirLaAventura): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(AvisoAuricularesComponent);
     pantalla.appendChild(fixture.nativeElement);
     fixture.componentRef.setInput('retoma', true);
@@ -38,9 +50,21 @@ describe('AvisoAuricularesComponent al retomar', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
-    tocar(host);
+    await tocar(host, fixture);
     await fixture.whenStable();
     return host;
+  }
+
+  async function abrirConPartida(): Promise<{
+    host: HTMLElement;
+    fixture: ComponentFixture<AvisoAuricularesComponent>;
+  }> {
+    const fixture = TestBed.createComponent(AvisoAuricularesComponent);
+    pantalla.appendChild(fixture.nativeElement);
+    fixture.componentRef.setInput('retoma', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return { host: fixture.nativeElement as HTMLElement, fixture };
   }
 
   it('seguir la aventura prende el sonido y lo desbloquea', async () => {
@@ -68,7 +92,7 @@ describe('AvisoAuricularesComponent al retomar', () => {
     const alternar = vi.spyOn(sonido(), 'alternar').mockReturnValue(false);
     const desbloquear = vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
 
-    await retomar((host) => host.querySelector<HTMLButtonElement>('.aa__sin-sonido')?.click());
+    await retomar(sinSonidoDelMenu);
 
     expect(vi.mocked(alternar).mock.calls).toEqual([[false]]);
     expect(desbloquear).not.toHaveBeenCalled();
@@ -77,11 +101,68 @@ describe('AvisoAuricularesComponent al retomar', () => {
   it('"Aventura sin sonido" la deja con su cara de guía, no de susto', async () => {
     vi.spyOn(sonido(), 'alternar').mockReturnValue(false);
 
-    const host = await retomar((h) =>
-      h.querySelector<HTMLButtonElement>('.aa__sin-sonido')?.click(),
-    );
+    const host = await retomar(sinSonidoDelMenu);
 
     expect(host.querySelector<HTMLElement>('.aa__angie')?.dataset['expresion']).toBe('guia');
+  });
+
+  it('las salidas calladas van en un menú cerrado, y borrar es una de ellas', async () => {
+    const { host, fixture } = await abrirConPartida();
+    const abre = boton(host, '.aa__abre-menu');
+    expect(abre.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('.aa__menu')).toBeNull();
+
+    abre.click();
+    await fixture.whenStable();
+
+    expect(abre.getAttribute('aria-expanded')).toBe('true');
+    const items = [...host.querySelectorAll('.aa__item')].map((b) => b.textContent?.trim());
+    expect(items).toEqual(['Aventura sin sonido', 'Borrar todo el progreso']);
+  });
+
+  it('borrar lo pide la vista, que confirma con palabras', async () => {
+    const { host, fixture } = await abrirConPartida();
+    const pedidos = vi.fn();
+    fixture.componentInstance.empezarDeCero.subscribe(pedidos);
+    boton(host, '.aa__abre-menu').click();
+    await fixture.whenStable();
+
+    boton(host, '.aa__item--borrar').click();
+    fixture.componentRef.setInput('confirmandoBorrado', true);
+    await fixture.whenStable();
+
+    expect(pedidos).toHaveBeenCalledOnce();
+    expect(boton(host, '.aa__item--borrar').textContent).toContain('¿Borrar todo?');
+  });
+
+  it('un toque fuera del menú lo cierra, y Escape devuelve el foco a quien lo abrió', async () => {
+    const { host, fixture } = await abrirConPartida();
+    const abre = boton(host, '.aa__abre-menu');
+    abre.click();
+    await fixture.whenStable();
+    host.querySelector<HTMLElement>('.aa__dicho')!.click();
+    await fixture.whenStable();
+    expect(host.querySelector('.aa__menu'), 'tocando afuera').toBeNull();
+
+    abre.click();
+    await fixture.whenStable();
+    boton(host, '.aa__item').focus();
+    boton(host, '.aa__item').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    await fixture.whenStable();
+    expect(host.querySelector('.aa__menu'), 'con Escape').toBeNull();
+    expect(document.activeElement).toBe(abre);
+  });
+
+  it('sin partida no hay menú: "Aventura sin sonido" queda a la vista', async () => {
+    const fixture = TestBed.createComponent(AvisoAuricularesComponent);
+    pantalla.appendChild(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.aa__abre-menu')).toBeNull();
+    expect(boton(host, '.aa__sin-sonido').textContent?.trim()).toBe('Aventura sin sonido');
   });
 
   it('al cargar, el foco va a la aventura, sin anillo hasta que se use el teclado', async () => {
