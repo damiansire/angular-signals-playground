@@ -82,17 +82,17 @@ export const READ_SIGNAL_SYSTEM: ManipulableChallenge = {
       ? { text: 'const doble = total() * 2;', knob: K }
       : { text: 'const doble = total * 2;', knob: K },
   ],
-  // Multiplicar la FUNCIÓN da NaN: sin los paréntesis nunca leíste el valor.
-  settle: (s: SystemState) => ({ numero: s.actions === 0 ? 0 : s.knobs[K] === 1 ? 14 : 0 }),
+  // Multiplying the FUNCTION gives NaN, and the gauge shows it: a 0 read as a value that was read.
+  settle: (s: SystemState) => ({ numero: s.actions === 0 ? 0 : s.knobs[K] === 1 ? 14 : NaN }),
   healthy: (s: SystemState) => s.values['numero'] === 14,
 };
 
 /** 1/5 · set reemplaza el valor, y el valor anterior se lee. */
 export const SET_SIGNAL_SYSTEM: ManipulableChallenge = {
   knobs: knob('cambiar de dónde sale el valor nuevo'),
-  gauges: [{ id: 'valor', label: 'valor' }],
+  gauges: [{ id: 'sumas', label: 'sumas hechas' }],
   action: 'sumar uno',
-  start: { valor: 0 },
+  start: { sumas: 0 },
   code: (k) => [
     { text: 'const total = signal(0);' },
     { text: '' },
@@ -100,8 +100,10 @@ export const SET_SIGNAL_SYSTEM: ManipulableChallenge = {
       ? { text: 'total.set(total() + 1);', knob: K }
       : { text: 'total.set(total + 1);', knob: K },
   ],
-  settle: (s: SystemState) => ({ valor: s.knobs[K] === 1 ? s.actions : 0 }),
-  healthy: (s: SystemState) => s.actions >= 2 && s.values['valor'] === s.actions,
+  // The function plus 1 is a text, not a number: nothing gets added. That is why the gauge counts
+  // additions and not the value, which never was the 0 it used to show.
+  settle: (s: SystemState) => ({ sumas: s.knobs[K] === 1 ? s.actions : 0 }),
+  healthy: (s: SystemState) => s.actions >= 2 && s.values['sumas'] === s.actions,
 };
 
 /** 1/6 · update calcula el valor nuevo a partir del anterior. */

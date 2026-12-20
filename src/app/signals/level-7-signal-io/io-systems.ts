@@ -29,28 +29,33 @@ export const INPUT_OUTPUT_SYSTEM: ManipulableChallenge = {
   healthy: (s: SystemState) => s.actions > 0 && s.values['desfasado'] === 0,
 };
 
-/** 7/2 · model hace el two-way sin dos piezas que mantener en sincronía. */
+/**
+ * 7/2 · The input and output pair does not lose anything: with `[(valor)]` the parent gets every
+ * change. What it cannot do is write its own state, so whoever reads `valor()` right after emitting
+ * still gets the old one, until the parent sends it back on the next render.
+ */
 export const MODEL_SYSTEM: ManipulableChallenge = {
   knobs: knob('atar el par input y output a mano o usar model'),
-  gauges: [{ id: 'perdidos', label: 'cambios perdidos' }],
+  gauges: [{ id: 'viejos', label: 'guardados viejos' }],
   action: 'editar en el hijo',
-  start: { perdidos: 0 },
+  start: { viejos: 0 },
   code: (k) =>
     k[K] === 1
       ? [
           { text: 'readonly valor = model(0);', knob: K },
           { text: '' },
           { text: 'this.valor.set(nuevo);' },
+          { text: 'guardar(this.valor());' },
         ]
       : [
           { text: 'readonly valor = input(0);', knob: K },
           { text: 'readonly valorChange = output<number>();' },
           { text: '' },
           { text: 'this.valorChange.emit(nuevo);' },
+          { text: 'guardar(this.valor());' },
         ],
-  // Emitiendo sin escribir el propio estado, el hijo muestra el valor viejo hasta que vuelve.
-  settle: (s: SystemState) => ({ perdidos: s.knobs[K] === 1 ? 0 : s.actions }),
-  healthy: (s: SystemState) => s.actions > 0 && s.values['perdidos'] === 0,
+  settle: (s: SystemState) => ({ viejos: s.knobs[K] === 1 ? 0 : s.actions }),
+  healthy: (s: SystemState) => s.actions > 0 && s.values['viejos'] === 0,
 };
 
 /** 7/3 · input.required avisa en build; el opcional te deja el undefined adentro. */

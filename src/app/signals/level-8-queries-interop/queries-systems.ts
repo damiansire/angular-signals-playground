@@ -45,7 +45,10 @@ export const RXJS_INTEROP_SYSTEM: ManipulableChallenge = {
   healthy: (s: SystemState) => s.actions > 0 && s.values['sobrantes'] === 0,
 };
 
-/** 8/3 · viewChildren se actualiza sola cuando la lista crece. */
+/**
+ * 8/3 · viewChildren updates itself when the list grows. The copy is a field, so it is read while
+ * the component is built: there are no rows yet, the same empty query as 8/1.
+ */
 export const VIEW_CHILDREN_SYSTEM: ManipulableChallenge = {
   knobs: knob('copiar la lista una vez o leer la query'),
   gauges: [
@@ -53,16 +56,16 @@ export const VIEW_CHILDREN_SYSTEM: ManipulableChallenge = {
     { id: 'reales', label: 'reales' },
   ],
   action: 'agregar una fila',
-  start: { vistos: 3, reales: 3 },
+  start: { vistos: 0, reales: 3 },
   code: (k) => [
     { text: 'readonly filas = viewChildren<ElementRef<HTMLElement>>("fila");' },
     { text: '' },
     k[K] === 1
-      ? { text: 'const total = computed(() => this.filas().length);', knob: K }
-      : { text: 'const total = this.filas().length;', knob: K },
+      ? { text: 'readonly total = computed(() => this.filas().length);', knob: K }
+      : { text: 'readonly total = this.filas().length;', knob: K },
   ],
   settle: (s: SystemState) => ({
-    vistos: s.knobs[K] === 1 ? 3 + s.actions : 3,
+    vistos: s.knobs[K] === 1 ? 3 + s.actions : 0,
     reales: 3 + s.actions,
   }),
   healthy: (s: SystemState) => s.actions > 0 && s.values['vistos'] === s.values['reales'],

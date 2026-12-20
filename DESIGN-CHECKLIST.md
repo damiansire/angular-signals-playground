@@ -478,6 +478,11 @@ posición de la perilla. Estos ítems son los defectos que YA aparecieron.
       7/6 una sacudida de 320 ms no alcanzaba para notar que `submit()` retuvo el envío. Ahora la vía
       dice "retenida", y el pulso que falla vuelve a la antena en lugar de desaparecer.
 
+- [ ] (2026-12-20) La lectura es la que da Angular con ESE código, no la que conviene al desafío: 1/4
+      mostraba 0 donde da `NaN`; 1/5, "valor 0" donde queda un texto; 7/2, cambios "perdidos" que el
+      padre sí recibe (lo que falla es leerlos en el hijo antes del render), y 8/3, 3 filas vistas
+      donde la copia hecha al construir da 0. Lo cuida `desafios-contra-angular.spec.ts`.
+
 ## Lo que la app HACE, no lo que dice
 
 - [ ] Ningún contador de pendientes que apure ("te faltan N") en un recorrido
