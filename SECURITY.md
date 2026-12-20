@@ -4,20 +4,21 @@
 
 This is a static, client-side teaching playground published to GitHub Pages. It
 has no backend, no accounts, no authentication and no user data: everything runs
-in your browser, and the only thing it persists is a cart demo's quantities in
-`localStorage`. The published site counts visits with GoatCounter's image pixel
-(the route and the referrer; no cookies and no third-party script), and through
-the same pixel how far players get in the journey, split by the level of
-signals experience they picked in the opening notice (the milestone, that level
-and a range of minutes; nothing that tells one player from another, see ADR
-0034). The same events say which journey pages are reached and solved, which
-hints are opened, how many minutes the tab stays visible and whether a saved
-game is picked up; nothing new is stored in the browser, and a single visit is
-followed only through GoatCounter's own server-side session (ADR 0035). When it
-rains on `/planeta`, the browser also streams one music file from a Cloudflare R2
-bucket. That keeps
-the realistic attack surface small, and worth being
-explicit about rather than implying more than there is.
+in your browser. What it persists stays there, in `localStorage`: the saved game
+(`signals-cuaderno`), the sound, pause and radio settings, and a cart demo's
+quantities. The published site counts visits with GoatCounter's image pixel (the
+route and the referrer; no cookies and no third-party script), and through the
+same pixel how far players get in the journey (the milestone and a range of
+minutes; nothing that tells one player from another, see ADR 0034). Whoever
+answered how much they knew about signals, when the opening notice asked it
+(until 2026-12-18, ADR 0037), still sends that answer along. The same events say
+which journey pages are reached and solved, which hints are opened, how many
+minutes the tab stays visible and whether a saved game is picked up; nothing new
+is stored in the browser, and a single visit is followed only through
+GoatCounter's own server-side session (ADR 0035). When it rains on `/planeta`,
+the browser also streams one music file from a Cloudflare R2 bucket. That keeps
+the realistic attack surface small, and worth being explicit about rather than
+implying more than there is.
 
 What is still worth reporting:
 

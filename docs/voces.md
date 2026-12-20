@@ -1,7 +1,7 @@
 # Voces de Gemini
 
-El prólogo, las cinemáticas, las hojas del viaje y la charla de la colina hablan con voces grabadas
-de Gemini TTS. Por qué se generan antes y no en vivo:
+El lore, el prólogo, las cinemáticas, las hojas del viaje y la charla de la colina hablan con voces
+grabadas de Gemini TTS. Por qué se generan antes y no en vivo:
 [ADR 0022](./adr/0022-el-prologo-habla-con-voces-grabadas.md); cómo se sumó el resto de la app y
 por qué hay varias claves: [ADR 0023](./adr/0023-toda-la-app-habla-con-voces-grabadas.md).
 
@@ -33,10 +33,9 @@ escribirla para esa línea, sin tocar lo que se ve en pantalla.
 
 Hacen falta las claves de `claves` en `voces.json` (variables de entorno; en Windows el script
 también las busca en las variables de usuario) y un ffmpeg en `FFMPEG`. Cada clave es de un
-proyecto de Google Cloud distinto, con su propio cupo. Son los cinco proyectos de la cuenta de
-facturación Expert Account, que no admite más de cinco. `GEMINI_API_KEY_5` salió de `claves` el
-2026-12-18: `cuebook-2f1c8` no tiene facturación desde el 2026-12-12, y con el nivel gratuito sus
-voces no cuentan como pagas:
+proyecto de Google Cloud distinto, con su propio cupo. Hoy son cuatro: `GEMINI_API_KEY_5` salió de
+`claves` el 2026-12-18, porque `cuebook-2f1c8` no tiene facturación desde el 2026-12-12 y con el
+nivel gratuito sus voces no cuentan como pagas. Queda en la tabla para saber de quién es:
 
 | Variable           | Proyecto                                 | Nombre de la clave               |
 | ------------------ | ---------------------------------------- | -------------------------------- |

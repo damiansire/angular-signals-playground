@@ -3,17 +3,17 @@
 Lo que tiene que cumplir todo lo que suena en la app. Sirve para la revisión de sonido que vamos a
 hacer más adelante: cada requisito dice dónde vive, así se puede comprobar de oído y en el código.
 
-La plomería (un solo contexto, todo sintetizado, nada tira) la decidió el
-[ADR 0002](./adr/0002-capa-de-juego-cinematicas-partida-y-sonido.md). Acá van los requisitos de
+La plomería (un solo contexto, nada tira) la decidió el
+[ADR 0002](./adr/0002-capa-de-juego-cinematicas-partida-y-sonido.md), cuando todo era sintetizado. Acá van los requisitos de
 **qué** suena y **cómo se tiene que sentir**.
 
 ## Reglas para toda la app
 
-1. **Lo grabado manda: voces, música de fondo y efectos; lo sintetizado queda de respaldo.** Sin archivos ni red (`libs/sonido.ts`). Las
-   excepciones son las voces de Gemini (prólogo, cinemáticas, hojas del viaje y colina), que se bajan como mp3 ([`voces.md`](./voces.md),
-   [ADR 0022](./adr/0022-el-prologo-habla-con-voces-grabadas.md)); sin ellas, la línea habla con blips. Y la música de fondo,
-   grabada con Lyria ([`musica.md`](./musica.md), [ADR 0032](./adr/0032-la-musica-de-fondo-es-grabada.md)); sin ella, la escena
-   queda en silencio. Y los efectos, grabaciones CC0 ([`efectos.md`](./efectos.md),
+1. **Lo grabado manda: voces, música de fondo y efectos; lo sintetizado queda de respaldo**, sin archivos ni red (`libs/sonido.ts`).
+   Las voces de Gemini (prólogo, cinemáticas, hojas del viaje, colina y lore) se bajan como mp3 ([`voces.md`](./voces.md),
+   [ADR 0022](./adr/0022-el-prologo-habla-con-voces-grabadas.md)); sin ellas, la línea habla con blips, salvo el viaje, los
+   pensamientos y el narrador, que quedan callados. La música de fondo está grabada con Lyria ([`musica.md`](./musica.md),
+   [ADR 0032](./adr/0032-la-musica-de-fondo-es-grabada.md)); sin ella, la escena queda en silencio. Los efectos son grabaciones CC0 ([`efectos.md`](./efectos.md),
    [ADR 0036](./adr/0036-los-efectos-de-sonido-son-grabados-cc0.md)); si la grabación no está lista, suena el sintetizado de antes.
 2. **Nada depende de que suene.** Sin Web Audio, con el sonido apagado o si el audio se rompe, todo
    sigue igual y en silencio.
@@ -170,7 +170,7 @@ prólogo ([lore-inicial](./historia/lore-inicial.md)).
 - [x] (2026-12-18) El narrador habla con su voz grabada (`es-419-csagent-9`, elegida de oído por
       Damian; [`voces.md`](./voces.md)). Usa `decirGrabada`, sin blips: un narrador en blips sonaría
       a otro personaje.
-- [ ] **A revisar de oído:** las nueve líneas del narrador dentro de la cinemática, sobre todo cómo
+- [ ] **A revisar de oído:** las once líneas del narrador dentro de la cinemática, sobre todo cómo
       dice «Zone.js» y «skills».
 - [ ] **A revisar de oído:** si `colina-c` es la música del lore o hace falta una propia, y el
       volumen de los golpes contra la música.

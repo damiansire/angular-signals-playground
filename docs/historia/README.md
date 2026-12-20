@@ -3,7 +3,7 @@
 Lo que es verdad en el mundo de _Las aventuras de Angie por el SignalVerso_. Este archivo manda: si
 un guion, una escena o un comentario lo contradice, se corrige el otro, o se discute acá primero.
 
-- [Recorrido](./recorrido.md): la historia de la colina al epílogo, etapa por etapa, con los 40
+- [Recorrido](./recorrido.md): la historia de la colina al epílogo, etapa por etapa, con los 42
   desafíos ubicados.
 - [La cinemática del lore](./lore-inicial.md): por qué la tripulación vive en el espacio, con las
   líneas del narrador y su puesta.
