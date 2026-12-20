@@ -120,8 +120,8 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       que tapa en `.tusi__overlay` (la colina: lamparita, sonido, pausa, "Entrar") va `inert`, y se
       suelta recién cuando la cámara llega a la colina. Defecto resuelto (2026-11-11): Tab salía de
       la invitación a la lamparita y a las fichas de la colina, invisibles detrás del aviso. Tabular
-      con teclas reales: con el aviso el ciclo es la música, la aventura, "Aventura sin sonido", skip-link y
-      "Empezar de cero" (si hay partida); en la colina vuelve a la lamparita.
+      con teclas reales: con el aviso el ciclo es la música, la aventura, "Aventura sin sonido" (con partida, "Más
+      opciones" y, abierto, su menú) y el skip-link; en la colina vuelve a la lamparita.
 
 - [ ] (2026-11-13) El skip-link se ve cuando toma el foco, también sobre la hoja del viaje y sobre
       una cinemática. Defecto resuelto: iba en `z-index: 50`, debajo de la hoja (70) y de la

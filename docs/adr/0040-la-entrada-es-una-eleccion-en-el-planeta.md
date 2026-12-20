@@ -15,7 +15,9 @@ o la aventura, «al fin y al cabo es el mismo planeta».
    11 planetitas, uno por capítulo, hacia la noche. Dice «Este es mi planeta.» y «¿Qué hacemos hoy?».
 2. **Los títulos son los botones, y lo que tiene en las manos también.** «Música para programar», con
    «Yo paseo mientras tú trabajas», y «Vivir la aventura», con «Aprende Signals por el SignalVerso».
-   Debajo, «Aventura sin sonido». Tocar en cualquier otro lado ya no elige.
+   Debajo, «Aventura sin sonido». Tocar en cualquier otro lado ya no elige. Con partida guardada, ahí
+   va «Más opciones», un menú que se despliega con «Aventura sin sonido» y «Borrar todo el progreso»
+   (2026-12-21): borrar ya no es un botón suelto arriba a la izquierda.
 3. **Es el planeta de `/planeta`, no una copia.** Los dos dibujan `app-mundo` con la misma geometría, y
    ella está en un lugar de su recorrido (`DESDE_LA_ELECCION`, entre el mirador y la rosa). Al elegir la
    música se va la noche, ella salta a su tamaño y la pantalla del planeta abre en ese mismo cuadro, con
