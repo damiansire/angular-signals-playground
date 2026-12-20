@@ -8,7 +8,13 @@ import { CLAVE_EXPERIENCIA } from './aviso-auriculares';
 
 const boton = (host: HTMLElement, clase: string): HTMLButtonElement =>
   host.querySelector<HTMLButtonElement>(clase)!;
-const elegirLaAventura = (host: HTMLElement): void => boton(host, '.aa__opcion--aventura').click();
+/** With a saved game the adventure goes on; without one, it starts. */
+const elegirLaAventura = (host: HTMLElement): void =>
+  (
+    host.querySelector<HTMLButtonElement>('.aa__item--continuar') ?? boton(host, '.aa__item--nueva')
+  ).click();
+const textos = (host: HTMLElement): string[] =>
+  [...host.querySelectorAll('.aa__titulo')].map((t) => t.textContent?.trim() ?? '');
 
 describe('AvisoAuricularesComponent al retomar', () => {
   let pantalla: HTMLElement;
@@ -32,11 +38,11 @@ describe('AvisoAuricularesComponent al retomar', () => {
     fixture: ComponentFixture<AvisoAuricularesComponent>,
   ) => void | Promise<void>;
 
-  /** With a saved game, going on without sound is inside the menu under the adventure. */
+  /** Without sound is the speaker in the corner, and then the game as always. */
   const sinSonidoDelMenu: Toque = async (host, fixture) => {
-    boton(host, '.aa__abre-menu').click();
+    boton(host, '.aa__parlante').click();
     await fixture.whenStable();
-    boton(host, '.aa__item').click();
+    elegirLaAventura(host);
   };
 
   async function retomar(tocar: Toque = elegirLaAventura): Promise<HTMLElement> {
@@ -78,7 +84,7 @@ describe('AvisoAuricularesComponent al retomar', () => {
     expect(desbloquear).toHaveBeenCalledOnce();
   });
 
-  it('la lamparita que tiene en la mano hace lo mismo que el título', async () => {
+  it('la lamparita que tiene en la mano hace lo mismo que Continuar', async () => {
     const alternar = vi.spyOn(sonido(), 'alternar').mockReturnValue(true);
     const desbloquear = vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
 
@@ -88,7 +94,7 @@ describe('AvisoAuricularesComponent al retomar', () => {
     expect(desbloquear).toHaveBeenCalledOnce();
   });
 
-  it('"Aventura sin sonido" sigue callado: ni lo prende ni lo desbloquea', async () => {
+  it('con el parlante apagado sigue callado: ni lo prende ni lo desbloquea', async () => {
     const alternar = vi.spyOn(sonido(), 'alternar').mockReturnValue(false);
     const desbloquear = vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
 
@@ -98,7 +104,7 @@ describe('AvisoAuricularesComponent al retomar', () => {
     expect(desbloquear).not.toHaveBeenCalled();
   });
 
-  it('"Aventura sin sonido" la deja con su cara de guía, no de susto', async () => {
+  it('sin sonido la deja con su cara de guía, no de susto', async () => {
     vi.spyOn(sonido(), 'alternar').mockReturnValue(false);
 
     const host = await retomar(sinSonidoDelMenu);
@@ -106,73 +112,66 @@ describe('AvisoAuricularesComponent al retomar', () => {
     expect(host.querySelector<HTMLElement>('.aa__angie')?.dataset['expresion']).toBe('guia');
   });
 
-  it('las salidas calladas van en un menú cerrado, y borrar es una de ellas', async () => {
-    const { host, fixture } = await abrirConPartida();
-    const abre = boton(host, '.aa__abre-menu');
-    expect(abre.getAttribute('aria-expanded')).toBe('false');
-    expect(host.querySelector('.aa__menu')).toBeNull();
-
-    abre.click();
-    await fixture.whenStable();
-
-    expect(abre.getAttribute('aria-expanded')).toBe('true');
-    const items = [...host.querySelectorAll('.aa__item')].map((b) => b.textContent?.trim());
-    expect(items).toEqual(['Aventura sin sonido', 'Borrar todo el progreso']);
+  it('con partida, el menú es Continuar, Nueva partida y, aparte, Escuchar música', async () => {
+    const { host } = await abrirConPartida();
+    expect(textos(host)).toEqual(['Continuar', 'Nueva partida', 'Escuchar música']);
+    expect(host.querySelector('.aa__item--cursor .aa__titulo')?.textContent).toBe('Continuar');
   });
 
-  it('borrar lo pide la vista, que confirma con palabras', async () => {
+  it('nueva partida, con una guardada, no la sigue: pide borrar a la vista y confirma con palabras', async () => {
     const { host, fixture } = await abrirConPartida();
     const pedidos = vi.fn();
+    const siguio = vi.fn();
     fixture.componentInstance.empezarDeCero.subscribe(pedidos);
-    boton(host, '.aa__abre-menu').click();
-    await fixture.whenStable();
+    fixture.componentInstance.retomar.subscribe(siguio);
 
-    boton(host, '.aa__item--borrar').click();
+    boton(host, '.aa__item--nueva').click();
     fixture.componentRef.setInput('confirmandoBorrado', true);
     await fixture.whenStable();
 
     expect(pedidos).toHaveBeenCalledOnce();
-    expect(boton(host, '.aa__item--borrar').textContent).toContain('¿Borrar todo?');
+    expect(siguio).not.toHaveBeenCalled();
+    expect(boton(host, '.aa__item--nueva').textContent).toContain('¿Borrar tu partida?');
   });
 
-  it('un toque fuera del menú lo cierra, y Escape devuelve el foco a quien lo abrió', async () => {
+  it('las flechas mueven el cursor y el foco, y dan la vuelta', async () => {
     const { host, fixture } = await abrirConPartida();
-    const abre = boton(host, '.aa__abre-menu');
-    abre.click();
-    await fixture.whenStable();
-    host.querySelector<HTMLElement>('.aa__dicho')!.click();
-    await fixture.whenStable();
-    expect(host.querySelector('.aa__menu'), 'tocando afuera').toBeNull();
-
-    abre.click();
-    await fixture.whenStable();
-    boton(host, '.aa__item').focus();
-    boton(host, '.aa__item').dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-    );
-    await fixture.whenStable();
-    expect(host.querySelector('.aa__menu'), 'con Escape').toBeNull();
-    expect(document.activeElement).toBe(abre);
+    const flecha = async (key: string): Promise<string | undefined> => {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(host.querySelector('.aa__item--cursor'));
+      return host.querySelector('.aa__item--cursor .aa__titulo')?.textContent ?? undefined;
+    };
+    await new Promise((r) => setTimeout(r));
+    expect(await flecha('ArrowDown')).toBe('Nueva partida');
+    expect(await flecha('ArrowDown')).toBe('Escuchar música');
+    expect(await flecha('ArrowDown')).toBe('Continuar');
+    expect(await flecha('ArrowUp')).toBe('Escuchar música');
   });
 
-  it('sin partida no hay menú: "Aventura sin sonido" queda a la vista', async () => {
+  it('sin partida no hay Continuar, y el parlante de la esquina dice qué hace', async () => {
     const fixture = TestBed.createComponent(AvisoAuricularesComponent);
     pantalla.appendChild(fixture.nativeElement);
     fixture.detectChanges();
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('.aa__abre-menu')).toBeNull();
-    expect(boton(host, '.aa__sin-sonido').textContent?.trim()).toBe('Aventura sin sonido');
+    expect(textos(host)).toEqual(['Nueva partida', 'Escuchar música']);
+    const parlante = boton(host, '.aa__parlante');
+    expect(parlante.getAttribute('aria-label')).toBe('Jugar sin sonido');
+    expect(parlante.getAttribute('aria-pressed')).toBe('false');
+    parlante.click();
+    await fixture.whenStable();
+    expect(parlante.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('al cargar, el foco va a la aventura, sin anillo hasta que se use el teclado', async () => {
+  it('al cargar, el foco va a lo primero del menú, sin anillo hasta que se use el teclado', async () => {
     const fixture = TestBed.createComponent(AvisoAuricularesComponent);
     pantalla.appendChild(fixture.nativeElement);
     fixture.detectChanges();
     await fixture.whenStable();
     await new Promise((r) => setTimeout(r));
     const host = fixture.nativeElement as HTMLElement;
-    expect(document.activeElement).toBe(host.querySelector('.aa__opcion--aventura'));
+    expect(document.activeElement).toBe(host.querySelector('.aa__item'));
     expect(host.classList.contains('aa--sin-anillo')).toBe(true);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
     expect(host.classList.contains('aa--sin-anillo')).toBe(false);
@@ -224,8 +223,7 @@ describe('AvisoAuricularesComponent sin la pregunta de experiencia', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelectorAll('.aa__opcion')).toHaveLength(2);
-    expect(boton(host, '.aa__opcion--aventura').textContent).toContain('Seguir la aventura');
+    expect(textos(host)[0]).toBe('Continuar');
     host.click();
     expect(siguio, 'un toque en cualquier lado no elige').toBe(false);
     elegirLaAventura(host);
@@ -265,7 +263,7 @@ describe('AvisoAuricularesComponent, las dos opciones', () => {
 
   it('la música prende el sonido en el mismo toque, la deja en su tamaño y avisa una sola vez', async () => {
     const { host, pasos, fixture } = await abrir();
-    boton(host, '.aa__opcion--musica').click();
+    boton(host, '.aa__item--musica').click();
     expect(sonido().desbloquear).toHaveBeenCalledOnce();
     // Once chosen, the other one no longer answers.
     elegirLaAventura(host);
@@ -285,19 +283,19 @@ describe('AvisoAuricularesComponent, las dos opciones', () => {
     await fixture.whenStable();
     expect(host.classList.contains('aa--aventura')).toBe(true);
     expect(giro()).not.toBe(antes);
-    expect(boton(host, '.aa__opcion--aventura').textContent).toContain('Vivir la aventura');
+    expect(textos(host)[0]).toBe('Nueva partida');
     expect(pasos).toEqual([]);
   });
 
-  it('el puntero sobre un lado lo trae adelante, y al salir vuelve', async () => {
+  it('el puntero sobre una opción trae adelante su lado, y al salir vuelve', async () => {
     const { host, fixture } = await abrir();
     const mira = async (tipo: string, clase: string) => {
       boton(host, clase).dispatchEvent(new PointerEvent(tipo));
       await fixture.whenStable();
       return host.dataset['mira'];
     };
-    expect(await mira('pointerenter', '.aa__opcion--musica')).toBe('musica');
-    expect(await mira('pointerleave', '.aa__opcion--musica')).toBeUndefined();
+    expect(await mira('pointerenter', '.aa__item--musica')).toBe('musica');
+    expect(await mira('pointerleave', '.aa__item--musica')).toBeUndefined();
     expect(await mira('pointerenter', '.aa__en-su-mano--aventura')).toBe('aventura');
   });
 });

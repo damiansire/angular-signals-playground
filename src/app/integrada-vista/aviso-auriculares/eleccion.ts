@@ -164,14 +164,53 @@ export function planetitas(cuantos: number): readonly Planetita[] {
   });
 }
 
-/** What each side says (Damian, 2026-12-21). With a game saved, the adventure is the one to go on with. */
-export const TITULOS: Readonly<Record<Opcion | 'retoma', readonly [string, string]>> = {
-  musica: ['Música para', 'programar'],
-  aventura: ['Vivir la', 'aventura'],
-  retoma: ['Seguir la', 'aventura'],
-};
-export const BAJADAS: Readonly<Record<Opcion, string>> = {
-  musica: 'Yo paseo mientras tú trabajas',
-  aventura: 'Aprende Signals por el SignalVerso',
-};
-export const SIN_SONIDO = 'Aventura sin sonido';
+/**
+ * The start menu, as in a game (Damian, 2026-12-21): going on comes first when there is something to
+ * go on with, then a new game, and the music apart, below. `lado` is the side of the planet it belongs
+ * to: looking at it brings that sky forward.
+ */
+export type ItemDelMenu = 'continuar' | 'nueva' | 'musica';
+export interface Item {
+  readonly id: ItemDelMenu;
+  readonly titulo: string;
+  readonly bajada: string;
+  readonly lado: Opcion;
+}
+
+/**
+ * With a saved game, a new one wipes it: it says so before it is touched, and asks again in words
+ * (`confirmando`), the same confirmation as everywhere else in the view.
+ */
+export function itemsDelMenu(retoma: boolean, confirmando = false): readonly Item[] {
+  const nueva: Item = {
+    id: 'nueva',
+    lado: 'aventura',
+    ...(!retoma
+      ? { titulo: 'Nueva partida', bajada: 'Aprende Signals por el SignalVerso' }
+      : confirmando
+        ? { titulo: '¿Borrar tu partida?', bajada: 'Elige otra vez para empezar de cero' }
+        : { titulo: 'Nueva partida', bajada: 'Borra tu partida y empieza de cero' }),
+  };
+  const musica: Item = {
+    id: 'musica',
+    lado: 'musica',
+    titulo: 'Escuchar música',
+    bajada: 'Yo paseo mientras tú trabajas',
+  };
+  if (!retoma) return [nueva, musica];
+  const continuar: Item = {
+    id: 'continuar',
+    lado: 'aventura',
+    titulo: 'Continuar',
+    bajada: 'Sigue donde quedaste',
+  };
+  return [continuar, nueva, musica];
+}
+
+/** The cursor goes round: past the last item it is on the first again, as in a game menu. */
+export function moverElCursor(actual: number, paso: 1 | -1, cuantos: number): number {
+  return (((actual + paso) % cuantos) + cuantos) % cuantos;
+}
+
+/** The speaker in the corner, by what touching it does. */
+export const PARLANTE = { apagar: 'Jugar sin sonido', prender: 'Jugar con sonido' } as const;

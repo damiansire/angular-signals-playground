@@ -39,7 +39,9 @@
   inset: 0;
   z-index: 20;
   display: block;
-  overflow: hidden;
+  /* Clip and not hidden: a hidden box still scrolls to whatever takes the focus, and the whole
+     notice slid aside with it. */
+  overflow: clip;
   container-type: size;
   user-select: none;
   -webkit-user-select: none;
@@ -910,55 +912,47 @@
   height: 42%;
 }
 
-/* The titles, each in the sky of its side: not a button with a box, the words of the place. */
+/* The start menu, in the sky of the night: words of the place with a cursor, not buttons in boxes. */
 .aa__opciones {
-  /* From the middle of the screen to the middle of each title. */
-  --dx: min(537 * var(--u), 50cqw - 182 * var(--u));
-}
-.aa__opcion {
   position: absolute;
-  top: calc(var(--suelo) - 362 * var(--u));
-  translate: -50% 0;
+  /* By its left edge, past her lamp: its widest line ("¿Borrar tu partida?") still ends inside. */
+  left: calc(50% + 330 * var(--u));
+  /* Under the path of planets that comes out of her lamp, not across it. */
+  top: calc(var(--suelo) - 290 * var(--u));
   width: max-content;
+  display: grid;
+  gap: calc(6 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aa__item {
+  position: relative;
+  display: block;
+  width: 100%;
   border: 0;
-  padding: 0.4em 0.8em;
-  border-radius: 1.4em;
+  padding: 0.3em 0.6em 0.3em 1.5em;
   background: none;
   font-family: 'Baloo 2', var(--font-display, system-ui, sans-serif);
-  text-align: center;
+  text-align: left;
+  white-space: nowrap;
+  color: #d9cff7;
   cursor: pointer;
   transition:
-    scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    color 0.15s ease-out,
+    translate 0.2s cubic-bezier(0.3, 1.6, 0.5, 1),
     opacity 0.25s ease-in;
 }
-.aa__opcion--musica {
-  left: calc(50% - var(--dx));
-  /* Strong enough for the cream subtitle to reach 3:1 on the warm sky, measured on the pixel. */
-  --sombra: rgba(110, 25, 80, 0.55);
-}
-.aa__opcion--aventura {
-  left: calc(50% + var(--dx));
-  --sombra: rgba(6, 5, 32, 0.55);
-}
-:host([data-mira='musica']) .aa__opcion--musica,
-:host([data-mira='aventura']) .aa__opcion--aventura {
-  scale: 1.07;
-}
-:host([data-mira='musica']) :is(.aa__opcion--aventura, .aa__sin-sonido),
-:host([data-mira='aventura']) .aa__opcion--musica {
-  opacity: 0.55;
-}
-/* A soft shade behind the words, with no edge: it lifts them off the sky without making a card. */
-.aa__opcion::before {
-  content: '';
-  position: absolute;
-  inset: -45% -28%;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(closest-side, var(--sombra), transparent);
-}
-.aa__opcion:active {
+.aa__item:active {
   scale: 0.97;
+}
+/* The cursor is where the focus is: its star says it, so it needs no ring of its own. */
+.aa__item:focus-visible {
+  outline: none;
+}
+.aa__item--cursor {
+  color: #ffd46a;
+  translate: calc(10 * var(--u)) 0;
 }
 .aa__titulo,
 .aa__bajada {
@@ -966,229 +960,151 @@
 }
 .aa__titulo {
   font-weight: 800;
-  font-size: calc(49 * var(--u));
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-}
-.aa__bajada {
-  margin-top: 0.45em;
-  color: #fffaf0;
-  text-shadow: 0 1px 0.4em rgba(40, 10, 50, 0.75);
-  font-weight: 700;
-  font-size: max(0.82rem, 20 * var(--u));
-  line-height: 1.2;
-}
-.aa__opcion--musica .aa__titulo {
-  color: #fffaf0;
-  text-shadow:
-    0 0.08em 0 #8a2d5c,
-    0 0.2em 0.5em rgba(90, 20, 70, 0.55);
-}
-.aa__opcion--aventura .aa__titulo {
-  color: #ffd46a;
+  font-size: calc(40 * var(--u));
+  line-height: 1.05;
   text-shadow:
     0 0.08em 0 #2c1c66,
     0 0.2em 0.5em rgba(5, 5, 35, 0.8);
 }
-
-/* The way out: a quiet text link under the adventure. */
-.aa__sin-sonido {
+.aa__bajada {
+  margin-top: 0.15em;
+  color: #b9addf;
+  text-shadow: 0 1px 0.4em rgba(5, 5, 35, 0.85);
+  font-weight: 700;
+  font-size: max(0.8rem, 18 * var(--u));
+  line-height: 1.2;
+}
+.aa__item--cursor .aa__bajada {
+  color: #fffaf0;
+}
+/* The music apart and smaller: it is not part of the game. */
+.aa__item--aparte {
+  margin-top: calc(22 * var(--u));
+}
+.aa__item--musica .aa__titulo {
+  font-size: calc(32 * var(--u));
+}
+/* What cannot be undone turns pink when it asks. */
+.aa__item--confirmar,
+.aa__item--confirmar.aa__item--cursor {
+  color: #ff9ac8;
+}
+.aa__cursor {
   position: absolute;
-  left: calc(50% + var(--dx));
-  top: calc(var(--suelo) - 190 * var(--u));
-  translate: -50% 0;
-  padding: 0.5em 0.8em;
+  left: 0.2em;
+  top: calc(0.3em + 23 * var(--u));
+  width: calc(26 * var(--u));
+  translate: 0 -50%;
+  fill: currentColor;
+  opacity: 0;
+  filter: drop-shadow(0 0 0.25em rgba(255, 212, 106, 0.7));
+}
+.aa__item--musica .aa__cursor {
+  top: calc(0.3em + 16 * var(--u));
+}
+.aa__item--cursor .aa__cursor {
+  opacity: 1;
+  animation: aa-cursor 1.2s ease-in-out infinite;
+}
+@keyframes aa-cursor {
+  50% {
+    scale: 0.7;
+    rotate: 45deg;
+  }
+}
+
+/* Going on without sound: a speaker in the corner, quiet until it is looked at. */
+.aa__parlante {
+  position: absolute;
+  top: max(14px, 24 * var(--u));
+  right: max(14px, 24 * var(--u));
+  width: 46px;
+  height: 46px;
+  padding: 10px;
   border: 0;
-  border-radius: 0.6em;
-  background: none;
-  color: #c9c0f0;
-  font-family: 'Baloo 2', var(--font-display, system-ui, sans-serif);
-  font-weight: 600;
-  font-size: max(0.8rem, 15.5 * var(--u));
-  text-decoration: underline;
-  text-underline-offset: 0.28em;
+  border-radius: 50%;
+  background: rgba(20, 18, 60, 0.55);
+  color: #d9cff7;
   cursor: pointer;
-  opacity: 0.6;
   transition:
     color 0.2s ease-out,
     opacity 0.25s ease-in;
 }
-:host([data-mira='aventura']) .aa__sin-sonido,
-.aa__sin-sonido:is(:hover, :focus-visible) {
-  opacity: 1;
+.aa__parlante:hover {
+  color: #ffd46a;
 }
-.aa__sin-sonido:hover {
-  color: #fff;
-}
-
-/* With a saved game the link opens the menu of the quiet ways out, in the same place. */
-.aa__mas .aa__sin-sonido {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-}
-.aa__flechita {
-  width: 0.75em;
+.aa__parlante svg {
+  display: block;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
-  transition: rotate 0.2s;
-}
-[aria-expanded='true'] .aa__flechita {
-  rotate: 180deg;
-}
-/* Opaque and without blurring what is behind: in Opera Neon a layer that reads the backdrop on
-   every frame made the notice draw itself in pieces. */
-.aa__menu {
-  position: absolute;
-  top: calc(var(--suelo) - 140 * var(--u));
-  left: calc(50% + var(--dx));
-  translate: -50% 0;
-  z-index: 2;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  border: 2px solid rgba(255, 248, 236, 0.22);
-  border-radius: 18px;
-  background: #1c1a4a;
-  box-shadow: 0 12px 30px rgba(5, 5, 30, 0.55);
-}
-.aa__item {
-  --ico: #ffd46a;
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  width: 100%;
-  padding: 0.6em 0.9em 0.6em 0.7em;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: #f2eaff;
-  font:
-    700 max(0.9rem, 16.5 * var(--u)) / 1.1 'Baloo 2',
-    var(--font-display, system-ui, sans-serif);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.aa__item:hover {
-  background: rgba(255, 248, 236, 0.1);
-}
-.aa__ico {
-  width: 1.25em;
-  fill: none;
-  stroke: var(--ico);
-  stroke-width: 2.2;
-  stroke-linecap: round;
   stroke-linejoin: round;
 }
-.aa__ico-lleno {
-  fill: var(--ico);
+.aa__parlante-cuerpo {
+  fill: currentColor;
 }
-/* What cannot be undone is told apart before it is touched, and turns red when it asks. */
-.aa__item--borrar {
-  --ico: #ff9a82;
-  color: #ffb4a3;
-}
-.aa__item--confirmar,
-.aa__item--confirmar:hover {
-  --ico: #fff8ec;
-  background: #a3361c;
-  color: #fff8ec;
-}
-
-:is(.aa__opcion, .aa__sin-sonido, .aa__item):focus-visible {
+.aa__parlante:focus-visible {
   outline: 3px solid #fffaf0;
   outline-offset: 2px;
 }
-:host(.aa--sin-anillo) .aa__opcion:focus-visible {
-  outline: none;
-}
 
-/* Barely room at the sides (16:10): the titles would touch the notes. */
+/* Barely room at the side (16:10): nearer her lamp, and smaller. */
 @container (max-aspect-ratio: 17 / 10) {
   .aa__opciones {
-    --dx: calc(50cqw - 162 * var(--u));
+    left: calc(50% + 280 * var(--u));
+    top: calc(var(--suelo) - 250 * var(--u));
   }
   .aa__titulo {
-    font-size: calc(43 * var(--u));
+    font-size: calc(34 * var(--u));
   }
-  .aa__bajada {
-    font-size: max(0.82rem, 17.5 * var(--u));
+  .aa__item--musica .aa__titulo {
+    font-size: calc(28 * var(--u));
   }
 }
+/* Taller than that: under Angie, over the green of the planet, on a piece of night of its own.
+   Opaque and without blurring what is behind: in Opera Neon a layer that read the backdrop on every
+   frame made the notice draw itself in pieces. */
 @container (max-aspect-ratio: 3 / 2) {
   .aa__opciones {
-    position: absolute;
     left: 50%;
     top: calc(50cqh + 6cqh);
     translate: -50% 0;
-    display: grid;
-    gap: clamp(8px, 1.8cqh, 18px);
-    width: min(440px, 100cqw - 32px);
-  }
-  .aa__aventura {
-    display: grid;
-    justify-items: center;
-  }
-  /* Over the green of the planet each one brings its sky. */
-  .aa__opcion {
-    position: static;
-    translate: none;
-    width: 100%;
-    padding: 0.8em 1em 0.9em;
+    width: min(420px, 100cqw - 32px);
+    padding: 0.6em 0.8em 0.8em;
     border-radius: 22px;
+    background: #1c1a4a;
     box-shadow: 0 8px 22px rgba(10, 30, 40, 0.35);
   }
-  /* The card is its own backdrop. */
-  .aa__opcion::before {
-    content: none;
-  }
-  .aa__opcion--musica {
-    background: linear-gradient(160deg, #c777b4, #f58f8f 45%, #ffc27c);
-  }
-  .aa__opcion--aventura {
-    background: linear-gradient(160deg, #14153f, #2c2769 55%, #5c4593);
-  }
   .aa__titulo {
-    font-size: clamp(1.25rem, min(3.9cqh, 6.8cqw), 2.2rem);
+    font-size: clamp(1.25rem, min(3.6cqh, 6.4cqw), 2rem);
   }
-  .aa__titulo br {
-    display: none;
+  .aa__item--musica .aa__titulo {
+    font-size: clamp(1.05rem, min(2.8cqh, 5cqw), 1.5rem);
   }
   .aa__bajada {
-    margin-top: 0.25em;
-    font-size: clamp(0.9rem, 2.1cqh, 1.15rem);
+    font-size: clamp(0.85rem, 1.9cqh, 1.05rem);
   }
-  .aa__mas {
-    position: relative;
+  .aa__item--aparte {
+    margin-top: 0.4em;
   }
-  .aa__menu {
-    top: 100%;
-    left: 50%;
+  .aa__item {
+    white-space: normal;
   }
-  .aa__sin-sonido {
-    position: static;
-    translate: none;
-    margin-top: 0.2em;
-    color: #f2eaff;
-    font-size: 0.95rem;
-    text-shadow: 0 1px 4px rgba(10, 20, 40, 0.8);
-    /* No pointer to look at the adventure first: over the planet it stays readable. */
-    opacity: 1;
+  .aa__cursor {
+    top: calc(0.3em + clamp(0.62rem, min(1.8cqh, 3.2cqw), 1rem));
+    width: 0.9rem;
   }
-}
-/* Wider than tall but not enough: side by side. */
-@container (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 3 / 2) {
-  .aa__opciones {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-    width: min(860px, 100cqw - 48px);
+  .aa__item--musica .aa__cursor {
+    top: calc(0.3em + clamp(0.52rem, min(1.4cqh, 2.5cqw), 0.75rem));
+  }
+  .aa__item--cursor {
+    translate: 6px 0;
   }
 }
 
 /* Chosen: the question is answered, and the titles did their part. */
-:host(:is(.aa--musica, .aa--aventura)) :is(.aa__dicho, .aa__opcion, .aa__sin-sonido, .aa__mas) {
+:host(:is(.aa--musica, .aa--aventura)) :is(.aa__dicho, .aa__opciones, .aa__parlante) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease-in;
@@ -1224,7 +1140,8 @@
   .aa__aurora,
   .aa__nota,
   .aa__planetita,
-  .aa__chispas-mano path {
+  .aa__chispas-mano path,
+  .aa__item--cursor .aa__cursor {
     animation: none;
   }
   .aa__dicho,

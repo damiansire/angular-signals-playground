@@ -497,97 +497,57 @@
     tabindex="-1"
     aria-hidden="true"
     class="aa__en-su-mano aa__en-su-mano--aventura"
-    (click)="elegirAventura()"
+    (click)="elegirAventura(conSonido())"
     (pointerenter)="mirar('aventura')"
     (pointerleave)="mirar(null)"
   ></button>
 </div>
 
-<div class="aa__opciones">
-  <button
-    class="aa__opcion aa__opcion--musica"
-    type="button"
-    (click)="elegirMusica()"
-    (pointerenter)="mirar('musica')"
-    (pointerleave)="mirar(null)"
-    (focus)="enfocar('musica')"
-    (blur)="mirar(null)"
-  >
-    <span class="aa__titulo">{{ titulos.musica[0] }} <br />{{ titulos.musica[1] }}</span>
-    <span class="aa__bajada">{{ bajadas.musica }}</span>
-  </button>
-  <div class="aa__aventura">
-    <button
-      #aventura
-      class="aa__opcion aa__opcion--aventura"
-      type="button"
-      (click)="elegirAventura()"
-      (pointerenter)="mirar('aventura')"
-      (pointerleave)="mirar(null)"
-      (focus)="enfocar('aventura')"
-      (blur)="mirar(null)"
-    >
-      <span class="aa__titulo"
-        >{{ tituloDeLaAventura()[0] }} <br />{{ tituloDeLaAventura()[1] }}</span
+<!-- The start menu, as in a game: a cursor goes through it with the pointer or the arrows. -->
+<ul class="aa__opciones" aria-label="Menú">
+  @for (item of items(); track item.id; let i = $index) {
+    <li [class.aa__item--aparte]="item.id === 'musica'">
+      <button
+        #item
+        type="button"
+        [class]="'aa__item aa__item--' + item.id"
+        [class.aa__item--cursor]="enElCursor() === item.id"
+        [class.aa__item--confirmar]="item.id === 'nueva' && confirmandoBorrado()"
+        (click)="elegir(item)"
+        (keydown.arrowdown)="moverElCursor($event, 1)"
+        (keydown.arrowup)="moverElCursor($event, -1)"
+        (pointerenter)="apuntar(i)"
+        (pointerleave)="mirar(null)"
+        (focus)="apuntar(i, true)"
+        (blur)="mirar(null)"
       >
-      <span class="aa__bajada">{{ bajadas.aventura }}</span>
-    </button>
-    @if (retoma()) {
-      <!-- With a saved game the quiet ways out share a menu: going on without sound, and wiping the
-           game, which the hill that had its own button no longer shows. -->
-      <div class="aa__mas">
-        <button
-          #abreMenu
-          class="aa__sin-sonido aa__abre-menu"
-          type="button"
-          aria-controls="aa-menu"
-          [attr.aria-expanded]="menuAbierto()"
-          (click)="alternarElMenu()"
-        >
-          Más opciones
-          <svg class="aa__flechita" viewBox="0 0 12 8" aria-hidden="true">
-            <path d="M1.5 1.5 6 6l4.5-4.5" />
-          </svg>
-        </button>
-        @if (menuAbierto()) {
-          <ul id="aa-menu" class="aa__menu">
-            <li>
-              <button class="aa__item" type="button" (click)="elegirAventura(false)">
-                <svg class="aa__ico" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-                  <path d="m16 9.5 5 5m0-5-5 5" />
-                </svg>
-                {{ sinSonido }}
-              </button>
-            </li>
-            <li>
-              <!-- Wiping asks twice in words, the same as everywhere else in the view. -->
-              <button
-                class="aa__item aa__item--borrar"
-                type="button"
-                [class.aa__item--confirmar]="confirmandoBorrado()"
-                (click)="pedirEmpezarDeCero($event)"
-              >
-                <svg class="aa__ico" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" />
-                  <path class="aa__ico-lleno" d="M4 4.5v5h5z" />
-                </svg>
-                {{
-                  confirmandoBorrado() ? '¿Borrar todo? Toca otra vez' : 'Borrar todo el progreso'
-                }}
-              </button>
-            </li>
-          </ul>
-        }
-      </div>
-    } @else {
-      <!-- The way out, small and quiet: she keeps her headphones. -->
-      <button class="aa__sin-sonido" type="button" (click)="elegirAventura(false)">
-        {{ sinSonido }}
+        <svg class="aa__cursor" viewBox="-1 -1 2 2" aria-hidden="true">
+          <path d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z" />
+        </svg>
+        <span class="aa__titulo">{{ item.titulo }}</span>
+        <span class="aa__bajada">{{ item.bajada }}</span>
       </button>
+    </li>
+  }
+</ul>
+<!-- Going on without sound, in the corner: what is left of the old quiet ways out. -->
+<button
+  class="aa__parlante"
+  type="button"
+  [attr.aria-pressed]="!conSonido()"
+  [attr.aria-label]="parlante.apagar"
+  [title]="conSonido() ? parlante.apagar : parlante.prender"
+  (click)="alternarElSonido()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="aa__parlante-cuerpo" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+    @if (conSonido()) {
+      <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+    } @else {
+      <path d="m16 9.5 5 5m0-5-5 5" />
     }
-  </div>
-</div>
+  </svg>
+</button>
 <p class="aa__lado" aria-live="polite">
   @switch (suena()) {
     @case ('izquierda') {

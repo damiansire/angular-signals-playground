@@ -11,6 +11,8 @@ import {
   SALTO_AL_PLANETA_MS,
   SOL_DE_LA_LLEGADA,
   enLaCurva,
+  itemsDelMenu,
+  moverElCursor,
   planetitas,
 } from './eleccion';
 
@@ -74,5 +76,36 @@ describe('la elección en el planeta', () => {
     expect(fin).toMatchObject({ x: 30, y: 10 });
     expect(despues.giro).toBeCloseTo(fin.giro);
     expect((Math.atan2(despues.y - 10, despues.x - 30) * 180) / Math.PI).toBeCloseTo(fin.giro);
+  });
+});
+
+describe('el menú de inicio', () => {
+  const ids = (retoma: boolean): string[] => itemsDelMenu(retoma).map((i) => i.id);
+
+  it('continuar va primero solo si hay partida, y la música siempre al final', () => {
+    expect(ids(true)).toEqual(['continuar', 'nueva', 'musica']);
+    expect(ids(false)).toEqual(['nueva', 'musica']);
+  });
+
+  it('cada opción trae adelante su lado del planeta', () => {
+    const lados = Object.fromEntries(itemsDelMenu(true).map((i) => [i.id, i.lado]));
+    expect(lados).toEqual({ continuar: 'aventura', nueva: 'aventura', musica: 'musica' });
+  });
+
+  it('con partida, nueva partida avisa que borra, y al confirmar lo pregunta', () => {
+    const nueva = (retoma: boolean, confirmando: boolean) =>
+      itemsDelMenu(retoma, confirmando).find((i) => i.id === 'nueva')!;
+    expect(nueva(false, false).bajada).not.toMatch(/borra/i);
+    expect(nueva(true, false).bajada).toMatch(/borra/i);
+    expect(nueva(true, true).titulo).toBe('¿Borrar tu partida?');
+    // Without a game there is nothing to wipe, whatever the view is asking.
+    expect(nueva(false, true).titulo).toBe('Nueva partida');
+  });
+
+  it('el cursor da la vuelta en las dos puntas', () => {
+    expect(moverElCursor(0, 1, 3)).toBe(1);
+    expect(moverElCursor(2, 1, 3)).toBe(0);
+    expect(moverElCursor(0, -1, 3)).toBe(2);
+    expect(moverElCursor(1, -1, 2)).toBe(0);
   });
 });

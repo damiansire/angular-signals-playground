@@ -7,7 +7,9 @@
      cualquier pantalla. Las unidades `cq*` se resuelven en los hijos, contra este contenedor. */
   container-type: size;
   --u: max(100cqw / 1920, 100cqh / 1080);
-  overflow: hidden;
+  /* Clip and not hidden: the notice's sky goes past the edges, and a hidden box still scrolled to
+     the start menu's buttons when they took the focus, sliding the whole screen aside. */
+  overflow: clip;
   background: #e9f3e6;
   /* Toda la escena es la entrada: tocar en cualquier lado prende la idea. */
   cursor: pointer;

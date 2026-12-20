@@ -4,12 +4,14 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   input,
   output,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
 import { SILUETA_DE_NAVE, VOZ_DE_NAVE } from '../../components-draw/tripulacion/nave-del-prologo';
@@ -57,19 +59,21 @@ import {
 import {
   ALBA_DE_LA_LLEGADA,
   AL_PLANETA_MS,
-  BAJADAS,
   CAMINO,
   CAPITULOS,
   GIRO_MS,
   GRADOS_DE_LA_ELECCION,
   GRADOS_DE_LA_NOCHE,
   NOTAS,
+  PARLANTE,
   PENTAGRAMA,
   SALTO_AL_PLANETA_MS,
-  SIN_SONIDO,
   SOL_DE_LA_LLEGADA,
-  TITULOS,
+  itemsDelMenu,
+  moverElCursor,
   planetitas,
+  type Item,
+  type ItemDelMenu,
   type Opcion,
 } from './eleccion';
 import { crearSonidoDeLaCaida, type SonidoDeLaCaida } from './sonido-de-la-caida';
@@ -151,8 +155,7 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
     '[style.--pausa.ms]': 'pausaDelDichoMs',
     '[style.--n1]': 'letrasDelPrimero',
     '(pointerdown)': '$event.stopPropagation()',
-    '(click)': 'alTocar($event)',
-    '(keydown.escape)': 'cerrarElMenu(true)',
+    '(click)': '$event.stopPropagation()',
   },
 })
 export class AvisoAuricularesComponent {
@@ -192,12 +195,19 @@ export class AvisoAuricularesComponent {
   /** The biggest ones, away from the top strip: the skip-link shows up there. */
   protected readonly destellos = this.estrellas.filter((e) => e.r >= 3 && e.y >= 110);
   protected readonly dicho = DICHO;
-  protected readonly titulos = TITULOS;
-  protected readonly bajadas = BAJADAS;
-  protected readonly sinSonido = SIN_SONIDO;
-  protected readonly tituloDeLaAventura = computed(
-    () => TITULOS[this.retoma() ? 'retoma' : 'aventura'],
-  );
+  /** The start menu, and the item the cursor is on: the pointer and the arrows move it. */
+  protected readonly items = computed(() => itemsDelMenu(this.retoma(), this.confirmandoBorrado()));
+  private readonly cursor = signal<ItemDelMenu | null>(null);
+  /** By what it is and not by its row: the saved game comes in a moment late and adds a row on top. */
+  protected readonly enElCursor = computed(() => {
+    const id = this.cursor();
+    return this.items().some((item) => item.id === id) ? id : this.items()[0]?.id;
+  });
+  /** Until someone moves through the menu, the focus waits on its first item, whatever it is. */
+  private esperandoAlPrimero = false;
+  /** The speaker in the corner: the adventure goes on with it or without it. */
+  protected readonly conSonido = signal(true);
+  protected readonly parlante = PARLANTE;
   protected readonly pentagrama = PENTAGRAMA;
   protected readonly notas = NOTAS;
   protected readonly camino = CAMINO;
@@ -248,8 +258,8 @@ export class AvisoAuricularesComponent {
   protected readonly bollosDeNube = BOLLOS_DE_NUBE;
   protected readonly colaDeLaLuz = Array.from({ length: LARGO_DE_LA_COLA }, (_, i) => i);
 
-  /** The first focus, so Enter goes on with the story. */
-  private readonly aventura = viewChild.required<ElementRef<HTMLButtonElement>>('aventura');
+  /** The first item takes the focus, so Enter goes on with the story. */
+  private readonly botonesDelMenu = viewChildren<ElementRef<HTMLButtonElement>>('item');
   private readonly angie = viewChild.required(MascotaVivaComponent);
   private readonly aurora = viewChild.required<ElementRef<HTMLElement>>('aurora');
   private readonly cielo = viewChild.required<ElementRef<SVGSVGElement>>('cielo');
@@ -298,7 +308,8 @@ export class AvisoAuricularesComponent {
       // read as a state left on by mistake.
       if (!this.host.closest('.gone')) {
         this.host.classList.add('aa--sin-anillo');
-        this.aventura().nativeElement.focus({ preventScroll: true });
+        this.esperandoAlPrimero = true;
+        this.botonesDelMenu()[0]?.nativeElement.focus({ preventScroll: true });
         const alTeclear = (): void => this.host.classList.remove('aa--sin-anillo');
         this.host.ownerDocument.addEventListener('keydown', alTeclear, { once: true });
         this.destroyRef.onDestroy(() =>
@@ -597,31 +608,52 @@ export class AvisoAuricularesComponent {
     return Promise.allSettled(fundidos.map((a) => a.finished));
   }
 
-  protected pedirEmpezarDeCero(e: MouseEvent): void {
-    e.stopPropagation();
-    this.empezarDeCero.emit();
+  /** The saved game can add "Continuar" on top after the first focus: it goes up to it. */
+  private readonly focoEnElPrimero = afterRenderEffect(() => {
+    const primero = this.botonesDelMenu()[0]?.nativeElement;
+    this.items();
+    if (!this.esperandoAlPrimero || !primero) return;
+    primero.focus({ preventScroll: true });
+    this.cursor.set(null);
+  });
+
+  protected elegir(item: Item): void {
+    // Chosen: asking to confirm changes the rows, and the focus stays on the one that asks.
+    this.esperandoAlPrimero = false;
+    if (item.id === 'musica') this.elegirMusica();
+    // With a saved game a new one wipes it, and the view asks first.
+    else if (item.id === 'nueva' && this.retoma()) this.empezarDeCero.emit();
+    else this.elegirAventura(this.conSonido());
   }
 
-  /** The menu of the quiet ways out, under "Seguir la aventura": only with a saved game. */
-  protected readonly menuAbierto = signal(false);
-  private readonly abreMenu = viewChild<ElementRef<HTMLButtonElement>>('abreMenu');
-  protected alternarElMenu(): void {
-    this.menuAbierto.update((abierto) => !abierto);
-  }
-  /** Escape gives the focus back to the toggle: it was inside the menu that just went away. */
-  protected cerrarElMenu(devolverElFoco = false): void {
-    if (!this.menuAbierto()) return;
-    this.menuAbierto.set(false);
-    if (devolverElFoco) this.abreMenu()?.nativeElement.focus();
+  /** The cursor is on an item: its side of the planet comes forward, as with the pointer. */
+  protected apuntar(i: number, conElTeclado = false): void {
+    const item = this.items()[i];
+    if (!item) return;
+    this.cursor.set(item.id);
+    const lado = item.lado;
+    if (!lado) return;
+    if (conElTeclado) {
+      this.enfocar(lado);
+      return;
+    }
+    // The focus follows the pointer, so Enter chooses what the cursor is on and not something else.
+    this.esperandoAlPrimero = false;
+    this.botonesDelMenu()[i]?.nativeElement.focus({ preventScroll: true });
+    this.mirar(lado);
   }
 
-  /**
-   * Nothing under the notice hears its touches. A touch anywhere but on the menu closes it, as any
-   * dropdown does.
-   */
-  protected alTocar(e: MouseEvent): void {
-    e.stopPropagation();
-    if (!(e.target instanceof Element && e.target.closest('.aa__mas'))) this.cerrarElMenu();
+  /** The arrows move the cursor, and the focus with it: Enter chooses what it is on. */
+  protected moverElCursor(e: Event, paso: 1 | -1): void {
+    e.preventDefault();
+    this.esperandoAlPrimero = false;
+    const actual = this.items().findIndex((item) => item.id === this.enElCursor());
+    const i = moverElCursor(actual, paso, this.items().length);
+    this.botonesDelMenu()[i]?.nativeElement.focus({ preventScroll: true });
+  }
+
+  protected alternarElSonido(): void {
+    this.conSonido.update((con) => !con);
   }
 
   private probar(): void {
