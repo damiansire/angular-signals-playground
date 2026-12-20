@@ -1,0 +1,66 @@
+:host,
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pl__puerta {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.pl__puerta--abierta {
+  transform: scaleX(0.14);
+}
+.pl__brota {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pl-brota 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+@keyframes pl-brota {
+  from {
+    transform: scale(0.1, 0);
+  }
+}
+/* The glass goes over the rose in an arch: up, across and down. */
+.pl__campana,
+.pl__campana-alto {
+  transition: transform 0.6s cubic-bezier(0.45, 0, 0.3, 1);
+}
+.pl__campana--aparte {
+  transform: translateX(-76px);
+}
+.pl__campana-alto--arriba {
+  transform: translateY(-112px);
+}
+.pl__cafetera {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.pl__cafetera--hierve {
+  animation: pl-hierve 0.24s ease-in-out infinite alternate;
+}
+@keyframes pl-hierve {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg) scaleY(1.03);
+  }
+}
+.pl__numero {
+  fill: #fff;
+  font:
+    700 17px 'Baloo 2',
+    system-ui,
+    sans-serif;
+  letter-spacing: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  svg * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

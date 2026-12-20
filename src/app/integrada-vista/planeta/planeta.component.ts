@@ -20,21 +20,20 @@ import type { Emisora } from '../musica-de-fondo';
 import { MUSICA_EMISORAS } from '../musica-emisoras';
 import { tocarEnLinea, tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
-import { PIEDRA_DE_LA_COLINA } from '../piedra-de-la-colina';
 import { BanquitoComponent } from './banquito.component';
 import { CosechaComponent } from './cosecha.component';
-import { ESTRELLAS, FLORES, FLORES_DE_LEJOS, MANZANAS, MATAS, PRADERAS } from './planeta-dibujo';
+import { MundoComponent } from './mundo.component';
+import { NubeComponent } from './nube.component';
+import { ESTRELLAS } from './planeta-dibujo';
 import {
   BANQUITO,
   DURA,
   HUERTO_INICIAL,
-  LUGARES,
   SALE_A_LOS,
   VOLCANES,
   amanecer,
   cieloA,
   crearRutina,
-  gradosDelCantero,
   trabajar,
   type Accion,
   type Cantero,
@@ -42,6 +41,7 @@ import {
   type Momento,
   type Paso,
 } from './rutina';
+import { SolComponent } from './sol.component';
 import { TazaComponent } from './taza.component';
 import { VentanaConLluviaComponent } from './ventana-con-lluvia.component';
 
@@ -94,7 +94,10 @@ const ARCOIRIS_MS = 16_000;
     BanquitoComponent,
     CosechaComponent,
     MascotaVivaComponent,
+    MundoComponent,
+    NubeComponent,
     RouterLink,
+    SolComponent,
     TazaComponent,
     VentanaConLluviaComponent,
   ],
@@ -103,18 +106,8 @@ const ARCOIRIS_MS = 16_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanetaComponent {
-  protected readonly rayos = Array.from({ length: 12 }, (_, i) => i * 30);
   protected readonly estrellas = ESTRELLAS;
-  protected readonly matas = MATAS;
-  protected readonly flores = FLORES;
-  protected readonly praderas = PRADERAS;
-  protected readonly floresDeLejos = FLORES_DE_LEJOS;
-  protected readonly manzanas = MANZANAS;
-  protected readonly piedra = PIEDRA_DE_LA_COLINA;
   protected readonly volcanes = VOLCANES;
-  protected readonly gradosDelCantero = gradosDelCantero;
-  /** The fence goes along the whole garden, a little past its plots. */
-  protected readonly cerca = Array.from({ length: 11 }, (_, i) => LUGARES.huerto - 20 + i * 4);
   protected readonly bichos = [24, 47, 83, 101, 139, 158, 197, 221, 256, 283, 317, 338];
 
   private readonly angie = viewChild.required(MascotaVivaComponent);
@@ -647,13 +640,6 @@ export class PlanetaComponent {
 
   private trabajo(cantero: number, etapa: 0 | 1): void {
     this.canteros.update((h) => trabajar(h, cantero, etapa));
-  }
-
-  /** Two rows of three, each thing turned its own way. */
-  protected enLaCanasta(i: number): string {
-    const x = -26 + (i % 3) * 26;
-    const y = i > 2 ? -56 : -40;
-    return `translate(${x} ${y}) rotate(${((i * 47) % 80) - 40}) scale(.2)`;
   }
 
   /** What is left of the food: each bite takes the top, with the mark of her mouth. */
