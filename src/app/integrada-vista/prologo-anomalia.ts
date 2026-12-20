@@ -2260,8 +2260,13 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     ) {
       return;
     }
-    // The operators sheet scrolls on small screens: its keys are its own, like the wheel's.
-    if (scrollerDe(e.target)) return;
+    // Inside the open ship the keys belong to its pieces: the space must not pause the story, and
+    // nothing there scrolls, so the page behind must not either.
+    if (e.target instanceof Element && e.target.closest('.prologo__operadores')) {
+      const deslizaria = TECLAS_DE_DESPLAZAMIENTO.has(e.key) || e.code === 'Space';
+      if (deslizaria && !e.target.closest('button')) e.preventDefault();
+      return;
+    }
     // Nothing behind the prologue should scroll with the arrows while it plays.
     if (TECLAS_DE_DESPLAZAMIENTO.has(e.key)) {
       e.preventDefault();
@@ -2278,18 +2283,10 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     alternarPausa();
   };
 
-  /**
-   * Lo que scrollea por dentro del prólogo: el manual y la hoja del minijuego, que en un celular no
-   * entra. Con la hoja afuera de la lista, ni el dedo ni la rueda la bajaban y el botón de probar
-   * quedaba fuera de la vista: solo se podía saltar.
-   */
-  const scrollerDe = (t: EventTarget | null): HTMLElement | null =>
-    t instanceof Element ? t.closest<HTMLElement>('.prologo__manual, .prologo__operadores') : null;
-
   const alDesplazar = (e: Event): void => {
     if (terminado || raiz.hidden) return;
     // Adentro la rueda y el dedo scrollean esa hoja, y no siguen hasta lo que hay detrás.
-    if (scrollerDe(e.target)) e.stopPropagation();
+    if (manualDe(e.target)) e.stopPropagation();
     else e.preventDefault();
   };
 

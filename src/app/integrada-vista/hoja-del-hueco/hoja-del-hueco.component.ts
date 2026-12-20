@@ -3,8 +3,8 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  ViewEncapsulation,
   afterNextRender,
-  afterRenderEffect,
   computed,
   inject,
   input,
@@ -13,47 +13,42 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ManipulableSystemComponent } from '../../components-atom/manipulable-system/manipulable-system.component';
-import { act, healthOf, startOf } from '../../libs/manipulable-challenge';
+import { azar } from '../../libs/azar';
+import { SISTEMA_ESTABLECIDO, startOf } from '../../libs/manipulable-challenge';
+import { sinMovimiento } from '../../libs/muelle';
+import { el } from '../../libs/svg';
 import { tramosDeFrase } from '../../libs/tramos-de-frase';
-import { operadorEn, pistaDe, type Corrida } from '../ayuda-del-hueco';
-import type { HuecoDelPrologo } from '../operadores-del-prologo';
+import { corridaCon, operadorEn, pistaDe } from '../ayuda-del-hueco';
+import type { HuecoDelPrologo, Operador } from '../operadores-del-prologo';
+import { abrirNave, type NaveAbierta } from './nave-abierta';
+import { planoPara, type Plano } from './plano';
 
-/** Dónde está el operador del hueco, relativo al bloque de juego de la hoja. */
-interface Senal {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
-
-/**
- * Los tres operadores del minijuego y qué hace cada uno, en una frase. Van a la vista a propósito:
- * el prólogo es antes de aprender nada, y elegir entre tres nombres sin saber qué hacen era adivinar.
- */
-export const OPERADORES_DEL_HUECO = [
-  { nombre: 'map', hace: 'Cambia cada valor por el resultado de la cuenta.' },
-  { nombre: 'tap', hace: 'Mira cada valor, hace algo aparte y lo deja pasar igual.' },
-  { nombre: 'filter', hace: 'Deja pasar solo los valores donde la cuenta da verdadero.' },
-] as const;
+/** The flame grows and the pilot celebrates before the camera goes back to the story. */
+const FESTEJO_MS = 1100;
+/** What the camera takes to go back: the same as its transition in the CSS. */
+const SALIDA_MS = 450;
 
 /**
- * La hoja del manual de a bordo con el hueco de una nave, en el minijuego de operadores del prólogo.
- * Es componente aparte para cargarse diferida: su plantilla, su CSS, el desafío y su resaltador
- * pesaban en el bundle inicial de la vista, que nadie usa en el primer segundo.
+ * One gap of the prologue's operators minigame, played inside the ship that asks for it: choose the
+ * piece that goes in the pipe and see what reaches the engine (`nave-abierta.ts`).
+ *
+ * Es componente aparte para cargarse diferida: el dibujo y su CSS no los necesita nadie en el primer
+ * segundo. It keeps no encapsulation because the scene is drawn node by node, and Angular's scoped
+ * styles only reach what comes from a template; every class starts with `na-`.
  */
 @Component({
   selector: 'app-hoja-del-hueco',
-  imports: [ManipulableSystemComponent],
   templateUrl: './hoja-del-hueco.component.html',
   styleUrl: './hoja-del-hueco.component.css',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'prologo__operadores',
     tabindex: '-1',
     role: 'region',
     'aria-labelledby': 'prologo-hueco',
-    '[attr.data-quien]': 'claveDeNave[hueco().nave]',
+    '[class.na-sale]': 'saliendo()',
+    '[class.na-tapa]': 'adentro() && !saliendo()',
   },
 })
 export class HojaDelHuecoComponent {
@@ -62,119 +57,140 @@ export class HojaDelHuecoComponent {
   readonly total = input.required<number>();
   readonly saltar = output<void>();
 
-  /**
-   * The last run of the challenge on screen. Each gap opens already run once with the broken code
-   * (`arrancaCorrido`), the same run the challenge makes: the failure is visible before acting.
-   */
-  protected readonly corrida = linkedSignal<HuecoDelPrologo, Corrida | null>({
-    source: this.hueco,
-    computation: (h) => {
-      const estado = act(h.sistema, startOf(h.sistema));
-      return { estado, salud: healthOf(h.sistema, estado) };
-    },
-  });
-  /** The code that just failed is marked as such, here and on its card in the panel. */
-  protected readonly falla = computed(() => this.corrida()?.salud === 'broken');
-  /** Testing is the next step only once the code changed and has not run yet. */
-  protected readonly porProbar = computed(() => this.corrida()?.salud === 'idle');
-  /**
-   * The other ship explains only runs the player made. Shown with the opening run, on a phone it
-   * pushed the operator cards below the fold: "este falla" with nothing in sight to change it.
-   */
-  protected readonly pista = computed(() =>
-    this.corrioQuienJuega() ? pistaDe(this.hueco(), this.corrida()) : null,
+  /** The operator in the pipe. It opens with the wrong one the anomaly left there. */
+  private readonly puesto = linkedSignal<Operador>(() =>
+    operadorEn(this.hueco(), startOf(this.hueco().sistema)),
   );
-  private readonly corrioQuienJuega = linkedSignal({
-    source: this.hueco,
-    computation: () => false,
-  });
-  /** El encargo y la pista traen código entre comillas invertidas: se muestra como código. */
+  /**
+   * What the other ship says, only about runs the player made: the opening one shows its failure
+   * under the captain's order, which is what has to be read first.
+   */
+  protected readonly pista = signal<string | null>(null);
+  protected readonly saliendo = signal(false);
+  /** The camera got there: nothing of the story's scene is in sight, so it is not painted. */
+  protected readonly adentro = signal(false);
+
+  protected readonly encargo = computed(() => this.hueco().encargo.replaceAll('`', ''));
   protected readonly tramos = tramosDeFrase;
   /** La clave de color de cada nave, la misma que usa la caja de diálogo. */
   protected readonly claveDeNave = ['cap', 'naveA', 'naveB'] as const;
-  protected readonly operadores = OPERADORES_DEL_HUECO;
 
-  private readonly perilla = computed(() => this.hueco().sistema.knobs[0]);
-  /** Los operadores del hueco en el orden de la perilla. */
-  private readonly opciones = computed(() => {
-    const h = this.hueco();
-    const id = this.perilla().id;
-    return Array.from({ length: this.perilla().positions }, (_, p) =>
-      operadorEn(h, { knobs: { [id]: p }, actions: 0, values: {} }),
-    );
-  });
-  private readonly posicion = computed(() => this.corrida()?.estado.knobs[this.perilla().id] ?? 0);
-  /** El operador que está escrito en el hueco ahora. */
-  protected readonly puesto = computed(() => this.opciones()[this.posicion()]);
-
-  protected readonly senal = signal<Senal | null>(null, {
-    equal: (a, b) =>
-      a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h),
-  });
-
-  private readonly desafio = viewChild(ManipulableSystemComponent);
-  private readonly juego = viewChild<ElementRef<HTMLElement>>('juego');
-  private readonly trazo = viewChild<ElementRef<SVGPathElement>>('trazo');
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly escena = viewChild.required<ElementRef<SVGSVGElement>>('escena');
+  private readonly cielo = viewChild.required<ElementRef<SVGSVGElement>>('cielo');
+  private nave: NaveAbierta | null = null;
+  private plano: Plano | null = null;
+  /** The right piece ran: what is left is the celebration, and no other piece goes in. */
+  private resuelto = false;
+  private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    const host: HTMLElement = inject(ElementRef).nativeElement;
-    // El foco va a la hoja: con teclado, la orden se atiende sin buscarla.
-    afterNextRender(() => host.focus());
-    // La hoja es la misma para los tres huecos: bajada en uno, el siguiente abría sin su título.
-    afterRenderEffect(() => {
-      this.hueco();
-      host.scrollTop = 0;
-    });
-
-    // El operador cambia de ancho con cada nombre y el bloque se reacomoda con la ventana: la flecha
-    // se mide después de cada render y en cada cambio de tamaño, contra el token real del código.
-    afterRenderEffect(() => {
-      this.corrida();
-      this.hueco();
-      this.medir();
-    });
-    // Con cada operador nuevo el óvalo se vuelve a trazar: así se ve que el cambio cayó ahí.
-    const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-    afterRenderEffect(() => {
-      this.puesto();
-      if (quieto.matches) return;
-      this.trazo()?.nativeElement.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
-        duration: 450,
-        easing: 'ease-out',
-      });
-    });
-    const vigia = new ResizeObserver(() => this.medir());
+    const vigia = new ResizeObserver(() => this.reacomodar());
     afterNextRender(() => {
-      const juego = this.juego()?.nativeElement;
-      if (juego) vigia.observe(juego);
+      // El foco va a la hoja: con teclado, la orden se atiende sin buscarla.
+      this.host.focus({ preventScroll: true });
+      this.abrir();
+      void this.nave?.entrar(this.enLaHistoria()).then((llego) => {
+        this.adentro.set(true);
+        if (llego) void this.correr();
+      });
+      vigia.observe(this.host);
     });
-    inject(DestroyRef).onDestroy(() => vigia.disconnect());
-  }
-
-  protected alCorrer(corrida: Corrida): void {
-    this.corrida.set(corrida);
-    this.corrioQuienJuega.set(true);
-  }
-
-  /** Poner un operador desde el panel: es lo mismo que girar la perilla hasta él. */
-  protected elegir(nombre: string): void {
-    const posicion = this.opciones().indexOf(nombre);
-    if (posicion >= 0) this.desafio()?.fijar(this.perilla().id, posicion);
-  }
-
-  private medir(): void {
-    const juego = this.juego()?.nativeElement;
-    // El primer token de la perilla es el operador: el resto del renglón no cambia.
-    const token = juego?.querySelector<HTMLElement>('.ms__knob .ms__tk');
-    if (!juego || !token) return this.senal.set(null);
-    const j = juego.getBoundingClientRect();
-    const t = token.getBoundingClientRect();
-    if (t.width === 0) return this.senal.set(null);
-    this.senal.set({
-      x: Math.round(t.left - j.left),
-      y: Math.round(t.top - j.top),
-      w: Math.round(t.width),
-      h: Math.round(t.height),
+    inject(DestroyRef).onDestroy(() => {
+      vigia.disconnect();
+      if (this.timer) clearTimeout(this.timer);
+      this.nave?.soltar();
     });
+  }
+
+  /** Skipping is leaving with the ship as it is: the story goes on just the same (ADR 0002). */
+  protected irse(): void {
+    if (this.saliendo() || this.resuelto) return;
+    this.retirar();
+    this.luego(() => this.saltar.emit(), sinMovimiento() ? 0 : SALIDA_MS);
+  }
+
+  private abrir(): void {
+    const { width, height } = this.host.getBoundingClientRect();
+    this.plano = planoPara(width, height);
+    this.nave?.soltar();
+    this.nave = abrirNave(
+      this.escena().nativeElement,
+      this.hueco(),
+      this.plano,
+      this.puesto(),
+      (operador) => this.elegir(operador),
+    );
+    this.estrellar(width, height);
+  }
+
+  /** Turning the phone changes the plan, not the game: the same piece stays in and runs again. */
+  private reacomodar(): void {
+    const { width, height } = this.host.getBoundingClientRect();
+    if (width === 0 || this.saliendo() || planoPara(width, height) === this.plano) return;
+    this.abrir();
+    this.nave?.quedarse();
+    void this.correr();
+  }
+
+  private elegir(operador: Operador): void {
+    if (this.saliendo() || this.resuelto) return;
+    this.puesto.set(operador);
+    this.pista.set(null);
+    void this.correr({ deQuienJuega: true });
+  }
+
+  private async correr({ deQuienJuega = false } = {}): Promise<void> {
+    const hueco = this.hueco();
+    const corrida = corridaCon(hueco, this.puesto());
+    if (!(await this.nave?.correr(this.puesto(), corrida))) return;
+    if (corrida.salud !== 'healthy') {
+      if (deQuienJuega) this.pista.set(pistaDe(hueco, corrida));
+      return;
+    }
+    this.resuelto = true;
+    this.luego(() => {
+      this.retirar();
+      // The prologue listens for it, as for any other challenge: the ship fires its operator.
+      this.host.dispatchEvent(new CustomEvent(SISTEMA_ESTABLECIDO, { bubbles: true }));
+    }, FESTEJO_MS);
+  }
+
+  private retirar(): void {
+    this.saliendo.set(true);
+    this.pista.set(null);
+    this.nave?.salir(this.enLaHistoria());
+  }
+
+  /** The ship as the prologue draws it: the camera starts there and goes back there. */
+  private enLaHistoria(): SVGGraphicsElement | null {
+    return (
+      this.host
+        .closest('.prologo')
+        ?.querySelector<SVGGraphicsElement>(
+          `.prologo__escena [data-nave="${this.hueco().nave}"]`,
+        ) ?? null
+    );
+  }
+
+  /** The same sky every time, scattered: a repeated tile of stars is seen as a grid. */
+  private estrellar(ancho: number, alto: number): void {
+    const svg = this.cielo().nativeElement;
+    svg.setAttribute('viewBox', `0 0 ${ancho} ${alto}`);
+    svg.replaceChildren();
+    const cuantas = Math.min(320, Math.round((ancho * alto) / 11000));
+    for (let i = 0; i < cuantas; i++)
+      el(svg, 'circle', {
+        cx: (azar(i * 4 + 1) * ancho).toFixed(1),
+        cy: (azar(i * 4 + 2) * alto).toFixed(1),
+        r: (0.5 + azar(i * 4 + 3) ** 4 * 1.7).toFixed(2),
+        fill: i % 5 ? '#e9e2ff' : '#ffd9b0',
+        opacity: (0.25 + azar(i * 4 + 4) * 0.6).toFixed(2),
+      });
+  }
+
+  private luego(fn: () => void, ms: number): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(fn, ms);
   }
 }

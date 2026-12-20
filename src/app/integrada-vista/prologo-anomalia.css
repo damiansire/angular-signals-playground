@@ -348,9 +348,9 @@
 
 /* Sin movimiento la cinemática no aporta y sí molesta, así que el motor la saltea entera. Esto es la
    red por si algún día se muestra igual. */
-/* El minijuego de operadores: la hoja del manual de a bordo es su propio componente, diferido; acá
-   queda lo que es de la escena. El velo apaga la escena para que la hoja sea lo único que hay que
-   mirar, y la orden que abre el minijuego queda por encima: es quien pide el arreglo. */
+/* The operators minigame is its own deferred component, the open ship (`hoja-del-hueco/`); here is
+   what belongs to the scene. The veil covers the wait while it loads and dims the story under the
+   camera going in, and the captain's order stays above: it is who asks for the repair. */
 .prologo--operadores .prologo__dialogo {
   z-index: 5;
 }
@@ -362,8 +362,8 @@
   animation: prologo-velo 0.3s ease-out;
   transition: opacity 0.25s ease;
 }
-/* La nave dispara su operador: el velo se aparta (la hoja también, desde su componente) para que se
-   vea, y vuelve con el hueco siguiente. Tapado, el único premio del acierto pasaba detrás. */
+/* La nave dispara su operador: el velo se aparta (la nave abierta también, desde su componente) para
+   que se vea, y vuelve con el hueco siguiente. Tapado, ese premio del acierto pasaba detrás. */
 .prologo--disparo .prologo__velo {
   opacity: 0;
   pointer-events: none;

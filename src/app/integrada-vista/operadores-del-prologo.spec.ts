@@ -1,3 +1,4 @@
+import { filter, from, map, tap, toArray, lastValueFrom, type OperatorFunction } from 'rxjs';
 import {
   act,
   healthOf,
@@ -8,8 +9,17 @@ import {
   type ManipulableChallenge,
   type SystemState,
 } from '../libs/manipulable-challenge';
-import { operadorEn, pistaDe, type Corrida } from './ayuda-del-hueco';
-import { HUECOS_DEL_PROLOGO } from './operadores-del-prologo';
+import {
+  META_DEL_MOTOR,
+  agujaDelMotor,
+  codigoDelCano,
+  corridaCon,
+  loQueSale,
+  operadorEn,
+  pistaDe,
+  type Corrida,
+} from './ayuda-del-hueco';
+import { HUECOS_DEL_PROLOGO, type Operador } from './operadores-del-prologo';
 
 /** La corrida limpia con la perilla en `posicion`, accionada `veces`. */
 function corrida(sistema: ManipulableChallenge, posicion: number, veces: number): SystemState {
@@ -110,6 +120,45 @@ describe('los huecos del minijuego de operadores', () => {
         expect(pistaDe(hueco, leida(corrida(sistema, sana, 3)))).toBeNull();
       });
     });
+  });
+
+  type Cuenta = (valor: unknown) => unknown;
+  const DE_RXJS: Record<Operador, (cuenta: Cuenta) => OperatorFunction<unknown, unknown>> = {
+    map: (cuenta) => map(cuenta),
+    tap: (cuenta) => tap(cuenta),
+    filter: (cuenta) => filter((v) => Boolean(cuenta(v))),
+  };
+
+  HUECOS_DEL_PROLOGO.forEach((hueco) => {
+    for (const operador of ['map', 'tap', 'filter'] as const) {
+      it(`lo que sale de ${operador} en ${hueco.titulo} es lo que sale en RxJS`, async () => {
+        const dibujado = hueco.entradas
+          .map((v) => loQueSale(operador, v, hueco.cuenta))
+          .flatMap((s) => (s.pasa ? [s.valor] : []));
+        const real = from(hueco.entradas).pipe(DE_RXJS[operador](hueco.cuenta), toArray());
+        expect(dibujado).toEqual(await lastValueFrom(real));
+      });
+    }
+
+    it(`la aguja de ${hueco.titulo} llega a la meta solo con ${hueco.operador}`, () => {
+      const llegan = (['map', 'tap', 'filter'] as const).filter(
+        (op) => agujaDelMotor(corridaCon(hueco, op)) === META_DEL_MOTOR,
+      );
+      expect(llegan).toEqual([hueco.operador]);
+    });
+  });
+
+  it('el código del caño es el del desafío, en una sola expresión', () => {
+    expect(
+      HUECOS_DEL_PROLOGO.map((h) => {
+        const { fuente, resto } = codigoDelCano(h);
+        return `${fuente}.pipe(${h.operador}${resto}`;
+      }),
+    ).toEqual([
+      'velocidad$.pipe(map((v) => v * 2))',
+      'velocidad$.pipe(tap((v) => panel.mostrar(v)))',
+      "carga$.pipe(filter((c) => c === 'combustible'))",
+    ]);
   });
 
   it('una sola carga ya delata a tap (pasa el agua) y a map (no llega combustible)', () => {

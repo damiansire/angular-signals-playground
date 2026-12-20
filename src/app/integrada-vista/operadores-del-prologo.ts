@@ -11,6 +11,9 @@ import { ManipulableChallenge, SystemState } from '../libs/manipulable-challenge
  * corrigen. Por eso nada de esto decide si escapan; lo que enseña es qué hace cada operador.
  */
 
+/** The three a gap chooses from. */
+export type Operador = 'map' | 'tap' | 'filter';
+
 export interface HuecoDelPrologo {
   /** La nave que lo pide, en el orden de la flota del prólogo: capitán, Nave A, Nave B. */
   readonly nave: 0 | 1 | 2;
@@ -20,20 +23,20 @@ export interface HuecoDelPrologo {
   readonly nombre: string;
   readonly titulo: string;
   /** El operador que lo arregla: lo que la nave dispara cuando su código queda sano. */
-  readonly operador: string;
+  readonly operador: Operador;
   readonly sistema: ManipulableChallenge;
   /**
-   * Qué es cada nombre del código, uno por renglón. Sin esto el hueco era adivinar: no se sabía
-   * qué era `p`. En una sola frase con el encargo, los nombres se perdían en el párrafo.
+   * What travels down the pipe in one run, in order, and the function written next to the operator.
+   * With the two, what comes out of each operator is worked out and not written down
+   * (`loQueSale`), so the drawing cannot say something RxJS does not do.
    */
-  readonly nombres: readonly { readonly codigo: string; readonly es: string }[];
-  /** Qué tiene que salir, en una frase. El código va entre comillas invertidas. */
-  readonly encargo: string;
+  readonly entradas: readonly unknown[];
+  readonly cuenta: (valor: unknown) => unknown;
   /**
-   * La lectura sana, sin el nombre de la lectura: va al lado del número que da el código, bajo su
-   * mismo rótulo, así se comparan sin leer.
+   * Qué tiene que salir, en una frase. On screen the engine's dial says it; this is for whoever
+   * listens to the page.
    */
-  readonly meta: string;
+  readonly encargo: string;
   /**
    * Quien ayuda es OTRA nave: Angie todavía no puede intervenir (docs/historia), pero la
    * tripulación sí se habla. Dice qué hizo el operador equivocado, nunca cuál es el bueno.
@@ -168,12 +171,9 @@ export const HUECOS_DEL_PROLOGO: readonly HuecoDelPrologo[] = [
     titulo: 'Duplicar la velocidad',
     operador: 'map',
     sistema: DOBLE_SYSTEM,
-    nombres: [
-      { codigo: 'v', es: 'la velocidad que entra' },
-      { codigo: 'v * 2', es: 'el doble' },
-    ],
+    entradas: [PASO],
+    cuenta: (v) => Number(v) * 2,
     encargo: 'Al motor tiene que llegar `v * 2`.',
-    meta: 'el doble',
     ayuda: { nave: 1, nombre: 'Nave A' },
     pistas: {
       tap: '`tap` hace la cuenta y la tira. Al motor llega la misma velocidad.',
@@ -187,9 +187,10 @@ export const HUECOS_DEL_PROLOGO: readonly HuecoDelPrologo[] = [
     titulo: 'Ver la velocidad',
     operador: 'tap',
     sistema: MIRAR_SYSTEM,
-    nombres: [{ codigo: 'panel.mostrar(v)', es: 'la pone en el panel, y no devuelve nada' }],
+    entradas: [DUPLICADA],
+    // `panel.mostrar(v)` puts it on the panel and returns nothing.
+    cuenta: () => undefined,
     encargo: 'El panel la muestra y el motor la recibe igual.',
-    meta: 'los dos iguales',
     ayuda: { nave: 2, nombre: 'Nave B' },
     pistas: {
       map: '`map` manda al motor lo que devuelve `mostrar`, y no devuelve nada.',
@@ -203,12 +204,9 @@ export const HUECOS_DEL_PROLOGO: readonly HuecoDelPrologo[] = [
     titulo: 'Sacar el agua',
     operador: 'filter',
     sistema: AGUA_SYSTEM,
-    nombres: [
-      { codigo: 'c', es: 'lo que trae la carga: combustible o agua' },
-      { codigo: "c === 'combustible'", es: 'verdadero si es combustible' },
-    ],
+    entradas: ['combustible', 'agua', 'combustible'],
+    cuenta: (c) => c === 'combustible',
     encargo: 'Al motor tiene que llegar solo combustible.',
-    meta: 'agua 0',
     ayuda: { nave: 0, nombre: 'Capitán' },
     pistas: {
       tap: '`tap` mira la carga y la deja pasar entera, con agua y todo.',

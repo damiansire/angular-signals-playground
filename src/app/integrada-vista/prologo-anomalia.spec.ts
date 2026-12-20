@@ -388,20 +388,35 @@ describe('initPrologoAnomalia', () => {
       expect(rueda.defaultPrevented).toBe(true);
     });
 
-    it('la hoja del minijuego scrollea por dentro: ahí la rueda y el dedo no se frenan', () => {
+    it('en la nave abierta no hay nada que bajar: ni el dedo ni la rueda mueven lo de atrás', () => {
       const p = arrancar();
-      const hoja = document.createElement('section');
-      hoja.className = 'prologo__operadores';
-      p.raiz.append(hoja);
+      const nave = document.createElement('section');
+      nave.className = 'prologo__operadores';
+      p.raiz.append(nave);
 
       for (const tipo of ['wheel', 'touchmove']) {
         const adentro = new Event(tipo, { bubbles: true, cancelable: true });
-        hoja.dispatchEvent(adentro);
-        expect(adentro.defaultPrevented, `${tipo} en la hoja`).toBe(false);
+        nave.dispatchEvent(adentro);
+        expect(adentro.defaultPrevented, `${tipo} en la nave`).toBe(true);
       }
-      const afuera = new Event('touchmove', { bubbles: true, cancelable: true });
-      p.raiz.dispatchEvent(afuera);
-      expect(afuera.defaultPrevented, 'el dedo en la escena').toBe(true);
+    });
+
+    it('en la nave abierta el espacio no pausa la historia, y sus botones lo reciben', () => {
+      const p = arrancar();
+      const nave = document.createElement('section');
+      nave.className = 'prologo__operadores';
+      const boton = nave.appendChild(document.createElement('button'));
+      p.raiz.append(nave);
+      const espacio = (en: Element): boolean => {
+        const e = new KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true });
+        en.dispatchEvent(e);
+        return e.defaultPrevented;
+      };
+
+      expect(espacio(nave), 'la página de atrás no baja').toBe(true);
+      expect(espacio(boton), 'apretar el botón con el teclado').toBe(false);
+      const pausa = p.host.querySelector('.prologo__pause')!;
+      expect(pausa.getAttribute('aria-pressed')).toBe('false');
     });
 
     it('el destello, que tapa la escena entera sin verse, no se queda con los toques', () => {

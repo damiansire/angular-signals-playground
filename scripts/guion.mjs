@@ -260,8 +260,7 @@ export async function armarGuion({ desde = TRAMOS[0], hasta = TRAMOS.at(-1) } = 
         for (const h of huecos) {
           w(`#### ${h.nombre}: ${h.titulo} (\`${h.operador}\`)`);
           w('');
-          for (const n of h.nombres) w(`- \`${n.codigo}\`: ${n.es}`);
-          w(`- Encargo: ${h.encargo.replace(/`/g, '')} · Meta: ${h.meta}`);
+          w(`- Encargo: ${h.encargo.replace(/`/g, '')}`);
           w(`- Ayuda de ${h.ayuda.nombre} al fallar:`);
           for (const [op, txt] of Object.entries(h.pistas))
             w(`  - con \`${op}\`: ${txt.replace(/`/g, '')}`);
@@ -270,7 +269,7 @@ export async function armarGuion({ desde = TRAMOS[0], hasta = TRAMOS.at(-1) } = 
           tabla.push([
             `Minijuego · ${h.titulo}`,
             `Qué hace \`${h.operador}\` (frente a los otros dos)`,
-            'Elegir el operador del hueco y accionar',
+            'Elegir el operador del hueco: corre solo',
           ]);
         }
       }
