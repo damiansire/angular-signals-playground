@@ -44,6 +44,8 @@
   --c-todos: #f6d9c0;
   /* The kid of the fleet: the light of the ark's windows, the amber that is people in the lore. */
   --c-nino: #ffe08a;
+  /* Remache's old teal paint, lightened to read on the dark bar. */
+  --c-remache: #8fd3c4;
   --barra-arriba: clamp(40px, 7vh, 60px);
   --barra-abajo: clamp(108px, 21vh, 176px);
   /* El cielo del prólogo (`prologo-anomalia.ts`), quieto: las escenas pasan en la misma noche
@@ -336,6 +338,9 @@
 .cine__linea[data-quien='nino'] {
   --c: var(--c-nino);
 }
+.cine__linea[data-quien='remache'] {
+  --c: var(--c-remache);
+}
 
 .cine__retrato {
   display: grid;
@@ -358,6 +363,15 @@
 .cine__retrato app-mascota-viva {
   width: 82%;
   translate: 0 12%;
+}
+
+/* Her face fills the circle: the cabin, with the nose cut by the border. */
+.cine__retrato .cine__retrato-remache {
+  width: 118%;
+  translate: 6% 6%;
+}
+.cine__retrato .cine__retrato-remache svg {
+  width: 100%;
 }
 
 /* In the cinematics Angie is part of the scene, not a toy: a grab on her must not eat the tap that

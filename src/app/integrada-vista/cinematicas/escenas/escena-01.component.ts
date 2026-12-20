@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/mascota-viva.component';
+import { RemacheComponent } from '../../../components-draw/remache/remache.component';
 
 /**
- * Capítulo 1 · El que avisa. Una caja ámbar cae en el centro; la Nave A la lee (un hilo punteado
- * que se traza de la nave a la caja) y su panel se entera; el panel del capitán, que no leyó, se
- * queda en cero. Al final la caja pulsa y el aviso viaja por el hilo hasta quien la leyó.
+ * Chapter 1 · El que avisa. Below the crew there is a planet, and Remache lies on it with her nose
+ * in the dust, the amber box tipped over beside her. She wakes up (the lids rise, the antenna's bulb
+ * lights); far away, other stranded ships light up on their planets; a dotted net ties them all
+ * together into a society; the amber box rises as its money box, and a coin drops into it.
  *
- * Técnicas: la caja entra con el resorte de rebote; el hilo se REVELA con una máscara cuyo trazo
- * se dibuja (stroke-dashoffset), así el punteado aparece de a poco sin deformarse; el aviso es un
- * "cometa": un guion corto del trazo que recorre el camino animando solo el dashoffset.
+ * Techniques: the net is REVEALED by a mask whose stroke is drawn (stroke-dashoffset), so the dots
+ * appear little by little without stretching; the far ships come in one after another with a
+ * staggered delay; the coin falls with the bounce spring.
  */
 @Component({
   selector: 'app-escena-01',
-  imports: [MascotaVivaComponent],
+  imports: [MascotaVivaComponent, RemacheComponent],
   template: `
     <div class="k-mundo cine-e1">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -25,61 +27,73 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
             width="1600"
             height="900"
           >
-            <path
-              class="cine-e1__revela"
-              pathLength="1"
-              d="M 300 396 C 420 348, 600 348, 724 396"
-            />
+            <path class="cine-e1__revela" pathLength="1" [attr.d]="red" />
           </mask>
         </defs>
-        <g class="cine-e1__lejos">
-          <line x1="1180" y1="170" x2="1330" y2="120" />
-          <line x1="1330" y1="120" x2="1420" y2="220" />
-          <circle cx="1180" cy="170" r="12" />
-          <circle cx="1330" cy="120" r="9" />
-          <circle cx="1420" cy="220" r="11" />
-          <line x1="1180" y1="760" x2="1320" y2="700" />
-          <circle cx="1180" cy="760" r="10" />
-          <circle cx="1320" cy="700" r="13" />
+        <!-- The net of the society: from Remache's planet to every stranded ship. -->
+        <path class="cine-e1__red" mask="url(#cine-e1-revela)" [attr.d]="red" />
+        <g class="cine-e1__varados">
+          @for (v of varados; track $index) {
+            <g class="cine-e1__varado" [style.--i]="$index" [attr.transform]="v.en">
+              <circle [attr.r]="v.r" />
+              <path [attr.d]="v.crater" class="cine-e1__crater" />
+              <g [attr.transform]="'translate(0 ' + -v.r + ') rotate(' + v.giro + ')'">
+                <rect x="-11" y="-9" width="22" height="9" rx="3" class="cine-e1__barquito" />
+                <circle cx="-6" cy="-8" r="4" class="cine-e1__barquito-luz" />
+              </g>
+            </g>
+          }
         </g>
-        <!-- El hilo de lectura: punteado, revelado por la máscara. -->
-        <path
-          class="cine-e1__hilo"
-          mask="url(#cine-e1-revela)"
-          d="M 300 396 C 420 348, 600 348, 724 396"
-        />
-        <!-- El aviso: el mismo camino al revés, de la caja a quien la leyó. -->
-        <path class="cine-e1__cometa" pathLength="1" d="M 724 396 C 600 348, 420 348, 300 396" />
+        <!-- Remache's planet, whole inside the frame: wider than it, its edge was cut straight
+             wherever the frame is narrower than the screen. -->
+        <g class="cine-e1__planeta">
+          <circle cx="1010" cy="1250" r="560" class="cine-e1__suelo" />
+          <ellipse cx="760" cy="820" rx="40" ry="9" class="cine-e1__crater" />
+          <ellipse cx="1300" cy="830" rx="34" ry="8" class="cine-e1__crater" />
+          <ellipse cx="1060" cy="870" rx="60" ry="12" class="cine-e1__crater" />
+          <!-- The furrow her crash left. -->
+          <path d="M1000 735C930 738 860 748 800 762" class="cine-e1__surco" />
+        </g>
       </svg>
 
-      <div class="k-actor cine-e1__caja" style="--x: 50; --y: 44; --w: 11">
+      <div class="k-actor cine-e1__remache" style="--x: 62; --y: 76; --w: 23">
+        <div class="k-cuerpo"><app-remache [despierta]="false" /></div>
+      </div>
+      <div class="k-actor cine-e1__polvo" style="--x: 51; --y: 83; --w: 7">
+        <span style="--i: 0"></span><span style="--i: 1"></span><span style="--i: 2"></span>
+      </div>
+
+      <div class="k-actor cine-e1__caja" style="--x: 79; --y: 81; --w: 6.4">
         <div class="k-cuerpo">
-          <span class="cine-e1__valor cine-e1__valor--antes">0</span>
-          <span class="cine-e1__valor cine-e1__valor--despues">7</span>
+          <span class="cine-e1__ranura"></span>
+          <span class="cine-e1__valor">10</span>
         </div>
+      </div>
+      <div class="k-actor cine-e1__moneda" style="--x: 80; --y: 46; --w: 3.2">
+        <div class="k-cuerpo"></div>
       </div>
       <div
         class="k-actor k-onda cine-e1__onda"
-        style="--x: 50; --y: 44; --w: 20; --acento: #eb9b3c"
+        style="--x: 80; --y: 62; --w: 15; --acento: #eb9b3c"
       >
         <span style="--i: 0"></span><span style="--i: 1"></span><span style="--i: 2"></span>
       </div>
 
-      <div class="k-actor k-nave" style="--x: 16; --y: 44; --w: 6.4; --i: 0">
+      <div class="k-actor k-nave" style="--x: 17; --y: 24; --w: 6.4; --i: 0">
         <div class="k-cuerpo">
           <svg class="k-flota" viewBox="-70 -40 140 80">
             <use href="#cine-nave" x="-70" y="-40" width="140" height="80" />
           </svg>
         </div>
       </div>
-      <div class="k-actor k-nave k-nave--cap" style="--x: 22; --y: 62; --w: 7.6; --i: 1">
+      <div class="k-actor k-nave k-nave--cap" style="--x: 25; --y: 38; --w: 7.6; --i: 1">
         <div class="k-cuerpo">
           <svg class="k-flota" viewBox="-70 -40 140 80">
             <use href="#cine-nave-cap" x="-70" y="-40" width="140" height="80" />
           </svg>
         </div>
       </div>
-      <div class="k-actor k-nave" style="--x: 11; --y: 74; --w: 6; --i: 2">
+      <div class="k-actor k-nave" style="--x: 11; --y: 46; --w: 6; --i: 2">
         <div class="k-cuerpo">
           <svg class="k-flota" viewBox="-70 -40 140 80">
             <use href="#cine-nave-b" x="-70" y="-40" width="140" height="80" />
@@ -87,18 +101,7 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
         </div>
       </div>
 
-      <!-- Los paneles de a bordo: el de la Nave A lee la caja, el del capitán no. -->
-      <div class="k-actor cine-e1__panel cine-e1__panel--a" style="--x: 16; --y: 31; --w: 5.2">
-        <div class="k-cuerpo">
-          <span class="cine-e1__valor cine-e1__valor--antes">0</span>
-          <span class="cine-e1__valor cine-e1__valor--despues">7</span>
-        </div>
-      </div>
-      <div class="k-actor cine-e1__panel cine-e1__panel--cap" style="--x: 31; --y: 62; --w: 5.2">
-        <div class="k-cuerpo"><span class="cine-e1__valor">0</span></div>
-      </div>
-
-      <div class="k-actor k-mascota" style="--x: 84; --y: 64; --w: 10">
+      <div class="k-actor k-mascota" style="--x: 44; --y: 42; --w: 9">
         <div class="k-cuerpo">
           <app-mascota-viva />
         </div>
@@ -106,19 +109,88 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
     </div>
   `,
   styles: `
-    .cine-e1__lejos line {
-      stroke: #cdc3ad;
+    /* ---- The planet: it rises into the frame from below ---- */
+    .cine-e1__planeta {
+      opacity: 0;
+      transform: translateY(160px);
+      transition:
+        opacity 300ms ease-out,
+        transform 900ms var(--resorte-suave, ease-out);
+    }
+    .cine.b-planeta .cine-e1__planeta {
+      opacity: 1;
+      transform: none;
+    }
+    .cine-e1__suelo {
+      fill: #e9d8b4;
+      stroke: #3a342a;
       stroke-width: 3;
-      stroke-dasharray: 2 10;
+    }
+    .cine-e1__crater {
+      fill: #d9c296;
+      stroke: none;
+    }
+    .cine-e1__surco {
+      fill: none;
+      stroke: #c9ae7c;
+      stroke-width: 7;
       stroke-linecap: round;
     }
-    .cine-e1__lejos circle {
-      fill: #efe7d4;
-      stroke: #cdc3ad;
-      stroke-width: 3;
+
+    /* ---- Remache: lies tilted with her nose in the dust; wakes with a hop ---- */
+    .cine-e1__remache > .k-cuerpo {
+      rotate: -15deg;
+      opacity: 0;
+      transform: translateY(18cqh);
+      transition:
+        opacity 300ms ease-out 200ms,
+        transform 900ms var(--resorte-suave, ease-out) 120ms;
+    }
+    .cine.b-planeta .cine-e1__remache > .k-cuerpo {
+      opacity: 1;
+      transform: none;
+    }
+    .cine.b-remache .cine-e1__remache > .k-cuerpo {
+      animation: cine-e1-salto 700ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+    }
+    .cine.b-remache .cine-e1__remache .rem__parpado {
+      translate: 0 0;
+    }
+    .cine.b-remache .cine-e1__remache .rem__ceja {
+      translate: 0 -1px;
+    }
+    .cine.b-remache .cine-e1__remache .rem__foco {
+      fill: #ffd27a;
+    }
+    .cine.b-planeta .cine-e1__remache .rem__humo circle {
+      animation: cine-e1-humo 3.2s ease-out infinite;
+    }
+    .cine-e1__remache .rem__humo circle:nth-child(2) {
+      animation-delay: -1.1s;
+    }
+    .cine-e1__remache .rem__humo circle:nth-child(3) {
+      animation-delay: -2.2s;
+    }
+    /* The dust her hop shakes off. */
+    .cine-e1__polvo {
+      aspect-ratio: 1 / 1;
+      pointer-events: none;
+    }
+    .cine-e1__polvo > span {
+      position: absolute;
+      left: calc(30% + var(--i) * 20%);
+      bottom: 20%;
+      width: 26%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #d9c296;
+      opacity: 0;
+    }
+    .cine.b-remache .cine-e1__polvo > span {
+      animation: cine-e1-polvo 900ms ease-out calc(var(--i) * 70ms) both;
     }
 
-    /* ---- La caja: cae con rebote, el héroe del capítulo ---- */
+    /* ---- The amber box: Remache's cargo, then the money box ---- */
     .cine-e1__caja {
       aspect-ratio: 1 / 1;
     }
@@ -134,47 +206,119 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
         inset 0 -6px 12px rgba(120, 70, 10, 0.35),
         0 18px 30px -18px rgba(90, 60, 20, 0.55);
       opacity: 0;
-      transform: translateY(-58cqh) rotate(-8deg) scale(1.08);
+      rotate: 14deg;
+      transform: translateY(18cqh);
       transition:
-        opacity 200ms linear,
-        transform var(--resorte-rebote-ms, 620ms) var(--resorte-rebote, ease-out);
+        opacity 300ms ease-out 260ms,
+        rotate var(--resorte-rebote-ms, 620ms) var(--resorte-rebote, ease-out),
+        transform var(--resorte-rebote-ms, 620ms) var(--resorte-rebote, ease-out) 160ms;
     }
-    .cine.b-caja-ambar .cine-e1__caja > .k-cuerpo {
+    .cine.b-planeta .cine-e1__caja > .k-cuerpo {
       opacity: 1;
       transform: none;
     }
-    .cine.b-aviso-pulso .cine-e1__caja > .k-cuerpo {
-      animation: cine-e1-pulso 900ms cubic-bezier(0.3, 1.4, 0.5, 1) 2;
+    .cine.b-moneda .cine-e1__caja > .k-cuerpo {
+      rotate: 0deg;
+      transform: translateY(-17cqh) scale(1.5);
+      box-shadow:
+        inset 0 -6px 12px rgba(120, 70, 10, 0.35),
+        0 0 40px 6px rgba(255, 196, 92, 0.55);
     }
-
-    /* El número cambia por cruce: el viejo se va hacia arriba, el nuevo entra de abajo. */
+    .cine.b-guardar .cine-e1__caja > .k-cuerpo {
+      animation: cine-e1-pulso 900ms cubic-bezier(0.3, 1.4, 0.5, 1) 520ms 2;
+    }
+    .cine-e1__ranura {
+      position: absolute;
+      top: 12%;
+      width: 46%;
+      height: 9%;
+      border-radius: 99px;
+      background: #3a2a14;
+      opacity: 0;
+      transition: opacity 260ms ease-out 400ms;
+    }
+    .cine.b-moneda .cine-e1__ranura {
+      opacity: 1;
+    }
     .cine-e1__valor {
-      grid-area: 1 / 1;
       font:
-        700 clamp(18px, 4.4cqw, 64px) / 1 ui-monospace,
+        700 clamp(12px, 2.4cqw, 36px) / 1 ui-monospace,
         Menlo,
         Consolas,
         monospace;
       color: #201d16;
-      transition:
-        opacity 260ms ease-out,
-        transform var(--resorte-suave-ms, 520ms) var(--resorte-suave, ease-out);
-    }
-    .cine-e1__valor--despues {
       opacity: 0;
       transform: translateY(40%);
+      transition:
+        opacity 260ms ease-out 520ms,
+        transform var(--resorte-suave-ms, 520ms) var(--resorte-suave, ease-out) 520ms;
     }
-    .cine.b-hilo-lectura .cine-e1__valor--antes {
-      opacity: 0;
-      transform: translateY(-40%);
-    }
-    .cine.b-hilo-lectura .cine-e1__valor--despues {
+    .cine.b-guardar .cine-e1__valor {
       opacity: 1;
       transform: none;
     }
 
-    /* ---- El hilo de lectura y el aviso ---- */
-    .cine-e1__hilo {
+    /* ---- The coin: appears above the box, then drops into its slot ---- */
+    .cine-e1__moneda {
+      aspect-ratio: 1 / 1;
+    }
+    .cine-e1__moneda > .k-cuerpo {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 3px solid #3a342a;
+      background: radial-gradient(circle at 36% 32%, #fff2c2 0%, #ffcf5a 50%, #d9952a 100%);
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.35);
+      opacity: 0;
+      transform: scale(0.4);
+      transition:
+        opacity 260ms ease-out 380ms,
+        transform var(--resorte-rebote-ms, 620ms) var(--resorte-rebote, ease-out) 380ms;
+    }
+    .cine.b-moneda .cine-e1__moneda > .k-cuerpo {
+      opacity: 1;
+      transform: none;
+      animation: cine-e1-gira 1.4s ease-in-out 900ms infinite;
+    }
+    .cine.b-guardar .cine-e1__moneda > .k-cuerpo {
+      opacity: 0;
+      animation: cine-e1-cae 520ms cubic-bezier(0.55, 0, 0.9, 0.5) both;
+    }
+    .cine-e1__onda {
+      pointer-events: none;
+    }
+    .cine.b-guardar .cine-e1__onda > span {
+      animation-name: cine-onda;
+      animation-delay: calc(500ms + var(--i, 0) * 0.24s);
+    }
+
+    /* ---- The stranded ones far away, and the net that ties them ---- */
+    .cine-e1__varado {
+      opacity: 0;
+      transition: opacity 400ms ease-out calc(var(--i) * 220ms);
+    }
+    .cine.b-varados .cine-e1__varado {
+      opacity: 1;
+    }
+    .cine-e1__varado > circle {
+      fill: #efe7d4;
+      stroke: #3a342a;
+      stroke-width: 3;
+    }
+    .cine-e1__barquito {
+      fill: #cdc3ad;
+      stroke: #3a342a;
+      stroke-width: 2.5;
+    }
+    .cine-e1__barquito-luz {
+      fill: #cdc3ad;
+      stroke: #3a342a;
+      stroke-width: 2;
+    }
+    .cine.b-varados .cine-e1__barquito-luz {
+      fill: #ffd27a;
+      animation: cine-e1-titila 1.6s ease-in-out calc(var(--i) * -0.4s) infinite;
+    }
+    .cine-e1__red {
       fill: none;
       stroke: #b9ad98;
       stroke-width: 5;
@@ -187,94 +331,98 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
       stroke-width: 40;
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      transition: stroke-dashoffset 1100ms var(--resorte-suave, ease-out);
+      transition: stroke-dashoffset 1600ms var(--resorte-suave, ease-out);
     }
-    .cine.b-hilo-lectura .cine-e1__revela {
+    .cine.b-sociedad .cine-e1__revela {
       stroke-dashoffset: 0;
     }
-    /* El cometa: un guion corto que viaja solo moviendo el dashoffset. Antes del beat queda
-       estacionado antes del inicio del camino, invisible. */
-    .cine-e1__cometa {
-      fill: none;
-      stroke: #eb9b3c;
-      stroke-width: 12;
-      stroke-linecap: round;
-      stroke-dasharray: 0.07 2;
-      stroke-dashoffset: 0.07;
-    }
-    .cine.b-aviso-pulso .cine-e1__cometa {
-      animation: cine-e1-cometa 1050ms cubic-bezier(0.45, 0, 0.2, 1) 180ms 2 both;
-    }
-    .cine-e1__onda {
-      pointer-events: none;
-    }
-    .cine.b-aviso-pulso .cine-e1__onda > span {
-      animation-name: cine-onda;
-    }
 
-    /* ---- Paneles de a bordo ---- */
-    .cine-e1__panel {
-      aspect-ratio: 1.3 / 1;
-    }
-    .cine-e1__panel > .k-cuerpo {
-      position: relative;
-      display: grid;
-      place-items: center;
-      height: 100%;
-      aspect-ratio: 1.3 / 1;
-      border-radius: 10px;
-      border: 2px solid #3a342a;
-      background: #fbf8ef;
-      opacity: 0;
-      transform: scale(0.6);
-      transition:
-        opacity 240ms ease-out 380ms,
-        transform var(--resorte-suave-ms, 520ms) var(--resorte-suave, ease-out) 380ms;
-    }
-    .cine.b-naves .cine-e1__panel > .k-cuerpo {
-      opacity: 1;
-      transform: none;
-    }
-    .cine-e1__panel .cine-e1__valor {
-      font-size: clamp(12px, 2.1cqw, 30px);
-    }
-    /* El panel del capitán no se entera: su cero pierde tinta, como algo que quedó viejo. */
-    .cine.b-hilo-lectura .cine-e1__panel--cap .cine-e1__valor {
-      color: #a39a88;
-      transition: color 600ms ease-out 700ms;
-    }
-    .cine.b-aviso-pulso .cine-e1__panel--a > .k-cuerpo {
-      animation: cine-e1-flash 1050ms ease-out 1100ms 2;
-    }
-
-    @keyframes cine-e1-pulso {
+    @keyframes cine-e1-salto {
       0%,
       100% {
         transform: none;
       }
       35% {
-        transform: scale(1.08);
+        transform: translateY(-3cqh) rotate(4deg);
       }
     }
-    @keyframes cine-e1-cometa {
+    @keyframes cine-e1-humo {
       from {
-        stroke-dashoffset: 0.07;
+        opacity: 0.6;
+        transform: translateY(0) scale(0.7);
       }
       to {
-        stroke-dashoffset: -1;
+        opacity: 0;
+        transform: translateY(-40px) scale(1.4);
       }
     }
-    @keyframes cine-e1-flash {
+    @keyframes cine-e1-polvo {
+      from {
+        opacity: 0.8;
+        transform: translate(0, 0) scale(0.5);
+      }
+      to {
+        opacity: 0;
+        transform: translate(calc((var(--i) - 1) * 60%), -80%) scale(1.4);
+      }
+    }
+    @keyframes cine-e1-pulso {
       0%,
       100% {
-        background: #fbf8ef;
+        scale: 1;
       }
-      30% {
-        background: #f7c77e;
+      35% {
+        scale: 1.08;
+      }
+    }
+    @keyframes cine-e1-gira {
+      0%,
+      100% {
+        transform: scaleX(1);
+      }
+      50% {
+        transform: scaleX(0.25);
+      }
+    }
+    @keyframes cine-e1-cae {
+      from {
+        opacity: 1;
+        transform: none;
+      }
+      85% {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+        transform: translateY(150%) scale(0.7);
+      }
+    }
+    @keyframes cine-e1-titila {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.45;
       }
     }
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Escena01Component {}
+export class Escena01Component {
+  /** The far planets, each with a stranded ship on top: `en` places it in the 1600 × 900 frame. */
+  protected readonly varados = [
+    { en: 'translate(1190 150)', r: 34, giro: -18, crater: 'M-14 6a8 4 0 1 0 16 0a8 4 0 1 0-16 0' },
+    { en: 'translate(1400 250)', r: 26, giro: 12, crater: 'M2 8a7 3 0 1 0 14 0a7 3 0 1 0-14 0' },
+    { en: 'translate(980 120)', r: 22, giro: -8, crater: 'M-8 4a6 3 0 1 0 12 0a6 3 0 1 0-12 0' },
+    { en: 'translate(1520 110)', r: 20, giro: 20, crater: 'M-6 6a5 2 0 1 0 10 0a5 2 0 1 0-10 0' },
+  ];
+  /**
+   * One stroke from Remache's planet through all of them. A single subpath: the mask draws it with
+   * one dash, and a second subpath would not wait for the first.
+   */
+  protected readonly red =
+    'M 1050 700 C 1000 520, 960 300, 980 120 C 1050 110, 1130 120, 1190 150 ' +
+    'C 1280 170, 1350 200, 1400 250 C 1450 200, 1490 150, 1520 110';
+}

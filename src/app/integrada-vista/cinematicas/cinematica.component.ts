@@ -15,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
+import { RemacheComponent } from '../../components-draw/remache/remache.component';
 import { caraDeAngie } from '../caras-de-angie';
 import { NgComponentOutlet } from '@angular/common';
 
@@ -53,6 +54,7 @@ const NOMBRES: Readonly<Record<Hablante, string>> = {
   mascota: 'Angie',
   todos: 'Todos',
   nino: 'Niño de la flota',
+  remache: 'Remache',
 };
 
 /** La tarjeta del capítulo se lee en el centro y después se corre a un rincón, sin irse. */
@@ -99,7 +101,7 @@ interface Evento {
  */
 @Component({
   selector: 'app-cinematica',
-  imports: [NgComponentOutlet, MascotaVivaComponent],
+  imports: [NgComponentOutlet, MascotaVivaComponent, RemacheComponent],
   templateUrl: './cinematica.component.html',
   styleUrl: './cinematica.component.css',
   encapsulation: ViewEncapsulation.None,

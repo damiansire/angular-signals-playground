@@ -26,8 +26,9 @@ export const CARAS_DE_ANGIE: Readonly<Record<string, Expresion>> = {
   'frase-complejo': 'guia',
   'frase-angulo': 'guia',
   // Cinematics.
-  'c1-grita': 'guia',
-  'c1-leyo': 'guia',
+  // She knows the stranded ones because she waited alone among them for a very long time.
+  'c1-muchos': 'nostalgia',
+  'c1-guardar': 'guia',
   'c2-por-otro': 'guia',
   'c2-nadie-lee': 'guia',
   'c3-leyo': 'guia',

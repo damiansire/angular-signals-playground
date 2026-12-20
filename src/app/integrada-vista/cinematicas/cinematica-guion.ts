@@ -9,8 +9,12 @@
 import { REGLAS_DE_LINEA, palabrasDe, problemasDeLinea } from '../../libs/guion';
 import { armarReloj, type LineaGuion } from '../prologo-guion';
 
-/** `nino` is the kid of the fleet who waves from a porthole in the lore; only speaks in the epilogue. */
-export type Hablante = 'cap' | 'naveA' | 'naveB' | 'nave4' | 'mascota' | 'todos' | 'nino';
+/**
+ * `nino` is the kid of the fleet who waves from a porthole in the lore; only speaks in the epilogue.
+ * `remache` is the cargo ship stranded in Signal Space that the crew finds in chapter 1 (H15).
+ */
+export type Hablante =
+  'cap' | 'naveA' | 'naveB' | 'nave4' | 'mascota' | 'todos' | 'nino' | 'remache';
 
 /** The prologue's line with the cinematics' cast, which has the kid of the fleet too. */
 export interface LineaCine extends Omit<LineaGuion, 'quien'> {

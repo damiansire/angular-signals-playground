@@ -47,12 +47,12 @@ describe('CinematicaComponent', () => {
   }
 
   it('un fotograma aplica todos los beats hasta el pedido y muestra su línea', async () => {
-    const { fixture, raiz } = await montar(1, 'hilo-lectura');
-    expect(raiz.classList).toContain('b-caja-ambar');
-    expect(raiz.classList).toContain('b-hilo-lectura');
-    expect(raiz.classList).not.toContain('b-aviso-pulso');
+    const { fixture, raiz } = await montar(1, 'sociedad');
+    expect(raiz.classList).toContain('b-planeta');
+    expect(raiz.classList).toContain('b-sociedad');
+    expect(raiz.classList).not.toContain('b-guardar');
     expect(raiz.classList).toContain('cine--quieta');
-    expect(frase(fixture.nativeElement)).toContain('mi panel se enteró');
+    expect(frase(fixture.nativeElement)).toContain('somos una sociedad');
     fixture.destroy();
   });
 
@@ -66,7 +66,7 @@ describe('CinematicaComponent', () => {
   });
 
   it('dice quién habla: el nombre del personaje acompaña cada línea', async () => {
-    const { fixture } = await montar(1, 'hilo-lectura');
+    const { fixture } = await montar(1, 'sociedad');
     expect(fixture.nativeElement.querySelector('.cine__nombre')?.textContent).toContain('Nave A');
     fixture.destroy();
   });
@@ -78,7 +78,7 @@ describe('CinematicaComponent', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(frase(fixture.nativeElement)).toContain('Encontré una caja');
+    expect(frase(fixture.nativeElement)).toContain('Una nave estrellada');
     fixture.destroy();
   });
 

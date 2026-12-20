@@ -85,6 +85,8 @@
           <span class="cine__retrato" aria-hidden="true">
             @if (l.quien === 'mascota') {
               <app-mascota-viva [expresion]="caraDe(l.id)" />
+            } @else if (l.quien === 'remache') {
+              <app-remache class="cine__retrato-remache" [retrato]="true" />
             } @else if (l.quien === 'nino') {
               <!-- The kid at the porthole, as the lore's ark draws them (lore-dibujo.ts). -->
               <svg class="cine__retrato-nino" viewBox="-44 -44 88 88">
