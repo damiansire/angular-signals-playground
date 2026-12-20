@@ -114,10 +114,12 @@ export interface MomentosDelLore {
   readonly abre: number;
   /** The camera leaves through the window. */
   readonly escapa: number;
-  /** It stops in front of the building: its windows go cold one by one. */
+  /** "Primero fue una ventana": it stops in front of that one window, alone on screen. */
   readonly fachada: number;
-  /** "Luego, la ciudad": it pulls back to the city, whose lights go cold. */
+  /** "Luego, la ciudad": it pulls back to the city, whose windows go cold. */
   readonly ciudad: number;
+  /** "Y poco a poco…": it leaves the city for the planet. */
+  readonly seAleja: number;
   /** The planet fills the frame: the pull back is over. */
   readonly planeta: number;
   /** The warm lights that are left start lifting off. */
@@ -129,7 +131,7 @@ export interface MomentosDelLore {
   readonly hangar: number;
   /** In front of the dead planet: they stop. */
   readonly muerto: number;
-  /** The chalk cross on the dead planet. */
+  /** The house sketched on the dead planet is struck out. */
   readonly cruz: number;
   /** The explorer turns first; the others follow. */
   readonly vuelta: number;
@@ -166,10 +168,12 @@ export function momentosDelLore(reloj: readonly LineaDelLoreEnReloj[]): Momentos
     vacia: dejo.t0,
     abre: dejo.t0 + 800,
     escapa: ventana.t0,
-    fachada: ventana.t0 + 1300,
-    // Where "Luego" starts in the recorded take (3.2 of 5.2 s, after the pause that follows
-    // "ventana."): the camera leaves the facade on that word.
-    ciudad: ventana.t0 + Math.round((ventana.t1 - ventana.t0) * 0.58),
+    fachada: ventana.t0 + 1000,
+    // In the recorded take "ventana" ends at 2.15 s, "Luego" starts at 2.49 and "ciudad" ends at
+    // 3.68: the window is alone on screen until its word is said, and the buildings are there
+    // while theirs is.
+    ciudad: ventana.t0 + 2300,
+    seAleja: tierra.t0 + 250,
     planeta: tierra.t0 + 3000,
     despegan: huyeron.t0 - 150,
     latigo: flota.t0,

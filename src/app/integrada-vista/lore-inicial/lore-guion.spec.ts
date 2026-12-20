@@ -78,6 +78,7 @@ describe('lore-guion', () => {
       M.escapa,
       M.fachada,
       M.ciudad,
+      M.seAleja,
       M.planeta,
       M.despegan,
       M.flota,

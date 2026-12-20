@@ -5,20 +5,27 @@ import {
   CENTRO,
   CURSOR_EN_EL_CUARTO,
   FICHAS_SIN_NOMBRE,
+  HASTA_LA_CIUDAD_MS,
   PLANETA,
   SKILLS_DE_ANGULAR,
   TEMAS_DE_LAS_SKILLS,
+  VENTANA,
   PARALAJE_DE_PASO,
   PLANETAS_DE_PASO,
   camaraDeLaRuta,
   camaraDeLaTierra,
+  casaDelPlanetaMuerto,
+  casaDePaso,
   cruzDePaso,
+  cruzDelPlanetaMuerto,
   ciudadFria,
   ciudadesDelPlaneta,
   cuandoSeEnfria,
   encuadreDelLore,
   enPantalla,
   fichaEnVuelo,
+  frioDeLaCiudad,
+  frioDeLaVentana,
   frioDelEdificio,
   instanteQuieto,
   luzQueNace,
@@ -27,6 +34,7 @@ import {
   NACIMIENTO_SIN_COLINA,
   naveEnLaRuta,
   posicionesDelPrologo,
+  ventanasDelEdificio,
   viaje,
   visibilidadDeNiveles,
 } from './lore-escena';
@@ -84,20 +92,44 @@ describe('lore-escena', () => {
       }
     });
 
-    it('stops at the facade for "Primero fue una ventana", then pulls back to the city', () => {
-      const fachada = visibilidadDeNiveles(camaraDeLaTierra(M.fachada + 300, M));
-      expect(fachada.edificio).toBe(1);
-      expect(fachada.planeta).toBe(false);
-      const ciudad = visibilidadDeNiveles(camaraDeLaTierra(M.ciudad + 1500, M));
-      expect(ciudad.ciudades).toBe(1);
-      // No stray room over the city: it is gone before the camera holds there.
-      expect(ciudad.cuarto).toBe(0);
+    it('shows one window while the narrator says "una ventana": its neighbours are out of the frame', () => {
+      // "ventana" ends at 2.15 s in the recorded take; an ultrawide screen sees the most wall.
+      const ventana = relojDelLore().find((l) => l.id === 'lore-ventana')!;
+      for (const t of [ventana.t0 + 1100, ventana.t0 + 2150]) {
+        const m = matricesDe(camaraDeLaTierra(t, M)).edificio;
+        const medio = (ALTO * (3440 / 1355)) / 2;
+        for (const v of ventanasDelEdificio()) {
+          const x = [m.tx + m.s * v.x, m.tx + m.s * (v.x + VENTANA.ancho)];
+          const y = [m.ty + m.s * v.y, m.ty + m.s * (v.y + VENTANA.alto)];
+          const seVe =
+            x[1] > CENTRO.x - medio && x[0] < CENTRO.x + medio && y[1] > 0 && y[0] < ALTO;
+          expect(seVe, `t=${t}, window ${v.x} ${v.y}`).toBe(false);
+        }
+        const suya = m.s * VENTANA.alto;
+        expect(suya / ALTO).toBeGreaterThan(0.45);
+      }
     });
 
-    it('the windows go cold one by one while the facade is on screen, not before', () => {
-      expect(frioDelEdificio(M.escapa, M)).toBe(0);
-      expect(frioDelEdificio(M.fachada, M)).toBeLessThan(0.3);
-      expect(frioDelEdificio(M.ciudad, M)).toBe(1);
+    it('has the buildings on screen by the end of "ciudad", and holds them until the next line', () => {
+      const ventana = relojDelLore().find((l) => l.id === 'lore-ventana')!;
+      const dicha = ventana.t0 + 3680; // "ciudad" ends there in the recorded take.
+      expect(M.ciudad + HASTA_LA_CIUDAD_MS).toBeLessThanOrEqual(dicha);
+      for (const t of [dicha, M.seAleja]) {
+        const ver = visibilidadDeNiveles(camaraDeLaTierra(t, M));
+        expect(ver.edificio, `t=${t}`).toBe(1);
+        expect(ver.ciudades, `t=${t}`).toBe(0);
+        // No room left as a stray square: at this size it is its window.
+        expect(matricesDe(camaraDeLaTierra(t, M)).edificio.s).toBeLessThan(0.35);
+      }
+    });
+
+    it('the cold goes from his window to the building and from there to the city', () => {
+      expect(frioDeLaVentana(M.escapa, M)).toBe(0);
+      expect(frioDeLaVentana(M.ciudad, M)).toBe(1);
+      expect(frioDelEdificio(M.ciudad, M)).toBe(0);
+      expect(frioDelEdificio(M.seAleja, M)).toBe(1);
+      expect(frioDeLaCiudad(M.ciudad + 700, M)).toBe(0);
+      expect(frioDeLaCiudad(M.seAleja + 500, M)).toBe(1);
       for (const f of [0, 0.3, 0.7, 1])
         expect(frioDelEdificio(cuandoSeEnfria(f, M), M)).toBeCloseTo(f, 5);
     });
@@ -171,6 +203,17 @@ describe('lore-escena', () => {
     });
   });
 
+  describe('the house each planet could have been', () => {
+    it('is sketched whole before it is struck out', () => {
+      expect(casaDelPlanetaMuerto(M.cruz, M)).toBe(1);
+      expect(cruzDelPlanetaMuerto(M.cruz, M)).toBe(0);
+      expect(cruzDelPlanetaMuerto(M.vuelta, M)).toBe(1);
+      for (let fx = 2000; fx > -3000; fx -= 20) {
+        if (cruzDePaso(0, fx) > 0) expect(casaDePaso(0, fx)).toBe(1);
+      }
+    });
+  });
+
   describe('the four ships', () => {
     const alFinal = posicionesDelPrologo();
 
@@ -184,9 +227,10 @@ describe('lore-escena', () => {
       }
     });
 
-    it('all look at the dead planet while the cross is drawn', () => {
+    it('all look at the dead planet, and grow sad as its house is struck out, not before', () => {
       for (let i = 0; i < 4; i++) {
-        const n = naveEnLaRuta(i, M.cruz + 300, M, alFinal);
+        expect(naveEnLaRuta(i, M.cruz, M, alFinal).triste).toBe(0);
+        const n = naveEnLaRuta(i, M.cruz + 500, M, alFinal);
         expect(n.mira).toBe(-1);
         expect(n.triste).toBe(1);
       }

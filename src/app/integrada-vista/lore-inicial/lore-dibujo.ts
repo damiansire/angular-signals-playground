@@ -28,6 +28,16 @@ import {
   piedrasDeAfuera,
   r2,
 } from '../espacio-de-afuera';
+import { dibujarCiudad, type Ciudad as Ciudades } from './lore-ciudad';
+import {
+  dibujarAyudaDelTab,
+  dibujarEstampado,
+  dibujarMano,
+  dibujarPoster,
+  dibujarTaza,
+  type AyudaDelTab,
+} from './lore-detalles';
+import { dibujarMarca, type Marca } from './lore-marca';
 import {
   ALTO,
   ANCHO,
@@ -41,6 +51,7 @@ import {
   PLANETA,
   PLANETAS_DE_PASO,
   PLANETA_MUERTO,
+  REJA_DEL_EDIFICIO,
   VENTANA,
   VENTANA_EN_EL_EDIFICIO,
   ciudadesDelPlaneta,
@@ -160,14 +171,6 @@ function gradientes(defs: SVGDefsElement): void {
     [0, FRIO, 0.45],
     [1, FRIO, 0],
   ]);
-  lineal(
-    'calle',
-    [
-      [0, '#ffb877', 0],
-      [1, '#ffb877', 0.35],
-    ],
-    vertical,
-  );
   // The Earth: lit from the left, the cities on its night side.
   radial(
     'tierra',
@@ -303,12 +306,13 @@ export interface Cuarto {
   readonly raiz: SVGGElement;
   readonly codigo: SVGGElement;
   readonly cursor: SVGRectElement;
+  /** How far the caret goes once the suggestion is taken: to the end of what the AI wrote. */
+  readonly trasAceptar: Punto;
   /** The AI's suggestion, grey until Tab, then coloured. */
   readonly sugerencia: SVGGElement;
   readonly sugerenciaAceptada: SVGGElement;
-  /** The editor's own hint while the suggestion waits: a Tab key, or a tap ring on touch screens. */
-  readonly teclaTab: SVGGElement;
-  readonly anilloDeToque: SVGGElement;
+  /** What to press while the suggestion waits, for whoever plays. */
+  readonly ayuda: AyudaDelTab;
   readonly caraIA: SVGGElement;
   readonly bocaIA: SVGPathElement;
   readonly ojosIA: SVGGElement;
@@ -318,6 +322,7 @@ export interface Cuarto {
   readonly cabeza: SVGGElement;
   readonly mechon: SVGPathElement;
   readonly mano: SVGGElement;
+  readonly dedos: readonly SVGGElement[];
   readonly silla: SVGGElement;
   readonly lampara: SVGGElement;
   readonly vapor: readonly SVGPathElement[];
@@ -368,7 +373,7 @@ function renglonDeCodigo(
   return x;
 }
 
-export function dibujarCuarto(padre: SVGGElement): Cuarto {
+export function dibujarCuarto(padre: SVGGElement, tactil = false): Cuarto {
   const raiz = el(padre, 'g');
   el(raiz, 'rect', { width: ANCHO, height: ALTO, fill: `url(#${P}-pared)` });
   // A shelf and a poster: someone lives here.
@@ -386,22 +391,7 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
       opacity: 0.75,
     });
   }
-  el(raiz, 'rect', {
-    x: 1290,
-    y: 120,
-    width: 170,
-    height: 220,
-    rx: 6,
-    fill: '#2e2350',
-    stroke: '#4a3b72',
-    'stroke-width': 3,
-  });
-  el(raiz, 'circle', { cx: 1375, cy: 200, r: 44, fill: '#ff8ac9', opacity: 0.35 });
-  el(raiz, 'path', {
-    d: 'M1310 300L1360 240 1400 280 1430 250 1440 320 1310 320Z',
-    fill: '#7fd6bd',
-    opacity: 0.4,
-  });
+  dibujarPoster(raiz);
 
   // The monitor's light on the wall, behind it.
   el(raiz, 'ellipse', { cx: 880, cy: 400, rx: 520, ry: 330, fill: `url(#${P}-brillo-monitor)` });
@@ -436,31 +426,7 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
   });
 
   // The mug, with its steam: while there is steam, someone is drinking it.
-  const taza = el(raiz, 'g', { transform: 'translate(1180 600)' });
-  el(taza, 'path', {
-    d: 'M38 14C58 12 60 40 38 42',
-    fill: 'none',
-    stroke: '#d9694a',
-    'stroke-width': 7,
-  });
-  el(taza, 'path', {
-    d: 'M0 6L42 6 38 52C37 58 5 58 4 52Z',
-    fill: '#ff8a5c',
-    stroke: TINTA,
-    'stroke-width': 3,
-  });
-  el(taza, 'ellipse', { cx: 21, cy: 7, rx: 21, ry: 5, fill: '#6b3a2a' });
-  el(taza, 'path', { d: 'M8 14L10 46', stroke: '#fff', 'stroke-opacity': 0.4, 'stroke-width': 4 });
-  const vapor = [0, 1].map((k) =>
-    el(taza, 'path', {
-      fill: 'none',
-      stroke: '#f4eaff',
-      'stroke-opacity': 0.5,
-      'stroke-width': 5,
-      'stroke-linecap': 'round',
-      transform: `translate(${10 + k * 18} 0)`,
-    }),
-  );
+  const vapor = dibujarTaza(raiz);
 
   // The plant: every desk that is used has one.
   const planta = el(raiz, 'g', { transform: 'translate(1530 650)' });
@@ -544,11 +510,12 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
     }
   }
   const yCursor = CODIGO_Y + RENGLON_DEL_CURSOR * RENGLON;
+  let finDeLoAceptado = 0;
   const sugerencia = el(codigo, 'g');
   const sugerenciaAceptada = el(codigo, 'g', { opacity: 0 });
   for (const g of [sugerencia, sugerenciaAceptada]) {
     const gris = g === sugerencia;
-    let x = finDelCursor + 4;
+    let x = finDelCursor + 14; // Past the caret, which stands where the writing stopped.
     for (let i = 0; i < 2; i++) {
       const w = 30 + i * 26;
       el(g, 'rect', {
@@ -563,7 +530,7 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
       x += w + 9;
     }
     for (let k = 1; k <= 2; k++) {
-      renglonDeCodigo(
+      finDeLoAceptado = renglonDeCodigo(
         g,
         RENGLON_DEL_CURSOR + k + 20,
         yCursor + k * RENGLON,
@@ -572,46 +539,6 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
       );
     }
   }
-  // After the grey words, the key that takes them, the way an editor shows it.
-  const finDeLaSugerencia = finDelCursor + 4 + 30 + 9 + 56 + 9;
-  const teclaTab = el(codigo, 'g', {
-    transform: `translate(${r2(finDeLaSugerencia + 22)} ${yCursor})`,
-    opacity: 0,
-  });
-  el(teclaTab, 'rect', {
-    x: -20,
-    y: -11,
-    width: 40,
-    height: 22,
-    rx: 5,
-    fill: '#1a2142',
-    stroke: '#8fa3c8',
-    'stroke-width': 1.5,
-  });
-  el(teclaTab, 'rect', {
-    x: -20,
-    y: 8,
-    width: 40,
-    height: 3,
-    rx: 1.5,
-    fill: '#8fa3c8',
-    opacity: 0.6,
-  });
-  const tab = el(teclaTab, 'text', {
-    y: 4,
-    'text-anchor': 'middle',
-    fill: '#e8f4ff',
-    'font-size': 11,
-    'font-weight': 700,
-    'font-family': "'JetBrains Mono', ui-monospace, monospace",
-  });
-  tab.textContent = 'Tab';
-  const anilloDeToque = el(codigo, 'g', {
-    transform: `translate(${r2(finDeLaSugerencia + 22)} ${yCursor})`,
-    opacity: 0,
-  });
-  el(anilloDeToque, 'circle', { r: 12, fill: 'none', stroke: '#e8f4ff', 'stroke-width': 2 });
-  el(anilloDeToque, 'circle', { r: 4.5, fill: '#e8f4ff' });
   const cursor = el(codigo, 'rect', {
     x: CURSOR_EN_EL_CUARTO.x - 2,
     y: CURSOR_EN_EL_CUARTO.y - 9,
@@ -620,6 +547,8 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
     rx: 1.5,
     fill: '#e8f4ff',
   });
+  // Over the code and not in it: the code scrolls, the hint is for whoever plays.
+  const ayuda = dibujarAyudaDelTab(pantalla, tactil);
   // The AI: a small friendly face in the corner of the screen.
   const caraIA = el(pantalla, 'g', { transform: 'translate(1062 484)' });
   const haloIA = el(caraIA, 'circle', { r: 46, fill: `url(#${P}-ia-halo)`, opacity: 0.6 });
@@ -705,6 +634,8 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
     stroke: TINTA,
     'stroke-width': 4,
   });
+  // Angular's shield printed on the back: someone who teaches it.
+  dibujarEstampado(programador);
   // The fold down the back and the shoulder blade, so it is a body and not a sheet.
   el(programador, 'path', {
     d: 'M470 724C466 790 468 860 474 930',
@@ -730,23 +661,6 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
     'stroke-width': 5,
     'stroke-linecap': 'round',
     opacity: 0.5,
-  });
-  // A sticker on the back: someone who teaches Angular.
-  const escudo = el(programador, 'g', { transform: 'translate(470 806) rotate(-4)' });
-  el(escudo, 'path', {
-    d: 'M0-40L34-28 28 20 0 36-28 20-34-28Z',
-    fill: '#dd0031',
-    stroke: TINTA,
-    'stroke-width': 3,
-  });
-  el(escudo, 'path', { d: 'M0-40L34-28 28 20 0 36Z', fill: '#c3002f' });
-  el(escudo, 'path', {
-    d: 'M-14 16L0-22 14 16M-8 2H8',
-    fill: 'none',
-    stroke: '#fff',
-    'stroke-width': 6,
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'round',
   });
   // The nape, under the hair.
   el(programador, 'path', {
@@ -800,21 +714,7 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
     'stroke-width': 40,
     'stroke-linecap': 'butt',
   });
-  const mano = el(programador, 'g', { transform: 'translate(760 676)' });
-  el(mano, 'path', {
-    d: 'M-22 4C-24-10-12-16 0-15C10-14 18-10 22-4C26 2 24 10 16 12L-12 14C-18 14-21 10-22 4Z',
-    fill: '#e9b48f',
-    stroke: TINTA,
-    'stroke-width': 3,
-  });
-  // Knuckles on the keys.
-  el(mano, 'path', {
-    d: 'M-6 12V6M4 12V5M13 10V4',
-    fill: 'none',
-    stroke: '#b9775a',
-    'stroke-width': 2.5,
-    'stroke-linecap': 'round',
-  });
+  const { mano, dedos } = dibujarMano(programador);
 
   const cabeza = el(programador, 'g');
   // The head's shadow on the hood.
@@ -925,10 +825,13 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
     raiz,
     codigo,
     cursor,
+    trasAceptar: {
+      x: finDeLoAceptado - CURSOR_EN_EL_CUARTO.x,
+      y: yCursor + 2 * RENGLON - CURSOR_EN_EL_CUARTO.y,
+    },
     sugerencia,
     sugerenciaAceptada,
-    teclaTab,
-    anilloDeToque,
+    ayuda,
     caraIA,
     bocaIA,
     ojosIA,
@@ -938,6 +841,7 @@ export function dibujarCuarto(padre: SVGGElement): Cuarto {
     cabeza,
     mechon,
     mano,
+    dedos,
     silla,
     lampara,
     vapor,
@@ -1048,7 +952,10 @@ export interface VentanaDibujada extends VentanaDelEdificio {
 export interface Edificio {
   readonly raiz: SVGGElement;
   readonly ventanas: readonly VentanaDibujada[];
+  /** All of them but his: out of sight while the narrator speaks of one window. */
+  readonly vecinas: SVGGElement;
   readonly antenas: readonly SVGCircleElement[];
+  readonly ciudad: Ciudades;
 }
 
 function ventanaConVida(g: SVGGElement, v: Pick<VentanaDelEdificio, 'x' | 'y' | 'detalle'>): void {
@@ -1131,45 +1038,21 @@ function laIAEnLaVentana(
 export function dibujarEdificio(padre: SVGGElement): Edificio {
   const raiz = el(padre, 'g');
   const { ancho, alto } = VENTANA;
-  // The neighbours first, darker: the programmer's building is the one in the light.
-  const vecinos = [
-    { x: -900, w: 780, top: -500 },
-    { x: 1580, w: 900, top: -240 },
-  ];
+  // The city first: the programmer's building stands in it.
+  const ciudad = dibujarCiudad(raiz);
   const antenas: SVGCircleElement[] = [];
-  for (const [k, b] of vecinos.entries()) {
-    el(raiz, 'rect', { x: b.x, y: b.top, width: b.w, height: 2400, fill: '#1a1430' });
-    for (let f = 0; f < 14; f++) {
-      for (let c = 0; c < Math.floor(b.w / 170); c++) {
-        if (azar(k * 300 + f * 17 + c) < 0.45) continue;
-        el(raiz, 'rect', {
-          x: b.x + 40 + c * 170,
-          y: b.top + 60 + f * 140,
-          width: ancho * 0.8,
-          height: alto * 0.8,
-          rx: 4,
-          fill: `url(#${P}-ventana-calida)`,
-          opacity: 0.55,
-        });
-      }
-    }
-    el(raiz, 'path', {
-      d: `M${b.x + b.w * 0.7} ${b.top}l0 -160`,
-      stroke: '#3a2b4f',
-      'stroke-width': 8,
-    });
-    antenas.push(
-      el(raiz, 'circle', { cx: b.x + b.w * 0.7, cy: b.top - 160, r: 10, fill: '#ff5d6c' }),
-    );
-  }
   // The programmer's building.
-  const fachada = { x: VENTANA_EN_EL_EDIFICIO.x - 3 * 210 - 120, w: 6 * 210 + ancho + 240 };
-  const techo = VENTANA_EN_EL_EDIFICIO.y - 4 * 150 - 110;
+  const { paso, columnas, filas } = REJA_DEL_EDIFICIO;
+  const fachada = {
+    x: VENTANA_EN_EL_EDIFICIO.x - columnas * paso.x - 120,
+    w: 2 * columnas * paso.x + ancho + 240,
+  };
+  const techo = VENTANA_EN_EL_EDIFICIO.y - filas * paso.y - 110;
   el(raiz, 'rect', {
     x: fachada.x,
     y: techo,
     width: fachada.w,
-    height: 2600,
+    height: 1340 - techo,
     fill: `url(#${P}-fachada)`,
     stroke: TINTA,
     'stroke-width': 6,
@@ -1181,6 +1064,24 @@ export function dibujarEdificio(padre: SVGGElement): Edificio {
     height: 30,
     fill: '#3a2b4f',
   });
+  // Its door on the street, and worn bricks here and there: up close it is a wall, not a colour.
+  el(raiz, 'rect', { x: 740, y: 1150, width: 120, height: 190, rx: 10, fill: '#120e22' });
+  el(raiz, 'rect', { x: 700, y: 1126, width: 200, height: 22, rx: 6, fill: '#a25a74' });
+  for (let k = 0; k < 130; k++) {
+    const x = fachada.x + 30 + Math.round(azar(k + 4000) * (fachada.w - 100));
+    const y = techo + 40 + Math.floor(azar(k + 4200) * 96) * 14;
+    // None around his window: alone on screen, one of them read as a stray shape.
+    if (Math.abs(x - 787) < 260 && Math.abs(y - 440) < 140) continue;
+    el(raiz, 'rect', {
+      x,
+      y,
+      width: 26,
+      height: 10,
+      rx: 2,
+      fill: k % 3 ? '#3d3166' : '#191230',
+      opacity: 0.6,
+    });
+  }
   // A water tank and an antenna on the roof.
   el(raiz, 'path', {
     d: `M${fachada.x + 160} ${techo - 26}l10 -70h90l10 70Z`,
@@ -1201,9 +1102,25 @@ export function dibujarEdificio(padre: SVGGElement): Edificio {
       fill: '#ff5d6c',
     }),
   );
+  // His own window as it looks from the city: cold, the AI's face in it. The room goes over it.
+  const suya = { ...VENTANA_EN_EL_EDIFICIO, detalle: null };
+  el(raiz, 'rect', {
+    x: suya.x,
+    y: suya.y,
+    width: ancho,
+    height: alto,
+    fill: `url(#${P}-ventana-fria)`,
+  });
+  laIAEnLaVentana(raiz, suya).setAttribute('opacity', '1');
+  el(raiz, 'path', {
+    d: `M${suya.x + ancho / 2} ${suya.y}v${alto}M${suya.x} ${suya.y + alto * 0.42}h${ancho}`,
+    stroke: '#120e22',
+    'stroke-width': 5,
+  });
   const ventanas: VentanaDibujada[] = [];
+  const vecinas = el(raiz, 'g');
   for (const v of ventanasDelEdificio()) {
-    const g = el(raiz, 'g');
+    const g = el(vecinas, 'g');
     const brillo = el(g, 'ellipse', {
       cx: v.x + ancho / 2,
       cy: v.y + alto / 2,
@@ -1233,16 +1150,21 @@ export function dibujarEdificio(padre: SVGGElement): Edificio {
     el(g, 'rect', { x: v.x - 8, y: v.y + alto, width: ancho + 16, height: 10, fill: '#3a2b4f' });
     ventanas.push({ ...v, vidrio, brillo, persona, cara });
   }
-  // The street's glow at the bottom.
-  el(raiz, 'rect', { x: -1600, y: 1000, width: 4800, height: 500, fill: `url(#${P}-calle)` });
-  return { raiz, ventanas, antenas };
+  return { raiz, ventanas, vecinas, antenas, ciudad };
 }
 
 /** The programmer's window frame: it goes over the room, so the room is seen through it. */
-export function dibujarMarco(padre: SVGGElement): SVGGElement {
+export function dibujarMarco(padre: SVGGElement): { readonly frio: SVGElement } {
   const raiz = el(padre, 'g');
   const { x, y } = VENTANA_EN_EL_EDIFICIO;
   const { ancho, alto } = VENTANA;
+  // The AI's light spilling out on the wall: the first window to go cold.
+  const frio = el(raiz, 'path', {
+    d: `M${x - 160} ${y - 120}h${ancho + 320}v${alto + 240}h${-ancho - 320}ZM${x} ${y}v${alto}h${ancho}v${-alto}Z`,
+    fill: `url(#${P}-luz-fria)`,
+    'fill-rule': 'evenodd',
+    opacity: 0,
+  });
   el(raiz, 'path', {
     d: `M${x - 12} ${y - 12}h${ancho + 24}v${alto + 24}h${-ancho - 24}ZM${x} ${y}v${alto}h${ancho}v${-alto}Z`,
     fill: '#120e22',
@@ -1256,7 +1178,7 @@ export function dibujarMarco(padre: SVGGElement): SVGGElement {
     'stroke-opacity': 0.05,
     'stroke-width': 2.5,
   });
-  return raiz;
+  return { frio };
 }
 
 /* ── the planet ───────────────────────────────────────────────────────────────────────────────── */
@@ -1703,35 +1625,11 @@ export function dibujarFlotaDeAtras(
 
 /* ── the route ────────────────────────────────────────────────────────────────────────────────── */
 
-/** A chalk cross: two strokes that draw themselves, slightly crooked, like a hand marking a map. */
-function cruz(padre: SVGGElement, x: number, y: number, r: number): readonly SVGPathElement[] {
-  const trazo = (d: string): SVGPathElement =>
-    el(padre, 'path', {
-      d,
-      fill: 'none',
-      stroke: '#f7f0e6',
-      'stroke-opacity': 0.9,
-      'stroke-width': Math.max(6, r * 0.07),
-      'stroke-linecap': 'round',
-      pathLength: 1,
-      'stroke-dasharray': '1 1',
-      'stroke-dashoffset': 1,
-    });
-  return [
-    trazo(
-      `M${r2(x - r * 0.62)} ${r2(y - r * 0.55)}Q${r2(x - r * 0.05)} ${r2(y + r * 0.02)} ${r2(x + r * 0.6)} ${r2(y + r * 0.62)}`,
-    ),
-    trazo(
-      `M${r2(x + r * 0.58)} ${r2(y - r * 0.6)}Q${r2(x + r * 0.04)} ${r2(y - r * 0.06)} ${r2(x - r * 0.6)} ${r2(y + r * 0.56)}`,
-    ),
-  ];
-}
-
 export interface PlanetaDePaso {
   readonly g: SVGGElement;
   readonly x: number;
   readonly y: number;
-  readonly cruz: readonly SVGPathElement[];
+  readonly marca: Marca;
 }
 
 export function dibujarPlanetasDePaso(padre: SVGGElement): readonly PlanetaDePaso[] {
@@ -1764,13 +1662,13 @@ export function dibujarPlanetasDePaso(padre: SVGGElement): readonly PlanetaDePas
         opacity: 0.6,
       });
     }
-    return { g, x: p.x, y: p.y, cruz: cruz(g, p.x, p.y, p.r) };
+    return { g, x: p.x, y: p.y, marca: dibujarMarca(g, p.x, p.y, p.r * 0.86) };
   });
 }
 
 export function dibujarPlanetaMuerto(padre: SVGGElement): {
   readonly g: SVGGElement;
-  readonly cruz: readonly SVGPathElement[];
+  readonly marca: Marca;
 } {
   const { x, y, r } = PLANETA_MUERTO;
   const g = el(padre, 'g');
@@ -1810,7 +1708,7 @@ export function dibujarPlanetaMuerto(padre: SVGGElement): {
     'stroke-linecap': 'round',
     fill: 'none',
   });
-  return { g, cruz: cruz(g, x + r * 0.28, y - r * 0.05, r * 0.55) };
+  return { g, marca: dibujarMarca(g, x + r * 0.46, y - r * 0.1, r * 0.45) };
 }
 
 /* ── the four ships ───────────────────────────────────────────────────────────────────────────── */

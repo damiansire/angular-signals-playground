@@ -136,21 +136,23 @@ const ACERCADO = 1.1;
  * its grey suggestion in the same shot, so the Tab and the smile it gets are seen together.
  */
 export const CERCA_DE_LA_IA = 3.9;
-const MIRADA_A_LA_IA: Punto = { x: 1000, y: 470 };
+const MIRADA_A_LA_IA: Punto = { x: 1000, y: 458 };
 /** The AI's face, in the room's drawing (`dibujarCuarto`): its box is this tall. */
 export const ALTO_DE_LA_CARA_DE_LA_IA = 48;
 const PLANETA_ENTERO: Camara = { s: 1, x: PLANETA.x, y: PLANETA.y };
 /**
- * "Primero fue una ventana": the facade, a few floors and columns of windows around the
- * programmer's, big enough to see each one go cold. A little below it, so the street-level floors
- * do not crowd the subtitles.
+ * "Primero fue una ventana": the programmer's window and no other (Damian, 2026-12-20: «debería de
+ * estar la ventana en pantalla solo»), above the subtitles. Its neighbours are out of the frame even
+ * on an ultrawide screen: that is what `REJA_DEL_EDIFICIO` is spaced for.
  */
-const FACHADA: Camara = enElEdificio(1.45, {
-  x: VENTANA_EN_EL_EDIFICIO.x,
-  y: VENTANA_EN_EL_EDIFICIO.y + 40,
+const UNA_VENTANA: Camara = enElEdificio(5.5, {
+  x: VENTANA_EN_EL_EDIFICIO.x + (ANCHO * ESCALA_DEL_CUARTO) / 2,
+  y: VENTANA_EN_EL_EDIFICIO.y + (ALTO * ESCALA_DEL_CUARTO) / 2 + 14,
 });
-/** "Luego, la ciudad": the building is a patch and its city's lights fill the frame. */
-const LA_CIUDAD: Camara = { s: 2.6, x: CIUDAD_EN_EL_PLANETA.x, y: CIUDAD_EN_EL_PLANETA.y };
+/** "Luego, la ciudad": the building among the others, the street above the subtitles. */
+const LA_CIUDAD: Camara = enElEdificio(0.3, { x: 800, y: 420 });
+/** How long the pull back from the window takes: the city is there as the narrator names it. */
+export const HASTA_LA_CIUDAD_MS = 1150;
 /** Up and to the left, after the lights: where the fleet waits. */
 const ARRIBA: Camara = { s: 0.82, x: 520, y: -330 };
 /** Where the lights go once they leave the frame. */
@@ -180,19 +182,24 @@ export function camaraDeLaTierra(t: number, M: MomentosDelLore): Camara {
     const k = suave(tramo(t, M.acerca, M.espera)) * (1 - suave(tramo(t, M.abre, M.escapa - 300)));
     return viaje(enElCuartoAbierto, cerca, k);
   }
-  // Out of the window to the facade, and it stops there while the windows go cold, drifting back.
-  const fachada = viaje(
-    FACHADA,
-    { ...FACHADA, s: FACHADA.s * 0.86 },
+  // Out through the window, and it stops in front of it, alone, drifting back.
+  const ventana = viaje(
+    UNA_VENTANA,
+    { ...UNA_VENTANA, s: UNA_VENTANA.s * 0.94 },
     tramo(t, M.fachada, M.ciudad),
   );
-  if (t < M.fachada) return viaje(acercado, FACHADA, suave(tramo(t, M.escapa, M.fachada)));
-  if (t < M.ciudad) return fachada;
-  const llegaALaCiudad = M.ciudad + 1500;
-  if (t < llegaALaCiudad)
-    return viaje(fachada, LA_CIUDAD, suave(tramo(t, M.ciudad, llegaALaCiudad)));
-  if (t < M.planeta)
-    return viaje(LA_CIUDAD, PLANETA_ENTERO, suave(tramo(t, llegaALaCiudad, M.planeta)));
+  if (t < M.fachada) return viaje(acercado, UNA_VENTANA, suave(tramo(t, M.escapa, M.fachada)));
+  if (t < M.ciudad) return ventana;
+  // Back to the city, where it stays, barely drifting, until the next line takes it further.
+  const llega = M.ciudad + HASTA_LA_CIUDAD_MS;
+  const ciudad = viaje(
+    LA_CIUDAD,
+    { ...LA_CIUDAD, s: LA_CIUDAD.s * 0.9 },
+    tramo(t, llega, M.seAleja),
+  );
+  if (t < llega) return viaje(ventana, LA_CIUDAD, suave(tramo(t, M.ciudad, llega)));
+  if (t < M.seAleja) return ciudad;
+  if (t < M.planeta) return viaje(ciudad, PLANETA_ENTERO, suave(tramo(t, M.seAleja, M.planeta)));
   const u = suave(tramo(t, M.planeta + 250, M.latigo - 200));
   const sube = viaje(PLANETA_ENTERO, ARRIBA, u);
   // The whip: the last stretch accelerates up and away, and everything turns into streaks.
@@ -215,11 +222,15 @@ export function visibilidadDeNiveles(c: Camara): {
   const cuarto = m.cuarto.s * ANCHO;
   const edificio = m.edificio.s * ANCHO;
   return {
-    // Hidden a little before it is a dot: held over the city, a room of 10 px read as a stray square.
-    cuarto: clamp01((cuarto - 14) / 30),
-    edificio: clamp01((edificio - 320) / 420),
-    ciudades: clamp01((760 - edificio) / 420),
-    planeta: c.s < 40,
+    // From the city his window is one more, cold like the others (`dibujarEdificio`): the whole room
+    // drawn in its 48 px cost frames and read as a dark hole.
+    cuarto: clamp01((cuarto - 52) / 60),
+    // The skyline holds at 430 px and lets go as the camera leaves it, before the planet's seas
+    // show behind its towers.
+    edificio: clamp01((edificio - 150) / 190),
+    ciudades: clamp01((300 - edificio) / 180),
+    // Nor while the city's night covers it whole: nobody sees it, and drawing it cost frames.
+    planeta: c.s < 40 && edificio < 340,
   };
 }
 
@@ -286,8 +297,8 @@ export function ciudadesDelPlaneta(): readonly Ciudad[] {
 
 /** The cold wave over the planet: when it starts and how long it takes to cover it. */
 export function frioDelPlaneta(t: number, M: MomentosDelLore): number {
-  // From the programmer's city outwards: it starts with "Luego, la ciudad".
-  return tramo(t, M.ciudad + 200, M.planeta + 200);
+  // From the programmer's city outwards: it starts as the camera leaves it.
+  return tramo(t, M.seAleja, M.planeta + 200);
 }
 
 /** The cold grid drawing itself over the planet, 0 → 1. */
@@ -363,6 +374,9 @@ export interface VentanaDelEdificio {
   readonly detalle: 'planta' | 'gato' | 'tele' | 'cortina' | null;
 }
 
+/** The grid of the building: how far apart its windows are, and how many to each side of his. */
+export const REJA_DEL_EDIFICIO = { paso: { x: 300, y: 150 }, columnas: 2, filas: 4 } as const;
+
 export const VENTANA = {
   ancho: ANCHO * ESCALA_DEL_CUARTO,
   alto: ALTO * ESCALA_DEL_CUARTO,
@@ -372,13 +386,14 @@ export const VENTANA = {
 export function ventanasDelEdificio(): readonly VentanaDelEdificio[] {
   const v: VentanaDelEdificio[] = [];
   const detalles = ['planta', 'gato', 'tele', 'cortina', null, null, null] as const;
-  for (let fila = -4; fila <= 4; fila++) {
-    for (let col = -3; col <= 3; col++) {
+  const { paso, columnas, filas } = REJA_DEL_EDIFICIO;
+  for (let fila = -filas; fila <= filas; fila++) {
+    for (let col = -columnas; col <= columnas; col++) {
       if (fila === 0 && col === 0) continue;
       const k = (fila + 4) * 7 + col + 3;
       v.push({
-        x: VENTANA_EN_EL_EDIFICIO.x + col * 210,
-        y: VENTANA_EN_EL_EDIFICIO.y + fila * 150,
+        x: VENTANA_EN_EL_EDIFICIO.x + col * paso.x,
+        y: VENTANA_EN_EL_EDIFICIO.y + fila * paso.y,
         encendida: azar(k + 900) < 0.74,
         frio: clamp01(Math.hypot(col, fila) / 5 + (azar(k + 950) - 0.5) * 0.25),
         detalle: detalles[Math.floor(azar(k + 990) * detalles.length)],
@@ -388,18 +403,27 @@ export function ventanasDelEdificio(): readonly VentanaDelEdificio[] {
   return v;
 }
 
+/** The cold light of the first window, spilling out on the wall, 0 → 1. */
+export function frioDeLaVentana(t: number, M: MomentosDelLore): number {
+  return suave(tramo(t, M.fachada - 200, M.fachada + 900));
+}
+
 /**
  * The cold over the building's windows, 0 → 1, from the programmer's outwards: it starts as the
- * camera reaches the facade, so each window is seen going cold, and ends before "Luego, la ciudad".
+ * camera opens from his, so each one is seen going cold.
  */
 export function frioDelEdificio(t: number, M: MomentosDelLore): number {
-  return tramo(t, M.fachada - 400, M.ciudad - 150);
+  return tramo(t, M.ciudad + 250, M.ciudad + 1500);
+}
+
+/** The cold over the rest of the city, 0 → 1, following the building's. */
+export function frioDeLaCiudad(t: number, M: MomentosDelLore): number {
+  return tramo(t, M.ciudad + 800, M.seAleja + 500);
 }
 
 /** When a window whose cold threshold is `frio` goes cold: the inverse of `frioDelEdificio`. */
 export function cuandoSeEnfria(frio: number, M: MomentosDelLore): number {
-  const a = M.fachada - 400;
-  return a + frio * (M.ciudad - 150 - a);
+  return M.ciudad + 250 + frio * 1250;
 }
 
 /* ── the room ─────────────────────────────────────────────────────────────────────────────────── */
@@ -532,11 +556,16 @@ export function enPantalla(x: number, fx: number, p = 1): number {
 }
 
 /**
- * A passing planet gets its cross once the ships have gone by it, 0 → 1. They fly left, so the
+ * A passing planet is struck out once the ships have gone by it, 0 → 1. They fly left, so the
  * planet comes in from the left and is behind them once it is to the right of the formation.
  */
 export function cruzDePaso(x: number, fx: number): number {
-  return tramo(enPantalla(x, fx, PARALAJE_DE_PASO), 900, 1120);
+  return tramo(enPantalla(x, fx, PARALAJE_DE_PASO), 900, 1180);
+}
+
+/** The house they picture on it as they come near, 0 → 1, before it is struck out. */
+export function casaDePaso(x: number, fx: number): number {
+  return tramo(enPantalla(x, fx, PARALAJE_DE_PASO), 480, 840);
 }
 
 /** How much the camera pans past the stop once they turn back home. */
@@ -640,7 +669,8 @@ export function naveEnLaRuta(
   let mira = -1;
   // They turn home still sad: it is the captain's line, already in the prologue, that lifts it
   // (`tristezaDelRegreso`). Lifted here, the cut would come after the feeling was gone.
-  const triste = tramo(t, M.muerto + 500, M.muerto + 1100);
+  // And it comes with the strike: until then the house was there, sketched on the planet.
+  const triste = tramo(t, M.cruz + 60, M.cruz + 480);
 
   // Home: each one turns (the explorer first) and flies to where the prologue opens.
   const vuelta0 = M.vuelta + ORDEN_DE_VUELTA[i] * 190;
@@ -668,9 +698,14 @@ export function naveEnLaRuta(
   };
 }
 
-/** The chalk cross over the dead planet, 0 → 1: two strokes. */
+/** The house they picture on the dead planet, 0 → 1, in the silence before the last line. */
+export function casaDelPlanetaMuerto(t: number, M: MomentosDelLore): number {
+  return tramo(t, M.muerto + 350, M.cruz - 300);
+}
+
+/** It is struck out, 0 → 1: two strokes, and the house breaks. */
 export function cruzDelPlanetaMuerto(t: number, M: MomentosDelLore): number {
-  return tramo(t, M.cruz, M.cruz + 620);
+  return tramo(t, M.cruz, M.cruz + 900);
 }
 
 /** The far fleet, home, appears as they turn toward it. */
@@ -710,15 +745,14 @@ export function instanteQuieto(t: number, M: MomentosDelLore): number {
   if (t < M.vacia) return M.acepta + 500;
   // The empty chair, once the camera has opened from the face to show it.
   if (t < M.escapa) return M.escapa - 300;
-  // The facade with most of its windows already cold, then the planet.
-  if (t < M.ciudad) return M.ciudad - 300;
-  // "Luego, la ciudad": its lights cold, before the grid closes over the planet.
-  if (t < M.planeta - 2400) return M.ciudad + 1500;
+  // The one window, already cold; then the city, going cold; then the planet.
+  if (t < M.ciudad) return M.ciudad - 100;
+  if (t < M.seAleja) return M.ciudad + 1700;
   if (t < M.despegan) return M.planeta - 60;
   if (t < M.flota) return M.despegan + 1500;
   if (t < M.hangar) return M.flota + 2000;
   if (t < M.muerto) return M.hangar + 2100;
-  if (t < M.vuelta) return M.cruz + 800;
+  if (t < M.vuelta) return M.cruz + 1000;
   return M.fin;
 }
 

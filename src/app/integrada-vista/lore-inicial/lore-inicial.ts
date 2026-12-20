@@ -33,6 +33,8 @@ import {
   FRIO,
 } from './lore-dibujo';
 
+import { LUGAR_DE_LA_AYUDA } from './lore-detalles';
+import { pintarMarca } from './lore-marca';
 import {
   ALTO,
   ANCHO,
@@ -46,6 +48,8 @@ import {
   codigoSolo,
   conRebote,
   cuandoSeEnfria,
+  casaDePaso,
+  casaDelPlanetaMuerto,
   cruzDePaso,
   cruzDelPlanetaMuerto,
   encuadreDelLore,
@@ -54,6 +58,8 @@ import {
   NACE_MS,
   NACIMIENTO_SIN_COLINA,
   type LuzDelNacimiento,
+  frioDeLaCiudad,
+  frioDeLaVentana,
   frioDelEdificio,
   giroDeLaSilla,
   grillaDelPlaneta,
@@ -191,9 +197,11 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   const nivelEdificio = el(tierra, 'g');
   const edificio = dibujarEdificio(nivelEdificio);
   const nivelCuarto = el(tierra, 'g');
-  const cuarto = dibujarCuarto(el(nivelCuarto, 'g', { 'clip-path': 'url(#lore-ventana)' }));
+  /** On a touch screen the hint is a tap, not a key nobody has. */
+  const tactil = matchMedia('(pointer: coarse)').matches;
+  const cuarto = dibujarCuarto(el(nivelCuarto, 'g', { 'clip-path': 'url(#lore-ventana)' }), tactil);
   const nivelMarco = el(tierra, 'g');
-  dibujarMarco(nivelMarco);
+  const marco = dibujarMarco(nivelMarco);
 
   // The sparks in flight, in the planet's drawing: a trail and a head each.
   const vuelan = planeta.ciudades
@@ -283,8 +291,6 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   const sonaron = new Set<string>();
 
   const reducido = matchMedia('(prefers-reduced-motion: reduce)');
-  /** On a touch screen the editor's hint is a tap, not a key nobody has. */
-  const tactil = matchMedia('(pointer: coarse)').matches;
   /** Reduced motion, or the journey's "pause the background life": the film does not travel. */
   const quieto = (): boolean => reducido.matches || contenedor.closest('.fondo-en-pausa') !== null;
 
@@ -389,7 +395,9 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     ['latigo', M.latigo - 300, 'viento', { dura: 0.7, volumen: 0.5 }],
     ['flota', M.flota + 400, 'brillo'],
     ['hangar', M.hangar - 300, 'pop'],
+    ['casa-sonada', M.muerto + 400, 'brillo', { volumen: 0.45 }],
     ['cruz', M.cruz, 'chasquido'],
+    ['cruz-2', M.cruz + 380, 'chasquido', { tono: 0.8 }],
     ['vuelta', M.vuelta, 'vuelta'],
   ];
 
@@ -414,6 +422,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   /* ── one frame ────────────────────────────────────────────────────────────────────────────── */
 
   const estadoDeVentanas = new Map<number, boolean>();
+  const lucesDeLaCiudad = new Map<number, boolean>();
   const estadoDeCiudades = new Map<number, string>();
 
   function pintarCuarto(tt: number, tv: number): void {
@@ -425,17 +434,29 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     const prendido = escribe || Math.floor(tv / 530) % 2 === 0;
     fijar(cuarto.cursor, {
       opacity: conGente && prendido ? 1 : 0,
-      transform: acepto ? 'translate(-104 48)' : 'translate(0 0)',
+      transform: acepto
+        ? `translate(${r2(cuarto.trasAceptar.x)} ${cuarto.trasAceptar.y})`
+        : 'translate(0 0)',
     });
     const sugiere = tramo(tt, M.sugiere, M.sugiere + 260) * (acepto ? 0 : 1);
     fijar(cuarto.sugerencia, { opacity: r2(sugiere) });
-    // The editor's hint: it only comes once the suggestion is waiting for whoever plays.
-    const pista =
-      tramo(tt, M.sugiere + 200, M.espera) *
-      (acepto ? 0 : 1) *
-      (0.72 + Math.sin(tv * 0.006) * 0.28);
-    fijar(cuarto.teclaTab, { opacity: tactil ? 0 : r2(pista) });
-    fijar(cuarto.anilloDeToque, { opacity: tactil ? r2(pista) : 0 });
+    // What to press, once the suggestion is waiting for whoever plays: it pops in, its key goes
+    // down by itself again and again, and it leaves with the Tab.
+    const pista = tramo(tt, M.sugiere + 120, M.espera);
+    const seVa = acepto ? tramo(tt, M.acepta, M.acepta + 220) : 0;
+    const tam = conRebote(pista, 1.6) * (1 - seVa * 0.4);
+    fijar(cuarto.ayuda.g, {
+      opacity: r2(Math.min(1, pista * 3) * (1 - seVa)),
+      transform: `translate(${LUGAR_DE_LA_AYUDA.x} ${LUGAR_DE_LA_AYUDA.y}) scale(${r2(Math.max(0.01, tam))})`,
+    });
+    const vuelta = acepto ? 0.12 : ((tv % 1100) / 1100 + 1) % 1;
+    const hundida = acepto ? 1 : Math.sin(Math.PI * tramo(vuelta, 0, 0.26));
+    fijar(cuarto.ayuda.tecla, { transform: `translate(0 ${r2(hundida * 3)})` });
+    const sale = tramo(vuelta, 0.12, 0.75);
+    fijar(cuarto.ayuda.onda, {
+      opacity: r2((1 - sale) * (vuelta > 0.12 ? 0.9 : 0)),
+      transform: `translate(-60 0) scale(${r2(1 + sale * 0.32)}) translate(60 0)`,
+    });
     const destella = acepto ? 1 - tramo(tt, M.acepta, M.acepta + 400) : 0;
     fijar(cuarto.sugerenciaAceptada, {
       opacity: acepto ? 1 : 0,
@@ -491,7 +512,12 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       const respira = Math.sin(tv * 0.003) * 1.5;
       fijar(cuarto.cabeza, { transform: `rotate(${r2(asiente * 7 + respira * 0.4)} 470 650)` });
       const tecleo = escribe || tt > M.acepta + 600 ? Math.abs(Math.sin(tv * 0.028)) * 5 : 0;
-      fijar(cuarto.mano, { transform: `translate(760 ${r2(676 - tecleo)})` });
+      fijar(cuarto.mano, { transform: `translate(760 ${r2(676 - tecleo * 0.4)})` });
+      // One finger after another, never all at once.
+      cuarto.dedos.forEach((d, k) => {
+        const alza = tecleo > 0 ? Math.max(0, Math.sin(tv * 0.021 + k * 2.4)) * 5 : 0;
+        fijar(d, { transform: `translate(0 ${r2(-alza)})` });
+      });
       const m = Math.sin(tv * 0.006) * 4 + asiente * 10;
       fijar(cuarto.mechon, { d: `M468 492C462 466 ${r2(474 + m)} 448 ${r2(492 + m)} 452` });
     }
@@ -517,6 +543,8 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
   }
 
   function pintarEdificio(tt: number): void {
+    // Their glow and a tall screen's floors above and below came into the shot of the one window.
+    fijar(edificio.vecinas, { opacity: r2(tramo(tt, M.ciudad - 60, M.ciudad + 240)) });
     const frio = frioDelEdificio(tt, M);
     edificio.ventanas.forEach((v, k) => {
       if (!v.encendida) return;
@@ -535,6 +563,16 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       fijar(v.vidrio, { fill: fria ? 'url(#lore-ventana-fria)' : 'url(#lore-ventana-calida)' });
       fijar(v.brillo, { fill: fria ? 'url(#lore-luz-fria)' : 'url(#lore-luz-calida)' });
     });
+    const frioAfuera = frioDeLaCiudad(tt, M);
+    edificio.ciudad.luces.forEach((l, k) => {
+      const fria = frioAfuera > 0 && frioAfuera >= l.frio;
+      if (lucesDeLaCiudad.get(k) === fria) return;
+      lucesDeLaCiudad.set(k, fria);
+      const opacidad = l.calida.dataset['luz'] ?? '1';
+      fijar(l.calida, { opacity: fria ? 0 : opacidad });
+      fijar(l.fria, { opacity: fria ? opacidad : 0 });
+    });
+    fijar(edificio.ciudad.resplandor, { opacity: r2(frioAfuera * 0.75) });
     const titila = Math.floor(tt / 700) % 2 === 0 ? 1 : 0.25;
     for (const a of edificio.antenas) fijar(a, { opacity: titila });
   }
@@ -599,8 +637,10 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     });
     fijar(nivelMarco, {
       transform: matriz(m.edificio),
-      display: ver.cuarto > 0 ? 'inline' : 'none',
+      opacity: r2(ver.edificio),
+      display: ver.edificio > 0 ? 'inline' : 'none',
     });
+    fijar(marco.frio, { opacity: r2(frioDeLaVentana(tt, M)) });
     fijar(nivelCuarto, {
       transform: matriz(m.cuarto),
       opacity: r2(ver.cuarto),
@@ -672,17 +712,15 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       fijar(a.g, { transform: `translate(${r2(a.x - tt * 0.02 * (1 + (k % 3)))} ${a.y})` });
     }
 
-    // The planets they pass, crossed out as they go by, and the dead one.
+    // The planets they pass, each with the house it was not, struck out as they go by.
     for (const p of pasan) {
-      const u = cruzDePaso(p.x, fx);
-      p.cruz.forEach((c, k) =>
-        fijar(c, { 'stroke-dashoffset': r2(1 - tramo(u, k * 0.45, k * 0.45 + 0.55)) }),
-      );
+      pintarMarca(p.marca, casaDePaso(p.x, fx), cruzDePaso(p.x, fx));
     }
-    const cruz = cruzDelPlanetaMuerto(tt, M);
-    muerto.cruz.forEach((c, k) =>
-      fijar(c, { 'stroke-dashoffset': r2(1 - tramo(cruz, k * 0.5, k * 0.5 + 0.5)) }),
-    );
+    const tacha = cruzDelPlanetaMuerto(tt, M);
+    pintarMarca(muerto.marca, casaDelPlanetaMuerto(tt, M), tacha);
+    // Each stroke shakes the planet a little.
+    const golpe = Math.max(0, 1 - Math.abs(tacha - 0.3) / 0.12, 1 - Math.abs(tacha - 0.72) / 0.12);
+    fijar(muerto.g, { transform: `translate(${r2(Math.sin(tt * 0.09) * golpe * 7)} 0)` });
 
     // The four ships.
     naves.forEach((n, i) => {
