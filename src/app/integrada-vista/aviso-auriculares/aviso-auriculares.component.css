@@ -978,16 +978,13 @@
   padding-left: calc(0.2em + 26 * var(--u) + 16 * var(--u) + 46 * var(--u) + 8 * var(--u));
 }
 /* The music says what it is: its note and the ones that rise from it, one after the other. */
-.aa__titulo {
-  position: relative;
-}
-/* Between the star and the words, in the room its item leaves for it (both of its lines stay aligned). */
+/* Between the star and the words, in the room its item leaves for it, centred on the two lines
+   together (both stay aligned). */
 .aa__notas {
   position: absolute;
   top: 50%;
-  right: 100%;
+  left: calc(0.2em + 26 * var(--u) + 16 * var(--u));
   translate: 0 -50%;
-  margin-right: calc(8 * var(--u));
   width: calc(46 * var(--u));
   height: calc(46 * var(--u));
   overflow: visible;
@@ -1168,9 +1165,9 @@
     padding-left: calc(0.2em + 0.9rem + 0.55rem + 1.9rem + 0.35rem);
   }
   .aa__notas {
+    left: calc(0.2em + 0.9rem + 0.55rem);
     width: 1.9rem;
     height: 1.9rem;
-    margin-right: 0.35rem;
   }
   .aa__cursor {
     top: calc(0.3em + clamp(0.62rem, min(1.8cqh, 3.2cqw), 1rem));
