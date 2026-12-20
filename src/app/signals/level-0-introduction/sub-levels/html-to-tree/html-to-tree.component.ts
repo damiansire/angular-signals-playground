@@ -41,7 +41,7 @@ interface PiezaVista {
  * uno arriba del otro: el de antes y el de después de mover el cierre.
  */
 const HOJA = 74;
-const PISO = 42;
+const PISO = 62;
 const NODO = { ancho: 64, alto: 22 };
 /** Los dos árboles que se comparan, en el orden en que se leen. */
 const ROTULOS = { antes: 'antes', despues: 'después' } as const;
