@@ -307,18 +307,26 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
 - [ ] Un bucle que avanza un índice no lo hace adentro de una llamada con `?.`: sin quien escuche,
       el argumento no se evalúa y el bucle no termina. Pasó con `alPasarPunto` y colgaba el prólogo
       abierto desde la bitácora (y a Karma, que se desconectaba sin nombrar el spec).
-- [ ] El HUD del prólogo son íconos de 44 px (pausa, sonido, pantalla completa; a la derecha, empezar
-      de cero) con su nombre en `aria-label` y `title`, que cambia con el estado. No hay "Saltar
+- [ ] El HUD del prólogo son íconos de 44 px (pausa, sonido, pantalla completa, todos juntos arriba
+      a la derecha; el último, empezar de cero) con su nombre en `aria-label` y `title`, que cambia con el estado. No hay "Saltar
       intro" ni "Velocidad": el prólogo es el comienzo de la historia, no una intro que se saltea.
-- [ ] (2026-12-21, pedido de Damian) El prólogo se adelanta línea por línea, con `»` a la altura de la
-      caja o con la flecha derecha. Corre el reloj rápido (`ADELANTO_MS`) hasta que empieza la línea
-      siguiente, nunca salta: con un salto, las naves y las moléculas cambiaban de lugar de un cuadro
-      al otro. Corta la voz, y una línea pasada de largo no suena. Se frena en el minijuego, el manual
-      y el árbol, y ahí el botón se va. Va fuera de la caja, que cambia de ancho con cada frase: un
-      botón que se mueve no se puede apretar varias veces seguidas. Defecto resuelto: contra el borde
-      de una pantalla de 3396 px quedaba a más de 1000 px de la caja; va pegado a su ancho máximo, y
-      por debajo de 700 px, abajo de ella. Medido a 3396×1355, 1663×875, 1280×640, 820×1180, 390×844
-      y 844×390: no pisa nada y recibe el toque.
+- [ ] (2026-12-21, pedido de Damian) El prólogo se adelanta línea por línea, con `»` o con la flecha
+      derecha. Corre el reloj rápido (`ADELANTO_MS`) hasta que empieza la línea siguiente, nunca
+      salta: con un salto, las naves y las moléculas cambiaban de lugar de un cuadro al otro. Corta
+      la voz, y una línea pasada de largo no suena. Se frena en el minijuego, el manual y el árbol, y
+      ahí el botón se va. Todos los botones del juego (pausa, sonido, radio, pantalla completa, `»` e
+      ir al inicio) van en UNA barra, arriba a la derecha: junto a la caja, que cambia de ancho con
+      cada frase, un botón se movía y a 3396 px quedaba a más de 1000 px de ella. En el hueco de una
+      nave, `»` deja su lugar vacío (`visibility: hidden`, sin hit-test: la barra solo recibe el toque
+      en sus botones) y ahí está el «saltar este arreglo» de la nave abierta.
+- [ ] (2026-12-21, pedido de Damian) La cámara entra a la nave y sale de ella como un zoom: se anima
+      desde `nave-abierta.ts` con la escala creciendo por el mismo factor en cada instante y
+      alrededor del punto que no se mueve. Una transición CSS entre dos matrices mueve la escala en
+      línea recta (lenta y de golpe al final: era el salto) y además le ganaría a la animación. La
+      salida disuelve el cielo y la escena abierta en el último tramo del zoom, no después. En un
+      ancho, la nave queda en el medio del alto y la orden del capitán va arriba como título, sin
+      caja; en el estante, la pieza puesta deja una copia tenue y su nombre baja a la pieza del
+      caño. Medido en vivo: la escala va de 0,10 a 1 sin saltos en la entrada y en la salida.
 - [ ] Con el manual abierto en el prólogo, la fila de arriba es solo del HUD (pausa, sonido,
       pantalla completa, ir al inicio), por encima de la pantalla del libro. El libro, sus marcas
       y "1 de 5" van debajo del título de la ley, adentro de la página: en la fila del HUD se
@@ -791,7 +799,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       500×900, 800×737, 820×1180, 1280×720, 1440×900 y 1920×1080: nada afuera; los únicos
       cruces son la cola contra el sol y el globo sobre la caja de Angie, igual que la nube.
 
-- [ ] (2026-12-21) La Navidad del planeta (`docs/planeta.md`): la elección y `/planeta` la deciden igual
+- [ ] (2026-12-21) La Navidad del planeta (`docs/planeta.md`): la elección y `/music` la deciden igual
       (`NAVIDAD`, una vez por visita); si una sola la tuviera, la casa cambiaría en el corte entre las dos.
       Mirar el gorro contra el globo de «¿Qué hacemos hoy?» en ancho y en celular (sube con
       `aa--navidad`). Defectos resueltos: (1) cada luz titilaba con `opacity` y se volvía una capa: con
@@ -830,7 +838,7 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       puede sonar nada. Al mirar un lado (puntero sobre el título o lo que tiene en la mano, o el foco) su
       cielo avanza, lo que sale de esa mano se mueve y ella lo ofrece. El foco llega a la primera opción del menú
       para Enter (`aa--sin-anillo` sigue diciendo que con el foco de la carga no se mira ningún lado). Al elegir la música, el
-      último cuadro de acá y el primero de `/planeta` son el mismo: filmarlo en ancho y en celular después
+      último cuadro de acá y el primero de `/music` son el mismo: filmarlo en ancho y en celular después
       de tocar cualquiera de las dos. Defectos resueltos: (1) el borde de la noche como propiedad heredada
       volvía a calcular el estilo de toda la escena y el barrido iba a 25 cuadros por segundo: va en las
       tres capas que la usan (`inherits: false`); (2) la noche con máscara arriba del día eran 174 MB de
@@ -2358,3 +2366,16 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       círculo que sus vecinos: lleva al inicio sin borrar y ahí aparece «Continuar». Antes era una
       flecha de vuelta que borraba la partida, y se leía como «repetir». Probado con clic real: la
       partida guardada queda igual y el menú ofrece «Continuar».
+
+## El menú de inicio, menos cargado (2026-12-21, pedido de Damian)
+
+- [x] (2026-12-21) Angie lleva una sola cosa por mano: sin el foco, y con los auriculares puestos bajo
+      el gorro. Antes sostenía el foco, los auriculares y llevaba el gorro. Los auriculares salen
+      volando desde sus orejas al elegir la aventura.
+- [x] (2026-12-21) Los dos mundos esperan atenuados (velo, no filtro: no suma una capa del tamaño de
+      la pantalla) y solo se enciende el lado de la opción apuntada o enfocada. Mirado con el
+      puntero sobre «Continuar» y sobre «Escuchar música».
+- [x] (2026-12-21) La estrella del cursor ya no toca la primera letra: el item le reserva su ancho y un
+      hueco. «Escuchar música» lleva su nota con notas que suben, entre la estrella y las palabras,
+      con las dos líneas alineadas; con movimiento reducido queda quieta.
+- [x] (2026-12-21) «Adelantar» pasa al principio de la barra del juego, antes de la pausa.
