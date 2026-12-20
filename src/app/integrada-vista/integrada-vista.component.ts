@@ -36,6 +36,7 @@ import {
 import { RetratoDeNaveComponent } from '../components-draw/tripulacion/retrato-de-nave.component';
 import { acentoDe } from './cinematicas/escenas/acentos';
 import { guionDe, idDeLineaDelViaje } from './guion-del-viaje';
+import { guionDelManual, idDeLineaDelManual, type MomentoDelManual } from './guion-del-manual';
 import { palabrasDeLinea } from '../libs/guion';
 import { VOCES_GRABADAS } from './voces-grabadas';
 import { sinMovimiento } from '../libs/muelle';
@@ -572,6 +573,40 @@ export class IntegradaVistaComponent {
     sonido().decirGrabada((linea && id && VOCES_GRABADAS[id]?.archivo) || null);
   }
 
+  /** What the crew is saying over a page of the manual, in the same box as the journey. */
+  protected readonly lineaDelManual = signal<LineaDelViaje | null>(null);
+  private charlaDelManual: ReturnType<typeof setTimeout> | null = null;
+
+  /**
+   * The lines of a moment of the manual, one after the other: each one lasts its recorded voice, or
+   * what it takes to read it, and the box goes away a while after the last one. On a phone it covers
+   * the page while it talks, so it cannot stay.
+   */
+  private decirEnElManual(pagina: string, momento: MomentoDelManual): void {
+    const lineas = guionDelManual(pagina, momento);
+    if (!lineas.length) return;
+    this.callarElManual();
+    const decir = (k: number): void => {
+      const linea = lineas[k];
+      if (!linea) {
+        this.charlaDelManual = setTimeout(() => this.lineaDelManual.set(null), 2600);
+        return;
+      }
+      const voz = VOCES_GRABADAS[idDeLineaDelManual(pagina, momento, k)];
+      this.lineaDelManual.set(linea);
+      sonido().decirGrabada(voz?.archivo ?? null);
+      const dura = voz?.ms ?? 700 + palabrasDeLinea(linea.txt).length * 330;
+      this.charlaDelManual = setTimeout(() => decir(k + 1), dura + 350);
+    };
+    decir(0);
+  }
+
+  private callarElManual(): void {
+    if (this.charlaDelManual !== null) clearTimeout(this.charlaDelManual);
+    this.charlaDelManual = null;
+    this.lineaDelManual.set(null);
+  }
+
   /** Las voces del viaje se piden todas juntas al abrir la primera hoja: pesan poco y así no esperan. */
   private precargarVocesDelViaje(): void {
     sonido().precargar(
@@ -774,6 +809,7 @@ export class IntegradaVistaComponent {
                   alCumplir: () => this.cumplidas.update((c) => new Set(c).add(pagina.id)),
                   pasar: (paso: 1 | -1) => this.pasarPagina(paso),
                   atras: () => (i > 0 ? 'Anterior' : null),
+                  decir: (momento: MomentoDelManual) => this.decirEnElManual(pagina.id, momento),
                   siguiente: () =>
                     !this.puedeSeguir()
                       ? null
@@ -806,6 +842,7 @@ export class IntegradaVistaComponent {
       });
     }
     onCleanup(() => {
+      this.callarElManual();
       tele?.cancelar();
       vigia?.();
       montada.dispose();

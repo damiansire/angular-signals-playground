@@ -743,6 +743,31 @@
         <span class="prologo__manual-abajo" aria-hidden="true">más abajo &darr;</span>
       </div>
     } @else {
+      <!-- The crew explains the manual to Nave B, in the dialogue box of the journey. Zero height and
+           sticky: it sits at the bottom of what is in sight without pushing the page. -->
+      <div class="manual__charla">
+        <div class="manual__dialogo" aria-live="polite">
+          @for (l of lineaDelManual() ? [lineaDelManual()!] : []; track l.txt) {
+            <div class="etapa__linea" [style.--c]="luzDe(l.quien)">
+              <span class="etapa__retrato" aria-hidden="true">
+                <app-retrato-de-nave [indice]="naveDe(l.quien)" />
+              </span>
+              <p class="etapa__texto">
+                <span class="etapa__nombre">{{ nombreDeNave(l.quien) }}</span>
+                <span class="etapa__frase">
+                  @for (p of palabrasDeLinea(l.txt); track $index) {
+                    @if (p.corte) {
+                      <br />
+                    }
+                    <span class="etapa__palabra" [style.--i]="$index">{{ p.txt }}</span>
+                    {{ ' ' }}
+                  }
+                </span>
+              </p>
+            </div>
+          }
+        </div>
+      </div>
       <!-- Solo en un celular, donde la página del libro no entra (ver `manual-de-a-bordo.css`). -->
       <span class="prologo__manual-abajo prologo__manual-abajo--libro" aria-hidden="true">
         más abajo &darr;
