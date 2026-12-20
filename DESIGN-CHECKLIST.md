@@ -408,6 +408,13 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       `translate(0, 0) rotate(0) scale(1, 1)`, nada queda a medio camino.
 - [ ] Apretar y arrastrar estira y no selecciona texto (`user-select: none` y `getSelection()` vacío);
       soltar no dispara el click del botón que se arrastró.
+- [ ] (2026-12-21) Ninguna pantalla del juego selecciona texto: el `user-select: none` vive en el
+      `:host` de `integrada-vista` y lo hereda todo lo que se monta adentro; los campos donde se
+      escribe siguen seleccionando. Defecto resuelto: cada pantalla lo ponía en su propia hoja
+      (colina, lore, prólogo, manual) y la cinemática y el viaje quedaron sin él: un doble clic en el
+      7 de la caja o en la línea de la nave seleccionaba, y Opera abría encima su globo de
+      buscar/traducir. Se prueba con input real (doble y triple clic, arrastre) en una cinemática y en
+      una página, con `getSelection()` vacío, y escribiendo y seleccionando en un campo de nivel 7.
 - [ ] Todo golpe pasa por el evento `impacto-vivo`: el del fondo, el de un nodo y el aterrizaje de la
       mascota sacuden lo mismo. La cámara del motor sigue siendo la única dueña del `transform` de la
       escena: la sacudida es un grupo propio.
