@@ -1,5 +1,5 @@
 import { azar } from '../../libs/azar';
-import { LUGARES, RADIO } from './rutina';
+import { LUGARES, RADIO, VOLCANES } from './rutina';
 
 /**
  * What grows on the planet by itself, with a seed: the same planet on every visit. Everything is
@@ -23,11 +23,16 @@ const COLORES = ['#ffffff', '#ffd46a', '#ff9fcf', '#c9b6ff'] as const;
 
 const f = (v: number): string => v.toFixed(1);
 
-/** Where grass and flowers would come out through something: the doorstep and the plots. */
+/** Where grass and flowers would come out through something she takes care of. */
 function ocupado(grados: number): boolean {
   const cerca = (lugar: number, margen: number): boolean =>
     Math.abs(((((grados - lugar) % 360) + 540) % 360) - 180) < margen;
-  return cerca(LUGARES.casa, 14) || cerca(LUGARES.huerto, 21);
+  return (
+    cerca(LUGARES.casa, 14) ||
+    cerca(LUGARES.huerto, 21) ||
+    cerca(LUGARES.rosa, 4) ||
+    VOLCANES.some((v) => cerca(v, 3))
+  );
 }
 
 export const MATAS: readonly Mata[] = Array.from({ length: 170 }, (_, i): Mata => {

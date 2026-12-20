@@ -19,13 +19,21 @@ export const CORRIENDO = 190;
 /** Where each place is, in degrees walked from the door of her house. */
 export const LUGARES = {
   casa: 0,
+  volcanes: 30,
   huerto: 62,
   mesa: 124,
   arbol: 180,
-  piedra: 238,
+  // Far enough from the tree for the sun to set beside it.
+  piedra: 248,
   mirador: 298,
+  rosa: 336,
 } as const;
 export type Lugar = keyof typeof LUGARES;
+
+/** Her three volcanoes: the one she sweeps, the one that heats her coffee and the one asleep. */
+export const VOLCANES = [23, LUGARES.volcanes, 37] as const;
+/** Her stool waits a few steps before the stone, on the side where the sun sets. */
+export const BANQUITO = LUGARES.piedra - 10;
 
 export const CULTIVOS = ['zanahoria', 'tomate', 'calabaza', 'frutilla', 'zanahoria'] as const;
 export type Cultivo = (typeof CULTIVOS)[number];
@@ -40,7 +48,7 @@ export interface Cantero {
 
 /** Degrees between one plot and the next, and from where she stands to the plot she works on. */
 export const ENTRE_CANTEROS = 8;
-/** The spout of the can, in front of her: she stops before stepping on the plants. */
+/** The spout of the can, in front of her: she stops before stepping on what she works on. */
 export const ALCANCE = 13;
 
 /** Where a plot is, in degrees walked. */
@@ -56,13 +64,19 @@ export const HUERTO_INICIAL: readonly Cantero[] = CULTIVOS.map((cultivo, i) => (
 
 export type Accion =
   | 'salir'
+  | 'destapar'
+  | 'deshollinar'
+  | 'desayunar'
   | 'cosechar'
   | 'plantar'
   | 'regar'
   | 'comer'
   | 'siesta'
   | 'escuchar'
+  // She walks a few steps back, the sun comes up again and she watches it set once more.
+  | 'atardecer'
   | 'mirar'
+  | 'arropar'
   | 'dormir'
   // Only when it rains: the first drop, going in to the window, and coming out when it stops.
   | 'sorpresa'
@@ -72,13 +86,18 @@ export type Accion =
 /** Seconds each thing takes. */
 export const DURA: Readonly<Record<Accion, number>> = {
   salir: 4.2,
+  destapar: 3.6,
+  deshollinar: 4,
+  desayunar: 9.4,
   cosechar: 2.4,
   plantar: 3,
   regar: 2.8,
   comer: 11,
   siesta: 10,
   escuchar: 16,
+  atardecer: 8,
   mirar: 10,
+  arropar: 4.6,
   dormir: 9,
   sorpresa: 1.3,
   // She gets to the window; then she stays there for as long as it rains.
@@ -112,6 +131,10 @@ export function planDelDia(huerto: readonly Cantero[]): readonly Paso[] {
   const porTrabajo = (mediodia - manana) / trabajos.length;
   return [
     { accion: 'salir', grados: LUGARES.casa, desde: 6.4, hasta: 7.2 },
+    // The rose first: it is on the other side of the door, so she goes back a little for it.
+    { accion: 'destapar', grados: LUGARES.rosa + ALCANCE - 360, desde: 7.3, hasta: 7.5 },
+    { accion: 'deshollinar', grados: VOLCANES[0] - ALCANCE, desde: 7.7, hasta: 7.9 },
+    { accion: 'desayunar', grados: VOLCANES[1] - ALCANCE, desde: 8, hasta: 8.4 },
     ...trabajos.map((t, i) => ({
       ...t,
       desde: manana + i * porTrabajo,
@@ -119,8 +142,15 @@ export function planDelDia(huerto: readonly Cantero[]): readonly Paso[] {
     })),
     { accion: 'comer', grados: LUGARES.mesa, desde: 12, hasta: 13 },
     { accion: 'siesta', grados: LUGARES.arbol, desde: 14.5, hasta: 16 },
-    { accion: 'escuchar', grados: LUGARES.piedra, desde: 17.4, hasta: 19 },
+    { accion: 'escuchar', grados: LUGARES.piedra, desde: 17.4, hasta: 19.4 },
+    ...[BANQUITO, BANQUITO - 5].map((grados): Paso => ({
+      accion: 'atardecer',
+      grados,
+      desde: 18.2,
+      hasta: 19.4,
+    })),
     { accion: 'mirar', grados: LUGARES.mirador, desde: 20.8, hasta: 21.8 },
+    { accion: 'arropar', grados: LUGARES.rosa - ALCANCE, desde: 22.2, hasta: 22.7 },
     { accion: 'dormir', grados: 360, desde: 23, hasta: 30.4 },
   ];
 }

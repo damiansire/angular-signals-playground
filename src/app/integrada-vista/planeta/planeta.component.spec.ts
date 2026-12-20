@@ -28,10 +28,36 @@ describe('PlanetaComponent', () => {
   it('abierto en la piedra, el planeta ya giró hasta ahí; algo que no existe abre a la mañana', async () => {
     const giro = (el: HTMLElement): string =>
       el.querySelector<HTMLElement>('.pl__mundo')!.style.transform;
-    expect(giro(await abrir('escuchar'))).toBe('rotate(238deg)');
+    expect(giro(await abrir('escuchar'))).toBe('rotate(248deg)');
     TestBed.resetTestingModule();
     expect(giro(await abrir('volar'))).toMatch(/^rotate\(0/);
   });
+
+  it('a la mañana la rosa está tapada y el volcán con hollín; más tarde ya los atendió', async () => {
+    const estado = (el: HTMLElement) => ({
+      tapada: !el.querySelector('.pl__campana--aparte'),
+      humoNegro: el.querySelectorAll('.pl__bocanada--negra').length,
+    });
+    // Only the volcano she sweeps smokes black: the three puffs of one chimney.
+    expect(estado(await abrir())).toEqual({ tapada: true, humoNegro: 3 });
+    TestBed.resetTestingModule();
+    expect(estado(await abrir('comer'))).toEqual({ tapada: false, humoNegro: 0 });
+  });
+
+  it('el número de la casa, en hexadecimal, es el del asteroide', async () => {
+    const numero = (await abrir()).querySelector('.pl__numero')!.textContent;
+    expect(Number(numero).toString(16)).toBe('b612');
+  });
+
+  it('el banquito es uno solo: en el suelo, o en su mano cuando lo lleva', async () => {
+    const el = await abrir('atardecer');
+    expect(el.querySelectorAll('[appBanquito]')).toHaveLength(1);
+    expect(el.querySelector('.pl__mundo [appBanquito]')).not.toBeNull();
+    await vi.waitFor(() => expect(el.querySelector('.pl__angie [appBanquito]')).not.toBeNull(), {
+      timeout: 12_000,
+    });
+    expect(el.querySelector('.pl__mundo [appBanquito]')).toBeNull();
+  }, 15_000);
 
   it('la música no arranca sola: espera el botón', async () => {
     const el = await abrir();

@@ -1,5 +1,6 @@
 import {
   ALCANCE,
+  BANQUITO,
   DURA,
   HUERTO_INICIAL,
   LADO_DE_ANGIE,
@@ -42,14 +43,47 @@ function vivir(dias: number): { momentos: Momento[]; huertos: (readonly Cantero[
 }
 
 describe('la rutina de Angie en su planeta', () => {
-  it('el plan va siempre hacia adelante, en el lugar y en la hora', () => {
+  /** The only two things she goes back for: the rose, and one more sunset. */
+  const VUELVE: readonly Accion[] = ['destapar', 'atardecer'];
+
+  it('el plan va hacia adelante, menos para la rosa y para repetir el atardecer', () => {
     const plan = planDelDia(HUERTO_INICIAL);
     for (let i = 1; i < plan.length; i++) {
-      expect(plan[i].grados).toBeGreaterThanOrEqual(plan[i - 1].grados);
-      expect(plan[i].desde).toBeGreaterThanOrEqual(plan[i - 1].hasta);
+      if (VUELVE.includes(plan[i].accion)) {
+        expect(plan[i].grados).toBeLessThan(plan[i - 1].grados);
+      } else {
+        expect(plan[i].grados).toBeGreaterThanOrEqual(plan[i - 1].grados);
+      }
+      if (plan[i].accion !== 'atardecer') {
+        expect(plan[i].desde).toBeGreaterThanOrEqual(plan[i - 1].hasta);
+      }
     }
     expect(plan[0].accion).toBe('salir');
     expect(plan.at(-1)).toMatchObject({ accion: 'dormir', grados: 360 });
+  });
+
+  it('con unos pasos hacia atrás el sol vuelve a subir y lo ve ponerse tres veces', () => {
+    const { momentos } = vivir(1);
+    const puestas = momentos.filter((m) => ['escuchar', 'atardecer'].includes(m.paso.accion));
+    const bajo = cieloA(19.4).sol;
+    const seEstaPoniendo = (m: Momento): boolean => cieloA(m.hora).sol > bajo - 0.5;
+    const puestasVistas = puestas.filter(
+      (m, i) => i > 0 && seEstaPoniendo(m) && !seEstaPoniendo(puestas[i - 1]),
+    );
+    expect(puestasVistas).toHaveLength(3);
+
+    const vuelve = puestas.filter((m) => m.paso.accion === 'atardecer' && m.caminata);
+    expect(vuelve.every((m) => m.rumbo === 1)).toBe(true);
+    // A few steps: the whole way back is a moment, not a walk.
+    expect(vuelve.length * CUADRO).toBeLessThan(5);
+    expect(Math.min(...vuelve.map((m) => cieloA(m.hora).sol))).toBeLessThan(bajo - 14);
+    expect(puestas.at(-1)!.grados).toBeCloseTo(BANQUITO - 5);
+  });
+
+  it('la rosa es lo primero que visita a la mañana y lo último antes de dormir', () => {
+    const acciones = planDelDia(HUERTO_INICIAL).map((p) => p.accion);
+    expect(acciones.slice(0, 2)).toEqual(['salir', 'destapar']);
+    expect(acciones.slice(-2)).toEqual(['arropar', 'dormir']);
   });
 
   it('cosecha lo maduro y lo vuelve a plantar, planta lo vacío y riega lo que crece', () => {
@@ -84,11 +118,12 @@ describe('la rutina de Angie en su planeta', () => {
     }
   });
 
-  it('la hora corre sin saltos y nunca vuelve atrás', () => {
+  it('la hora corre sin saltos y solo vuelve atrás para repetir el atardecer', () => {
     const { momentos } = vivir(2);
     for (let i = 1; i < momentos.length; i++) {
       const d = (momentos[i].hora - momentos[i - 1].hora + 24) % 24;
-      expect(d).toBeLessThan(0.2);
+      const repite = momentos[i].paso.accion === 'atardecer' && momentos[i].hace === 0;
+      expect(repite ? Math.min(d, 24 - d) : d).toBeLessThan(0.2);
     }
   });
 
@@ -116,7 +151,8 @@ describe('la rutina de Angie en su planeta', () => {
     expect(cieloA(12.5)).toMatchObject({ alba: 0, tarde: 0, noche: 0, sol: 0 });
     const piedra = planDelDia(HUERTO_INICIAL).find((p) => p.accion === 'escuchar')!;
     expect(cieloA(piedra.hasta).tarde).toBe(1);
-    expect(cieloA(piedra.hasta).noche).toBeLessThan(0.1);
+    // The night is just starting when she gets up to see it once more.
+    expect(cieloA(piedra.hasta).noche).toBeLessThan(0.25);
     // Low on the right, still above the horizon.
     expect(cieloA(piedra.hasta).sol).toBeGreaterThan(70);
     expect(cieloA(piedra.hasta).sol).toBeLessThan(95);
@@ -144,7 +180,18 @@ describe('la rutina de Angie en su planeta', () => {
       ms.map((m) => m.paso.accion).filter((a, n, todas) => a !== todas[n - 1]);
     const corre = (ms: readonly Momento[]): Momento[] =>
       ms.filter((m) => m.paso.accion === 'refugiarse' && m.caminata);
-    const AFUERA = ['cosechar', 'comer', 'siesta', 'escuchar', 'mirar'] as const;
+    const AFUERA = [
+      'destapar',
+      'deshollinar',
+      'desayunar',
+      'cosechar',
+      'comer',
+      'siesta',
+      'escuchar',
+      'atardecer',
+      'mirar',
+      'arropar',
+    ] as const;
 
     it.each(AFUERA)(
       'en medio de %s corre a la ventana y después vuelve a lo que hacía',
@@ -158,7 +205,7 @@ describe('la rutina de Angie en su planeta', () => {
           accion,
         ]);
         const enLaVentana = ms.filter((m) => m.paso.accion === 'refugiarse' && !m.caminata);
-        expect(enLaVentana.every((m) => m.grados === 0)).toBe(true);
+        expect(enLaVentana.every((m) => Math.abs(m.grados) === 0)).toBe(true);
         // She goes and comes back by the short way.
         expect(corre(ms).length * CUADRO).toBeLessThan(12);
         const vuelve = ms.filter((m) => m.caminata && m.paso.accion === accion);

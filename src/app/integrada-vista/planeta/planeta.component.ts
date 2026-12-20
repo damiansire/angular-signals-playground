@@ -22,13 +22,16 @@ import { MUSICA_EMISORAS } from '../musica-emisoras';
 import { tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
 import { PIEDRA_DE_LA_COLINA } from '../piedra-de-la-colina';
+import { BanquitoComponent } from './banquito.component';
 import { CosechaComponent } from './cosecha.component';
 import { ESTRELLAS, FLORES, FLORES_DE_LEJOS, MANZANAS, MATAS, PRADERAS } from './planeta-dibujo';
 import {
+  BANQUITO,
   DURA,
   HUERTO_INICIAL,
   LUGARES,
   SALE_A_LOS,
+  VOLCANES,
   amanecer,
   cieloA,
   crearRutina,
@@ -40,14 +43,15 @@ import {
   type Momento,
   type Paso,
 } from './rutina';
+import { TazaComponent } from './taza.component';
 import { VentanaConLluviaComponent } from './ventana-con-lluvia.component';
 
 /** Something that happens at a second of an action. */
 type Hito = readonly [segundo: number, hace: () => void];
 
-type Herramienta = 'regadera' | 'semillas' | 'hoja';
+type Herramienta = 'regadera' | 'semillas' | 'hoja' | 'escobilla' | 'banquito';
 type EnLaMano = Cultivo | Herramienta | null;
-const HERRAMIENTAS: readonly EnLaMano[] = ['regadera', 'semillas', 'hoja'];
+const HERRAMIENTAS: readonly EnLaMano[] = ['regadera', 'semillas', 'hoja', 'escobilla', 'banquito'];
 
 /** In the house, at its door or out on the path. */
 type Profundidad = 'adentro' | 'umbral' | 'afuera';
@@ -91,7 +95,14 @@ const ARCOIRIS_MS = 16_000;
  */
 @Component({
   selector: 'app-planeta',
-  imports: [CosechaComponent, MascotaVivaComponent, RouterLink, VentanaConLluviaComponent],
+  imports: [
+    BanquitoComponent,
+    CosechaComponent,
+    MascotaVivaComponent,
+    RouterLink,
+    TazaComponent,
+    VentanaConLluviaComponent,
+  ],
   templateUrl: './planeta.component.html',
   styleUrl: './planeta.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -105,6 +116,7 @@ export class PlanetaComponent {
   protected readonly floresDeLejos = FLORES_DE_LEJOS;
   protected readonly manzanas = MANZANAS;
   protected readonly piedra = PIEDRA_DE_LA_COLINA;
+  protected readonly volcanes = VOLCANES;
   protected readonly gradosDelCantero = gradosDelCantero;
   /** The fence goes along the whole garden, a little past its plots. */
   protected readonly cerca = Array.from({ length: 11 }, (_, i) => LUGARES.huerto - 20 + i * 4);
@@ -112,6 +124,7 @@ export class PlanetaComponent {
 
   private readonly angie = viewChild.required(MascotaVivaComponent);
   private readonly mundo = viewChild.required<ElementRef<HTMLElement>>('mundo');
+  private readonly humo = viewChild.required<ElementRef<HTMLElement>>('humo');
   private readonly luces = viewChild.required<ElementRef<HTMLElement>>('luces');
   private readonly tinte = viewChild.required<ElementRef<HTMLElement>>('tinte');
   private readonly alba = viewChild.required<ElementRef<HTMLElement>>('alba');
@@ -134,9 +147,10 @@ export class PlanetaComponent {
     return HERRAMIENTAS.includes(m) ? null : (m as Cultivo | null);
   });
   protected readonly comida = signal<{ cultivo: Cultivo; quedan: number } | null>(null);
+  protected readonly taza = signal<'mira' | 'sorbo' | null>(null);
   /** Her idea is in her hand unless she holds something else. */
   protected readonly conLamparita = computed(
-    () => this.enMano() === null && this.comida() === null,
+    () => this.enMano() === null && this.comida() === null && this.taza() === null,
   );
   protected readonly profundidad = signal<Profundidad>('afuera');
   protected readonly puerta = signal(false);
@@ -145,6 +159,14 @@ export class PlanetaComponent {
   protected readonly agachada = signal(false);
   protected readonly regando = signal(false);
   protected readonly sembrando = signal(false);
+  protected readonly barriendo = signal(false);
+  protected readonly hierve = signal(false);
+  /** The soot of the night, on the volcano she sweeps. */
+  protected readonly tiznado = signal(false);
+  protected readonly rosaTapada = signal(false);
+  protected readonly campanaEnElAire = signal(false);
+  /** Degrees where her stool stands, or `null` while she carries it. */
+  protected readonly banquito = signal<number | null>(BANQUITO);
   protected readonly manzana = signal(false);
   protected readonly estrellaFugaz = signal(false);
   protected readonly senal = signal(false);
@@ -208,6 +230,9 @@ export class PlanetaComponent {
     const parametros = inject(ActivatedRoute).snapshot.queryParamMap;
     const pedida = parametros.get('desde');
     const desde = pedida && pedida in DURA ? (pedida as Accion) : undefined;
+    // Opened at the start of the day the rose still has its glass on, and the volcano its soot.
+    this.rosaTapada.set([undefined, 'salir', 'destapar', 'dormir'].includes(desde));
+    this.tiznado.set([undefined, 'salir', 'destapar', 'deshollinar'].includes(desde));
     let cuadro = 0;
     afterNextRender(() => {
       // Without movement the planet is one still picture: Angie on her stone, at sunset.
@@ -243,12 +268,16 @@ export class PlanetaComponent {
     const giro = `rotate(${m.grados.toFixed(3)}deg)`;
     this.mundo().nativeElement.style.transform = giro;
     this.luces().nativeElement.style.transform = giro;
+    const humo = this.humo().nativeElement.style;
+    humo.transform = giro;
+    // On the other side of the planet nobody sees the smoke.
+    humo.display = Math.abs(((m.grados - VOLCANES[0] + 540) % 360) - 180) < 80 ? 'block' : 'none';
     this.pintarCielo(m);
 
     if (m.paso !== this.pasoActual || !!m.caminata !== this.caminaba) {
       this.pasoActual = m.paso;
       this.caminaba = !!m.caminata;
-      if (m.caminata) this.salirHacia(m.paso);
+      if (m.caminata) this.salirHacia(m.paso, m.grados);
       else this.empezar(m.paso);
     }
     if (m.caminata) {
@@ -308,10 +337,13 @@ export class PlanetaComponent {
   }
 
   /** She sets off: what she needs for the next thing is already in her hand. */
-  private salirHacia({ accion }: Paso): void {
+  private salirHacia({ accion }: Paso, grados: number): void {
     this.hitos = [];
     this.soltarTodo();
     if (accion === 'refugiarse') this.angie().expresar('no_intervenir');
+    // The second time she takes the stool she was sitting on.
+    const loLleva = accion === 'atardecer' && Math.abs(grados - (this.banquito() ?? 0)) < 1;
+    if (loLleva) this.banquito.set(null);
     this.enMano.set(
       accion === 'refugiarse'
         ? 'hoja'
@@ -319,9 +351,13 @@ export class PlanetaComponent {
           ? 'regadera'
           : accion === 'plantar'
             ? 'semillas'
-            : accion === 'comer'
-              ? (this.canasta().at(-1) ?? null)
-              : null,
+            : accion === 'deshollinar'
+              ? 'escobilla'
+              : accion === 'comer'
+                ? (this.canasta().at(-1) ?? null)
+                : loLleva
+                  ? 'banquito'
+                  : null,
     );
   }
 
@@ -329,6 +365,10 @@ export class PlanetaComponent {
     this.agachada.set(false);
     this.regando.set(false);
     this.sembrando.set(false);
+    this.barriendo.set(false);
+    this.hierve.set(false);
+    this.campanaEnElAire.set(false);
+    this.taza.set(null);
     this.flota.set(null);
     this.vida.set(false);
     this.manzana.set(false);
@@ -347,14 +387,16 @@ export class PlanetaComponent {
     this.asomada.set(false);
     // The rain cuts whatever she was doing.
     if (paso.accion === 'sorpresa') {
+      // Carrying the stool, she leaves it there.
+      if (this.banquito() === null) this.banquito.set(Math.round(paso.grados));
       this.soltarTodo();
       a.dejarDeEscuchar();
     }
-    if (!['comer', 'siesta', 'escuchar'].includes(paso.accion)) a.pararse();
+    if (!['comer', 'siesta', 'escuchar', 'atardecer'].includes(paso.accion)) a.pararse();
     this.hitos = [...this.hitosDe(paso)];
   }
 
-  private hitosDe({ accion, cantero = 0 }: Paso): readonly Hito[] {
+  private hitosDe({ accion, grados, cantero = 0 }: Paso): readonly Hito[] {
     const a = this.angie();
     const { cultivo } = this.canteros()[cantero];
     switch (accion) {
@@ -368,6 +410,41 @@ export class PlanetaComponent {
           [2.2, () => (this.crecio = false)],
           [2.3, () => a.saltar(0.5)],
           [2.9, () => a.saludar()],
+        ];
+      case 'destapar':
+        return [
+          [0.2, () => a.inclinarse(1)],
+          [0.5, () => this.campanaEnElAire.set(true)],
+          [0.9, () => this.rosaTapada.set(false)],
+          [1.5, () => this.campanaEnElAire.set(false)],
+          [2.1, () => a.expresarUnRato('guia', 1300)],
+          [2.2, () => a.saludar()],
+        ];
+      case 'deshollinar':
+        return [
+          [0, () => this.enMano.set('escobilla')],
+          [0.2, () => this.agachada.set(true)],
+          [0.4, () => this.barriendo.set(true)],
+          [2, () => this.tiznado.set(false)],
+          [2.7, () => this.barriendo.set(false)],
+          [2.9, () => this.agachada.set(false)],
+          [3, () => a.saltar(0.4)],
+        ];
+      case 'desayunar':
+        return [
+          [0, () => this.hierve.set(true)],
+          [1.3, () => this.agachada.set(true)],
+          [1.9, () => this.hierve.set(false)],
+          [2, () => this.agachada.set(false)],
+          [2.1, () => this.taza.set('mira')],
+          ...[3.2, 6].flatMap((s): Hito[] => [
+            [s, () => this.taza.set('sorbo')],
+            [s, () => a.expresar('silencio')],
+            [s + 1.5, () => this.taza.set('mira')],
+            [s + 1.5, () => a.expresar(null)],
+          ]),
+          [8.3, () => a.expresar('guia')],
+          [8.8, () => this.taza.set(null)],
         ];
       case 'cosechar':
         return [
@@ -473,6 +550,29 @@ export class PlanetaComponent {
             },
           ],
         ];
+      case 'atardecer':
+        return [
+          [
+            0,
+            () => {
+              this.enMano.set(null);
+              this.banquito.set(grados);
+              a.sentarse();
+            },
+          ],
+          [1.2, () => a.expresar('nostalgia')],
+          [4.6, () => a.suspirar()],
+        ];
+      case 'arropar':
+        return [
+          [0.3, () => this.agachada.set(true)],
+          [0.6, () => this.campanaEnElAire.set(true)],
+          [1, () => this.rosaTapada.set(true)],
+          [1.6, () => this.campanaEnElAire.set(false)],
+          [2.2, () => this.agachada.set(false)],
+          [2.4, () => a.expresar('guia')],
+          [2.7, () => a.saludar()],
+        ];
       case 'mirar':
         return [
           [0.2, () => a.expresar('nostalgia')],
@@ -500,6 +600,8 @@ export class PlanetaComponent {
             () => {
               if (!this.crecio) this.canteros.update(amanecer);
               this.crecio = true;
+              this.tiznado.set(true);
+              this.banquito.set(BANQUITO);
             },
           ],
           [8.4, () => this.ronca.set(false)],
