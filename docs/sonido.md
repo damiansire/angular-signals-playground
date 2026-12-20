@@ -175,6 +175,16 @@ prólogo ([lore-inicial](./historia/lore-inicial.md)).
 - [ ] **A revisar de oído:** si `colina-c` es la música del lore o hace falta una propia, y el
       volumen de los golpes contra la música.
 
+## Angie vuelve de la luz, en el prólogo
+
+Cambio del 2026-12-21: Angie ya no aparece de golpe en el choque, vuelve de la luz en que se fue de
+la colina. Los golpes siguen siendo los que Damian eligió de oído; cambia cuándo suenan.
+
+- [x] Cuando la trenza de luz se cierra en un punto suena `brillo`, el de la estrella de la caída.
+- [x] El `choque` suena cuando se prende su lamparita y la onda empuja a las naves, no antes.
+- [ ] **A revisar de oído:** que `brillo` se oiga debajo de «¿Quién eres?» y que el golpe, un segundo
+      después, no se sienta tarde.
+
 ## La voz sobre la música
 
 Pedido (2026-12-18, con el sí de Damian a las propuestas de

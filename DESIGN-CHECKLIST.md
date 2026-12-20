@@ -1205,6 +1205,21 @@ Del prólogo reconstruido en SVG (2026-11-08):
       encapsulación. Sin estampar, el `<code>` salía sin color.
 - [ ] Angie nace del choque como el componente real (`app-mascota-viva`), no como un dibujo:
       es la misma que la colina y la misma que recibe en la construcción de Tusi.
+- [ ] (2026-12-21) Angie VUELVE de la luz en que se fue de la colina: es su disolución al revés
+      (`nacimiento-de-angie.ts`, con las formas de `haces-de-luz.ts` y el dibujo de
+      `angie-en-luz.ts`, los mismos de la colina). Las órbitas de cada átomo se desenrollan, cada
+      partícula se estira en un hilo de su color y va a su lugar en uno de los tres haces (el átomo
+      rosa da dos, el dorado uno), la trenza baja girando cada vez más rápido y se cierra en un punto
+      en el choque, con un destello chico. De ahí vuelve la cara primero, con los ojos cerrados,
+      después la gema de cristal, brazos y piernas, el rosa y, al final, la lamparita en el pecho,
+      cuya luz es la onda que empuja a las naves. Abre los ojos 200 ms antes de «Esas moléculas casi
+      nos matan» y mira al capitán, que le preguntó quién es. Defectos resueltos al hacerla: (1) el
+      destello blanco que tapaba la escena entera tapaba la cara que volvía: ahora es un punto;
+      (2) la trenza, del tamaño de la colina, salía por arriba de la pantalla; (3) las llamas
+      llegaban antes que la cara y se leía un anillo de fuego vacío; (4) la onda nacía chica y gruesa
+      y se leía como un disco detrás de ella; (5) Nave B cruzaba por detrás de ella justo al abrir
+      los ojos: la ronda espera a que despierte y la que va al otro lado pasa por arriba. Mirar
+      `?prologo=reclamo-loco` en escritorio, celular y 3396×1355.
 - [ ] Toda reacción pasa por `impacto(x, y, fuerza)`: toques, la bola del grito, el choque.
       Tocar una nave la sacude y vuelve a reposo; tocar el cielo deja chispas; tocar nunca
       pausa ni termina.

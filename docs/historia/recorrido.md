@@ -224,7 +224,9 @@ caótico." (`dentro-caotico`), la línea que ya se escuchó desde el sol.
 1. La voz contesta lo mismo que en la colina: "Supongo que sí… Desde su perspectiva puede ser
    caótico."
 2. "¿Escucharon eso?" (`react-escucharon`) y "¿Quién ha hablado?" (`react-quien`).
-3. Llegan las luces de la colina y chocan, y Angie aparece. Hoy el choque cae en
+3. Llegan las luces de la colina y chocan, y Angie aparece: las moléculas se destejen en los tres
+   haces trenzados en que se fue de la colina, que se cierran en un punto, y ella vuelve de esa luz
+   con su disolución al revés, la cara primero y la lamparita al final (2026-12-21). Hoy el choque cae en
    `reclamo-quien-eres`. Lo que choca son sus luces, así que los átomos de la fusión llevan los
    colores de `COLORES_DE_LUZ` (`inicio-angie.ts`) y no ámbar y menta (T8, 2026-11-22).
 4. "El caos es orden." y su tesis (`orden-caos-es-orden`, `orden-no-comprenden`,
