@@ -1203,86 +1203,54 @@ Del minijuego de operadores (2026-11-08):
       rápido!", que gritaba apuro sobre un ejercicio de a uno, y ningún operador tenía un porqué en
       la historia; ahora la ráfaga de esa orden va primero, no alcanza, y entre hoja y hoja la
       tripulación dice lo que nota.
-- [ ] La hoja va al CENTRO, sobre un velo: es lo único que hay que hacer mientras la historia
-      espera. Abajo a la derecha se leía como un aviso secundario. Es la excepción escrita a "sin
-      backdrop" de la gramática de modal, que vale para las cards del recorrido. Se centra en la
-      franja libre entre el HUD y la caja de diálogo, y la caja queda por encima del velo: centrada
-      en la pantalla entera, a 1280×640 tapaba la mitad de la orden del capitán. Medida contra la
-      caja de diálogo y el HUD a 1440×900, 1280×640 y 1024×700, con la pista abierta: cero solapes
-      y sin scroll interno.
+- [ ] (2026-12-21) Se juega ADENTRO de la nave que lo pide, sin hoja, sin marco y sin tarjetas: la
+      cámara entra desde donde la nave vuela en la historia (`getScreenCTM` de su dibujo), se corre la
+      puerta del casco y vuelve al mismo lugar. Defecto resuelto: la hoja de papel decía la meta
+      cuatro veces (título, franja, meta y orden) y había que leerla para imaginarse el motor; y el
+      primer rediseño, un panel oscuro con bisel, cajas punteadas y tarjetas con íconos, Damian lo
+      devolvió con "parece demasiado IA, bordes gruesos y cosas raras". Antes de dibujar un panel:
+      ¿qué objeto de la escena puede ser esto?
 - [ ] Al arreglar un hueco, la nave DISPARA su operador: un proyectil SVG con el nombre en el
       color de su nave (`VOZ_DE_NAVE`, el de su nombre en la caja; con la luz de la antena, Nave A
       salía rosa) y borde oscuro, como los de la ráfaga. Con `palabra()` el texto salía
       oscuro sobre el espacio y no se leía. El disparo no suena: acertar es en silencio. Mientras
-      dispara, el velo y la hoja se apartan (`prologo--disparo`): tapado, el único aviso del acierto
-      pasaba detrás de la hoja.
-- [ ] La hoja dice qué hacer: qué es cada nombre del código (`v`, `c === 'combustible'`), qué tiene que
-      salir y la meta de la lectura. Sin esto el hueco era adivinar. Una sola instrucción de qué
-      tocar: el panel dice "toca uno para cambiarlo" y el código dice qué falla (2026-12-18). Con
-      "toca aquí" en el código y "toca uno para usarlo" en el panel no se sabía cuál de los dos era.
+      dispara, el velo y la nave abierta se apartan (`prologo--disparo`, `na-sale`): tapado, ese
+      aviso del acierto pasaba detrás.
+- [ ] La meta es un objeto: el reloj del motor, con la zona donde tiene que llegar la aguja en verde.
+      Al lado del caño no hay carteles: lo que pasó se ve en lo que viaja, en la aguja y en la llama.
 - [ ] Los huecos se arreglan con `map`, `tap` y `filter`, uno por nave: los tres más simples, con
       un encargo que se dice en una frase (duplicar la velocidad, verla en el panel, sacar el agua).
       Con `scan` y `throttleTime` el primerizo no tenía de dónde sacar qué hacían.
-- [ ] Un óvalo trazado a mano marca EL operador, y una flecha con "este falla" lo señala mientras
-      el operador puesto es uno que acaba de fallar (`falla()`, de la corrida y no de la posición).
-      Los dos se miden contra el token real del código (`afterRenderEffect` y un `ResizeObserver`),
-      no contra una posición fija: el nombre cambia de ancho con cada operador. Cambiarlo la apaga
-      (corrida nueva, sin correr); probar otro equivocado la vuelve a prender. Elegir desde el panel
-      el mismo operador no cambia nada, y la flecha sigue: sigue fallando.
-- [ ] El óvalo se vuelve a trazar con WAAPI en cada operador nuevo. Recrearlo con un `@for` de un
-      elemento daba el warning NG0956 en cada cambio.
-- [ ] Al costado van los tres operadores con su dibujo animado y qué hace cada uno en una frase;
-      tocar uno lo pone en el hueco (`fijar` del átomo, la misma corrida que la perilla). Es la
-      excepción escrita a "el desafío no enumera opciones": el prólogo es antes de aprender nada,
-      y elegir entre tres nombres sin saber qué hacen era adivinar. El puesto dice "en uso", y
-      "falla" en rojo si ya corrió y falló: "en el código" sonaba a confirmación, no a avería.
-- [ ] "este falla" va en un naranja más oscuro que el trazo (#b93d0c): el del óvalo daba 4.2:1 sobre
-      el papel del código.
-- [ ] (2026-12-18) Cada hoja abre ya corrida una vez con el código roto (`[arrancaCorrido]` del
-      átomo): las lecturas muestran la falla real (entra 10 y al motor 10; panel 10 y motor 0;
-      agua 1). Arrancando en 0, "agua 0" junto a la meta "agua 0" parecía ganado antes de tocar
-      nada. La ayuda de la otra nave sale solo con corridas de quien juega: con la corrida de
-      arranque, a 390 px empujaba los operadores fuera de la hoja.
-- [ ] (2026-12-18) Cada dibujo de operador muestra a la vez lo que entra y lo que sale: `map`
-      10 → 20, `tap` 10 → 10 bajo el ojo, `filter` con combustible, combustible y agua antes de la
-      barrera y solo combustible después. Una sola ficha viajando por el caño se leía como un
-      contador de usos ("te quedan 10 `tap`"). Se mueve lo que el operador hace (engranaje, ojo,
-      el agua que choca) y la salida late de 72 % a 100 %: más bajo parecía apagada.
-- [ ] Con movimiento reducido la hoja aparece igual, sobre la escena quieta (ADR 0013), con sus
-      dibujos quietos en el momento que los explica. El acierto no dispara: el nombre aparece y se
+- [ ] Cada operador es UN objeto con su propia silueta, que dice qué hace sin leer: `map` esconde el
+      valor mientras lo cambia, `tap` lo deja ver entero, `filter` lo frena y lo junta en el frasco.
+      Está en el caño o en el estante, y vuela de uno al otro: su lugar vacío es el único "en uso".
+      Al lado va qué hace, en dos renglones: el prólogo es antes de aprender nada, y elegir entre
+      tres nombres era adivinar.
+- [ ] Lo que sale de cada operador se calcula (`loQueSale`) y se compara con RxJS de verdad en
+      `operadores-del-prologo.spec.ts`: el dibujo no puede decir algo que RxJS no haga. `undefined`
+      no viaja: no hay nada que mandar.
+- [ ] (2026-12-18) Cada nave abre ya corrida una vez con el operador equivocado: se ve la falla real
+      antes de tocar nada. La ayuda de la otra nave sale solo con corridas de quien juega, en la caja
+      de diálogo y en el lugar de la orden: dos cajas a la vez quedaban una sobre otra.
+- [ ] Con movimiento reducido la nave aparece abierta, sin cámara ni viaje (ADR 0013), y la aguja
+      en verde se ve igual un segundo antes de salir. El acierto no dispara: el nombre aparece y se
       apaga al lado de la nave.
-- [ ] Lo que tiene que salir (`encargo`) va en una franja del color de la nave, de lado a lado
-      justo debajo del título, con la diana: es lo primero que se lee. En una columna al costado,
-      junto a los nombres, se perdía como una nota más. Los nombres del código (`nombres`) van en
-      fila arriba del bloque, como la leyenda de un plano. La meta corta va además en la barra del
-      desafío (`msMeta`, proyectada), al lado del número que da el código y con la misma diana:
-      comparar es mirar de un número al otro.
-- [ ] El desafío va con `[banco]="true"`: la barra es un banco de prueba (lecturas, meta y acción
-      en su franja) y la acción es el botón principal, oscuro, con un triángulo de "probar" y al
-      final del renglón. El botón de contorno fino se leía como texto y no se sabía cómo confirmar.
-      Pero oscuro solo cuando probar es el paso que sigue (código cambiado y sin correr): con el
-      código que acaba de fallar va de contorno (`[accionDestacada]`, anillo por dentro y no borde,
-      que lo hacía 4 px más alto y la hoja scrolleaba a 1280×640). Negro desde el arranque se
-      robaba la mirada como si apretar otra vez fuera la jugada.
-- [ ] La hoja va en dos columnas desde 760 px (código y banco | operadores) y en una por debajo,
-      con los operadores en fila. Baja y ancha (`max-height: 720px`), la instrucción y la leyenda
-      comparten renglón: con la ayuda abierta, a 1280×640 la hoja scrolleaba 39 px por dentro. El
-      óvalo y la flecha quedan fuera de esa grilla porque se miden contra el bloque entero. Medida
-      con input real a 1440×900, 1280×640, 1024×700, 820×1180 y 700×900, con la ayuda abierta:
-      cero solapes con HUD y diálogo, sin scroll, el óvalo sobre el operador, consola limpia.
-- [ ] La hoja no deja seleccionar texto (`user-select: none`): es un tablero para tocar, y tocar la
-      perilla varias veces seguidas pintaba de azul medio renglón de código.
+- [ ] Tres encuadres (`plano.ts`): escritorio, teléfono acostado (la cámara más cerca, o las letras
+      quedaban de 8 px) y de pie (la cola de la nave, con el código en dos renglones y los nombres
+      bajo el estante). Medido jugando con puntero real a 3396×1355, 1440×810, 1280×640, 820×1180,
+      390×844, 844×390 y 667×375: sin solapes entre el estante y la caja de diálogo.
+- [ ] Con la cámara adentro, la escena de la historia no se pinta (`na-tapa`): en una pantalla
+      ultrawide es lo más caro que hay, y detrás de la nave no la ve nadie.
+- [ ] Para clickear una pieza en una prueba, puntero en coordenadas: la nave respira, y un `click()`
+      que espera que el elemento esté quieto no llega nunca.
 - [ ] La Nave B pide `c === 'combustible'`: dice qué pasa, no qué se descarta. Con `nafta` y
       `c !== 'agua'` había que leer una negación para entender el filtro.
 - [ ] En el prólogo Angie todavía no puede intervenir: el desafío va con `[ayuda]="false"` y no
       muestra su pista. La ayuda la da OTRA nave, solo con la corrida ya rota, y dice qué hizo el
       operador elegido, nunca cuál es el bueno (lo verifica `operadores-del-prologo.spec.ts`).
-- [ ] La hoja no alcanza las clases del desafío (estilos encapsulados): lo que cambia adentro va
-      por variables del átomo (`--ms-codigo`, `--ms-ancho`, `--ms-aire`, `--ms-renglon`) o por una
-      entrada suya (`banco`). Una regla `.prologo__operadores .ms__code` no aplicaba y nadie lo
-      notaba.
-- [ ] La hoja es su propio componente diferido (`hoja-del-hueco/`): plantilla, CSS, desafío y
-      resaltador fuera del bundle inicial, que con la hoja adentro pasaba el presupuesto de 740 kB.
+- [ ] La nave abierta es su propio componente diferido (`hoja-del-hueco/`): dibujo y CSS fuera del
+      bundle inicial, que con ellos adentro pasaba el presupuesto de 740 kB. Va sin encapsular, porque
+      la escena se dibuja nodo por nodo, y todas sus clases e `id` empiezan con `na-`.
 - [ ] Los datos del minijuego viajan con el prólogo diferido (el motor se los pasa a la vista),
       no en el bundle inicial: importados desde la vista lo pasaban de 740 kB.
 - [ ] Al medir o clickear, los selectores van dentro de `.prologo__operadores`: los sub-niveles

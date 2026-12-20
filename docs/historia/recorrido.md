@@ -17,17 +17,18 @@ sub-nivel, contando el sub-nivel desde 1.
   caja, una baliza, un repetidor), no un ejercicio suelto.
 - **La primera interacción llega antes de los 60 segundos** (J8, 2026-11-22), medidos con el reloj
   del guion, como el prólogo. Hoy no se cumple: hay que pasar el aviso (6 s), la caída de Angie hecha luz
-  hasta que amanece (6,9 s), la colina (20 s) y 38,2 s del prólogo antes del primer desafío, la
-  primera hoja del minijuego de operadores: unos 71 s (eran 62 hasta que la orden de cada hoja pasó
-  a ir después de la ráfaga, el 2026-12-18). La cinemática del lore (2026-12-18) suma 46,7 s más al
+  hasta que amanece (6,9 s), la colina (20 s) y 42 s del prólogo antes del primer desafío, la
+  primera nave del minijuego de operadores: unos 75 s (eran 62 hasta que la orden de cada nave pasó
+  a ir después de la ráfaga, el 2026-12-18, y 71 hasta la línea que explica por qué el motor quedó
+  mal, el 2026-12-21). La cinemática del lore (2026-12-18) suma 46,7 s más al
   empezar de cero, con la voz del narrador, y por eso se puede saltear (eran 45,1; bajó a 41,5 al
   recortar el aire entre las líneas, subió a 47,2 con el puente «Primero fue una ventana. Luego, la
   ciudad.» bajó a 41,6 con el narrador a 1,15× y quedó en 42,2 con «Y poco a poco se quedó con la Tierra
   entera.», todo el 2026-12-18; son 46,7 desde que la huida pasó a dos líneas, el 2026-12-20). A los ~11 s del lore quien
   juega aprieta el primer Tab (o lo aprieta el programador a los 4 s): el tramo más largo sin tocar
-  nada es de ~74 s (del Tab a la primera hoja; eran 83 antes del Tab). Con el lore, la primera hoja
-  llega a los ~118 s; sin él, a los 71.
-  El prólogo entero son 77 líneas y 4 min 51 s de reloj, sin contar el minijuego, el manual ni el
+  nada es de ~78 s (del Tab a la primera nave; eran 83 antes del Tab). Con el lore, la primera nave
+  llega a los ~122 s; sin él, a los 75.
+  El prólogo entero son 78 líneas y 4 min 55 s de reloj, sin contar el minijuego, el manual ni el
   árbol.
 - **Siguen las reglas del guion** (`REGLAS_GUION` en `cinematica-guion.ts`): ocho palabras por línea
   en pantalla, sin raya, y el reloj derivado del texto (`armarReloj` en `prologo-guion.ts`).
@@ -106,7 +107,9 @@ ventanas ámbar, no un planeta con anillo.
 
 Es el acto 1 hasta la orden del capitán: `anom-que-pasa`, `anom-sin-control`, `anom-atraidos` y
 "¡Activen todos los operadores de RxJS, rápido!" (`anom-rxjs`), con su ráfaga de operadores que no
-frena el tirón. Después el capitán da una orden por nave, y cada orden abre un hueco del minijuego:
+frena el tirón. Nave A dice por qué hay que meter mano en los motores: "La anomalía nos cambió los
+operadores del motor." (`anom-cambio`, aprobada por Damian el 2026-12-21; todavía sin voz grabada,
+habla con los blips). Después el capitán da una orden por nave, y cada orden abre un hueco del minijuego:
 tres huecos cortos, uno por nave, para **completar el hueco** eligiendo el operador (J2).
 
 Entre hueco y hueco la tripulación dice lo que nota, para que cada operador tenga su porqué
@@ -128,6 +131,12 @@ Entre hueco y hueco la tripulación dice lo que nota, para que cada operador ten
 El hueco de `tap` mide la velocidad ya duplicada: el panel marca 20, lo mismo que dice `anom-medida`.
 Saltear un hueco no cambia lo que dicen: la ráfaga ya mostró que los operadores andan.
 
+**Se juega adentro de la nave** (2026-12-21). La cámara se acerca a la nave que lo pide, se corre una
+puerta del casco y adentro están el caño, el motor y los tres operadores en un estante. Antes era una
+hoja de papel con el código, que decía la meta cuatro veces y había que leerla para imaginarse un
+motor. Lo que viaja sale de la cabina y va hacia la cola, de derecha a izquierda: es donde está el
+motor, y la llama de atrás es la respuesta.
+
 El minijuego reusa `ManipulableChallenge` (`src/app/libs/manipulable-challenge.ts`). El hueco es la
 perilla, las opciones son sus posiciones, y la primera es la rota, como en los 36 desafíos de perilla.
 Cada hueco entra en el `SHAPE` actual: una perilla, hasta dos lecturas y hasta seis renglones de
@@ -144,13 +153,15 @@ una frase:
 | Nave A  | Ver la velocidad      | `velocidad$.pipe(▢((v) => panel.mostrar(v)))` | `map` · `filter` · `tap`  | panel · al motor   |
 | Nave B  | Sacar el agua         | `carga$.pipe(▢((c) => c === 'combustible'))`  | `tap` · `map` · `filter`  | combustible · agua |
 
-La historia se frena en cada orden, con la escena viva, y espera. El hueco aparece en una hoja en el
-centro, sobre un velo, con la orden del capitán debajo. La hoja dice qué es cada nombre del código,
-qué tiene que salir y la meta de la lectura. Una flecha señala el operador a cambiar, y al costado
-están los tres operadores con un dibujo y qué hace cada uno: tocar uno lo pone en el hueco. Cada hueco se puede saltear, así que nunca traba (ADR
-0002), y no hay cartel de acierto: cuando el código queda sano, la hoja se aparta, la nave dispara su
-operador y la anomalía contesta con un golpe. Angie todavía no puede intervenir, así que la ayuda al
-fallar la da otra nave: dice qué hizo el operador elegido, nunca cuál es el bueno.
+La historia se frena en cada orden y espera, con la orden del capitán en su caja. Cada operador es un
+objeto con su forma: `map`, una caja de engranajes (lo que entra sale cambiado); `tap`, un tramo de
+vidrio con un ojo encima (se ve pasar sin cambiar); `filter`, un colador con un frasco (lo que no pasa
+cae ahí). Tocar uno lo pone en el caño y el código corre solo. La meta es el reloj del motor, con la
+zona del 20 en verde, y el código es una sola línea debajo del caño. Cada nave se puede saltear, así
+que nunca traba (ADR 0002), y no hay cartel de acierto: crece la llama, el piloto levanta las cejas,
+la cámara vuelve a la historia y la nave dispara su operador; la anomalía contesta con un golpe. Angie
+todavía no puede intervenir, así que la ayuda al fallar la da otra nave, en la caja de diálogo: dice
+qué hizo el operador elegido, nunca cuál es el bueno.
 
 | Hueco                 | Ayuda la… | Qué dice al fallar                                                                  |
 | --------------------- | --------- | ----------------------------------------------------------------------------------- |
