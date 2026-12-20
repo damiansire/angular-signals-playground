@@ -235,7 +235,7 @@ async function capturar(navegador, escena, tamano, o) {
     await pagina.goto(o.base + escena.url, { waitUntil: 'load' });
     if (escena.aviso) {
       await pagina.waitForTimeout(AVISO_MS);
-      await pagina.locator('.aa__opcion--aventura').click({ timeout: 5000 });
+      await pagina.locator('.aa__item').first().click({ timeout: 5000 });
     }
     await pagina.waitForTimeout(escena.espera);
     if (escena.toca) {
