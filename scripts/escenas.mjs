@@ -144,6 +144,7 @@ export const ESCENAS = [
     ver: '.pl__escena',
   })),
   { id: 'planeta-lluvia', url: 'planeta?llueve', espera: 6000, ver: '.pl__escena' },
+  { id: 'planeta-nieve', url: 'planeta?nieva&navidad', espera: 9000, ver: '.pl__escena' },
   { id: 'taller-fin', url: '', partida: EN_EL_FIN, aviso: true, espera: 5000, ver: '.cine' },
   {
     id: 'taller-abierto',

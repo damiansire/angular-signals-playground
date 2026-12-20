@@ -66,7 +66,10 @@ async function abrir(navegador, { url, sonido }) {
     await contexto.addInitScript(() => localStorage.setItem('signals-sonido', 'no'));
   }
   const pagina = await contexto.newPage();
-  await pagina.goto(base + url);
+  // What the README shows lasts all year: not the Christmas of the day it was captured.
+  const direccion = new URL(base + url);
+  direccion.searchParams.set('navidad', 'no');
+  await pagina.goto(direccion.href);
   return pagina;
 }
 
