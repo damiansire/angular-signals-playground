@@ -111,6 +111,25 @@
 :host(.mv--viva) .mv__cuelga {
   animation: mv-cuelga 3.7s ease-in-out -1.1s infinite;
 }
+/* The idea in this hand: the arm is up, and it sways up there. */
+.mv__cuelga {
+  transition: rotate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+:host(.mv--lamparita-a-la-derecha) .mv__cuelga {
+  rotate: -72deg;
+}
+:host(.mv--viva.mv--lamparita-a-la-derecha) .mv__cuelga {
+  animation-name: mv-cuelga-en-alto;
+}
+@keyframes mv-cuelga-en-alto {
+  0%,
+  100% {
+    rotate: -70deg;
+  }
+  50% {
+    rotate: -77deg;
+  }
+}
 @keyframes mv-balancea {
   from {
     rotate: -1.4deg;

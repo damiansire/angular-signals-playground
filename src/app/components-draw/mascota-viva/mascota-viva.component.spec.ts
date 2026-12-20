@@ -101,6 +101,17 @@ describe('MascotaVivaComponent', () => {
     vi.restoreAllMocks();
   });
 
+  it('con la lamparita a la derecha, la de la izquierda no se ve y la otra es el mismo dibujo', () => {
+    const fixture = montar();
+    const raiz: HTMLElement = fixture.nativeElement;
+    expect(raiz.querySelector('use[href$="lampara"]')).toBeNull();
+    fixture.componentRef.setInput('lamparitaALaDerecha', true);
+    fixture.detectChanges();
+    const copia = raiz.querySelector('use[href$="lampara"]')!;
+    expect(raiz.querySelector(copia.getAttribute('href')!)).not.toBeNull();
+    expect(getComputedStyle(raiz.querySelector('.mv__lamparita')!).display).toBe('none');
+  });
+
   it('saludar y saltar se pueden pedir apenas montada', () => {
     const mascota = montar().componentInstance;
     expect(() => {

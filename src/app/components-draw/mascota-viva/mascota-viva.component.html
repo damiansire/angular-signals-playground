@@ -181,49 +181,56 @@
               <g class="mv__bambolea">
                 <g #foco>
                   <g class="mv__lamparita">
-                    <circle
-                      class="mv__halo"
-                      [attr.fill]="'url(#' + uid + 'halo)'"
-                      cx="184"
-                      cy="320"
-                      r="150"
-                    />
-                    <path
-                      [attr.fill]="'url(#' + uid + 'foco)'"
-                      d="M256.25,317.73c0-33.48-27.66-69.62-72.83-69.62s-72.82,36.15-72.82,69.62,13.29,43.05,30.29,60.59c12.03,12.41,14.76,25.36,15.32,35.44.21,3.82,3.36,6.81,7.19,6.81h40.04c3.82,0,6.98-2.99,7.19-6.81.56-10.09,3.29-23.04,15.32-35.44,17.01-17.54,30.29-27.1,30.29-60.59Z"
-                    />
-                    <path
-                      fill="none"
-                      stroke="#ffda88"
-                      stroke-width="11"
-                      stroke-linecap="round"
-                      d="M137.87,309.74c2.35-9.7,9.13-27.01,28.21-34.68"
-                    />
-                    <g class="mv__rayos" stroke="#ffb900" stroke-width="10" stroke-linecap="round">
-                      <line x1="183.43" y1="212.1" x2="183.43" y2="178.53" />
-                      <line x1="151.26" y1="226.34" x2="130.04" y2="202.46" />
-                      <line x1="215.6" y1="226.34" x2="236.82" y2="202.46" />
+                    <g [attr.id]="uid + 'lampara'">
+                      <circle
+                        class="mv__halo"
+                        [attr.fill]="'url(#' + uid + 'halo)'"
+                        cx="184"
+                        cy="320"
+                        r="150"
+                      />
+                      <path
+                        [attr.fill]="'url(#' + uid + 'foco)'"
+                        d="M256.25,317.73c0-33.48-27.66-69.62-72.83-69.62s-72.82,36.15-72.82,69.62,13.29,43.05,30.29,60.59c12.03,12.41,14.76,25.36,15.32,35.44.21,3.82,3.36,6.81,7.19,6.81h40.04c3.82,0,6.98-2.99,7.19-6.81.56-10.09,3.29-23.04,15.32-35.44,17.01-17.54,30.29-27.1,30.29-60.59Z"
+                      />
+                      <path
+                        fill="none"
+                        stroke="#ffda88"
+                        stroke-width="11"
+                        stroke-linecap="round"
+                        d="M137.87,309.74c2.35-9.7,9.13-27.01,28.21-34.68"
+                      />
+                      <g
+                        class="mv__rayos"
+                        stroke="#ffb900"
+                        stroke-width="10"
+                        stroke-linecap="round"
+                      >
+                        <line x1="183.43" y1="212.1" x2="183.43" y2="178.53" />
+                        <line x1="151.26" y1="226.34" x2="130.04" y2="202.46" />
+                        <line x1="215.6" y1="226.34" x2="236.82" y2="202.46" />
+                      </g>
+                      <path
+                        fill="#3d2ecc"
+                        d="M157.87,427.65h53.64v11.5c0,14.8-12.02,26.82-26.82,26.82h0c-14.8,0-26.82-12.02-26.82-26.82v-11.5h0Z"
+                      />
+                      <rect
+                        fill="#5c44e4"
+                        x="150.79"
+                        y="413.49"
+                        width="66.17"
+                        height="14.17"
+                        rx="7.08"
+                      />
+                      <rect
+                        fill="#5c44e4"
+                        x="150.79"
+                        y="435.33"
+                        width="66.17"
+                        height="14.17"
+                        rx="7.08"
+                      />
                     </g>
-                    <path
-                      fill="#3d2ecc"
-                      d="M157.87,427.65h53.64v11.5c0,14.8-12.02,26.82-26.82,26.82h0c-14.8,0-26.82-12.02-26.82-26.82v-11.5h0Z"
-                    />
-                    <rect
-                      fill="#5c44e4"
-                      x="150.79"
-                      y="413.49"
-                      width="66.17"
-                      height="14.17"
-                      rx="7.08"
-                    />
-                    <rect
-                      fill="#5c44e4"
-                      x="150.79"
-                      y="435.33"
-                      width="66.17"
-                      height="14.17"
-                      rx="7.08"
-                    />
                   </g>
                   <!-- What she holds instead of her idea (`svg:g mvEnLaMano`): it hangs from her fist
                        and swings with the arm, like the bulb. -->
@@ -512,6 +519,12 @@
               stroke-linecap="round"
               d="M828.71,623.84c17.17,36.82,42.87,69.63,74.51,95.12"
             />
+            @if (lamparitaALaDerecha()) {
+              <!-- The same lamp, turned back upright: the arm that holds it is raised (the CSS). -->
+              <g transform="translate(917 710) rotate(92) scale(1.08) translate(-184 -468)">
+                <use [attr.href]="'#' + uid + 'lampara'" />
+              </g>
+            }
             <path fill="#e90464" [attr.d]="punos.r" />
           </g>
         </g>

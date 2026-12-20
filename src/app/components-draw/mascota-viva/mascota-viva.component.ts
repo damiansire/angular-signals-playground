@@ -141,7 +141,8 @@ let instancias = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.mv--viva]': 'vidaPropia()',
-    '[class.mv--sin-lamparita]': '!conLamparita()',
+    '[class.mv--sin-lamparita]': '!conLamparita() || lamparitaALaDerecha()',
+    '[class.mv--lamparita-a-la-derecha]': 'lamparitaALaDerecha()',
     '[attr.data-expresion]': 'cara()',
   },
 })
@@ -161,6 +162,11 @@ export class MascotaVivaComponent {
    * something that was not happening there: the raised hand stays, empty, dancing.
    */
   readonly conLamparita = input(true);
+  /**
+   * Her idea in the other hand, raised, when the first one holds something else (`mvEnLaMano`): one
+   * thing in each hand, to choose between them.
+   */
+  readonly lamparitaALaDerecha = input(false);
   /**
    * What her face and arms say while she talks (`expresiones.ts`). A change travels on her springs
    * and the parts that come or go fade; the first one she is born with, without travel.
@@ -1020,7 +1026,10 @@ export class MascotaVivaComponent {
     );
     this.elSombra().nativeElement.style.opacity = n(1 - altura * 0.7);
     set(this.elBrazoL(), `rotate(${n(m.brazoL.x + p.brazoL)} 286.7 557.42)`);
-    set(this.elBrazoR(), `rotate(${n(m.brazoR.x + p.brazoR)} 828.71 623.84)`);
+    const brazoR = m.brazoR.x + p.brazoR;
+    // Already up with her lamp in it, a wave is a small one: a whole one put the lamp on her face.
+    const alza = this.lamparitaALaDerecha() ? limitar(brazoR * 0.3, -8, 20) : brazoR;
+    set(this.elBrazoR(), `rotate(${n(alza)} 828.71 623.84)`);
     set(this.elFoco(), `rotate(${n(m.foco.x)} 184 470)`);
     const cara = m.cara.x;
     set(this.elCara(), `translate(${n(cara * 0.5)} 0)`);
