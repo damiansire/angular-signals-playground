@@ -1183,12 +1183,11 @@
     width: 1.9rem;
     height: 1.9rem;
   }
-  .aa__cursor {
-    top: calc(0.3em + clamp(0.62rem, min(1.8cqh, 3.2cqw), 1rem));
-    width: 0.9rem;
-  }
+  /* Centred on the whole choice, title and line below: each one is a box of its own here. */
+  .aa__cursor,
   .aa__item--musica .aa__cursor {
-    top: calc(0.3em + clamp(0.52rem, min(1.4cqh, 2.5cqw), 0.75rem));
+    top: 50%;
+    width: 0.9rem;
   }
   .aa__item--cursor {
     translate: 6px 0;
