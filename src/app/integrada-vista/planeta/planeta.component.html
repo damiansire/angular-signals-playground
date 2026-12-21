@@ -601,6 +601,28 @@
             />
           </svg>
         </button>
+        <!-- The sound effects, apart from the music: off, Angie's sips and steps go quiet and the
+             radio plays on. -->
+        <button
+          class="pl__efectos"
+          type="button"
+          [attr.aria-pressed]="conEfectos()"
+          aria-label="Sound effects"
+          title="Sound effects"
+          (click)="alternarEfectos()"
+        >
+          <!-- A line drawing like the game's, with attributes: the stylesheet is at its size budget. -->
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              [attr.d]="iconoDeEfectos(conEfectos())"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
       </div>
       <!-- The list is the same glass as the bar, opening down from it: one piece that unfolds. -->
       <div class="pl__temas" [attr.inert]="lista() ? null : ''">

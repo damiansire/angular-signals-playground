@@ -1027,7 +1027,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
 
   function abrirAudio(): RedDeAudio | null {
     if (terminado) return null;
-    const salida = sonido().salida();
+    // Everything this net plays is an effect: the hum, the shots and the pips of a tap.
+    const salida = sonido().salidaDeEfectos();
     if (!salida) return null;
     if (red) return red;
     const ac = salida.ctx;

@@ -18,7 +18,12 @@ La plomería (un solo contexto, nada tira) la decidió el
 2. **Nada depende de que suene.** Sin Web Audio, con el sonido apagado o si el audio se rompe, todo
    sigue igual y en silencio.
 3. **Un solo interruptor.** Apagar el sonido en cualquier botón lo apaga en todos, y la preferencia
-   se guarda (`signals-sonido`).
+   se guarda (`signals-sonido`). Debajo hay otro, solo para los efectos (2026-12-21, Damian:
+   «agrega una opcion para desactivar efectos de sonido»): apagados, siguen la música y las voces.
+   Está al lado del sonido en la colina y en la barra del prólogo, y en la radio de `/music`; se
+   guarda aparte (`signals-efectos`). Los efectos salen por su propio bus (`salidaDeEfectos()`), así
+   que un bucle que ya suena (el zumbido del prólogo, la estática de la colina, el viento de la caída)
+   se calla con el botón. La prueba de los auriculares no es un efecto: sigue sonando.
 4. **Si se prende tarde, la música entra ahí.** Una música que estaba esperando sin sonido empieza
    cuando lo prenden. Un efecto que ya pasó no se dispara tarde.
 5. **Pestaña oculta, silencio.** El audio se congela y vuelve con la pestaña. La excepción es la

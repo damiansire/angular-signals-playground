@@ -1,3 +1,4 @@
+import { sonido } from '../libs/sonido';
 import { EFECTOS_GRABADOS } from './efectos-grabados-indice';
 import { bufferDeEfecto, cuantoSuena, EFECTOS_SOSTENIDOS, tocarEfecto } from './efectos-grabados';
 
@@ -24,6 +25,19 @@ describe('efectos grabados', () => {
 
   it('with no sound, a scene keeps its synthesized effect', () => {
     expect(tocarEfecto('pop', {}, null)).toBe(false);
+  });
+
+  it('with the effects off nothing plays, and the scene does not fall back to its synthesized one', () => {
+    const ctx = new OfflineAudioContext(1, 128, 44100);
+    const salida = { ctx: ctx as unknown as AudioContext, salida: ctx.destination };
+    const fuentes = vi.spyOn(ctx, 'createBufferSource');
+    sonido().alternarEfectos(false);
+    try {
+      expect(tocarEfecto('choque', {}, salida)).toBe(true);
+      expect(fuentes).not.toHaveBeenCalled();
+    } finally {
+      sonido().alternarEfectos(true);
+    }
   });
 
   it('a recording that is not decoded yet is not played late: the scene uses its own sound', () => {

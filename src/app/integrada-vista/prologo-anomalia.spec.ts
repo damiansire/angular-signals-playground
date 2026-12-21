@@ -108,7 +108,9 @@ describe('initPrologoAnomalia', () => {
     // Sin gesto real no hay contexto que abrir, y sin contexto no hay salida: así ningún test
     // depende del hardware de audio. El que necesita una salida le pasa una falsa.
     vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
-    salida = vi.spyOn(sonido(), 'salida').mockReturnValue(null);
+    vi.spyOn(sonido(), 'salida').mockReturnValue(null);
+    // The prologue's net is all effects: it hangs from their bus.
+    salida = vi.spyOn(sonido(), 'salidaDeEfectos').mockReturnValue(null);
   });
 
   afterEach(() => {
@@ -146,7 +148,7 @@ describe('initPrologoAnomalia', () => {
       expect(p.veces()).toBe(1);
     });
 
-    it('sintetiza sobre la salida común y nunca cierra el contexto compartido', async () => {
+    it('sintetiza sobre la salida de efectos y nunca cierra el contexto compartido', async () => {
       const ctx = new ContextoFalso();
       const comun = nodoFalso(ctx);
       salida.mockReturnValue({

@@ -21,6 +21,7 @@ import { angieEnLuz, type AngieEnLuz } from '../angie-en-luz';
 import { cuerpoQueSeDisuelve, tramo } from '../haces-de-luz';
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
+import { iconoDeEfectos } from '../interruptor-de-efectos';
 import { precargarEfectos, tocarEfecto, type EfectoGrabado } from '../efectos-grabados';
 import type { Emisora } from '../musica-de-fondo';
 import { MUSICA_EMISORAS } from '../musica-emisoras';
@@ -342,6 +343,9 @@ export class PlanetaComponent {
     this.suenaElClima() ? this.temaDelClima() : this.temas[this.indice()],
   );
   protected readonly sonando = signal(false);
+  /** The sound effects alone: off, the radio still plays. The same switch as the game's. */
+  protected readonly conEfectos = signal(sonido().efectosActivos());
+  protected readonly iconoDeEfectos = iconoDeEfectos;
   /** Every song of the radio, to choose one. */
   protected readonly temas = this.navidad ? [...TEMAS, ...NAVIDENAS] : TEMAS;
   protected readonly lista = signal(false);
@@ -1187,6 +1191,10 @@ export class PlanetaComponent {
   }
 
   // ─── The radio ───────────────────────────────────────────────────────────────────────────────
+
+  protected alternarEfectos(): void {
+    this.conEfectos.set(sonido().alternarEfectos());
+  }
 
   protected alternarMusica(): void {
     if (this.sonando()) {

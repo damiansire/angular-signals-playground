@@ -119,13 +119,15 @@ export function cuantoSuena(cual: EfectoGrabado, como: ComoSuena = {}): number |
 
 /**
  * Plays the recorded effect now and says whether it did. `false` (no sound, or the file not decoded
- * yet) lets the caller play its synthesized sound instead.
+ * yet) lets the caller play its synthesized sound instead. With the effects switched off it plays
+ * nothing and still says `true`: the synthesized one must not sound in its place.
  */
 export function tocarEfecto(
   cual: EfectoGrabado,
   como: ComoSuena = {},
-  salida: SalidaDeAudio | null = sonido().salida(),
+  salida: SalidaDeAudio | null = sonido().salidaDeEfectos(),
 ): boolean {
+  if (!sonido().efectosActivos()) return true;
   if (!salida) return false;
   const { ctx } = salida;
   const ruta = rutaDe(cual);

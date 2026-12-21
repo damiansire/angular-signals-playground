@@ -38,6 +38,21 @@ describe('PlanetaComponent', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
   });
 
+  it('the radio bar turns off the sound effects alone: the music stays on', async () => {
+    const el = await abrir();
+    const efectos = el.querySelector<HTMLButtonElement>('.pl__efectos')!;
+    const conSonido = sonido().activo();
+    try {
+      sonido().alternarEfectos(true);
+      efectos.click();
+      await vi.waitFor(() => expect(efectos.getAttribute('aria-pressed')).toBe('false'));
+      expect(sonido().efectosActivos()).toBe(false);
+      expect(sonido().activo()).toBe(conSonido);
+    } finally {
+      sonido().alternarEfectos(true);
+    }
+  });
+
   it('abre a la mañana, con la casa arriba y el huerto plantado', async () => {
     const el = await abrir();
     expect(el.querySelector<HTMLElement>('.pl__mundo')!.style.transform).toMatch(/^rotate\(0/);

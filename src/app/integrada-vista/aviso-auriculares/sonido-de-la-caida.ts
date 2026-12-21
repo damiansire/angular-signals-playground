@@ -1,4 +1,4 @@
-import type { SalidaDeAudio } from '../../libs/sonido';
+import { sonido, type SalidaDeAudio } from '../../libs/sonido';
 import { ALBA_MS } from '../inicio-angie';
 import { ENTRA_UN_MOMENTO } from '../musica-de-fondo';
 import {
@@ -188,7 +188,10 @@ export interface SonidoDeLaCaida {
 /** A tiny fade on every value set by a frame, so a frame's step is not heard as a click. */
 const SIGUE_AL_CUADRO = 0.02;
 
-export function crearSonidoDeLaCaida(salida: () => SalidaDeAudio | null): SonidoDeLaCaida {
+export function crearSonidoDeLaCaida(
+  salida: () => SalidaDeAudio | null,
+  salidaDeEfectos: () => SalidaDeAudio | null = () => sonido().salidaDeEfectos(),
+): SonidoDeLaCaida {
   let oido = -Infinity;
   let voces: Voces | null = null;
   let amanecer: { gain: GainNode; fuentes: AudioScheduledSourceNode[] } | null = null;
@@ -379,6 +382,8 @@ export function crearSonidoDeLaCaida(salida: () => SalidaDeAudio | null): Sonido
   function crearVoces(s: SalidaDeAudio): Voces {
     const { ctx } = s;
     const ahora = ctx.currentTime;
+    // The star's whistle and the clouds' wind are effects; the open fifth under them is the fall's music.
+    const efectos = salidaDeEfectos()?.salida ?? s.salida;
     const fondo = ctx.createGain();
     fondo.gain.value = 0;
     fondo.connect(s.salida);
@@ -410,8 +415,8 @@ export function crearSonidoDeLaCaida(salida: () => SalidaDeAudio | null): Sonido
     silba.gain.value = 0;
     const paneoDelSilbido =
       typeof ctx.createStereoPanner === 'function' ? ctx.createStereoPanner() : null;
-    silbido.connect(silba).connect(paneoDelSilbido ?? s.salida);
-    paneoDelSilbido?.connect(s.salida);
+    silbido.connect(silba).connect(paneoDelSilbido ?? efectos);
+    paneoDelSilbido?.connect(efectos);
     fuentes.push(silbido, vibrato);
 
     const nubes = NUBES_DEL_PASO.map(() => {
@@ -431,8 +436,8 @@ export function crearSonidoDeLaCaida(salida: () => SalidaDeAudio | null): Sonido
       base
         .connect(banda)
         .connect(gain)
-        .connect(paneo ?? s.salida);
-      paneo?.connect(s.salida);
+        .connect(paneo ?? efectos);
+      paneo?.connect(efectos);
       fuentes.push(f);
       return {
         banda,

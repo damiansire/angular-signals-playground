@@ -61,6 +61,31 @@ describe('IntegradaVistaComponent', () => {
     expect(ir).toHaveBeenCalledWith('/music', { info: LLEGA_DE_LA_ELECCION });
   });
 
+  it('the effects switch at the hill and in the prologue bar is one: it turns off only the effects', async () => {
+    const fixture = await montar();
+    const host: HTMLElement = fixture.nativeElement;
+    const botones = [
+      ...host.querySelectorAll<HTMLButtonElement>('.ini__ajustes button, .prologo__hud button'),
+    ].filter((b) => b.getAttribute('aria-label') === 'Efectos de sonido');
+    expect(botones.length, 'the hill and the prologue').toBe(2);
+    const conSonido = sonido().activo();
+    try {
+      sonido().alternarEfectos(true);
+      botones[0].click();
+      await fixture.whenStable();
+      expect(sonido().efectosActivos()).toBe(false);
+      expect(sonido().activo(), 'the sound switch stays as it was').toBe(conSonido);
+      expect(botones.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false']);
+      botones[1].click();
+      await fixture.whenStable();
+      expect(sonido().efectosActivos()).toBe(true);
+      expect(botones.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
+    } finally {
+      sonido().alternarEfectos(true);
+      fixture.destroy();
+    }
+  });
+
   it('arranca sin tirar, en la colina, y sin nada de la molécula (ADR 0021)', async () => {
     const fixture = await montar();
     const host: HTMLElement = fixture.nativeElement;

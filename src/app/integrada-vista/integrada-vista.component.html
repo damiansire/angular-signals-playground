@@ -374,6 +374,19 @@
               textos.sonidoActivadoTocaParaSilenciar
             }}</span>
           </button>
+          <!-- The effects alone: off, the music and the voices go on (docs/sonido.md). -->
+          <button
+            class="tusi__ov-sound"
+            type="button"
+            [attr.aria-pressed]="efectos()"
+            [attr.aria-label]="textos.efectosDeSonido"
+            (click)="alternarEfectos()"
+          >
+            <svg class="ini__ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path [attr.d]="chispa(efectos())" />
+            </svg>
+            <span class="ini__globo">{{ textos.efectosDeSonido }}</span>
+          </button>
           <!-- La pausa de la vida de fondo (WCAG 2.2.2): la etiqueta dice lo que hace el botón, así
                    que cambia con el estado y no lleva aria-pressed. -->
           <button
@@ -556,6 +569,18 @@
           <svg class="ico ico--suelto" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
             <path d="M16 9.5l5 5M21 9.5l-5 5" />
+          </svg>
+        </button>
+        <button
+          class="prologo__icono"
+          type="button"
+          [attr.aria-pressed]="efectos()"
+          [attr.aria-label]="textos.efectosDeSonido"
+          [title]="textos.efectosDeSonido"
+          (click)="alternarEfectos()"
+        >
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="chispa(efectos())" />
           </svg>
         </button>
         <!-- Angie's radio (ADR 0032): the prologue's and the manual's stations. Inside the HUD it

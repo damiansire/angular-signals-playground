@@ -587,7 +587,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
     if (!limpia && !escena.classList.contains('ini--radio')) return;
     // While she thinks the signal stays quiet: a beep under her line drowned her out.
     if (escena.classList.contains('ini--piensa')) return;
-    const salida = sonido().salida();
+    const salida = sonido().salidaDeEfectos();
     if (salida) tocarOnda(salida, sonidoDeOnda(limpia));
   };
   escena.addEventListener('animationend', alLlegar);
@@ -807,7 +807,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
         (t) => vozDeLaColina(t)?.archivo ?? [],
       ),
     );
-    const salidaDeRadio = sonido().salida();
+    const salidaDeRadio = sonido().salidaDeEfectos();
     radio = salidaDeRadio ? tocarRadio(salidaDeRadio, planDeLaRadio()) : null;
     // She stays in her silence a while after entering, and the radio wakes her from it: woken at
     // once, the silence lasted a blink and read as a twitch.

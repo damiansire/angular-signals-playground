@@ -125,6 +125,7 @@ import { medirElRecorrido } from './estadisticas-del-recorrido';
 import { AvisoAuricularesComponent } from './aviso-auriculares/aviso-auriculares.component';
 import { LLEGA_DE_LA_ELECCION } from './planeta/llegada';
 import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from './piedra-de-la-colina';
+import { iconoDeEfectos } from './interruptor-de-efectos';
 import {
   CAPITULO_FINAL,
   CAPITULO_REVELACION,
@@ -285,6 +286,15 @@ function esDelEpilogo(capitulo: number): boolean {
   host: { '(document:keydown)': 'teclaDelManual($event)' },
 })
 export class IntegradaVistaComponent {
+  /**
+   * The sound effects alone, for the hill's chip and the prologue's bar: both live in this template,
+   * so one signal keeps them in step.
+   */
+  protected readonly efectos = signal(sonido().efectosActivos());
+  protected readonly chispa = iconoDeEfectos;
+  protected alternarEfectos(): void {
+    this.efectos.set(sonido().alternarEfectos());
+  }
   protected readonly textos = {
     elRecorridoNoPudoArrancar: $localize`El recorrido no pudo arrancar`,
     algoFalloAlMontarLaAnimacion: $localize`Algo falló al montar la animación del recorrido. Recargar la página suele alcanzar. Si vuelve a pasar, el detalle del error está en la consola del navegador.`,
@@ -296,6 +306,7 @@ export class IntegradaVistaComponent {
     tocaParaIniciar: $localize`Toca para iniciar las aventuras`,
     silenciarElSonidoDeLaIntro: $localize`Silenciar el sonido de la intro`,
     sonidoActivadoTocaParaSilenciar: $localize`Sonido activado · toca para silenciar`,
+    efectosDeSonido: $localize`Efectos de sonido`,
     animacionesEnPausa: $localize`Animaciones en pausa · toca para reanudar`,
     animacionesActivas: $localize`Animaciones activas · toca para pausar`,
     emisoraTocaParaCambiar: (emisora: string) => $localize`${emisora}:emisora: · toca para cambiar`,

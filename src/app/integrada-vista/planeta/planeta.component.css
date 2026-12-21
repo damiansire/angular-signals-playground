@@ -887,7 +887,7 @@
 }
 .pl__radio {
   /* Fixed width: the bar does not change size from one song to the next, and the list opens as wide. */
-  width: min(340px, calc(100vw - 48px));
+  width: min(384px, calc(100vw - 48px));
   padding: 6px 8px;
   /* A pill is a radius of half its height: this one stays the same open, so the bar turns into the
      list without changing shape. */
