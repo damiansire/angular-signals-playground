@@ -4,7 +4,8 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { sonido } from '../../libs/sonido';
 import { LLEGA_DE_LA_ELECCION } from './llegada';
 import { NAVIDAD } from './navidad';
-import { PlanetaComponent } from './planeta.component';
+import { MUSICA_EMISORAS } from '../musica-emisoras';
+import { PlanetaComponent, TEMAS } from './planeta.component';
 
 async function abrir(desde?: string, info?: string, navidad = false): Promise<HTMLElement> {
   TestBed.configureTestingModule({
@@ -77,15 +78,27 @@ describe('PlanetaComponent', () => {
     expect(el.querySelector('.pl__mundo [appBanquito]')).toBeNull();
   }, 15_000);
 
+  it('habla inglés: cada canción tiene su nombre y la página su idioma, que devuelve al irse', async () => {
+    const enCastellano = new Set(
+      Object.values(MUSICA_EMISORAS).flatMap((m) => m.emisoras.map((e) => e.nombre)),
+    );
+    expect(TEMAS.filter((t) => enCastellano.has(t.nombre))).toEqual([]);
+    document.documentElement.lang = 'es';
+    await abrir();
+    expect(document.documentElement.lang).toBe('en');
+    TestBed.resetTestingModule();
+    expect(document.documentElement.lang).toBe('es');
+  });
+
   it('la música no arranca sola: espera el botón', async () => {
     const el = await abrir();
-    expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Escuchar la música');
+    expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Play the music');
   });
 
   it('viniendo de elegirla, la música ya suena y ella va camino a su rosa', async () => {
     const el = await abrir(undefined, LLEGA_DE_LA_ELECCION);
     await vi.waitFor(() =>
-      expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Pausar la música'),
+      expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Pause the music'),
     );
     const giro = el.querySelector<HTMLElement>('.pl__mundo')!.style.transform;
     const grados = Number(/rotate\((-?[\d.]+)deg\)/.exec(giro)![1]);
@@ -96,17 +109,17 @@ describe('PlanetaComponent', () => {
   it('el botón hace llover y para: el día se nubla, suena su tema y el arcoíris sale al final', async () => {
     const el = await abrir();
     const boton = el.querySelector<HTMLButtonElement>('.pl__llover')!;
-    expect(boton.getAttribute('aria-label')).toBe('Hacer llover');
+    expect(boton.getAttribute('aria-label')).toBe('Make it rain');
 
     boton.click();
-    await vi.waitFor(() => expect(boton.getAttribute('aria-label')).toBe('Que pare la lluvia'));
-    expect(el.querySelector('.pl__tema')!.textContent).not.toBe('La cajita de Angie');
+    await vi.waitFor(() => expect(boton.getAttribute('aria-label')).toBe('Stop the rain'));
+    expect(el.querySelector('.pl__tema')!.textContent).not.toBe("Angie's Music Box");
     expect(el.querySelector('.pl__arcoiris--sale')).toBeNull();
 
     boton.click();
     await vi.waitFor(() => expect(el.querySelector('.pl__arcoiris--sale')).not.toBeNull());
-    expect(el.querySelector('.pl__tema')!.textContent).toBe('La cajita de Angie');
-    expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Escuchar la música');
+    expect(el.querySelector('.pl__tema')!.textContent).toBe("Angie's Music Box");
+    expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Play the music');
   });
 
   it('el tema de otro autor muestra su crédito mientras suena, y los del juego no', async () => {
@@ -116,7 +129,7 @@ describe('PlanetaComponent', () => {
 
     boton('.pl__tocar').click();
     await vi.waitFor(() =>
-      expect(boton('.pl__tocar').getAttribute('aria-label')).toBe('Pausar la música'),
+      expect(boton('.pl__tocar').getAttribute('aria-label')).toBe('Pause the music'),
     );
     expect(credito()).toBeNull();
 
@@ -138,11 +151,11 @@ describe('PlanetaComponent', () => {
     const el = await abrir();
     el.querySelector<HTMLButtonElement>('.pl__llover')!.click();
     await vi.waitFor(
-      () => expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi para estudiar'),
+      () => expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi to Study To'),
       4000,
     );
     expect(el.querySelector('.pl__credito')).toBeNull();
-    expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Pausar la música');
+    expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Pause the music');
   });
 
   it('con la lluvia Angie termina en su ventana, con la taza, y al parar la ventana se va', async () => {
@@ -169,17 +182,17 @@ describe('PlanetaComponent', () => {
   it('la nieve trae el lo-fi y no su crédito; al parar no hay arcoíris', async () => {
     const el = await abrir(undefined, undefined, true);
     const nevar = el.querySelector<HTMLButtonElement>('.pl__nevar')!;
-    expect(nevar.getAttribute('aria-label')).toBe('Hacer nevar');
+    expect(nevar.getAttribute('aria-label')).toBe('Make it snow');
 
     nevar.click();
-    await vi.waitFor(() => expect(nevar.getAttribute('aria-label')).toBe('Que pare la nieve'));
-    expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi para estudiar');
+    await vi.waitFor(() => expect(nevar.getAttribute('aria-label')).toBe('Stop the snow'));
+    expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi to Study To');
     expect(el.querySelector('.pl__credito')).toBeNull();
     expect(el.querySelector('.pl__copos')).not.toBeNull();
     expect(el.querySelector('.pl__cortina')).toBeNull();
 
     nevar.click();
-    await vi.waitFor(() => expect(nevar.getAttribute('aria-label')).toBe('Hacer nevar'));
+    await vi.waitFor(() => expect(nevar.getAttribute('aria-label')).toBe('Make it snow'));
     expect(el.querySelector('.pl__arcoiris--sale')).toBeNull();
   });
 
@@ -190,8 +203,8 @@ describe('PlanetaComponent', () => {
     el.querySelector<HTMLButtonElement>('.pl__nevar')!.click();
     await vi.waitFor(() => expect(el.querySelector('.pl__copos')).not.toBeNull());
     expect(el.querySelector('.pl__nubarron--llega.pl__nubarron--de-nieve')).not.toBeNull();
-    expect(el.querySelector('.pl__llover')!.getAttribute('aria-label')).toBe('Hacer llover');
-    expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi para estudiar');
+    expect(el.querySelector('.pl__llover')!.getAttribute('aria-label')).toBe('Make it rain');
+    expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi to Study To');
   });
 
   it('con la nieve Angie va a su ventana sin la hoja, y la ventana es la navideña', async () => {

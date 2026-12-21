@@ -11,6 +11,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
@@ -63,9 +64,27 @@ type Clima = 'lluvia' | 'nieve';
 /** In the house, at its door or out on the path. */
 type Profundidad = 'adentro' | 'umbral' | 'afuera';
 
+/**
+ * This page speaks English while the game it shares its stations with speaks Spanish, so the names
+ * are its own. A station added to one of these moments without a name here fails its test.
+ */
+const NOMBRES_EN: Readonly<Record<string, string>> = {
+  'colina-a': "Angie's Music Box",
+  'colina-c': 'Sunset Orchestra',
+  'colina-b': 'Lo-fi in the Headphones',
+  'manual-b': 'Lo-fi to Study To',
+  'manual-a': 'Piano to Study To',
+  'manual-c': 'Harp and Strings',
+  'arco1-c': 'Guitar and Kalimba',
+  'arco1-a': 'Toy Workshop',
+  'arco1-b': 'Cosmic Signals',
+  'casa-c': 'Homecoming Sky',
+  'casa-a': 'Heading Home',
+  'casa-b': 'Quiet Flight',
+};
 /** The themes of this first version: none of their names tells how the story ends. */
-const TEMAS = (['colina', 'manual', 'arco1', 'casa'] as const).flatMap(
-  (m) => MUSICA_EMISORAS[m].emisoras,
+export const TEMAS: readonly Emisora[] = (['colina', 'manual', 'arco1', 'casa'] as const).flatMap(
+  (m) => MUSICA_EMISORAS[m].emisoras.map((e) => ({ ...e, nombre: NOMBRES_EN[e.id] ?? e.nombre })),
 );
 /**
  * The rain's own theme: three hours hosted outside the repository (docs/planeta.md), from its second
@@ -81,7 +100,7 @@ const LLUVIA = {
   },
 } as const;
 /** The rain's when it cannot be heard, and the snow's: the rain's own theme has rain in it. */
-const LO_FI: Emisora = MUSICA_EMISORAS.manual.emisoras[0];
+const LO_FI: Emisora = TEMAS.find((t) => t.id === MUSICA_EMISORAS.manual.emisoras[0].id)!;
 const VOLUMEN = 0.34;
 /** Times each theme goes round before the next one comes in by itself. */
 const VUELTAS = 2;
@@ -245,6 +264,11 @@ export class PlanetaComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    // The rest of the game is Spanish: a screen reader should read this page in English, and only it.
+    const raiz = inject(DOCUMENT).documentElement;
+    const idioma = raiz.lang;
+    raiz.lang = 'en';
+    destroyRef.onDestroy(() => (raiz.lang = idioma));
     // `?desde=regar` opens the day at that action: to review one without waiting for the lap.
     const parametros = inject(ActivatedRoute).snapshot.queryParamMap;
     const pedida = parametros.get('desde');

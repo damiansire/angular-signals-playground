@@ -4,9 +4,9 @@
   (pointermove)="mostrarControles()"
   (pointerdown)="mostrarControles(); cerrarListaSiEsAfuera($event)"
 >
-  <h1 class="pl__oculto">El planeta de Angie</h1>
+  <h1 class="pl__oculto">Angie's Planet</h1>
   <p class="pl__oculto">
-    Angie pasea por su planeta, cuida su rosa y su huerto, come, duerme la siesta y escucha música.
+    Angie strolls around her planet, tends her rose and her garden, eats, naps and listens to music.
   </p>
 
   <div class="pl__escena" aria-hidden="true">
@@ -438,13 +438,13 @@
         />
       </svg>
     </span>
-    Volver
+    Back
   </a>
   <!-- The bar at the top: the music, in the middle. The weather is down on the left. -->
   <div class="pl__barra">
-    <div class="pl__radio" [class.pl__radio--abierto]="lista()" role="group" aria-label="Música">
+    <div class="pl__radio" [class.pl__radio--abierto]="lista()" role="group" aria-label="Music">
       <div class="pl__radio-barra">
-        <button type="button" aria-label="Tema anterior" (click)="cambiarTema(-1)">
+        <button type="button" aria-label="Previous track" (click)="cambiarTema(-1)">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 5.5v13l-9-6.5zM6 5.5h2.2v13H6z" />
           </svg>
@@ -452,7 +452,7 @@
         <button
           class="pl__tocar"
           type="button"
-          [attr.aria-label]="sonando() ? 'Pausar la música' : 'Escuchar la música'"
+          [attr.aria-label]="sonando() ? 'Pause the music' : 'Play the music'"
           (click)="alternarMusica()"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -461,7 +461,7 @@
             />
           </svg>
         </button>
-        <button type="button" aria-label="Tema siguiente" (click)="cambiarTema(1)">
+        <button type="button" aria-label="Next track" (click)="cambiarTema(1)">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 5.5v13l9-6.5zM15.8 5.5H18v13h-2.2z" />
           </svg>
@@ -473,7 +473,7 @@
           aria-controls="pl-temas"
           [attr.aria-expanded]="lista()"
           [class.pl__tema--abierto]="lista()"
-          title="Elegir una canción"
+          title="Choose a song"
           (click)="lista.set(!lista())"
         >
           <span aria-live="polite">{{ tema().nombre }}</span>
@@ -492,7 +492,7 @@
       <!-- The list is the same glass as the bar, opening down from it: one piece that unfolds. -->
       <div class="pl__temas" [attr.inert]="lista() ? null : ''">
         <div class="pl__temas-corte">
-          <ul class="pl__temas-lista" id="pl-temas" aria-label="Elegir canción">
+          <ul class="pl__temas-lista" id="pl-temas" aria-label="Choose a song">
             @for (t of temas; track t.id) {
               <li>
                 <button
@@ -520,14 +520,14 @@
       </div>
     </div>
   </div>
-  <div class="pl__clima" role="group" aria-label="Clima">
+  <div class="pl__clima" role="group" aria-label="Weather">
     @if (navidad) {
       <button
         class="pl__nevar"
         type="button"
         [class.pl__clima--puesto]="clima() === 'nieve'"
-        [attr.aria-label]="clima() === 'nieve' ? 'Que pare la nieve' : 'Hacer nevar'"
-        [title]="clima() === 'nieve' ? 'Que pare la nieve' : 'Hacer nevar'"
+        [attr.aria-label]="clima() === 'nieve' ? 'Stop the snow' : 'Make it snow'"
+        [title]="clima() === 'nieve' ? 'Stop the snow' : 'Make it snow'"
         (click)="alternar('nieve')"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -549,8 +549,8 @@
       class="pl__llover"
       type="button"
       [class.pl__clima--puesto]="clima() === 'lluvia'"
-      [attr.aria-label]="clima() === 'lluvia' ? 'Que pare la lluvia' : 'Hacer llover'"
-      [title]="clima() === 'lluvia' ? 'Que pare la lluvia' : 'Hacer llover'"
+      [attr.aria-label]="clima() === 'lluvia' ? 'Stop the rain' : 'Make it rain'"
+      [title]="clima() === 'lluvia' ? 'Stop the rain' : 'Make it rain'"
       (click)="alternar('lluvia')"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -583,7 +583,7 @@
         <b>{{ c.tema }}</b>
         <small>{{ c.autor }} · YouTube</small>
       </span>
-      <span class="pl__oculto">(abre el video original en otra pestaña)</span>
+      <span class="pl__oculto">(opens the original video in a new tab)</span>
     </a>
   }
 </main>
