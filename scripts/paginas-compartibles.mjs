@@ -3,7 +3,7 @@
 // previews (WhatsApp, Facebook, LinkedIn, Slack, X) are not built for a 404 page. Crawlers do not
 // run the app either, so the card has to be in the HTML that the server sends.
 //
-//   node scripts/paginas-compartibles.mjs [build folder]   (writes music.html, planeta.html and jugar.html)
+//   node scripts/paginas-compartibles.mjs [build folder]   (writes music.html, planeta.html and play.html)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -27,7 +27,7 @@ const JUGAR = {
   title: 'Las aventuras de Angie por el SignalVerso · Angular Signals',
   description:
     'Una introducción interactiva a los Signals de Angular: Angie te espera en la colina y te enseña las reglas de su mundo. signal, computed, effect, linkedSignal y resource, cada uno en una pantalla que tocas y responde. Gratis, en el navegador.',
-  url: `${SITIO}jugar`,
+  url: `${SITIO}play`,
   imagen: `${SITIO}tarjeta-social.jpg`,
   alt: 'Las aventuras de Angie por el SignalVerso: Angie, una gema rosa, feliz y con una capa violeta al viento, levanta su lamparita encendida sentada en una piedra en la cima de una colina verde, con el sol al costado.',
   locale: 'es_LA',
@@ -35,7 +35,7 @@ const JUGAR = {
 
 // /planeta is the old address of /music, and its links are still around: it gets the same card,
 // pointing at the new address.
-export const PAGINAS = { music: MUSICA, planeta: MUSICA, jugar: JUGAR };
+export const PAGINAS = { music: MUSICA, planeta: MUSICA, play: JUGAR };
 
 const escapar = (texto) =>
   texto.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');

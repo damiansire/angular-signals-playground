@@ -20,9 +20,9 @@ test('no tag of the root card is left behind', () => {
   assert.doesNotMatch(musica, /tarjeta-inicio\.jpg|qué hacemos hoy|lang="es"/);
 });
 
-test('/jugar is the adventure, in Spanish, with the hill card', () => {
-  const jugar = conMetadatos(raiz, PAGINAS.jugar);
-  assert.equal(valor(jugar, 'property', 'og:url'), `${SITIO}jugar`);
+test('/play is the adventure, in Spanish, with the hill card', () => {
+  const jugar = conMetadatos(raiz, PAGINAS.play);
+  assert.equal(valor(jugar, 'property', 'og:url'), `${SITIO}play`);
   assert.equal(valor(jugar, 'property', 'og:image'), `${SITIO}tarjeta-social.jpg`);
   assert.match(jugar, /<html lang="es"/);
   assert.doesNotMatch(jugar, /tarjeta-inicio\.jpg|qué hacemos hoy/);
