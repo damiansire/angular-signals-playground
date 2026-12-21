@@ -14,6 +14,7 @@ export const ANTOJOS: readonly { cual: Antojo; nombre: string; con: readonly Tie
   { cual: 'charco', nombre: 'Jump in a puddle', con: ['lluvia'] },
   { cual: 'patinar', nombre: 'Try skating', con: ['nieve'] },
   { cual: 'muneco', nombre: 'Build a snowman', con: ['nieve'] },
+  { cual: 'bolas', nombre: 'Throw snowballs', con: ['nieve'] },
   // Not in the column: a button of its own, down in the corner.
   { cual: 'ascender', nombre: 'Rise as light', con: ['sol', 'lluvia', 'nieve'] },
 ];

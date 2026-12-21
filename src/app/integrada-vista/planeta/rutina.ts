@@ -111,14 +111,15 @@ export type Accion =
   // Skating: she goes into her house for her skates, and round the whole planet on them.
   | 'calzarse'
   | 'patinar'
-  | 'muneco';
+  | 'muneco'
+  | 'bolas';
 
 /**
  * What whoever listens can ask her for. She does it as soon as she can, and then goes back to her day,
  * or to her window if it is still snowing. Like the rain, it takes no time of the day.
  */
 export type Antojo =
-  'cafe' | 'vuelta' | 'pasear' | 'bailar' | 'charco' | 'patinar' | 'muneco' | 'ascender';
+  'cafe' | 'vuelta' | 'pasear' | 'bailar' | 'charco' | 'patinar' | 'muneco' | 'bolas' | 'ascender';
 /** How many can wait their turn, besides the one she is doing. */
 export const EN_COLA = 4;
 /**
@@ -163,6 +164,8 @@ export const DURA: Readonly<Record<Accion, number>> = {
   // Back where she set off, after the whole lap gliding.
   patinar: 2.2,
   muneco: 7,
+  // Three snowballs: she scoops, packs and throws each.
+  bolas: 7,
 };
 
 /** Calm things she can leave halfway for what she is asked, and start again after. */
@@ -441,6 +444,8 @@ export function crearRutina(
         return [() => aca('calzarse', cerca(0)), () => aca('patinar', grados + 360)];
       case 'muneco':
         return [() => aca('muneco', cerca(MUNECO - ALCANCE_DE_LA_MANO))];
+      case 'bolas':
+        return [() => aca('bolas', grados)];
     }
   };
 

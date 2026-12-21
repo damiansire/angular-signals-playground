@@ -275,6 +275,15 @@
                 />
               } @else if (enMano() === 'banquito') {
                 <svg:g appBanquito transform="translate(190 690) scale(3.7)" />
+              } @else if (enMano() === 'bola') {
+                <svg:circle
+                  cx="196"
+                  cy="600"
+                  r="46"
+                  fill="#f7fbff"
+                  stroke="#c6d8ea"
+                  stroke-width="7"
+                />
               } @else if (enMano() === 'escobilla') {
                 <!-- A chimney sweep's brush: the rod bends to go in from above. -->
                 <!-- Going down the chimney, the head of the brush goes in: below the mouth of the volcano
@@ -398,6 +407,32 @@
               }
             }
           </svg>
+        }
+        @for (t of [tiro()]; track t) {
+          @if (t > 0) {
+            <!-- The snowball, from her hand across the sky ahead of her, and its splat: far out of
+              her own square, so the drawing does not clip it. -->
+            <svg class="pl__encima" viewBox="0 0 1080 1080" overflow="visible">
+              <circle
+                class="pl__bola"
+                cx="196"
+                cy="560"
+                r="80"
+                fill="#f7fbff"
+                stroke="#5a86b3"
+                stroke-width="14"
+              />
+              <g class="pl__plaf" fill="#f7fbff" stroke="#7fa6cc" stroke-width="8">
+                @for (g of [0, 1, 2, 3, 4]; track g) {
+                  <circle
+                    [attr.cx]="-1704 + (g - 2) * 40"
+                    [attr.cy]="900 - (g % 2) * 26"
+                    [attr.r]="18 + (g % 3) * 8"
+                  />
+                }
+              </g>
+            </svg>
+          }
         }
         @if (barriendo()) {
           <svg class="pl__encima" viewBox="0 0 1080 1080">

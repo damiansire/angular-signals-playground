@@ -79,6 +79,17 @@ import type { Antojo } from './rutina';
           stroke-linecap="round"
         />
       }
+      @case ('bolas') {
+        <svg:circle cx="16.5" cy="9" r="4.2" />
+        <svg:circle cx="7" cy="17" r="3.6" />
+        <svg:path
+          d="M3 8.6h5.4M4.4 5.4h4.2M10.5 4.2 12.6 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      }
       @case ('patinar') {
         <svg:path d="M7 3.5h5v6.2l5.4 2.2A2.6 2.6 0 0 1 19 14.3v2.2H7z" />
         <svg:path

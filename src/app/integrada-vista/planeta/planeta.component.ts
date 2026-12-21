@@ -63,9 +63,16 @@ import { VentanaConLluviaComponent } from './ventana-con-lluvia.component';
 /** Something that happens at a second of an action. */
 type Hito = readonly [segundo: number, hace: () => void];
 
-type Herramienta = 'regadera' | 'semillas' | 'hoja' | 'escobilla' | 'banquito';
+type Herramienta = 'regadera' | 'semillas' | 'hoja' | 'escobilla' | 'banquito' | 'bola';
 type EnLaMano = Cultivo | Herramienta | null;
-const HERRAMIENTAS: readonly EnLaMano[] = ['regadera', 'semillas', 'hoja', 'escobilla', 'banquito'];
+const HERRAMIENTAS: readonly EnLaMano[] = [
+  'regadera',
+  'semillas',
+  'hoja',
+  'escobilla',
+  'banquito',
+  'bola',
+];
 
 /** What falls from the sky. The snow only at Christmas. */
 type Clima = 'lluvia' | 'nieve';
@@ -86,6 +93,7 @@ const DEL_ANTOJO: readonly Accion[] = [
   'calzarse',
   'patinar',
   'muneco',
+  'bolas',
 ];
 /** She keeps her scarf or her umbrella until she is back to her day or in her house. */
 const CON_ABRIGO: readonly Accion[] = [...DEL_ANTOJO, 'refugiarse', 'devolver'];
@@ -258,6 +266,8 @@ export class PlanetaComponent {
   /** The puddle under her feet, and each jump in it, to splash again. */
   protected readonly charco = signal(false);
   protected readonly salpica = signal(0);
+  /** Each snowball she throws, to fly again. */
+  protected readonly tiro = signal(0);
   /** Turned into light: what she wears goes with her. */
   protected readonly enLuz = signal(false);
   /** The star she is, going up or coming down. */
@@ -976,6 +986,24 @@ export class PlanetaComponent {
           [0.5, () => a.inclinarse(-1)],
           [1, () => a.saludar()],
         ];
+      case 'bolas': {
+        // Three times: she scoops snow, packs it in her hand and throws it far.
+        const bola = (desde: number): Hito[] => [
+          [desde, () => this.agachada.set(true)],
+          [desde + 0.5, () => this.agachada.set(false)],
+          [desde + 0.5, () => this.enMano.set('bola')],
+          [
+            desde + 1.1,
+            () => {
+              a.ofrecer();
+              this.enMano.set(null);
+              this.tiro.update((n) => n + 1);
+            },
+          ],
+          [desde + 1.3, () => a.expresarUnRato('guia', 800)],
+        ];
+        return [...bola(0.2), ...bola(2.3), ...bola(4.4), [6.4, () => a.saludar()]];
+      }
       case 'muneco':
         return [
           [0.2, () => this.agachada.set(true)],
