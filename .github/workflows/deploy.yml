@@ -59,10 +59,14 @@ jobs:
       - run: npm ci
       # base-href apunta al sub-path del project page: sin esto los assets y el
       # router se referencian desde la raíz del dominio y dan 404 bajo /<repo>/.
-      - run: npx ng build --configuration production --base-href /angular-signals-playground/
-      # The English version, compiled apart into en/ (docs/version-en-ingles.md): the Spanish build
-      # empties the output folder, this one adds to it.
-      - run: npx ng build --configuration production,en --base-href /angular-signals-playground/
+      # The English version is compiled apart (docs/version-en-ingles.md), at the same time, into its
+      # own folder, and goes into en/ once both are done.
+      - name: Build both languages
+        run: |
+          npx ng build --configuration production --base-href /angular-signals-playground/ & es=$!
+          npx ng build --configuration production,en --base-href /angular-signals-playground/ & en=$!
+          wait $es && wait $en
+          cp -r dist/angular-examples-en/browser/en dist/angular-examples/browser/en
       # Fallback SPA: Pages sirve 404.html ante una ruta desconocida (deep-link o
       # reload). Copiar el index deja que el router de Angular resuelva la ruta.
       # Pages only reads the root 404.html: a deep link under en/ is sent to the English index by a

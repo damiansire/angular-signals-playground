@@ -51,5 +51,9 @@ jobs:
 
       # Gatea la config de producción (budgets, prod-only) en el PR, no recién en el deploy
       # post-merge: un PR que rompa solo el build de prod se descubría con el deploy ya fallado.
+      # Both languages at once (docs/version-en-ingles.md): each build has its own output folder.
       - name: Build de producción
-        run: npm run build
+        run: |
+          npx ng build & es=$!
+          npm run build:en & en=$!
+          wait $es && wait $en

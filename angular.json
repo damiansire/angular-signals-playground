@@ -51,12 +51,22 @@
               "sourceMap": true
             },
             "en": {
+              "outputPath": "dist/angular-examples-en",
               "localize": ["en"],
-              "deleteOutputPath": false,
               "fileReplacements": [
                 {
                   "replace": "src/app/integrada-vista/voces-grabadas.ts",
                   "with": "src/app/integrada-vista/voces-grabadas.en.ts"
+                },
+                {
+                  "replace": "src/app/libs/esta-version.ts",
+                  "with": "src/app/libs/esta-version.en.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "favicon.*",
+                  "input": "public"
                 }
               ]
             }
