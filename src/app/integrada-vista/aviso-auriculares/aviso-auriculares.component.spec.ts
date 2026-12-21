@@ -288,4 +288,20 @@ describe('AvisoAuricularesComponent, las dos opciones', () => {
     expect(await mira('pointerleave', '.aa__item--musica')).toBeUndefined();
     expect(await mira('pointerenter', '.aa__item--nueva')).toBe('aventura');
   });
+
+  it('la estrella del menú vuela a la opción apuntada y en la música se mete en sus notas', async () => {
+    const { host, fixture } = await abrir();
+    const viajera = () => host.querySelector<HTMLElement>('.aa__viajera')!;
+    await vi.waitFor(() => expect(viajera()).not.toBeNull());
+    // The first place is not a flight.
+    expect(viajera().classList.contains('aa__viajera--viaja')).toBe(false);
+    const arriba = parseFloat(viajera().style.getPropertyValue('--y'));
+
+    boton(host, '.aa__item--musica').dispatchEvent(new PointerEvent('pointerenter'));
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(viajera().classList).toContain('aa__viajera--musica'));
+    expect(viajera().classList).toContain('aa__viajera--viaja');
+    expect(viajera().classList).toContain('aa__viajera--baja');
+    expect(parseFloat(viajera().style.getPropertyValue('--y'))).toBeGreaterThan(arriba);
+  });
 });

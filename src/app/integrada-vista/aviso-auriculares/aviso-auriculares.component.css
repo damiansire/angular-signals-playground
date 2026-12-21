@@ -901,6 +901,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* How far the item under the cursor steps out: the star that flies to it lands there too. */
+  --corrido: calc(10 * var(--u));
+  /* Its own stack: the glow goes behind the words and not behind the night. */
+  isolation: isolate;
 }
 .aa__item {
   position: relative;
@@ -929,7 +933,7 @@
 }
 .aa__item--cursor {
   color: #ffd46a;
-  translate: calc(10 * var(--u)) 0;
+  translate: var(--corrido) 0;
 }
 .aa__titulo,
 .aa__bajada {
@@ -1055,18 +1059,136 @@
 .aa__item--musica .aa__cursor {
   top: calc(0.3em + 16 * var(--u));
 }
-.aa__item--cursor .aa__cursor {
-  opacity: 1;
-  animation: aa-cursor 1.2s ease-in-out infinite;
+/* Each item's star is only where the star of the menu lands: there is one, and it flies. */
+
+/* The star of the cursor (Damian, 2026-12-21: «un efecto bonito al mover el hover entre estas dos
+   opciones»). It flies to the item the cursor goes to, with a comet's tail, while a glow slides
+   behind that item. The music has no star: it goes into its notes. */
+.aa__opciones > .aa__viajera {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
 }
-/* The music has no star: its own notes already say where the cursor is. */
-.aa__item--musica.aa__item--cursor .aa__cursor {
-  display: none;
+.aa__brillo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: calc(var(--item-ancho) + 90 * var(--u));
+  height: calc(var(--item-alto) + 40 * var(--u));
+  translate: calc(var(--corrido) - 45 * var(--u)) calc(var(--item-y) - 20 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tono), #9678ff1f 55%, #9678ff00);
+}
+.aa__viajera {
+  --tono: #ffd46a33;
+}
+.aa__viajera--musica {
+  --tono: #c8afff3d;
+}
+.aa__viajera--confirmar {
+  --tono: #ff9ac838;
+}
+.aa__fugaz-del-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--tam);
+  height: var(--tam);
+  translate: calc(var(--x) + var(--corrido) - var(--tam) / 2) calc(var(--y) - var(--tam) / 2);
+  color: #ffd46a;
+}
+.aa__viajera--confirmar .aa__fugaz-del-menu {
+  color: #ff9ac8;
+}
+.aa__estrella-del-menu {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: currentColor;
+  filter: drop-shadow(0 0 0.25em rgba(255, 212, 106, 0.7));
+  animation: aa-cursor 1.2s ease-in-out infinite;
 }
 @keyframes aa-cursor {
   50% {
     scale: 0.7;
     rotate: 45deg;
+  }
+}
+/* Its tail, behind it: up when it goes down, down when it goes up. */
+.aa__rastro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--tam) * 0.22);
+  height: calc(var(--tam) * 3.6);
+  translate: -50% -100%;
+  transform-origin: 50% 100%;
+  border-radius: 999px;
+  background: linear-gradient(to top, #ffecaaf2, #ffd46a00);
+  opacity: 0;
+}
+.aa__viajera:not(.aa__viajera--baja) .aa__rastro {
+  rotate: 180deg;
+}
+/* The flight. */
+.aa__viajera--viaja .aa__brillo {
+  transition: 0.45s cubic-bezier(0.34, 1.3, 0.5, 1);
+  transition-property: translate, width, height;
+}
+.aa__viajera--viaja .aa__fugaz-del-menu {
+  transition: translate 0.42s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.aa__viajera--viaja .aa__rastro {
+  animation: aa-rastro 0.5s ease-out;
+}
+.aa__viajera--viaja .aa__estrella-del-menu {
+  animation:
+    aa-vuela 0.45s ease-out,
+    aa-cursor 1.2s ease-in-out 0.45s infinite;
+}
+@keyframes aa-rastro {
+  0% {
+    opacity: 0;
+    scale: 1 0.2;
+  }
+  30% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1 0.1;
+  }
+}
+@keyframes aa-vuela {
+  from {
+    rotate: -200deg;
+    scale: 0.6;
+  }
+}
+/* On the music it arrives and goes into the notes, which take over. */
+.aa__viajera--viaja.aa__viajera--musica .aa__estrella-del-menu,
+.aa__viajera--musica .aa__estrella-del-menu {
+  animation: aa-a-las-notas 0.5s ease-in forwards;
+}
+@keyframes aa-a-las-notas {
+  0% {
+    rotate: -200deg;
+    scale: 0.6;
+  }
+  70% {
+    rotate: 0deg;
+    scale: 1.15;
+    opacity: 1;
+  }
+  100% {
+    scale: 0;
+    opacity: 0;
   }
 }
 
@@ -1169,8 +1291,12 @@
     top: 50%;
     width: 0.9rem;
   }
-  .aa__item--cursor {
-    translate: 6px 0;
+  .aa__opciones {
+    --corrido: 6px;
+  }
+  /* Each choice already has its own piece of night: the glow would be one box too many. */
+  .aa__brillo {
+    display: none;
   }
 }
 
@@ -1209,9 +1335,18 @@
   .aa__nota,
   .aa__nota-principal,
   .aa__nota-sube,
-  .aa__planetita,
-  .aa__item--cursor .aa__cursor {
+  .aa__planetita {
     animation: none;
+  }
+  /* The star does not fly: it is there, and on the music it is not. Doubled class: over the flights. */
+  .aa__viajera.aa__viajera :is(.aa__estrella-del-menu, .aa__rastro) {
+    animation: none;
+  }
+  .aa__viajera.aa__viajera :is(.aa__brillo, .aa__fugaz-del-menu) {
+    transition: none;
+  }
+  .aa__viajera.aa__viajera--musica .aa__estrella-del-menu {
+    opacity: 0;
   }
   .aa__dicho,
   .aa__tecla {
