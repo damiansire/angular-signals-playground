@@ -4,32 +4,30 @@
     class="cc__mascot"
     [attr.aria-expanded]="open()"
     aria-controls="cc-brief"
-    [attr.aria-label]="
-      open() ? 'Ocultar la pista de la mascota' : 'La mascota te da una pista de este ejemplo'
-    "
+    [attr.aria-label]="open() ? textos.ocultarLaPista : textos.laMascotaTeDaUnaPista"
     (click)="alActivar($event)"
   >
     <app-mascota-viva class="cc__mascot-viva" />
     @if (!open()) {
-      <span class="cc__hint">tócame</span>
+      <span class="cc__hint">{{ textos.tocame }}</span>
     }
   </button>
 
   @if (open()) {
     <div class="cc__brief" id="cc-brief">
       <div class="cc__row">
-        <span class="cc__chip cc__chip--concept">Concepto</span>
+        <span class="cc__chip cc__chip--concept">{{ textos.concepto }}</span>
         <p class="cc__text">{{ concept() }}</p>
       </div>
       @if (action()) {
         <div class="cc__row">
-          <span class="cc__chip cc__chip--do">Qué hacer</span>
+          <span class="cc__chip cc__chip--do">{{ textos.queHacer }}</span>
           <p class="cc__text">{{ action() }}</p>
         </div>
       }
       @if (observe()) {
         <div class="cc__row">
-          <span class="cc__chip cc__chip--see">Qué observar</span>
+          <span class="cc__chip cc__chip--see">{{ textos.queObservar }}</span>
           <p class="cc__text">{{ observe() }}</p>
         </div>
       }

@@ -1,5 +1,5 @@
 <section class="ms">
-  <p class="ms__eyebrow">{{ healthy() ? 'Desafío · sano' : 'Desafío · toca el código' }}</p>
+  <p class="ms__eyebrow">{{ healthy() ? textos.desafioSano : textos.desafioTocaElCodigo }}</p>
 
   <div class="ms__code">
     @for (line of lines(); track $index) {
@@ -62,7 +62,7 @@
       @if (health() === 'broken') {
         <p class="ms__pista">
           <app-mascota-viva class="ms__pista-mascota" />
-          Esa no era. Mira la lectura.
+          {{ textos.esaNoEra }}
         </p>
       }
     </div>

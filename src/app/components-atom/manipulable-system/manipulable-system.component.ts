@@ -44,6 +44,12 @@ export const AYUDA_DE_ANGIE = new InjectionToken<boolean>('AYUDA_DE_ANGIE', {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ManipulableSystemComponent {
+  protected readonly textos = {
+    desafioSano: $localize`Desafío · sano`,
+    desafioTocaElCodigo: $localize`Desafío · toca el código`,
+    esaNoEra: $localize`Esa no era. Mira la lectura.`,
+  };
+
   readonly system = input.required<ManipulableChallenge>();
   /** La pista al fallar la da Angie, donde la historia ya le deja intervenir. */
   protected readonly ayuda = inject(AYUDA_DE_ANGIE);

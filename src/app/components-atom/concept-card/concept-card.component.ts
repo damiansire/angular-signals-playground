@@ -28,6 +28,15 @@ export const PISTA_ABIERTA = 'pista-abierta';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConceptCardComponent {
+  protected readonly textos = {
+    ocultarLaPista: $localize`Ocultar la pista de la mascota`,
+    laMascotaTeDaUnaPista: $localize`La mascota te da una pista de este ejemplo`,
+    tocame: $localize`tócame`,
+    concepto: $localize`Concepto`,
+    queHacer: $localize`Qué hacer`,
+    queObservar: $localize`Qué observar`,
+  };
+
   readonly concept = input.required<string>();
   readonly action = input<string>('');
   readonly observe = input<string>('');
