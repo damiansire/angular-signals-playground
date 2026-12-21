@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { conMetadatos, PAGINAS } from './paginas-compartibles.mjs';
+import { conMetadatos, PAGINAS, SITIO } from './paginas-compartibles.mjs';
 
 const raiz = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
 const musica = conMetadatos(raiz, PAGINAS.music);
@@ -17,7 +17,15 @@ test('the /music card points at its own address and image', () => {
 });
 
 test('no tag of the root card is left behind', () => {
-  assert.doesNotMatch(musica, /tarjeta-social\.jpg|SignalVerso|lang="es"/);
+  assert.doesNotMatch(musica, /tarjeta-inicio\.jpg|qué hacemos hoy|lang="es"/);
+});
+
+test('/jugar is the adventure, in Spanish, with the hill card', () => {
+  const jugar = conMetadatos(raiz, PAGINAS.jugar);
+  assert.equal(valor(jugar, 'property', 'og:url'), `${SITIO}jugar`);
+  assert.equal(valor(jugar, 'property', 'og:image'), `${SITIO}tarjeta-social.jpg`);
+  assert.match(jugar, /<html lang="es"/);
+  assert.doesNotMatch(jugar, /tarjeta-inicio\.jpg|qué hacemos hoy/);
 });
 
 test('quotes in a text do not break the tag', () => {
