@@ -33,8 +33,8 @@ o la aventura, «al fin y al cabo es el mismo planeta».
 Reemplaza de 0037 el globo, la indicación y que tocar en cualquier lado tome los auriculares. Sigue
 valiendo que habla solo Angie, que el toque prende el sonido y que no se pregunta el nivel.
 
-Desde el 2026-12-21 (pedido de Damian) Angie no lleva auriculares y no vuelan copas a los bordes: la
-prueba se oye de un oído al otro y el lado lo dicen el globo y Angie, que se inclina hacia él.
+Desde el 2026-12-21 (pedido de Damian) Angie no lleva auriculares: las copas de la prueba ya no salen
+de ella, entran desde afuera de cada borde de la pantalla y suenan ahí, una de cada lado.
 
 ## Consecuencias
 
