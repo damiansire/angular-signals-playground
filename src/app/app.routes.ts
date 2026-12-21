@@ -15,7 +15,7 @@ export const routes: Routes = [
       import('./integrada-vista/cinematicas/cine-preview.component').then(
         (m) => m.CinePreviewComponent,
       ),
-    title: 'Sala de proyección · Angular Signals',
+    title: $localize`Sala de proyección · Angular Signals`,
   },
   {
     // Angie's life on her little planet, to leave on with music. The first screen goes to it (ADR 0040).

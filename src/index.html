@@ -8,26 +8,14 @@
       content="Playground interactivo para aprender Angular Signals desde cero: computed, effect, linkedSignal, resource y change detection, cada concepto en una pantalla donde haces click y ves la reactividad en vivo."
     />
     <base href="/" />
-    <!-- GitHub Pages only serves the root 404.html, which is the Spanish app. A deep link into the
-         English one (en/cine/3) goes to en/ keeping its address for the session, and en/ puts it
-         back before the router reads it (docs/version-en-ingles.md). -->
+    <!-- Every known address has its own page (scripts/paginas-compartibles.mjs): only an unknown one
+         gets the root 404.html, which is the Spanish app. Under en/ it goes to the English start,
+         where the router would have sent it anyway. Nothing else ever redirects. -->
     <script>
       (function () {
-        try {
-          var raiz = new URL(document.baseURI).pathname;
-          var clave = 'direccion-de-la-otra-version';
-          var guardada = sessionStorage.getItem(clave);
-          sessionStorage.removeItem(clave);
-          if (guardada && guardada.indexOf(raiz) === 0) {
-            history.replaceState(null, '', guardada);
-          } else if (location.pathname.indexOf(raiz + 'en/') === 0) {
-            // en/ itself is a real page: only a deeper path gets here through the 404.
-            if (location.pathname !== raiz + 'en/') {
-              sessionStorage.setItem(clave, location.pathname + location.search + location.hash);
-              location.replace(raiz + 'en/');
-            }
-          }
-        } catch (e) {}
+        var raiz = new URL(document.baseURI).pathname + 'en/';
+        if (location.pathname.indexOf(raiz) === 0 && location.pathname !== raiz)
+          location.replace(raiz);
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
