@@ -1,13 +1,16 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
+  LOCALE_ID,
   afterNextRender,
   afterRenderEffect,
   computed,
   inject,
   input,
+  isDevMode,
   output,
   signal,
   viewChild,
@@ -16,6 +19,7 @@ import {
 import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
 import { SILUETA_DE_NAVE, VOZ_DE_NAVE } from '../../components-draw/tripulacion/nave-del-prologo';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
+import { INGLES_A_LA_VISTA, OTRO_IDIOMA, enLaOtraVersion, idiomaDe } from '../../libs/idioma';
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
 import { ALBA_MS, TECLA_MS, type LuzQueLlega } from '../inicio-angie';
@@ -208,6 +212,8 @@ export class AvisoAuricularesComponent {
   /** The speaker in the corner: the adventure goes on with it or without it. */
   protected readonly conSonido = signal(true);
   protected readonly parlante = PARLANTE;
+  /** The other language, beside the speaker: the same start in the other build (`libs/idioma`). */
+  protected readonly otroIdioma = this.versionEnElOtroIdioma();
   protected readonly pentagrama = PENTAGRAMA;
   protected readonly notas = NOTAS;
   protected readonly camino = CAMINO;
@@ -329,6 +335,17 @@ export class AvisoAuricularesComponent {
    * The music in the headphones she wears, one beat at a time: the sky beats with it, and every few
    * bars she leans toward them again, in case the first time went unseen.
    */
+  private versionEnElOtroIdioma(): { href: string; idioma: string; nombre: string } | null {
+    const idioma = idiomaDe(inject(LOCALE_ID));
+    // The dev server builds one language only: there the link leads to its own start again.
+    if (idioma === 'es' && !INGLES_A_LA_VISTA && !isDevMode()) return null;
+    const { baseURI, location } = inject(DOCUMENT);
+    return {
+      href: enLaOtraVersion(baseURI, location?.href ?? baseURI, idioma),
+      ...OTRO_IDIOMA[idioma],
+    };
+  }
+
   private marcarTiempo(tiempo: number): void {
     if (this.momento() !== 'esperando') return;
     const turno = constelacionDelTiempo(this.vuelta++, this.constelaciones.length);

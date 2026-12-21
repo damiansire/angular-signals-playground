@@ -480,6 +480,15 @@
     }
   </svg>
 </button>
+@if (otroIdioma; as otro) {
+  <a
+    class="aa__idioma"
+    [href]="otro.href"
+    [attr.hreflang]="otro.idioma"
+    [attr.lang]="otro.idioma"
+    >{{ otro.nombre }}</a
+  >
+}
 <p class="aa__lado" aria-live="polite">
   @switch (suena()) {
     @case ('izquierda') {
