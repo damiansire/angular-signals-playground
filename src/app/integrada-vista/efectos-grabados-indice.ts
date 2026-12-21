@@ -88,4 +88,48 @@ export const EFECTOS_GRABADOS = {
     ruta: 'efectos/aterriza.68233d6d.mp3',
     volumen: 0.45,
   },
+  puerta: {
+    ruta: 'efectos/puerta.9b53cbf1.mp3',
+    volumen: 0.3,
+  },
+  sorbo: {
+    ruta: 'efectos/sorbo.5583b28a.mp3',
+    volumen: 0.35,
+  },
+  hierve: {
+    ruta: 'efectos/hierve.29c285a3.mp3',
+    volumen: 0.25,
+  },
+  charco: {
+    ruta: 'efectos/charco.fa613619.mp3',
+    volumen: 0.4,
+  },
+  lanza: {
+    ruta: 'efectos/lanza.68e771f0.mp3',
+    volumen: 0.35,
+  },
+  plaf: {
+    ruta: 'efectos/plaf.46f93b6b.mp3',
+    volumen: 0.4,
+  },
+  amasa: {
+    ruta: 'efectos/amasa.36e020d1.mp3',
+    volumen: 0.45,
+  },
+  patina: {
+    ruta: 'efectos/patina.60dbb02c.mp3',
+    volumen: 0.3,
+  },
+  paraguas: {
+    ruta: 'efectos/paraguas.94ae0ef9.mp3',
+    volumen: 0.35,
+  },
+  asciende: {
+    ruta: 'efectos/asciende.cecf9103.mp3',
+    volumen: 0.4,
+  },
+  desciende: {
+    ruta: 'efectos/desciende.216696a3.mp3',
+    volumen: 0.4,
+  },
 } as const;

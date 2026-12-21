@@ -16,6 +16,7 @@ import { ArbolitoComponent } from './arbolito.component';
 import { CoronaComponent } from './corona.component';
 import { GorroComponent } from './gorro.component';
 import { NIEVE_DEL_ALERO, NIEVE_DEL_CANTERO } from './navidad-dibujo';
+import { tocarEfecto } from '../efectos-grabados';
 import { TazaComponent } from './taza.component';
 
 /** Between one sip and the next she watches the rain. */
@@ -98,6 +99,7 @@ export class VentanaConLluviaComponent {
       if (sinMovimiento()) return;
       const beber = (): void => {
         this.sorbo.set(true);
+        tocarEfecto('sorbo');
         this.angie().expresar('silencio');
         timer = setTimeout(mirar, SORBO_MS);
       };

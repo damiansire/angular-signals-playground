@@ -1,0 +1,121 @@
+{
+  "nota": "Prompts for the game's sound effects generated with Lyria (candidates to audition, not yet wired into the app). Lyria is a music model, so every prompt asks for one isolated foley sound repeated with silence between repetitions, to cut a clean one-shot from it.",
+  "modelo": "lyria-3.5",
+  "costoPorCancion": 0.08,
+  "claves": ["GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_4", "GEMINI_API_KEY"],
+  "comun": "Isolated sound effect recording for a cute cartoon video game (foley / SFX library style). This is NOT music: NO melody, NO chords, NO instruments, NO drums, NO beat, NO rhythm section, NO vocals, NO singing, NO spoken words, NO ambience bed, NO background noise, NO reverb tail. Close, clean, dry studio recording on pure digital silence. Play the single sound described below, then about two seconds of complete silence, and repeat that same sound about eight times, each repetition separated by complete silence.",
+  "comunTonal": "Isolated magical sound effect for a cute cartoon video game (SFX library style), soft and gentle. NO drums, NO beat, NO rhythm, NO vocals, NO singing, NO spoken words, NO ambience bed, NO background music under it. Clean recording on pure digital silence. Play the single short sound described below, then about two seconds of complete silence, and repeat it about eight times, each repetition separated by complete silence.",
+  "efectos": [
+    {
+      "id": "puerta",
+      "nombre": "Puerta de la casa",
+      "tomas": {
+        "a": "Sound: a small wooden cottage door opening with a short soft creak of its hinges, then closing with a gentle wooden thud.",
+        "b": "Foley: a little wooden front door of a cozy cabin swings open (brief squeaky hinge) and shuts softly (muffled wooden knock of the door against its frame)."
+      },
+      "reintento": "Door foley only: a wooden door creaks open and closes with a soft thud. One door, nothing else."
+    },
+    {
+      "id": "sorbo",
+      "nombre": "Sorbo de chocolate",
+      "tomas": {
+        "a": "Sound: a gentle sip of hot chocolate from a ceramic mug, a soft short slurp, followed by a content little breathy exhale 'ahh' (a wordless sigh, not singing).",
+        "b": "Foley: someone takes one small careful slurp of a hot drink from a mug, then lets out a relaxed, satisfied breath (wordless, breathy, no voice tone)."
+      },
+      "reintento": "Drinking foley only: a small slurp from a cup followed by a soft relieved breath out. No words."
+    },
+    {
+      "id": "hierve",
+      "nombre": "Cafetera hirviendo",
+      "tomas": {
+        "a": "Sound: a small stovetop moka coffee pot gurgling and bubbling for about two seconds, wet sputtering bubbles, then stops.",
+        "b": "Foley: a short burst of boiling liquid bubbling and gurgling up through a little metal coffee maker on a stove, about two seconds, then silence."
+      },
+      "reintento": "Kitchen foley only: a short gurgle of boiling water bubbling in a small pot, about two seconds."
+    },
+    {
+      "id": "charco",
+      "nombre": "Pisotón en el charco",
+      "tomas": {
+        "a": "Sound: one small rubber rain boot stomping into a shallow rain puddle, a short wet splash with droplets.",
+        "b": "Foley: a child's foot in a boot jumps into a small water puddle, one quick splashy splat of water."
+      },
+      "reintento": "Water foley only: one quick splash of a foot stepping into a puddle."
+    },
+    {
+      "id": "bola-tira",
+      "nombre": "Tirar bola de nieve",
+      "tomas": {
+        "a": "Sound: a snowball being thrown through the air, one short soft whoosh of a small object flying past.",
+        "b": "Foley: a quick light arm swing whoosh, the airy swish of tossing a small ball, under half a second."
+      },
+      "reintento": "Air whoosh foley only: one short soft swish of something thrown."
+    },
+    {
+      "id": "bola-plaf",
+      "nombre": "Bola de nieve que pega",
+      "tomas": {
+        "a": "Sound: a snowball hitting the snowy ground and splatting apart, a soft crunchy thud with a powdery burst.",
+        "b": "Foley: a ball of packed snow lands and breaks, a muffled crunchy 'plaf' of snow crumbling on impact."
+      },
+      "reintento": "Snow foley only: one soft crunchy impact of a snowball breaking on the ground."
+    },
+    {
+      "id": "muneco",
+      "nombre": "Armar el muñeco de nieve",
+      "tomas": {
+        "a": "Sound: gloved hands packing snow, three soft crunchy pats of snow being pressed into a ball.",
+        "b": "Foley: hands scooping and squeezing fresh snow together, a short series of soft muffled crunches and pats."
+      },
+      "reintento": "Snow foley only: a few soft crunchy pats of hands pressing snow."
+    },
+    {
+      "id": "pasos-nieve",
+      "nombre": "Pasos en la nieve",
+      "tomas": {
+        "a": "Sound: four light footsteps crunching on fresh powder snow, small feet, a gentle squeaky crunch per step.",
+        "b": "Foley: a small character walking a few quick steps on deep fresh snow, soft compressed crunch on each footfall."
+      },
+      "reintento": "Footstep foley only: a few light crunchy steps on snow."
+    },
+    {
+      "id": "patinar",
+      "nombre": "Patinar en el hielo",
+      "largo": true,
+      "tomas": {
+        "a": "Sound: ice skates gliding on a frozen pond, a smooth continuous scraping glide of steel blades on ice, long sweeping strides, about five seconds per glide, then silence.",
+        "b": "Foley: a skater gliding across smooth ice, the steady hiss and soft carve of skate blades, two long strokes over about five seconds, then complete silence before the next glide."
+      },
+      "reintento": "Ice foley only: skate blades gliding and scraping smoothly on ice for about five seconds."
+    },
+    {
+      "id": "paraguas",
+      "nombre": "Abrir el paraguas",
+      "tomas": {
+        "a": "Sound: an umbrella being opened, a quick fabric whoosh as the canopy pops open and a small plastic click of the latch.",
+        "b": "Foley: someone pushes an umbrella open, the snap of nylon fabric unfolding with a short whoosh, ending in a little mechanical click."
+      },
+      "reintento": "Umbrella foley only: a quick fabric snap of an umbrella opening and a click."
+    },
+    {
+      "id": "ascender",
+      "nombre": "Subir al cielo hecha luz",
+      "tonal": true,
+      "tomas": {
+        "a": "Sound: a magical rising shimmer, soft sparkling chimes and glass bell twinkles sweeping upward over about two seconds, like a small creature turning into light and flying up to the sky. Notes from D minor / F major, airy and gentle, ends on a high sparkle.",
+        "b": "Sound: a gentle upward glissando of tiny celesta and wind-chime sparkles with a soft airy whoosh, rising in pitch over two seconds and fading into the sky, in F major. Delicate, dreamy, magical transformation."
+      },
+      "reintento": "Magic sparkle effect: a short upward sweep of tinkling chimes, soft and dreamy, about two seconds."
+    },
+    {
+      "id": "descender",
+      "nombre": "Bajar como estrella fugaz",
+      "tonal": true,
+      "tomas": {
+        "a": "Sound: a falling star twinkle, tiny sparkling chimes sweeping downward in pitch over about two seconds, ending in a soft magical landing poof (a gentle airy puff). Notes from D minor / F major.",
+        "b": "Sound: a descending shimmer of little celesta sparkles and a soft whistle falling down like a shooting star, finishing with a light cushioned 'poof' of a magical landing, in F major. Delicate and cute."
+      },
+      "reintento": "Magic sparkle effect: a short downward sweep of tinkling chimes that ends in a soft puff, about two seconds."
+    }
+  ]
+}
