@@ -217,10 +217,12 @@ corto: nada de reescrituras masivas ni cambios de stack.
     capa (`capturar.mjs`, `capa.svg`).
   - **Música** (`/music`, y `/planeta`, su dirección vieja): `tarjeta-musica.jpg`, Angie en su
     ventana mientras nieva, vestida de Navidad y sin controles (`capturar-musica.mjs`).
-  - **En inglés** (`/en/...`), dos ilustraciones que eligió Damian el 2026-12-21, con el título en
-    inglés: `tarjeta-en.jpg` para `/en/` y `/en/play`, y `tarjeta-musica-en.jpg` para `/en/music`.
-    No salen de una captura: sus fuentes están en `docs/tarjeta-social/` (`tarjeta-en.webp`,
-    `tarjeta-musica-en.webp`) y se recortan a mano a 1200×630.
+  - **En inglés** (`/en/...`), dos ilustraciones de Gemini que eligió Damian el 2026-12-21, con el
+    título en inglés: `tarjeta-en.jpg` para `/en/` y `/en/play`, y `tarjeta-musica-en.jpg` para
+    `/en/music`. No salen de una captura: `python docs/tarjeta-social/tarjetas-en.py` las arma desde
+    sus fuentes (`*-fuente.webp`; los pedidos, en `tarjetas-en-gemini.json`). Slack suele mostrar la
+    vista previa como una miniatura recortada al cuadrado del centro, así que el título y Angie
+    tienen que entrar en los 630×630 del medio.
 
   Los textos de `/play` y `/music` están en `scripts/paginas-compartibles.mjs`, que el deploy usa
   para escribir `play.html` y `music.html` con un 200: con el 404 del fallback, las vistas previas

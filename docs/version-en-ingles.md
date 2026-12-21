@@ -249,6 +249,8 @@ lado antes de grabar.
 5. Los textos de `<noscript>` en inglés y la pasada de `DESIGN-CHECKLIST.md` con `npm run escenas`
    contra `npm run start:en`.
 
-Las tarjetas para compartir en inglés ya están (2026-12-21): dos ilustraciones que eligió Damian,
-`tarjeta-en.jpg` (`/en/` y `/en/play`) y `tarjeta-musica-en.jpg` (`/en/music`), recortadas a 1200×630
-desde sus fuentes en `docs/tarjeta-social/`. El español sigue con sus capturas.
+Las tarjetas para compartir en inglés ya están (2026-12-21): `tarjeta-en.jpg` (`/en/` y `/en/play`)
+y `tarjeta-musica-en.jpg` (`/en/music`). Las primeras ilustraciones se veían cortadas en Slack, que
+muestra la miniatura recortada al cuadrado del centro, así que se rehicieron con Gemini para que el
+título y Angie entren en ese cuadrado. Se arman con `python docs/tarjeta-social/tarjetas-en.py`. El
+español sigue con sus capturas.
