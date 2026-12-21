@@ -39,8 +39,8 @@ cuando su texto esté aprobado, porque generar gasta crédito ([voces](../voces.
 
 ## Capítulo 1 · La moneda que avisa
 
-**En el juego desde el 2026-12-21**, con el texto aprobado y sin voz nueva todavía: las líneas
-nuevas van con blips hasta generarlas, y las de Remache esperan su voz (H15). La línea "Mira" de 1/3
+**En el juego desde el 2026-12-21**, con el texto aprobado y con voz, salvo las líneas de Remache,
+que esperan la suya (H15) y mientras tanto van con blips. La línea "Mira" de 1/3
 quedó con nueve palabras, una más que el techo de una línea: está tal cual se aprobó, y la versión
 de ocho es decisión de Damian.
 
@@ -155,7 +155,7 @@ pista de la lamparita no va en este capítulo: abre la cinemática 2.
 
 ## Capítulo 2 · La red de mercado
 
-**En el juego desde el 2026-12-21**, con el texto aprobado y sin voz nueva todavía, como el
+**En el juego desde el 2026-12-21**, con el texto aprobado y con voz, salvo las de Remache, como el
 capítulo 1. Las seis líneas ♻ conservan su voz grabada.
 
 La molécula punteada pasa a ser la red: planetas unidos por líneas punteadas. En la cinemática,
@@ -291,4 +291,4 @@ Cuando se retome, se le muestra a Damian el texto exacto de cada línea antes de
 4. ~~La cinemática 2 y las páginas 2/1 a 2/3~~: aprobadas tal cual el 2026-12-21.
 
 Recién con el texto aprobado se toca el código y se generan las voces. Los capítulos 1 y 2 ya están
-en el código; sus voces, no.
+en el código, y sus voces también (generadas el 2026-12-21), menos las de Remache.

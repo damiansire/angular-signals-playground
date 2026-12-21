@@ -31,8 +31,8 @@ Lo decidido que todavía no está hecho:
   capítulos 3 a 11, que se escriben con cada capítulo: hasta entonces esas páginas conservan su
   tarjeta.
 - **Capítulos 1 y 2 de la sociedad** (2026-12-21). Las dos cinemáticas y las páginas 1/1 a 2/3
-  están en el juego con el texto aprobado. Faltan 41 voces nuevas (12 de las cinemáticas y 29 del
-  viaje) y las 13 líneas de Remache, que esperan su voz (H15). Hasta generarlas van con blips.
+  están en el juego con el texto aprobado y con voz (las 41 nuevas, generadas el 2026-12-21).
+  Faltan las 13 líneas de Remache, que esperan su voz (H15): hasta entonces van con blips.
 
 ## Arreglos de docs
 
