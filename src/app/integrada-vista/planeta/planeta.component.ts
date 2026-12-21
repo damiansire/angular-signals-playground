@@ -1142,10 +1142,13 @@ export class PlanetaComponent {
 
   private ponerElCuaje(valor: number): void {
     const v = Math.min(1, Math.max(0, valor));
-    if (v === this.cuaje && this.anfitrion.style.getPropertyValue('--cuaje')) return;
     this.cuaje = v;
     // Smoothstep: hardly anything at the start and at the end, so there is no moment to point at.
-    this.anfitrion.style.setProperty('--cuaje', (v * v * (3 - 2 * v)).toFixed(4));
+    // In steps of 1%: written every frame, the whole planet was restyled every frame while it snowed,
+    // and the snow ran at half speed. A step of 1% of opacity is not seen.
+    const cuaje = (v * v * (3 - 2 * v)).toFixed(2);
+    if (this.anfitrion.style.getPropertyValue('--cuaje') !== cuaje)
+      this.anfitrion.style.setProperty('--cuaje', cuaje);
   }
 
   // ─── The radio ───────────────────────────────────────────────────────────────────────────────
