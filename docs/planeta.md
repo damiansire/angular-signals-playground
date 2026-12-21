@@ -8,7 +8,11 @@ pantalla distinta, sin tocar la colina.
 Se entra desde la primera pantalla, que es este mismo planeta: Angie pregunta si música para programar o
 la aventura ([ADR 0040](./adr/0040-la-entrada-es-una-eleccion-en-el-planeta.md)). Viniendo de ahí el día
 abre con ella camino a su rosa (`DESDE_LA_ELECCION`) y la música ya suena; escribiendo la dirección, abre
-en la puerta de su casa y espera el botón. «← Volver» lleva a elegir de nuevo.
+en la puerta de su casa y espera el botón. «← Back» lleva a elegir de nuevo.
+
+La pantalla está en inglés, aunque el resto del juego hable castellano (pedido de Damian, 2026-12-21):
+los botones, el título y `lang="en"` mientras está abierta. Los nombres de las canciones son suyos
+(`NOMBRES_EN` en `planeta.component.ts`), porque el catálogo de la música lo comparte con el juego.
 
 Es lo que hacía mientras esperaba a la tripulación. De noche le hace señales con la lamparita, por si
 está cerca: Damian lo aprobó el 2026-12-20 y está en el [canon](./historia/README.md).
