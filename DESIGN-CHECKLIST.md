@@ -866,14 +866,12 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       Medido a 375×553, 390×844, 768×1024, 844×390, 1024×768, 1280×720, 1280×800, 1920×1008 y 3440×1355.
       Elegir prende el sonido y lo desbloquea DENTRO del toque. En la aventura el planeta gira hacia la
       noche y ella queda en neutral (guía al
-      saludar, al ofrecer, en el «¡Listo!» y al encenderse; silencio al volverse estrella: ADR 0038), las dos copas vuelan de su
-      mano a los bordes de la pantalla en arco y creciendo (`ponerseLosAuriculares`), aterrizan con un
-      anillo de luz y quedan un poco pasadas del borde, a media altura: la pantalla es la cabeza de quien
-      juega. La prueba suena de un oído al otro (`planDeLaPrueba`): la copa que suena golpea y suelta
-      ondas hacia el medio, Angie se vuelca hacia ese lado y en el acorde salta; al terminar, las copas
-      salen por los bordes y sigue la caída. Su mano queda vacía (`aa--dados`). Con el parlante apagado
-      no desbloquea nada y ella se queda con los auriculares apagados (`aa--mudo`), con cara de guía. El globo y
-      los títulos se van al elegir: ya están contestados. Con movimiento reducido no hay vuelo ni giro, y
+      saludar, al ofrecer, en el «¡Listo!» y al encenderse; silencio al volverse estrella: ADR 0038). Sin
+      auriculares (2026-12-21, pedido de Damian: ni puestos ni volando a los bordes). La prueba suena de
+      un oído al otro (`planDeLaPrueba`): el globo dice el lado, Angie se vuelca hacia él y en el acorde
+      salta y se enciende el halo; después sigue la caída. Con el parlante apagado no desbloquea nada
+      (`aa--mudo`) y ella queda con cara de guía. El globo y
+      los títulos se van al elegir: ya están contestados. Con movimiento reducido no hay giro, y
       la música abre el planeta de una. Verificar con un click real (CDP) que el `AudioContext` queda
       `running`.
       Después Angie SE VUELVE LUZ y CAE EN SU PLANETITA (2026-11-23, `cuadroDeLaCaida`; reemplaza
