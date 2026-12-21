@@ -13,6 +13,9 @@ The way out is learning Signals.**
 
 Nothing to install. Headphones recommended. The game speaks Spanish; the code speaks Angular 22.
 
+**🚧 Alpha:** you can play it from start to end, but bugs are being fixed actively and parts of the
+story are still on the way.
+
 </div>
 
 ---
