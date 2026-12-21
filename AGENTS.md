@@ -215,8 +215,9 @@ corto: nada de reescrituras masivas ni cambios de stack.
     menú (`capturar-inicio.mjs`). Sus textos están en `src/index.html`.
   - **Nueva partida** (`/play`): `tarjeta-social.jpg`, la colina con el título del juego y Angie con
     capa (`capturar.mjs`, `capa.svg`).
-  - **Música** (`/music`, y `/planeta`, su dirección vieja): `tarjeta-musica.jpg`, el planeta sin
-    controles (`capturar-musica.mjs`).
+  - **Música** (`/music`, y `/planeta`, su dirección vieja): `tarjeta-musica.jpg`, Angie en su
+    ventana mientras nieva, vestida de Navidad y sin controles (`capturar-musica.mjs`). No tiene
+    texto, así que la usan también las páginas en inglés.
 
   Los textos de `/play` y `/music` están en `scripts/paginas-compartibles.mjs`, que el deploy usa
   para escribir `play.html` y `music.html` con un 200: con el 404 del fallback, las vistas previas
