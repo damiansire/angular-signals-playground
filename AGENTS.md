@@ -99,8 +99,10 @@ Esto es lo que funciona:
 - **Sonido y música:** los requisitos están en [`docs/sonido.md`](./docs/sonido.md). Todo cambio de
   lo que suena los respeta, y todo pedido nuevo sobre el sonido se anota ahí con fecha.
 - **Versión en inglés:** se compila aparte, en `en/` ([`docs/version-en-ingles.md`](./docs/version-en-ingles.md)).
-  Todo texto que se ve o se oye va marcado: `` $localize`…` `` en TypeScript, `i18n` / `i18n-<atributo>`
-  en los templates, y las líneas de los guiones con el `id` de su línea (`` $localize`:@@<id>:…` ``).
+  Todo texto que se ve o se oye va con `` $localize`…` `` en TypeScript: los del template, en el objeto
+  `textos` del componente (`{{ textos.x }}`, `[concept]="textos.x"`), y las líneas de los guiones con
+  el `id` de su línea (`` $localize`:@@<id>:…` ``). **Nunca `i18n` en un template:** trae el runtime de
+  i18n de Angular, +13 kB en la primera carga de las dos versiones.
   Si sumás o cambiás un texto, corré `npm run traducciones`: agrega a `src/locale/messages.en.json`
   lo que falta (como copia en español, para traducir). Sin eso, `npm run build` falla en la versión
   en inglés. `npm run start:en` sirve la versión en inglés.
