@@ -16,6 +16,9 @@
 // escriben. Cada clave es de un proyecto con su propio cupo: cuando una se queda sin cupo, siguen las
 // demás.
 
+// The texts are marked for translation with $localize (docs/version-en-ingles.md): Angular's own
+// runtime gives back the Spanish source, the same as the app shows.
+import '@angular/localize/init';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

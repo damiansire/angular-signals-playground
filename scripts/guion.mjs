@@ -10,6 +10,9 @@
 //
 // Stretch keys, in play order: colina, lore, prologo, 1 … 11, revelacion, final, epilogo.
 
+// The texts are marked for translation with $localize (docs/version-en-ingles.md): Angular's own
+// runtime gives back the Spanish source, the same as the app shows.
+import '@angular/localize/init';
 import { build } from 'esbuild';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
