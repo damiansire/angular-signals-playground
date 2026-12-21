@@ -1,12 +1,7 @@
-<app-concept-card
-  concept="Un computed depende solo de lo que LEE en cada ejecución: las dependencias son dinámicas."
-  action="Cambia ShowCount e incrementa Count."
-  observe="Con ShowCount en false, subir Count NO recomputa conditionalCount."
-/>
 <div class="lab">
   <div class="lab__fila">
     <div class="lab__demo">
-      <!-- Más chico que en el resto: acá el código tiene nueve renglones y el desafío tiene que entrar. -->
+      <!-- Más chico que en el resto: acá el código tiene diez renglones y el desafío tiene que entrar. -->
       <app-circuito
         style="--ci-lado: 4.6rem"
         [nodos]="nodos()"
@@ -16,16 +11,18 @@
       <app-dependencies-status
         [dependencies]="dependencies()"
         [signalsInside]="signalsInside"
-        computedName="conditionalCount"
+        computedName="envio"
       ></app-dependencies-status>
       <div class="lab__fila">
         <app-event-history
-          title="conditionalCount Recomputations"
-          [history]="conditionalCountHistory()"
+          title="Recálculos de envio"
+          stateName="envio"
+          [history]="envioHistory()"
         ></app-event-history>
         <app-event-history
-          title="All Signals Recomputations"
-          [history]="appEventHistory()"
+          title="Peajes que subieron"
+          stateName="peaje"
+          [history]="peajesHistory()"
         ></app-event-history>
       </div>
     </div>

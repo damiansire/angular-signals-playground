@@ -4,6 +4,9 @@ import { ManipulableChallenge, SystemState } from '../../libs/manipulable-challe
  * Sistemas del nivel 2: derivar. Los tres muestran lo mismo desde ángulos distintos, que un
  * computed no es azúcar sintáctica sino una promesa: se mantiene al día solo, sabe de qué depende
  * en cada corrida, y no trabaja si nadie lo mira.
+ *
+ * In the story it is the market network: what is broken is Remache's habit of writing down, reading
+ * everything just in case, and counting again whenever someone asks.
  */
 
 const K = 'perilla';
@@ -16,11 +19,11 @@ export const COMPUTED_BASIC_SYSTEM: ManipulableChallenge = {
   action: 'cambiar el precio',
   start: { desfasado: 0 },
   code: (k) => [
-    { text: 'const precio = signal(100);' },
+    { text: 'const precio = signal(5);' },
     { text: '' },
     k[K] === 1
-      ? { text: 'const conIva = computed(() => precio() * 1.21);', knob: K }
-      : { text: 'let conIva = precio() * 1.21;', knob: K },
+      ? { text: 'const conFlete = computed(() => precio() + 2);', knob: K }
+      : { text: 'let conFlete = precio() + 2;', knob: K },
   ],
   // El derivado a mano guarda un número viejo: nadie lo vuelve a calcular.
   settle: (s: SystemState) => ({ desfasado: s.actions > 0 && s.knobs[K] !== 1 ? 1 : 0 }),
@@ -29,16 +32,16 @@ export const COMPUTED_BASIC_SYSTEM: ManipulableChallenge = {
 
 /** 2/2 · las dependencias son las que se LEEN en cada corrida, no las que están escritas. */
 export const COMPUTED_DYNAMIC_DEPS_SYSTEM: ManipulableChallenge = {
-  knobs: knob('leer las dos ramas o solo la que corresponde'),
+  knobs: knob('leer los dos peajes o solo el de la ruta'),
   gauges: [{ id: 'recalculos', label: 'recálculos' }],
-  action: 'cambiar la rama muerta',
+  action: 'subir el otro peaje',
   start: { recalculos: 0 },
   code: (k) => [
-    { text: 'const total = computed(() => {' },
+    { text: 'const envio = computed(() => {' },
     k[K] === 1
-      ? { text: '  return modo() === "a" ? a() : b();', knob: K }
-      : { text: '  const [x, y] = [a(), b()];', knob: K },
-    { text: '  return modo() === "a" ? x : y;', dead: k[K] === 1 },
+      ? { text: '  return ruta() === "A" ? peajeA() : peajeB();', knob: K }
+      : { text: '  const [a, b] = [peajeA(), peajeB()];', knob: K },
+    { text: '  return ruta() === "A" ? a : b;', dead: k[K] === 1 },
     { text: '});' },
   ],
   // Leyendo las dos siempre, el computed se despierta por una rama que ni siquiera usa.
@@ -49,15 +52,15 @@ export const COMPUTED_DYNAMIC_DEPS_SYSTEM: ManipulableChallenge = {
 /** 2/3 · perezoso y memoizado: no corre si nadie mira, y no repite si nada cambió. */
 export const COMPUTED_MEMO_SYSTEM: ManipulableChallenge = {
   knobs: knob('usar una función o un computed'),
-  gauges: [{ id: 'ejecuciones', label: 'ejecuciones' }],
-  action: 'leer el total',
+  gauges: [{ id: 'ejecuciones', label: 'recuentos' }],
+  action: 'mirar el tablero',
   start: { ejecuciones: 0 },
   code: (k) => [
-    { text: 'const items = signal(cargar());' },
+    { text: 'const carga = signal(cargarLaRed());' },
     { text: '' },
     k[K] === 1
-      ? { text: 'const total = computed(() => caro(items()));', knob: K }
-      : { text: 'const total = () => caro(items());', knob: K },
+      ? { text: 'const cuenta = computed(() => recontar(carga()));', knob: K }
+      : { text: 'const cuenta = () => recontar(carga());', knob: K },
   ],
   // La función corre entera en cada lectura; el computed guarda lo que ya resolvió.
   settle: (s: SystemState) => ({

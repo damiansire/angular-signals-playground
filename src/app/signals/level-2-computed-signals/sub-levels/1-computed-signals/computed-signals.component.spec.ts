@@ -1,78 +1,50 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 
+import { GUIA_DE_LA_PAGINA } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { ComputedSignalsComponent } from './computed-signals.component';
 
 describe('ComputedSignalsComponent', () => {
   let component: ComputedSignalsComponent;
   let fixture: ComponentFixture<ComputedSignalsComponent>;
+  const guia = signal<string | null>(null);
+  const host = () => fixture.nativeElement as HTMLElement;
+  const valor = (id: string) => component.nodos().find((n) => n.id === id)?.valor;
 
   beforeEach(async () => {
+    guia.set(null);
     await TestBed.configureTestingModule({
       imports: [ComputedSignalsComponent],
-      providers: [provideZonelessChangeDetection()],
+      providers: [provideZonelessChangeDetection(), { provide: GUIA_DE_LA_PAGINA, useValue: guia }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ComputedSignalsComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    await fixture.whenStable();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('the fleet starts with three wallets of 10, and its total is their sum', () => {
+    expect(component.flota()).toBe(30);
+    expect(valor('flota')).toBe('30');
   });
 
-  it('fullName computa el saludo inicial y lo muestra', () => {
-    expect(component.fullName()).toBe('Damian Sire');
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Hola, Damian Sire!');
+  it('a coin in any wallet reaches the total by itself', () => {
+    component.alTocar('naveB');
+    component.alTocar('capitan');
+    expect(valor('naveB')).toBe('11');
+    expect(valor('flota')).toBe('32');
   });
 
-  it('escribir en los inputs actualiza el saludo en pantalla', () => {
-    const inputs = fixture.nativeElement.querySelectorAll('input');
-    (inputs[0] as HTMLInputElement).value = 'Grace';
-    inputs[0].dispatchEvent(new Event('input'));
-    (inputs[1] as HTMLInputElement).value = 'Hopper';
-    inputs[1].dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    expect(component.fullName()).toBe('Grace Hopper');
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Hola, Grace Hopper!');
+  it('the total cannot be written by hand: touching it changes nothing', () => {
+    component.alTocar('flota');
+    expect(component.flota()).toBe(30);
   });
 
-  it('cada rótulo está asociado a su input', () => {
-    const labels = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('label'),
-    ) as HTMLLabelElement[];
-    expect(labels.length).toBe(2);
-    for (const label of labels) {
-      expect(label.control, label.htmlFor).toBeInstanceOf(HTMLInputElement);
-    }
-  });
-
-  // Si el input arranca vacío mientras el saludo dice "Damian Sire", el primer tecleo lo pisa y
-  // el saludo salta a "D Sire": el computed parece romperse en el momento de mostrarlo.
-  it('los inputs arrancan con el valor de sus signals', () => {
-    const inputs = fixture.nativeElement.querySelectorAll('input');
-    expect((inputs[0] as HTMLInputElement).value).toBe('Damian');
-    expect((inputs[1] as HTMLInputElement).value).toBe('Sire');
-  });
-
-  it('seguir escribiendo extiende el nombre precargado', () => {
-    const first = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-    first.value += 'a';
-    first.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    expect(component.fullName()).toBe('Damiana Sire');
-    expect(first.value).toBe('Damiana');
-  });
-
-  it('un cambio del signal llega al input', () => {
-    component.surname.set('Lovelace');
-    fixture.detectChanges();
-    const inputs = fixture.nativeElement.querySelectorAll('input');
-    expect((inputs[1] as HTMLInputElement).value).toBe('Lovelace');
+  it('the hand asks to change one wallet, then lets go', async () => {
+    expect(guia()).toBe('[data-nodo="naveA"]');
+    host().querySelector<HTMLElement>(guia()!)!.click();
+    await fixture.whenStable();
+    expect(guia()).toBeNull();
+    expect(component.flota()).toBe(31);
   });
 });

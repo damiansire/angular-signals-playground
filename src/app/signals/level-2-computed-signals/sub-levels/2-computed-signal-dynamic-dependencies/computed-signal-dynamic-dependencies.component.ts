@@ -1,12 +1,11 @@
 import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
-
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { HistoryElement } from '../../../../components/component.interface';
 import { DependenciesStatusComponent } from '../../../../components/dependencies-status/dependencies-status.component';
 import { EventHistoryComponent } from '../../../../components/event-history/event-history.component';
 import { CodeComponent } from '../../../../components-atom/code/code.component';
-import { ConceptCardComponent } from '../../../../components-atom/concept-card/concept-card.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
+import { guiarConLaMano } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { CircuitoComponent } from '../../../../components-draw/circuito/circuito.component';
 import { EnlaceCircuito, NodoCircuito } from '../../../../components-draw/circuito/circuito.modelo';
 import { COMPUTED_DYNAMIC_DEPS_SYSTEM } from '../../computed-systems';
@@ -15,6 +14,12 @@ import { COMPUTED_DYNAMIC_DEPS_SYSTEM } from '../../computed-systems';
  *  el uso. Mostramos la actividad reciente, que es lo que importa para leer las recomputaciones. */
 const MAX_HISTORY = 2;
 
+type Ruta = 'A' | 'B';
+
+/**
+ * 2/2 · The route decides which toll is read: a shipment goes through planet A or planet B, and its
+ * price only listens to the toll of the route it takes. Raising the other toll wakes nobody.
+ */
 @Component({
   selector: 'app-computed-signal-dynamic-dependencies',
   templateUrl: './computed-signal-dynamic-dependencies.component.html',
@@ -25,101 +30,112 @@ const MAX_HISTORY = 2;
     EventHistoryComponent,
     DependenciesStatusComponent,
     CodeComponent,
-    ConceptCardComponent,
   ],
 })
 export class ComputedSignalDynamicDependenciesComponent {
   readonly closingSystem = COMPUTED_DYNAMIC_DEPS_SYSTEM;
-  readonly showCount = signal(false);
-  readonly count = signal(0);
-  readonly conditionalCount = computed(() => {
-    if (this.showCount()) {
-      return `The count is ${this.count()}.`;
-    } else {
-      return 'Nothing to see here!';
-    }
-  });
-  readonly conditionalCountHistory = signal<HistoryElement[]>([]);
-  readonly appEventHistory = signal<HistoryElement[]>([]);
-  readonly dependencies = computed<string[]>(() => {
-    return this.showCount() ? ['showCount', 'count'] : ['showCount'];
-  });
-  readonly signalsInside = ['showCount', 'count'];
+  readonly ruta = signal<Ruta>('A');
+  readonly peajeA = signal(2);
+  readonly peajeB = signal(3);
+  readonly envio = computed(() => (this.ruta() === 'A' ? this.peajeA() : this.peajeB()));
 
-  /** El cable de `count` existe solo mientras esta corrida lo lee: si no, cuelga y no lleva nada. */
+  readonly envioHistory = signal<HistoryElement[]>([]);
+  readonly peajesHistory = signal<HistoryElement[]>([]);
+  /** Angie asks for two touches (J9): change the route, then raise the toll it does not take. */
+  private readonly cambioRuta = signal(false);
+  private readonly subioElOtro = signal(false);
+
+  readonly dependencies = computed<string[]>(() => ['ruta', `peaje${this.ruta()}`]);
+  readonly signalsInside = ['ruta', 'peajeA', 'peajeB'];
+
+  /** The cable of a toll exists only while this run reads it: if not, it hangs and carries nothing. */
   readonly enlaces = computed<EnlaceCircuito[]>(() => [
-    { de: 'showCount', a: 'conditionalCount' },
-    { de: 'count', a: 'conditionalCount', vivo: this.showCount() },
+    { de: 'ruta', a: 'envio' },
+    { de: 'peajeA', a: 'envio', vivo: this.ruta() === 'A' },
+    { de: 'peajeB', a: 'envio', vivo: this.ruta() === 'B' },
   ]);
   readonly nodos = computed<NodoCircuito[]>(() => [
     {
-      id: 'showCount',
-      nombre: 'showCount',
-      valor: this.showCount().toString(),
+      id: 'ruta',
+      nombre: 'ruta',
+      valor: this.ruta(),
       tono: 'fuente',
       col: 1,
       fila: 1,
-      accion: 'Cambiar showCount',
+      accion: 'Cambiar de ruta',
     },
-    {
-      id: 'count',
-      nombre: 'count',
-      valor: this.count().toString(),
-      tono: 'fuente',
+    ...(['A', 'B'] as const).map((r, i) => ({
+      id: `peaje${r}`,
+      nombre: `peaje${r}`,
+      valor: String(r === 'A' ? this.peajeA() : this.peajeB()),
+      tono: 'fuente' as const,
       col: 1,
-      fila: 2,
-      accion: 'Incrementar count',
-    },
+      fila: i + 2,
+      accion: `Subir el peaje ${r}`,
+    })),
     {
-      id: 'conditionalCount',
-      nombre: 'conditionalCount',
-      valor: this.conditionalCount(),
+      id: 'envio',
+      nombre: 'envio',
+      valor: String(this.envio()),
       tono: 'derivado',
       col: 2,
       fila: 1,
-      alto: 2,
+      alto: 3,
       cerrado: true,
     },
   ]);
 
+  constructor() {
+    guiarConLaMano(() => {
+      if (!this.cambioRuta()) return '[data-nodo="ruta"]';
+      return this.subioElOtro() ? null : `[data-nodo="peaje${this.otraRuta()}"]`;
+    });
+  }
+
+  private otraRuta(): Ruta {
+    return this.ruta() === 'A' ? 'B' : 'A';
+  }
+
   alTocar(id: string) {
-    if (id === 'showCount') this.onShowCountChange();
-    else this.upCount();
+    if (id === 'ruta') this.cambiarRuta();
+    else if (id === 'peajeA' || id === 'peajeB') this.subirPeaje(id === 'peajeA' ? 'A' : 'B');
   }
 
   readonly lines = computed<CodeLine[]>(() => [
-    { line: 'const showCount = signal(false);', active: false },
-    { line: 'const count = signal(0);', active: false },
-    { line: 'const conditionalCount = computed(() => {', active: false },
-    { line: '  if (showCount()) {', active: true },
-    {
-      line: '    return `The count is ${count()}.`;',
-      active: this.showCount(),
-    },
+    { line: "const ruta = signal('A');", active: false },
+    { line: 'const peajeA = signal(2);', active: false },
+    { line: 'const peajeB = signal(3);', active: false },
+    { line: 'const envio = computed(() => {', active: false },
+    { line: "  if (ruta() === 'A') {", active: true },
+    { line: '    return peajeA();', active: this.ruta() === 'A' },
     { line: '  } else {', active: false },
-    { line: "    return 'Nothing to see here!';", active: !this.showCount() },
+    { line: '    return peajeB();', active: this.ruta() === 'B' },
     { line: '  }', active: false },
     { line: '});', active: false },
   ]);
-  upCount() {
-    this.count.update((currentCount: number) => currentCount + 1);
-    if (this.showCount()) {
-      this.registrarRecomputo('count', this.conditionalCount());
-    }
-    this.registrarCuenta('count', this.count());
-  }
-  onShowCountChange() {
-    this.showCount.update((v) => !v);
-    this.registrarRecomputo('showCount', this.conditionalCount());
+
+  subirPeaje(r: Ruta) {
+    const peaje = r === 'A' ? this.peajeA : this.peajeB;
+    peaje.update((p) => p + 1);
+    // Only the toll of the route taken makes the price run again.
+    if (this.ruta() === r) this.registrarRecomputo(`peaje${r}`, this.envio());
+    else if (this.cambioRuta()) this.subioElOtro.set(true);
+    this.registrarPeaje(`peaje${r}`, peaje());
   }
 
-  private registrarRecomputo(trigger: string, newState: number | string) {
+  cambiarRuta() {
+    this.ruta.update((r) => (r === 'A' ? 'B' : 'A'));
+    this.cambioRuta.set(true);
+    this.registrarRecomputo('ruta', this.envio());
+  }
+
+  private registrarRecomputo(trigger: string, newState: number) {
     const evento = { date: new Date(), trigger, newState, isCountIncrement: false };
-    this.conditionalCountHistory.update((previos) => [...previos, evento].slice(-MAX_HISTORY));
+    this.envioHistory.update((previos) => [...previos, evento].slice(-MAX_HISTORY));
   }
 
-  private registrarCuenta(trigger: string, newState: number) {
+  private registrarPeaje(trigger: string, newState: number) {
     const evento = { date: new Date(), trigger, newState, isCountIncrement: true };
-    this.appEventHistory.update((previos) => [...previos, evento].slice(-MAX_HISTORY));
+    this.peajesHistory.update((previos) => [...previos, evento].slice(-MAX_HISTORY));
   }
 }

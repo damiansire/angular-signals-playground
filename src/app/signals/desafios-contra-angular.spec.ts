@@ -311,43 +311,43 @@ const REAL: Readonly<Record<string, CorridaReal>> = {
   },
 
   COMPUTED_BASIC_SYSTEM: (posicion, n) => {
-    const precio = signal(100);
-    const aMano = precio() * 1.21;
-    const derivado = computed(() => precio() * 1.21);
-    veces(n, () => precio.update((p) => p + 10));
-    const conIva = posicion === 1 ? derivado() : aMano;
-    return { desfasado: conIva === precio() * 1.21 ? 0 : 1 };
+    const precio = signal(5);
+    const aMano = precio() + 2;
+    const derivado = computed(() => precio() + 2);
+    veces(n, () => precio.update((p) => p + 1));
+    const conFlete = posicion === 1 ? derivado() : aMano;
+    return { desfasado: conFlete === precio() + 2 ? 0 : 1 };
   },
 
   COMPUTED_DYNAMIC_DEPS_SYSTEM: (posicion, n) => {
-    const modo = signal('a');
-    const a = signal(1);
-    const b = signal(1);
+    const ruta = signal('A');
+    const peajeA = signal(1);
+    const peajeB = signal(1);
     let corridas = 0;
-    const total = computed(() => {
+    const envio = computed(() => {
       corridas++;
-      if (posicion === 1) return modo() === 'a' ? a() : b();
-      const [x, y] = [a(), b()];
-      return modo() === 'a' ? x : y;
+      if (posicion === 1) return ruta() === 'A' ? peajeA() : peajeB();
+      const [a, b] = [peajeA(), peajeB()];
+      return ruta() === 'A' ? a : b;
     });
-    total();
+    envio();
     const alArrancar = corridas;
     veces(n, () => {
-      b.update((v) => v + 1);
-      total();
+      peajeB.update((v) => v + 1);
+      envio();
     });
     return { recalculos: corridas - alArrancar };
   },
 
   COMPUTED_MEMO_SYSTEM: (posicion, n) => {
-    const items = signal([1, 2, 3]);
+    const carga = signal([1, 2, 3]);
     let ejecuciones = 0;
-    const caro = (lista: number[]) => {
+    const recontar = (lista: number[]) => {
       ejecuciones++;
       return lista.length;
     };
-    const total = posicion === 1 ? computed(() => caro(items())) : () => caro(items());
-    veces(n, () => total());
+    const cuenta = posicion === 1 ? computed(() => recontar(carga())) : () => recontar(carga());
+    veces(n, () => cuenta());
     return { ejecuciones };
   },
 
