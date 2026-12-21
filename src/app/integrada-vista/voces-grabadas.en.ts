@@ -189,4 +189,85 @@ export const VOCES_GRABADAS: Readonly<Record<string, VozGrabada>> = {
     archivo: 'voces/manual/manual-html-to-tree-falla-3.7f771b46.mp3',
     ms: 1760,
   },
+  'manual-dom-is-alive-abre-1': {
+    archivo: 'voces/manual/manual-dom-is-alive-abre-1.0c467dc3.mp3',
+    ms: 1540,
+  },
+  'manual-dom-is-alive-falla-1': {
+    archivo: 'voces/manual/manual-dom-is-alive-falla-1.cf1d0d57.mp3',
+    ms: 3959,
+  },
+  'manual-dom-is-alive-falla-2': {
+    archivo: 'voces/manual/manual-dom-is-alive-falla-2.c74a1ffa.mp3',
+    ms: 3070,
+  },
+  'manual-dom-to-pixel-abre-1': {
+    archivo: 'voces/manual/manual-dom-to-pixel-abre-1.2c2acbd5.mp3',
+    ms: 1380,
+  },
+  'manual-dom-to-pixel-abre-2': {
+    archivo: 'voces/manual/manual-dom-to-pixel-abre-2.4aed20f8.mp3',
+    ms: 1840,
+  },
+  'manual-dom-to-pixel-falla-1': {
+    archivo: 'voces/manual/manual-dom-to-pixel-falla-1.6d1043b2.mp3',
+    ms: 930,
+  },
+  'manual-dom-to-pixel-falla-2': {
+    archivo: 'voces/manual/manual-dom-to-pixel-falla-2.ec9cdc8a.mp3',
+    ms: 2670,
+  },
+  'manual-dom-to-pixel-falla-3': {
+    archivo: 'voces/manual/manual-dom-to-pixel-falla-3.568ee3b3.mp3',
+    ms: 800,
+  },
+  'manual-manual-sync-pain-abre-1': {
+    archivo: 'voces/manual/manual-manual-sync-pain-abre-1.ccdb238c.mp3',
+    ms: 2522,
+  },
+  'manual-manual-sync-pain-falla-1': {
+    archivo: 'voces/manual/manual-manual-sync-pain-falla-1.fcebce57.mp3',
+    ms: 2870,
+  },
+  'manual-manual-sync-pain-falla-2': {
+    archivo: 'voces/manual/manual-manual-sync-pain-falla-2.84ef282d.mp3',
+    ms: 1456,
+  },
+  'manual-manual-sync-pain-falla-3': {
+    archivo: 'voces/manual/manual-manual-sync-pain-falla-3.f17be1c3.mp3',
+    ms: 2882,
+  },
+  'manual-old-change-detection-abre-1': {
+    archivo: 'voces/manual/manual-old-change-detection-abre-1.a1ba1b4b.mp3',
+    ms: 1980,
+  },
+  'manual-old-change-detection-abre-2': {
+    archivo: 'voces/manual/manual-old-change-detection-abre-2.32583394.mp3',
+    ms: 2030,
+  },
+  'manual-old-change-detection-abre-3': {
+    archivo: 'voces/manual/manual-old-change-detection-abre-3.de878cfe.mp3',
+    ms: 2970,
+  },
+  'manual-old-change-detection-falla-1': {
+    archivo: 'voces/manual/manual-old-change-detection-falla-1.d331f827.mp3',
+    ms: 1880,
+  },
+  'manual-old-change-detection-falla-2': {
+    archivo: 'voces/manual/manual-old-change-detection-falla-2.fe2ca6b1.mp3',
+    ms: 4640,
+  },
+  'colina-presiente': { archivo: 'voces/colina/colina-presiente.a23fbe43.mp3', ms: 2755 },
+  'colina-decide': { archivo: 'voces/colina/colina-decide.4c2fb591.mp3', ms: 3090 },
+  'lore-necesitaba': { archivo: 'voces/lore/lore-necesitaba.586bd93d.t115.mp3', ms: 3079 },
+  'lore-ensenaban': { archivo: 'voces/lore/lore-ensenaban.e6d7f4de.t115.mp3', ms: 3146 },
+  'lore-skills': { archivo: 'voces/lore/lore-skills.2bf72bd5.t115.mp3', ms: 3108 },
+  'lore-dejo': { archivo: 'voces/lore/lore-dejo.670b31bd.t115.mp3', ms: 2206 },
+  'lore-ventana': { archivo: 'voces/lore/lore-ventana.33a81f55.t115.mp3', ms: 3354 },
+  'lore-tierra': { archivo: 'voces/lore/lore-tierra.4b689e67.t115.mp3', ms: 2997 },
+  'lore-huyeron': { archivo: 'voces/lore/lore-huyeron.7e948a14.t115.mp3', ms: 2768 },
+  'lore-zone': { archivo: 'voces/lore/lore-zone.12dad100.t115.mp3', ms: 5040 },
+  'lore-flota': { archivo: 'voces/lore/lore-flota.7a49fd13.t115.mp3', ms: 2602 },
+  'lore-hogar': { archivo: 'voces/lore/lore-hogar.fedede1d.t115.mp3', ms: 2978 },
+  'lore-tampoco': { archivo: 'voces/lore/lore-tampoco.938e011a.t115.mp3', ms: 2006 },
 };
