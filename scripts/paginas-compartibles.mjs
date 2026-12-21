@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const SITIO = 'https://damiansire.github.io/angular-signals-playground/';
+export const SITIO = 'https://damiansire.github.io/angular-signals-adventure/';
 
 const MUSICA = {
   lang: 'en',

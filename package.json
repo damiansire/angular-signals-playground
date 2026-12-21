@@ -1,5 +1,5 @@
 {
-  "name": "angular-signals-playground",
+  "name": "angular-signals-adventure",
   "version": "0.0.0",
   "description": "An interactive playground and introduction to learning Angular Signals (computed, effect, linkedSignal, resource) hands-on.",
   "license": "MIT",

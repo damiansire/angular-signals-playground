@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const url = process.argv[2] || 'https://damiansire.github.io/angular-signals-playground/';
+const url = process.argv[2] || 'https://damiansire.github.io/angular-signals-adventure/';
 const salida = process.argv[3] || 'tarjeta-social.png';
 const navegador =
   process.env.EDGE ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';

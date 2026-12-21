@@ -6,7 +6,7 @@
 // Después, pasar el PNG a JPEG (calidad 90) en public/tarjeta-musica.jpg.
 import { abrir, dormir } from './navegador.mjs';
 
-const url = process.argv[2] || 'https://damiansire.github.io/angular-signals-playground/music';
+const url = process.argv[2] || 'https://damiansire.github.io/angular-signals-adventure/music';
 const salida = process.argv[3] || 'tarjeta-musica.png';
 
 const pagina = await abrir(url, 9334);
