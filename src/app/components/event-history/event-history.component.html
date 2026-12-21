@@ -15,10 +15,10 @@
         }
         {{ item.newState }}
       </span>
-      <h3 class="historial__rotulo">Disparo:</h3>
+      <h3 class="historial__rotulo">{{ textos.disparo }}</h3>
       <span class="historial__chip">{{ item.trigger }}</span>
     </div>
   } @empty {
-    <p class="historial__vacio">Todavía no corrió nada.</p>
+    <p class="historial__vacio">{{ textos.todaviaNoCorrioNada }}</p>
   }
 </div>

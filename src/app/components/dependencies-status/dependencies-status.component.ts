@@ -8,6 +8,10 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
   styleUrl: './dependencies-status.component.css',
 })
 export class DependenciesStatusComponent {
+  protected readonly textos = {
+    dependencias: $localize`Dependencias`,
+  };
+
   readonly dependencies = input<string[]>([]);
   readonly signalsInside = input<string[]>([]);
   readonly computedName = input('');

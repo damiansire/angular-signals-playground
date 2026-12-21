@@ -11,6 +11,11 @@ const MAXIMO_A_LA_VISTA = 4;
   styleUrl: './event-history.component.css',
 })
 export class EventHistoryComponent {
+  protected readonly textos = {
+    disparo: $localize`Disparo:`,
+    todaviaNoCorrioNada: $localize`Todavía no corrió nada.`,
+  };
+
   readonly title = input('text');
   readonly stateName = input('Count');
   readonly history = input<HistoryElement[]>([]);

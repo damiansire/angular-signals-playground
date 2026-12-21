@@ -13,7 +13,7 @@
   }
 
   <div class="baliza__grupo">
-    <h2 class="baliza__rotulo">Dependencias</h2>
+    <h2 class="baliza__rotulo">{{ textos.dependencias }}</h2>
     <div class="baliza__chips">
       @for (dependency of dependencies(); track $index) {
         <span class="baliza__chip">{{ dependency }}</span>
