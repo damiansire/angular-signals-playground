@@ -276,6 +276,10 @@ import {
     }
     .cine.b-nino .cine-ef {
       transform: translate(8%, 3%) scale(2.4);
+      /* The new dialog line costs one long frame (~120 ms, measured at 3396×1355): starting the
+         camera in that frame made it lurch. Once the line is in, it starts smooth; going back out
+         keeps the same wait. */
+      transition-delay: 300ms;
     }
     .cine.b-nino.b-toda-la-flota .cine-ef {
       transform: none;
