@@ -95,12 +95,12 @@ What happens after chapter 11 is not in this README.
 
 Teaching a class, or looking for one thing? Any page opens from its URL, and you can share it.
 
-| Go to…                          | URL                                                                                                                         |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Go to…                          | URL                                                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | A page of the trip              | [`/?nivel=2&sub-nivel=1`](https://damiansire.github.io/angular-signals-adventure/?nivel=2&sub-nivel=1) (chapter 2, page 1) |
-| The cinematic of a chapter      | `/cine/6`, or frozen on one frame with `/cine/6?cuadro=cruce`                                                               |
-| Angie's planet, with music      | `/music`                                                                                                                    |
-| A shopping cart made of signals | `/practica/carrito`                                                                                                         |
+| The cinematic of a chapter      | `/cine/6`, or frozen on one frame with `/cine/6?cuadro=cruce`                                                              |
+| Angie's planet, with music      | `/music`                                                                                                                   |
+| A shopping cart made of signals | `/practica/carrito`                                                                                                        |
 
 ## Run it on your machine
 
