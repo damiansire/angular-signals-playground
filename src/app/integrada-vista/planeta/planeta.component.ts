@@ -776,6 +776,12 @@ export class PlanetaComponent {
     }
   }
 
+  /** The sun is what is left when nothing falls: it only stops the rain or the snow. */
+  protected despejar(): void {
+    const cae = this.clima();
+    if (cae) this.alternar(cae);
+  }
+
   private ponerElCuaje(valor: number): void {
     const v = Math.min(1, Math.max(0, valor));
     if (v === this.cuaje && this.anfitrion.style.getPropertyValue('--cuaje')) return;

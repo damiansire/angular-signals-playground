@@ -817,9 +817,6 @@
     top: 92px;
     max-width: calc(100% - 32px);
   }
-  .pl__credito {
-    top: 156px !important;
-  }
 }
 .pl__clima button {
   display: grid;
@@ -837,17 +834,26 @@
   color: #fffdf6;
   background: #2c6f9c;
 }
+/* The sun keeps its own warm colour, not the blue of what falls; dark enough on both pills to read
+   at 3:1 as an icon. */
+.pl__clima .pl__despejar {
+  color: #b86f00;
+}
+.pl__clima .pl__despejar.pl__clima--puesto,
+.pl__clima .pl__despejar.pl__clima--puesto:hover {
+  color: #5c3a00;
+  background: #f4b42c;
+}
 .pl__clima svg {
   width: 24px;
   fill: currentColor;
 }
-/* Under the rain's button, which brings it. It does not leave with the controls: whose music it is
-   stays in sight while it plays. */
+/* In the top-left corner, under «Back»: out of the scene and of the bar. It does not leave with the
+   controls: whose music it is stays in sight while it plays. */
 .pl__credito {
-  left: 50%;
-  translate: -50% 0;
-  top: 100px;
-  max-width: calc(100% - 32px);
+  left: 32px;
+  top: 96px;
+  max-width: calc(100% - 64px);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -870,6 +876,14 @@
 }
 .pl__credito:hover b {
   text-decoration: underline;
+}
+@media (max-width: 760px) {
+  /* The bar went under «Back»: the credit goes under the bar. */
+  .pl__credito {
+    left: 24px;
+    top: 156px;
+    max-width: calc(100% - 48px);
+  }
 }
 .pl__radio {
   /* Fixed width: the bar does not change size from one song to the next, and the list opens as wide. */

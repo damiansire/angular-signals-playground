@@ -289,6 +289,9 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
 
 - [ ] (2026-11-13) Los cuatro grupos de opciones que quedaban sin `aria-pressed` lo llevan: el envío
       de 5/1 y 5/2 y el usuario de 6/1 y 6/2. El elegido se mostraba solo por color.
+- [ ] (2026-12-21) El clima del planeta (sol, nieve, lluvia) es un grupo de opciones: cada botón
+      lleva `aria-pressed`, y el sol está puesto cuando no cae nada. Antes lluvia y nieve mostraban
+      el puesto solo por color.
 
 ## Vistas y estado
 

@@ -521,11 +521,35 @@
     </div>
   </div>
   <div class="pl__clima" role="group" aria-label="Weather">
+    <button
+      class="pl__despejar"
+      type="button"
+      [class.pl__clima--puesto]="clima() === null"
+      [attr.aria-pressed]="clima() === null"
+      [attr.aria-label]="clima() === null ? 'Sunny' : 'Bring the sun'"
+      [title]="clima() === null ? 'Sunny' : 'Bring the sun'"
+      (click)="despejar()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.4" />
+        @for (giro of [0, 45, 90, 135, 180, 225, 270, 315]; track giro) {
+          <path
+            [attr.transform]="'rotate(' + giro + ' 12 12)'"
+            d="M12 2.6v2.4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        }
+      </svg>
+    </button>
     @if (navidad) {
       <button
         class="pl__nevar"
         type="button"
         [class.pl__clima--puesto]="clima() === 'nieve'"
+        [attr.aria-pressed]="clima() === 'nieve'"
         [attr.aria-label]="clima() === 'nieve' ? 'Stop the snow' : 'Make it snow'"
         [title]="clima() === 'nieve' ? 'Stop the snow' : 'Make it snow'"
         (click)="alternar('nieve')"
@@ -549,6 +573,7 @@
       class="pl__llover"
       type="button"
       [class.pl__clima--puesto]="clima() === 'lluvia'"
+      [attr.aria-pressed]="clima() === 'lluvia'"
       [attr.aria-label]="clima() === 'lluvia' ? 'Stop the rain' : 'Make it rain'"
       [title]="clima() === 'lluvia' ? 'Stop the rain' : 'Make it rain'"
       (click)="alternar('lluvia')"

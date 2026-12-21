@@ -122,6 +122,22 @@ describe('PlanetaComponent', () => {
     expect(el.querySelector('.pl__tocar')!.getAttribute('aria-label')).toBe('Play the music');
   });
 
+  it('el sol está puesto con el cielo despejado, y tocarlo para la lluvia', async () => {
+    const el = await abrir();
+    const sol = el.querySelector<HTMLButtonElement>('.pl__despejar')!;
+    const llover = el.querySelector<HTMLButtonElement>('.pl__llover')!;
+    expect(sol.classList).toContain('pl__clima--puesto');
+
+    llover.click();
+    await vi.waitFor(() => expect(sol.classList).not.toContain('pl__clima--puesto'));
+    expect(sol.getAttribute('aria-label')).toBe('Bring the sun');
+
+    sol.click();
+    await vi.waitFor(() => expect(llover.getAttribute('aria-label')).toBe('Make it rain'));
+    expect(sol.classList).toContain('pl__clima--puesto');
+    expect(el.querySelector('.pl__arcoiris--sale')).not.toBeNull();
+  });
+
   it('el tema de otro autor muestra su crédito mientras suena, y los del juego no', async () => {
     const el = await abrir();
     const credito = () => el.querySelector<HTMLAnchorElement>('.pl__credito');
