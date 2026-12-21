@@ -25,7 +25,7 @@ const MUSICA = {
     'Music to code to: Angie strolls around her little planet, tends her rose and her garden, eats, naps and listens to music while you work. Free, in the browser.',
   url: `${SITIO}music`,
   imagen: `${SITIO}tarjeta-musica.jpg`,
-  alt: 'Angie, a pink gem in a Santa hat, waves in front of her pink-roofed house on her little green planet, next to a rose under a glass dome, with the sun in the sky.',
+  alt: 'Angie, a pink gem in a Santa hat, holds a mug of hot chocolate at her round window, wreathed for Christmas with a red bow, a little tree behind her and snow falling outside.',
   locale: 'en_US',
 };
 
