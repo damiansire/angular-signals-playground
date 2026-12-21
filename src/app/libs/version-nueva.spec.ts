@@ -1,3 +1,5 @@
+import { ɵRuntimeError } from '@angular/core';
+
 import { ENTRE_RECARGAS_MS, esArchivoDeOtraVersion, puedeRecargar } from './version-nueva';
 
 describe('version-nueva', () => {
@@ -10,6 +12,12 @@ describe('version-nueva', () => {
       esArchivoDeOtraVersion(new TypeError(`error loading dynamically imported module: ${url}`)),
     ).toBe(true);
     expect(esArchivoDeOtraVersion(new TypeError('Importing a module script failed.'))).toBe(true);
+  });
+
+  it('reconoce el @defer que no pudo cargar su archivo, aunque producción le saque el mensaje', () => {
+    // What a production build throws: the code and nothing else (no `ngDevMode` text).
+    expect(esArchivoDeOtraVersion(new ɵRuntimeError(-750 as never, ''))).toBe(true);
+    expect(esArchivoDeOtraVersion(new ɵRuntimeError(-100 as never, ''))).toBe(false);
   });
 
   it('no confunde otros errores con una versión nueva', () => {

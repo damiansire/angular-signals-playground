@@ -12,7 +12,16 @@ const SIN_EL_ARCHIVO = [
   'Importing a module script failed', // Safari
 ];
 
+/**
+ * What Angular throws when a `@defer` block without `@error` cannot load its chunk (NG0750). In a
+ * production build it drops the import's own message and keeps only the code, so the prologue's
+ * minigame sheet never appeared and the story waited on it forever.
+ */
+const DEFER_SIN_CARGAR = -750;
+
 export function esArchivoDeOtraVersion(error: unknown): boolean {
+  if (error instanceof Error && (error as { code?: unknown }).code === DEFER_SIN_CARGAR)
+    return true;
   const mensaje =
     error instanceof Error ? error.message : typeof error === 'string' ? error : undefined;
   return mensaje !== undefined && SIN_EL_ARCHIVO.some((m) => mensaje.includes(m));
