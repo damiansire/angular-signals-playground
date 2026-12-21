@@ -212,7 +212,13 @@ describe('la caída renderizada sin conexión, con el Web Audio de verdad', () =
     const ctx = new OfflineAudioContext(2, Math.ceil(MUESTRAS * segundos), MUESTRAS);
     const salida = ctx.createGain();
     salida.connect(ctx.destination);
-    const caida = crearSonidoDeLaCaida(() => ({ ctx: ctx as unknown as AudioContext, salida }));
+    // The effects go to the same offline output: left to the app's bus, they would play in whatever
+    // real context an earlier test opened, and this render would hear silence.
+    const offline = { ctx: ctx as unknown as AudioContext, salida };
+    const caida = crearSonidoDeLaCaida(
+      () => offline,
+      () => offline,
+    );
     for (let i = 0; i < cuadros; i++) {
       const t = Math.min(CHOQUE_MS, i * avance);
       void ctx.suspend((i * 25) / 1000).then(() => {
