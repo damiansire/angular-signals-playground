@@ -21,7 +21,10 @@ La plomería (un solo contexto, nada tira) la decidió el
    se guarda (`signals-sonido`).
 4. **Si se prende tarde, la música entra ahí.** Una música que estaba esperando sin sonido empieza
    cuando lo prenden. Un efecto que ya pasó no se dispara tarde.
-5. **Pestaña oculta, silencio.** El audio se congela y vuelve con la pestaña.
+5. **Pestaña oculta, silencio.** El audio se congela y vuelve con la pestaña. La excepción es la
+   radio de `/music` (2026-12-21, Damian: «se corta el audio al cambiar de pestaña»): ahí la
+   música es lo que se vino a buscar, así que mientras suena sigue sonando desde otra pestaña
+   (`seguirConLaPestanaOculta`). Si se la pausa, vuelve a la regla.
 6. **Silencio al acertar** (ADR 0002): resolver algo no suena a premio.
 7. **Un mismo mundo, una misma tonalidad.** La colina, la despedida y el prólogo están en re menor:
    pasar de una escena a la otra no se oye como un corte.
@@ -167,6 +170,7 @@ prólogo ([lore-inicial](./historia/lore-inicial.md)).
       `viento`, `EFECTOS_SOSTENIDOS`) tocado como golpe siempre se corta con un fundido (0,8 s si la
       escena no dice cuánto; con test).
 - [x] Pestaña oculta: se congela y calla; vuelve al volver.
+- [x] (2026-12-21) La radio de `/music` sigue sonando con la pestaña oculta; el juego no.
 - [x] (2026-12-18) El narrador habla con su voz grabada (`es-419-csagent-9`, elegida de oído por
       Damian; [`voces.md`](./voces.md)). Usa `decirGrabada`, sin blips: un narrador en blips sonaría
       a otro personaje.
