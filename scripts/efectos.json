@@ -171,6 +171,72 @@
       "dura": 0.7,
       "volumen": 0.45,
       "opciones": ["cc0-bsbs1840", "cc0-bsbs1839", "k-impact-sounds--impactPlank_medium_001"]
+    },
+    "puerta": {
+      "fuente": "lyria-puerta-a",
+      "dura": 0.63,
+      "volumen": 0.3,
+      "nota": "La puerta de su casa, al entrar y al salir (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "sorbo": {
+      "fuente": "lyria-sorbo-b",
+      "dura": 0.49,
+      "volumen": 0.35,
+      "nota": "Un sorbo de la taza (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "hierve": {
+      "fuente": "lyria-hierve-b",
+      "dura": 0.98,
+      "volumen": 0.25,
+      "nota": "La cafetera hirviendo en su volcán (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "charco": {
+      "fuente": "lyria-charco-a",
+      "dura": 0.8,
+      "volumen": 0.4,
+      "nota": "Cada salto en el charco (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "lanza": {
+      "fuente": "lyria-bola-tira-a",
+      "dura": 0.62,
+      "volumen": 0.35,
+      "nota": "Tira una bola de nieve (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "plaf": {
+      "fuente": "lyria-bola-plaf-a",
+      "dura": 0.57,
+      "volumen": 0.4,
+      "nota": "La bola de nieve al caer (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "amasa": {
+      "fuente": "lyria-muneco-a",
+      "dura": 0.35,
+      "volumen": 0.45,
+      "nota": "Junta y aprieta nieve: el muñeco y cada bola (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "patina": {
+      "fuente": "lyria-patinar-a",
+      "dura": 3.21,
+      "volumen": 0.3,
+      "nota": "Cada impulso de los patines (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "paraguas": {
+      "fuente": "lyria-paraguas-a",
+      "dura": 0.48,
+      "volumen": 0.35,
+      "nota": "Abre el paraguas para salir (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "asciende": {
+      "fuente": "lyria-ascender-a",
+      "dura": 3,
+      "volumen": 0.4,
+      "nota": "Se vuelve luz y sube (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
+    },
+    "desciende": {
+      "fuente": "lyria-descender-b",
+      "dura": 1.66,
+      "volumen": 0.4,
+      "nota": "Baja como estrella (generado con Lyria, 2026-12-21; lo elegido y las otras tomas: tmp/efectos-lyria)"
     }
   }
 }

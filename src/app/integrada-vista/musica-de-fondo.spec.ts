@@ -39,6 +39,7 @@ const EMISORAS: Record<MomentoMusical, EmisorasDeMomento> = {
   arco2: momento('arco2-c'),
   arco3: momento('arco3-a'),
   salida: momento('salida-a'),
+  nieve: momento('nieve-b'),
 };
 
 /** Records what was played and what was switched off, instead of touching Web Audio. */

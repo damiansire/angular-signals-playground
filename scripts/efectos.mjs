@@ -93,12 +93,30 @@ function cortarBucle(origen, dura, destino) {
   console.log(`${destino.split(/[\\/]/).pop()}: loop of ${dura} s`);
 }
 
+/** What the index said last time: a cut whose source is not on this computer is kept as it was. */
+const anterior = existsSync(INDICE)
+  ? Object.fromEntries(
+      [
+        ...readFileSync(INDICE, 'utf8').matchAll(
+          /(\w+): \{\s*ruta: '([^']+)',\s*volumen: ([\d.]+)/g,
+        ),
+      ].map(([, cual, ruta, volumen]) => [cual, { ruta, volumen: Number(volumen) }]),
+    )
+  : {};
+
 const indice = {};
 const vigentes = new Set();
 for (const [cual, { fuente, dura, volumen, sostenido }] of Object.entries(plan.efectos)) {
   const origen = join(FUENTES, `${fuente}.wav`);
-  if (!existsSync(origen))
-    throw new Error(`${cual}: the source ${fuente} is not in tmp/efectos/plano`);
+  if (!existsSync(origen)) {
+    const hecho = anterior[cual];
+    const archivo = hecho?.ruta.replace(/^efectos\//, '');
+    if (!hecho || !existsSync(join(SALIDA, archivo)))
+      throw new Error(`${cual}: the source ${fuente} is not in tmp/efectos/plano`);
+    vigentes.add(archivo);
+    indice[cual] = { ruta: hecho.ruta, volumen };
+    continue;
+  }
   // A short fade at the end: a cut in the middle of a sound clicks.
   const fundido = Math.min(0.12, dura * 0.3);
   const filtro = [

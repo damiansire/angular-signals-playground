@@ -12,6 +12,7 @@ import {
   isDevMode,
   output,
   signal,
+  untracked,
   viewChild,
   viewChildren,
 } from '@angular/core';
@@ -616,6 +617,62 @@ export class AvisoAuricularesComponent {
       .getAnimations()
       .filter((a) => a instanceof CSSTransition && a.transitionProperty === 'opacity');
     return Promise.allSettled(fundidos.map((a) => a.finished));
+  }
+
+  /**
+   * Where the star of the cursor is, in the menu: one star that flies from item to item, with its tail,
+   * while a glow slides behind the item it lands on. Measured from the items themselves, so it follows
+   * their sizes on any screen and the "¿Borrar tu partida?" row. It flies whenever it lands on another
+   * item, whoever measures it first (the cursor or a resize of the menu); only its first place is not a
+   * flight.
+   */
+  protected readonly viajera = signal<{
+    readonly id: ItemDelMenu;
+    readonly x: number;
+    readonly y: number;
+    readonly tam: number;
+    readonly item: { readonly y: number; readonly ancho: number; readonly alto: number };
+    readonly baja: boolean;
+    readonly viaja: boolean;
+    readonly vuelo: number;
+  } | null>(null);
+  private readonly menu = viewChild.required<ElementRef<HTMLUListElement>>('menu');
+  private readonly cursorQueViaja = afterRenderEffect(() => {
+    this.enElCursor();
+    this.items();
+    this.botonesDelMenu();
+    untracked(() => this.ubicarLaViajera());
+  });
+  private readonly alCambiarDeTamano = afterNextRender(() => {
+    const observador = new ResizeObserver(() => this.ubicarLaViajera());
+    observador.observe(this.menu().nativeElement);
+    this.destroyRef.onDestroy(() => observador.disconnect());
+  });
+
+  private ubicarLaViajera(): void {
+    const id = this.enElCursor();
+    const boton =
+      this.botonesDelMenu()[this.items().findIndex((item) => item.id === id)]?.nativeElement;
+    const estrella = boton?.querySelector('.aa__cursor')?.getBoundingClientRect();
+    const caja = boton?.getBoundingClientRect();
+    if (!id || !boton || !estrella || !caja?.height) return;
+    // In the menu's own pixels, whatever scale the screen puts on it.
+    const escala = boton.offsetHeight / caja.height;
+    const x = boton.offsetLeft + (estrella.left + estrella.width / 2 - caja.left) * escala;
+    const y = boton.offsetTop + (estrella.top + estrella.height / 2 - caja.top) * escala;
+    const antes = this.viajera();
+    const otro = !!antes && antes.id !== id;
+    if (antes && !otro && Math.abs(antes.y - y) < 0.5 && Math.abs(antes.x - x) < 0.5) return;
+    this.viajera.set({
+      id,
+      x,
+      y,
+      tam: estrella.width * escala,
+      item: { y: boton.offsetTop, ancho: boton.offsetWidth, alto: boton.offsetHeight },
+      baja: otro ? y > antes.y : (antes?.baja ?? false),
+      viaja: otro || (antes?.viaja ?? false),
+      vuelo: (antes?.vuelo ?? 0) + (otro ? 1 : 0),
+    });
   }
 
   /** The saved game can add "Continuar" on top after the first focus: it goes up to it. */

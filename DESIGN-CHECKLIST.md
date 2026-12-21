@@ -2422,6 +2422,14 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       propio que corría su texto 54 unidades a la derecha. Mirado a 3396×1355, 1920×1055, 1211×908 y
       390×844: misma x de texto en reposo y la nota sin pegarse a la «E».
 - [x] (2026-12-21) «Adelantar» pasa al principio de la barra del juego, antes de la pausa.
+- [x] (2026-12-21, Damian: «un efecto bonito al mover el hover entre estas dos opciones») Hay una sola
+      estrella para el menú: vuela de una opción a la otra con su cola de cometa y gira al llegar, un
+      brillo se desliza detrás de la opción, y en «Escuchar música» se mete en sus notas. Se mide desde
+      la estrella de cada ítem, que queda invisible, así sigue a cualquier tamaño y a «¿Borrar tu
+      partida?». Un nombre de clase nuevo se busca antes en el CSS: `.aa__estela` ya eran las estrellas
+      de las constelaciones, y la cola las habría apagado. Mirado con el puntero y con las flechas a
+      3396×1355, 1663×875 y 390×844, con partida y en la confirmación; con movimiento reducido prendido
+      en vivo no vuela ni gira.
 
 ## Lo que se le pide a Angie en su planeta (2026-12-21, pedido de Damian)
 

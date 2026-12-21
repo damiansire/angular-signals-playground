@@ -401,7 +401,7 @@
 </div>
 
 <!-- The start menu, as in a game: a cursor goes through it with the pointer or the arrows. -->
-<ul class="aa__opciones" [attr.aria-label]="textos.menu">
+<ul #menu class="aa__opciones" [attr.aria-label]="textos.menu">
   @for (item of items(); track item.id; let i = $index) {
     <li [class.aa__item--aparte]="item.id === 'musica'">
       <button
@@ -459,6 +459,34 @@
         </span>
         <span class="aa__bajada">{{ item.bajada }}</span>
       </button>
+    </li>
+  }
+  <!-- The cursor's star flies from item to item; on the music it goes into its notes. -->
+  @if (viajera(); as v) {
+    <li
+      class="aa__viajera"
+      aria-hidden="true"
+      [class.aa__viajera--viaja]="v.viaja"
+      [class.aa__viajera--baja]="v.baja"
+      [class.aa__viajera--musica]="enElCursor() === 'musica'"
+      [class.aa__viajera--confirmar]="enElCursor() === 'nueva' && confirmandoBorrado()"
+      [style.--x.px]="v.x"
+      [style.--y.px]="v.y"
+      [style.--tam.px]="v.tam"
+      [style.--item-y.px]="v.item.y"
+      [style.--item-ancho.px]="v.item.ancho"
+      [style.--item-alto.px]="v.item.alto"
+    >
+      <span class="aa__brillo"></span>
+      <span class="aa__fugaz-del-menu">
+        <!-- Made again on each flight, so its spin and its tail start again. -->
+        @for (n of [v.vuelo]; track n) {
+          <span class="aa__rastro"></span>
+          <svg class="aa__estrella-del-menu" viewBox="-1 -1 2 2">
+            <path d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z" />
+          </svg>
+        }
+      </span>
     </li>
   }
 </ul>

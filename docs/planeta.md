@@ -99,8 +99,9 @@ Pedido de Damian (2026-12-21): «es Navidad, así que esto tiene que tener su ve
 - **La nieve:** en Navidad hay un copo al lado de la nube. Angie corre a la cafetera, la levanta entera
   de su volcán y se la lleva a casa contenta; cuando sale el sol la vuelve a dejar en su lugar. La
   nieve nunca aparece de golpe: se acumula de a poco (`--cuaje`, unos 80 s, con arranque suave) en el techo
-  y en el planeta, y en su ventana, en el marco, las persianas y el cantero, con escarcha en el vidrio. Suena el lo-fi del manual, porque el tema de la lluvia trae
-  lluvia, y al parar no hay arcoíris. Se puede pasar de la lluvia a la nieve sin que pare.
+  y en el planeta, y en su ventana, en el marco, las persianas y el cantero, con escarcha en el vidrio. Suena «Christmas Lo-fi» (`nieve-b`, Lyria, elegida por
+  Damian el 2026-12-21), marcada en la lista; en Navidad la radio suma al final
+  las tres de la nieve. Al parar no hay arcoíris. Se puede pasar de la lluvia a la nieve sin que pare.
 - **La lluvia no cambia:** su tema, su crédito y su arcoíris son los de siempre.
 - Las capturas del README salen con `?navidad=no`: duran todo el año.
 

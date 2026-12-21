@@ -5,7 +5,7 @@ import { sonido } from '../../libs/sonido';
 import { LLEGA_DE_LA_ELECCION } from './llegada';
 import { NAVIDAD } from './navidad';
 import { MUSICA_EMISORAS } from '../musica-emisoras';
-import { PlanetaComponent, TEMAS } from './planeta.component';
+import { NAVIDENAS, PlanetaComponent, TEMAS } from './planeta.component';
 
 async function abrir(desde?: string, info?: string, navidad = false): Promise<HTMLElement> {
   TestBed.configureTestingModule({
@@ -82,7 +82,7 @@ describe('PlanetaComponent', () => {
     const enCastellano = new Set(
       Object.values(MUSICA_EMISORAS).flatMap((m) => m.emisoras.map((e) => e.nombre)),
     );
-    expect(TEMAS.filter((t) => enCastellano.has(t.nombre))).toEqual([]);
+    expect([...TEMAS, ...NAVIDENAS].filter((t) => enCastellano.has(t.nombre))).toEqual([]);
     document.documentElement.lang = 'es';
     await abrir();
     expect(document.documentElement.lang).toBe('en');
@@ -183,10 +183,17 @@ describe('PlanetaComponent', () => {
     await vi.waitFor(() => expect(el.querySelector('.vl__angie .taza')).toBeNull(), 4000);
   }, 15_000);
 
-  it('fuera de la Navidad no hay nieve ni gorro', async () => {
+  it('fuera de la Navidad no hay nieve, ni gorro, ni canciones navideñas en la radio', async () => {
     const el = await abrir();
     expect(el.querySelector('.pl__nevar')).toBeNull();
     expect(el.querySelector('.gorro')).toBeNull();
+    expect(el.querySelectorAll('#pl-temas li').length).toBe(TEMAS.length);
+  });
+
+  it('en Navidad la radio suma las canciones de la nieve al final', async () => {
+    const el = await abrir(undefined, undefined, true);
+    const nombres = [...el.querySelectorAll('#pl-temas li')].map((li) => li.textContent!.trim());
+    expect(nombres.slice(TEMAS.length)).toEqual(NAVIDENAS.map((t) => t.nombre));
   });
 
   it('en Navidad Angie lleva su gorro y la casa no tiene luces', async () => {
@@ -195,14 +202,15 @@ describe('PlanetaComponent', () => {
     expect(el.querySelector('[appFoco]')).toBeNull();
   });
 
-  it('la nieve trae el lo-fi y no su crédito; al parar no hay arcoíris', async () => {
+  it('la nieve trae su lo-fi navideño, marcado en la radio, y no su crédito; al parar no hay arcoíris', async () => {
     const el = await abrir(undefined, undefined, true);
     const nevar = el.querySelector<HTMLButtonElement>('.pl__nevar')!;
     expect(nevar.getAttribute('aria-label')).toBe('Make it snow');
 
     nevar.click();
     await vi.waitFor(() => expect(nevar.getAttribute('aria-label')).toBe('Stop the snow'));
-    expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi to Study To');
+    expect(el.querySelector('.pl__tema')!.textContent).toBe('Christmas Lo-fi');
+    expect(el.querySelector('[aria-current="true"]')!.textContent).toContain('Christmas Lo-fi');
     expect(el.querySelector('.pl__credito')).toBeNull();
     expect(el.querySelector('.pl__copos')).not.toBeNull();
     expect(el.querySelector('.pl__cortina')).toBeNull();
@@ -220,7 +228,7 @@ describe('PlanetaComponent', () => {
     await vi.waitFor(() => expect(el.querySelector('.pl__copos')).not.toBeNull());
     expect(el.querySelector('.pl__nubarron--llega.pl__nubarron--de-nieve')).not.toBeNull();
     expect(el.querySelector('.pl__llover')!.getAttribute('aria-label')).toBe('Make it rain');
-    expect(el.querySelector('.pl__tema')!.textContent).toBe('Lo-fi to Study To');
+    expect(el.querySelector('.pl__tema')!.textContent).toBe('Christmas Lo-fi');
   });
 
   it('con la nieve Angie va a su ventana sin la hoja, y la ventana es la navideña', async () => {

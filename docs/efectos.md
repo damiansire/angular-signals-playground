@@ -15,12 +15,13 @@ Los efectos del juego son grabaciones CC0, elegidas de oído por Damian sobre la
 
 ## Los efectos
 
-| Dónde             | Efectos                                                                                   |
-| ----------------- | ----------------------------------------------------------------------------------------- |
-| La caída de Angie | `aplasta`, `salta`, `brillo` (se vuelve estrella), `chispa`, `viento` (bucle), `aterriza` |
-| La radio del sol  | `estatica` (bucle), `chasquido`, `dial`, `onda`                                           |
-| El prólogo        | `zumbido` (bucle), `tiron`, `vuelta`, `pop`, `disparo`, `pff`, `salto`, `bala`, `choque`  |
-| Las cinemáticas   | `toque`, `beat`, `transmision`                                                            |
+| Dónde                          | Efectos                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| La caída de Angie              | `aplasta`, `salta`, `brillo` (se vuelve estrella), `chispa`, `viento` (bucle), `aterriza`                                                   |
+| La radio del sol               | `estatica` (bucle), `chasquido`, `dial`, `onda`                                                                                             |
+| El prólogo                     | `zumbido` (bucle), `tiron`, `vuelta`, `pop`, `disparo`, `pff`, `salto`, `bala`, `choque`                                                    |
+| Las cinemáticas                | `toque`, `beat`, `transmision`                                                                                                              |
+| El planeta de Angie (`/music`) | `puerta`, `sorbo`, `hierve`, `charco`, `lanza`, `plaf`, `amasa`, `patina`, `paraguas`, `asciende`, `desciende`: generados con Lyria (abajo) |
 
 ## De dónde salen (todo CC0)
 
@@ -34,10 +35,26 @@ Los efectos del juego son grabaciones CC0, elegidas de oído por Damian sobre la
 
 Las fuentes no van a git: se bajan a `tmp/efectos/` y se pasan a WAV en `tmp/efectos/plano/`.
 
+## Los del planeta, generados con Lyria
+
+Pedido de Damian (2026-12-21): que todo lo que Angie hace en su planeta suene, con efectos generados
+y no sintetizados. Sin sintetizado de respaldo: si el archivo no llegó, esa vez no suena.
+
+- `scripts/efectos-lyria.mjs` (con `scripts/efectos-lyria.json`, los pedidos) genera dos tomas por efecto
+  en `tmp/efectos-lyria/` y una página para escucharlas, `tmp/efectos-lyria/escuchar.html`. Cada toma
+  cuesta lo mismo que una canción (`costoPorCancion` de `scripts/musica.json`).
+- Lyria compone: a veces devuelve música en vez de un golpe suelto. Las del café, el ascenso y el
+  descenso salieron así, y quedaron recortes cortos de un pasaje.
+- La toma elegida pasa a WAV en `tmp/efectos/plano/lyria-<toma>.wav` y entra por `efectos.mjs` como
+  cualquier otra fuente. Las eligió Claude por lo que se puede medir (sonidos sueltos con silencio entre
+  medio), porque Damian se lo delegó: **falta escucharlas en la escena**. Los pasos en la nieve se
+  generaron y no se usan: Angie camina casi todo el tiempo, y un sonido constante cansa.
+
 ## Cómo se cambia un efecto
 
 1. Elegir la fuente nueva, CC0 y de oído (Claude no oye: Earshot puede proponer candidatos).
 2. Ponerla en `fuente` de ese efecto en `scripts/efectos.json`, con su `dura` y su `volumen`; un
    sonido que dura lo que la escena lleva `"sostenido": true` y se corta como bucle, con un segundo
    de cruce del final sobre el comienzo.
-3. `node scripts/efectos.mjs` (con un ffmpeg en `FFMPEG`).
+3. `node scripts/efectos.mjs` (con un ffmpeg en `FFMPEG`). Un efecto cuya fuente no está en esta
+   computadora conserva el recorte que ya tenía.

@@ -5,6 +5,8 @@ import {
   ElementRef,
   afterNextRender,
   computed,
+  effect,
+  untracked,
   inject,
   linkedSignal,
   signal,
@@ -19,6 +21,7 @@ import { angieEnLuz, type AngieEnLuz } from '../angie-en-luz';
 import { cuerpoQueSeDisuelve, tramo } from '../haces-de-luz';
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
+import { precargarEfectos, tocarEfecto, type EfectoGrabado } from '../efectos-grabados';
 import type { Emisora } from '../musica-de-fondo';
 import { MUSICA_EMISORAS } from '../musica-emisoras';
 import { tocarEnLinea, tocarGrabada } from '../musica-grabada';
@@ -107,6 +110,8 @@ const EN_LUZ = 0.74;
 const SE_DISUELVE_S = 1.2;
 const SE_FORMA_DESDE_S = 0.8;
 const SE_FORMA_HASTA_S = 2.1;
+/** One push of her skates every so often while she glides: about the length of its sound. */
+const PATINA_MS = 3000;
 
 /** Out in the snow she wraps up in her scarf; in the rain she takes her umbrella. */
 type Abrigo = 'bufanda' | 'paraguas';
@@ -128,11 +133,18 @@ const NOMBRES_EN: Readonly<Record<string, string>> = {
   'casa-c': 'Homecoming Sky',
   'casa-a': 'Heading Home',
   'casa-b': 'Quiet Flight',
+  'nieve-a': 'Music Box in the Snow',
+  'nieve-b': 'Christmas Lo-fi',
+  'nieve-c': 'Fireside Jazz',
 };
+const enIngles = (m: 'colina' | 'manual' | 'arco1' | 'casa' | 'nieve'): Emisora[] =>
+  MUSICA_EMISORAS[m].emisoras.map((e) => ({ ...e, nombre: NOMBRES_EN[e.id] ?? e.nombre }));
 /** The themes of this first version: none of their names tells how the story ends. */
 export const TEMAS: readonly Emisora[] = (['colina', 'manual', 'arco1', 'casa'] as const).flatMap(
-  (m) => MUSICA_EMISORAS[m].emisoras.map((e) => ({ ...e, nombre: NOMBRES_EN[e.id] ?? e.nombre })),
+  enIngles,
 );
+/** Made for the snow, which falls only at Christmas: the first one comes with it. */
+export const NAVIDENAS: readonly Emisora[] = enIngles('nieve');
 /**
  * The rain's own theme: three hours hosted outside the repository (docs/planeta.md), from its second
  * song on. If it cannot be heard, it rains with the lo-fi of the manual.
@@ -146,7 +158,7 @@ const LLUVIA = {
     enlace: 'https://www.youtube.com/watch?v=DvfSPb8VWC4&t=180s',
   },
 } as const;
-/** The rain's when it cannot be heard, and the snow's: the rain's own theme has rain in it. */
+/** The rain's when it cannot be heard: the rain's own theme has rain in it. */
 const LO_FI: Emisora = TEMAS.find((t) => t.id === MUSICA_EMISORAS.manual.emisoras[0].id)!;
 const VOLUMEN = 0.34;
 /** Times each theme goes round before the next one comes in by itself. */
@@ -273,6 +285,8 @@ export class PlanetaComponent {
   /** The star she is, going up or coming down. */
   protected readonly estrellaDeAngie = signal<'sube' | 'baja' | null>(null);
   private luz: AngieEnLuz | null = null;
+  /** When the last push of her skates sounded. */
+  private ultimoImpulso = 0;
   /** How much of the snowman stands: 0 is none, 4 has its face. */
   protected readonly muneco = signal(0);
   private derretido: ReturnType<typeof setTimeout> | undefined;
@@ -325,14 +339,16 @@ export class PlanetaComponent {
   private readonly suenaElClima = signal(false);
   private sonabaAntes = false;
   protected readonly tema = computed(() =>
-    this.suenaElClima() ? this.temaDelClima() : TEMAS[this.indice()],
+    this.suenaElClima() ? this.temaDelClima() : this.temas[this.indice()],
   );
   protected readonly sonando = signal(false);
   /** Every song of the radio, to choose one. */
-  protected readonly temas = TEMAS;
+  protected readonly temas = this.navidad ? [...TEMAS, ...NAVIDENAS] : TEMAS;
   protected readonly lista = signal(false);
-  /** Which one is on, or -1 while the weather's theme plays. */
-  protected readonly indiceElegido = computed(() => (this.suenaElClima() ? -1 : this.indice()));
+  /** Which one is on; while the weather's theme plays, that one, or -1 if it is not in the list. */
+  protected readonly indiceElegido = computed(() =>
+    this.suenaElClima() ? this.temas.indexOf(this.temaDelClima() as Emisora) : this.indice(),
+  );
   /** Only while the theme of somebody else is what plays. */
   protected readonly credito = computed(() => {
     const tema = this.tema();
@@ -361,6 +377,15 @@ export class PlanetaComponent {
     this.rosaTapada.set([undefined, 'salir', 'destapar', 'dormir'].includes(desde));
     this.tiznado.set([undefined, 'salir', 'destapar', 'deshollinar'].includes(desde));
     const llega = inject(Router).currentNavigation()?.extras.info === LLEGA_DE_LA_ELECCION;
+    // What she does sounds (generated with Lyria, docs/efectos.md). Each sound follows the state it
+    // belongs to, wherever in her day or in what she is asked that state is set.
+    effect(() => this.puerta() && this.suena('puerta'));
+    effect(() => this.hierve() && this.suena('hierve'));
+    effect(() => this.taza() === 'sorbo' && this.suena('sorbo'));
+    effect(() => this.abrigo() === 'paraguas' && this.suena('paraguas'));
+    effect(() => [1, 2, 3].includes(this.muneco()) && this.suena('amasa'));
+    effect(() => this.salpica() > 0 && this.suena('charco'));
+    effect(() => this.tiro() > 0 && this.suena('lanza'));
     let cuadro = 0;
     afterNextRender(() => {
       // They chose the music: that touch lets it sound.
@@ -434,6 +459,11 @@ export class PlanetaComponent {
     }
     if (m.caminata) {
       this.angie().caminar(m.caminata.fase, m.caminata.apertura, m.rumbo);
+      // On her skates, each push of the glide.
+      if (m.paso.accion === 'patinar' && performance.now() - this.ultimoImpulso > PATINA_MS) {
+        this.ultimoImpulso = performance.now();
+        this.suena('patina');
+      }
       return;
     }
     while (this.hitos.length && this.hitos[0][0] <= m.hace) this.hitos.shift()![1]();
@@ -932,6 +962,7 @@ export class PlanetaComponent {
               this.enLuz.set(true);
               this.manosDelAbrazo(0);
               a.expresar('silencio');
+              this.suena('asciende');
             },
           ],
           [SE_DISUELVE_S - 0.2, () => this.estrellaDeAngie.set('sube')],
@@ -941,6 +972,7 @@ export class PlanetaComponent {
         // Meanwhile the planet has turned under the sky: she falls as a star and forms again.
         return [
           [0, () => this.estrellaDeAngie.set('baja')],
+          [0, () => this.suena('desciende')],
           [SE_FORMA_DESDE_S, () => this.estrellaDeAngie.set(null)],
           [SE_FORMA_HASTA_S, () => this.volverDeLaLuz()],
           [SE_FORMA_HASTA_S, () => a.saltar(0.4)],
@@ -990,6 +1022,7 @@ export class PlanetaComponent {
         // Three times: she scoops snow, packs it in her hand and throws it far.
         const bola = (desde: number): Hito[] => [
           [desde, () => this.agachada.set(true)],
+          [desde + 0.25, () => this.suena('amasa')],
           [desde + 0.5, () => this.agachada.set(false)],
           [desde + 0.5, () => this.enMano.set('bola')],
           [
@@ -1001,6 +1034,8 @@ export class PlanetaComponent {
             },
           ],
           [desde + 1.3, () => a.expresarUnRato('guia', 800)],
+          // When the snowball lands, far ahead (`pl-plaf`).
+          [desde + 2.1, () => this.suena('plaf')],
         ];
         return [...bola(0.2), ...bola(2.3), ...bola(4.4), [6.4, () => a.saludar()]];
       }
@@ -1068,7 +1103,7 @@ export class PlanetaComponent {
     if (ahora) {
       if (!antes) this.sonabaAntes = this.sonando();
       // Each rain tries again: the connection may be back.
-      this.temaDelClima.set(ahora === 'nieve' ? LO_FI : LLUVIA);
+      this.temaDelClima.set(ahora === 'nieve' ? NAVIDENAS[0] : LLUVIA);
       this.suenaElClima.set(true);
       sonido().desbloquear();
       this.tocar();
@@ -1142,10 +1177,13 @@ export class PlanetaComponent {
 
   private ponerElCuaje(valor: number): void {
     const v = Math.min(1, Math.max(0, valor));
-    if (v === this.cuaje && this.anfitrion.style.getPropertyValue('--cuaje')) return;
     this.cuaje = v;
     // Smoothstep: hardly anything at the start and at the end, so there is no moment to point at.
-    this.anfitrion.style.setProperty('--cuaje', (v * v * (3 - 2 * v)).toFixed(4));
+    // In steps of 1%: written every frame, the whole planet was restyled every frame while it snowed,
+    // and the snow ran at half speed. A step of 1% of opacity is not seen.
+    const cuaje = (v * v * (3 - 2 * v)).toFixed(2);
+    if (this.anfitrion.style.getPropertyValue('--cuaje') !== cuaje)
+      this.anfitrion.style.setProperty('--cuaje', cuaje);
   }
 
   // ─── The radio ───────────────────────────────────────────────────────────────────────────────
@@ -1164,7 +1202,7 @@ export class PlanetaComponent {
   protected cambiarTema(hacia: 1 | -1): void {
     // From the weather's theme the next one is the one that was on before it.
     if (this.suenaElClima()) this.suenaElClima.set(false);
-    else this.indice.update((i) => (i + hacia + TEMAS.length) % TEMAS.length);
+    else this.indice.update((i) => (i + hacia + this.temas.length) % this.temas.length);
     if (this.sonando()) this.tocar();
     else this.alternarMusica();
   }
@@ -1180,7 +1218,14 @@ export class PlanetaComponent {
     if (this.lista() && !(e.target as Element).closest('.pl__radio')) this.lista.set(false);
   }
 
+  /** A sound of what she does, when there is sound. Not ready yet, it keeps quiet: no synthesized one. */
+  private suena(cual: EfectoGrabado): void {
+    // Not a dependency of the effect that asks for it: turning the sound on must not replay it.
+    untracked(() => tocarEfecto(cual));
+  }
+
   private tocar(): void {
+    precargarEfectos();
     clearTimeout(this.siguiente);
     this.musica?.apagar(0.8);
     const salida = () => sonido().salidaDeMusica();

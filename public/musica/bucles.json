@@ -287,5 +287,26 @@
   "sting-final-a": {
     "toma": "sting-final-a.9a1d4d46f5.mp3",
     "archivo": "sting-final-a.a24d0faa.mp3"
+  },
+  "nieve-a": {
+    "toma": "nieve-a.def1aa5abc.mp3",
+    "archivo": "nieve-a.0267ac2b.mp3",
+    "desde": 1,
+    "hasta": 52.1796,
+    "tempo": 74.99
+  },
+  "nieve-b": {
+    "toma": "nieve-b.9f74e1e4ad.mp3",
+    "archivo": "nieve-b.90d2c182.mp3",
+    "desde": 1,
+    "hasta": 50.2493,
+    "tempo": 78.02
+  },
+  "nieve-c": {
+    "toma": "nieve-c.8e6cbe803c.mp3",
+    "archivo": "nieve-c.42095f07.mp3",
+    "desde": 1,
+    "hasta": 46.1765,
+    "tempo": 85
   }
 }
