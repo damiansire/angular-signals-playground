@@ -12,6 +12,7 @@ import {
   PATINADA,
   RADIO,
   SALTO_DE_LUZ,
+  VUELVE_A_MIRAR_S,
   VELOCIDAD,
   amanecer,
   caminataA,
@@ -500,6 +501,74 @@ describe('la rutina de Angie en su planeta', () => {
       for (const m of ms.filter((m) => m.paso.accion !== 'siesta'))
         expect(m.hora).toBeCloseTo(ms[0].hora);
       sinSaltos(ms);
+    });
+
+    it('al volver a la ventana se queda dos sorbos antes de salir por lo siguiente', () => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, 'comer');
+      const ms: Momento[] = [];
+      let pidioOtro = false;
+      for (let s = 0; s < 90; s += CUADRO) {
+        if (Math.abs(s - 25) < CUADRO / 2) rutina.antojar('cafe');
+        const m = rutina.avanzar(CUADRO, s >= 1, s >= 1);
+        // Back at her window after the first coffee, she is asked for a second one.
+        if (!pidioOtro && s > 26 && m.paso.accion === 'refugiarse' && !m.caminata) {
+          rutina.antojar('cafe');
+          pidioOtro = true;
+        }
+        ms.push(m);
+      }
+      expect(acciones(ms).slice(3)).toEqual([
+        'refugiarse',
+        'abrigarse',
+        'cafecito',
+        'refugiarse',
+        'abrigarse',
+        'cafecito',
+        'refugiarse',
+      ]);
+      const vuelve = ms.findIndex(
+        (m, n) => n > 0 && m.paso.accion === 'refugiarse' && ms[n - 1].paso.accion === 'cafecito',
+      );
+      const sale = ms.findIndex((m, n) => n > vuelve && m.paso.accion === 'abrigarse');
+      expect((sale - vuelve) * CUADRO).toBeGreaterThan(VUELVE_A_MIRAR_S + DURA.refugiarse - 0.1);
+    });
+
+    it('se puede cancelar lo que está haciendo: sigue con lo próximo o vuelve', () => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, 'siesta');
+      const ms: Momento[] = [];
+      rutina.antojar('vuelta');
+      rutina.antojar('bailar');
+      for (let s = 0; s < 3; s += CUADRO) ms.push(rutina.avanzar(CUADRO));
+      rutina.cancelar();
+      expect(rutina.antojo).toBe('bailar');
+      for (let s = 0; s < 1; s += CUADRO) ms.push(rutina.avanzar(CUADRO));
+      rutina.cancelar();
+      expect(rutina.antojo).toBeNull();
+      for (let s = 0; s < 20; s += CUADRO) ms.push(rutina.avanzar(CUADRO));
+      expect(acciones(ms)).toEqual(['vuelta', 'bailar', 'siesta']);
+      sinSaltos(ms);
+    });
+
+    it('cancelado mientras se abriga, vuelve a la ventana sin salir', () => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, 'comer');
+      const ms: Momento[] = [];
+      for (let s = 0; s < 40; s += CUADRO) {
+        if (Math.abs(s - 25) < CUADRO / 2) rutina.antojar('muneco');
+        const m = rutina.avanzar(CUADRO, s >= 1, s >= 1);
+        if (m.paso.accion === 'abrigarse' && m.hace > 1) rutina.cancelar();
+        ms.push(m);
+      }
+      expect(acciones(ms).slice(3)).toEqual(['refugiarse', 'abrigarse', 'refugiarse']);
+      expect(
+        ms.filter(
+          (m) =>
+            m.paso.accion !== 'comer' &&
+            m.caminata &&
+            m.paso.accion === 'refugiarse' &&
+            m.hora > 99,
+        ),
+      ).toEqual([]);
+      expect(ms.at(-1)!.caminata).toBeNull();
     });
   });
 });

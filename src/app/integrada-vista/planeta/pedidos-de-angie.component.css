@@ -128,7 +128,6 @@ svg {
   height: 44px;
   color: #fffdf6;
   background: #c4005a;
-  cursor: default;
   outline: 3px solid #fffdf6;
 }
 @media (max-width: 760px) {

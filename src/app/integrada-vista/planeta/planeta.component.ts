@@ -1070,6 +1070,26 @@ export class PlanetaComponent {
     this.cola.set(rutina.cola);
   }
 
+  /** She leaves what she was doing for this, with nothing left halfway. */
+  protected cancelar(): void {
+    const rutina = this.rutina;
+    if (!rutina?.antojo) return;
+    const estaba = this.pasoActual?.accion;
+    rutina.cancelar();
+    // Indoors, putting on her scarf, there is nothing out there to leave.
+    if (estaba !== 'abrigarse') {
+      this.hitos = [];
+      this.soltarTodo();
+      this.charco.set(false);
+      this.angie().dejarDeEscuchar();
+      // The pot was heating on its volcano: she takes it with her as she goes.
+      if (estaba === 'cafecito' && this.nieva() && this.clima() === 'nieve')
+        this.llevaCafetera.set(true);
+    }
+    this.antojo.set(rutina.antojo);
+    this.cola.set(rutina.cola);
+  }
+
   protected quitar(n: number): void {
     this.rutina?.quitar(n);
     this.cola.set(this.rutina?.cola ?? []);

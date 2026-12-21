@@ -3,9 +3,18 @@
 @if (antojo() || cola().length) {
   <ol class="pd__fila" aria-label="Angie's to-do list">
     @if (antojo(); as ahora) {
-      <li class="pd__fila-ahora" [title]="nombreDe(ahora)">
-        <svg [appIconoDelAntojo]="ahora" />
-        <span class="pd__oculto">Now: {{ nombreDe(ahora) }}</span>
+      <li>
+        <!-- What she is doing now can be stopped too: she goes on to the next, or back. -->
+        <button
+          class="pd__fila-ahora"
+          type="button"
+          [attr.aria-label]="'Stop: ' + nombreDe(ahora)"
+          [title]="'Stop: ' + nombreDe(ahora)"
+          (click)="cancelar.emit()"
+        >
+          <svg [appIconoDelAntojo]="ahora" />
+          <span class="pd__fila-quitar" aria-hidden="true">×</span>
+        </button>
       </li>
     }
     @for (c of cola(); track $index) {

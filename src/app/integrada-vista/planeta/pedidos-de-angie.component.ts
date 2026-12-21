@@ -41,6 +41,8 @@ export class PedidosDeAngieComponent {
   readonly pedir = output<Antojo>();
   /** Takes back the one in that place of the line. */
   readonly quitar = output<number>();
+  /** Stops what she is doing now. */
+  readonly cancelar = output<void>();
 
   /** The column; the light has its own button. */
   protected readonly enLaColumna = computed(() =>

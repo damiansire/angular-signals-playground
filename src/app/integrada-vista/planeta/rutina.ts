@@ -122,6 +122,11 @@ export type Antojo =
   'cafe' | 'vuelta' | 'pasear' | 'bailar' | 'charco' | 'patinar' | 'muneco' | 'ascender';
 /** How many can wait their turn, besides the one she is doing. */
 export const EN_COLA = 4;
+/**
+ * Seconds she stays at her window when she comes back in, before going out for what is next: two sips
+ * of her coffee. Straight out again, she seemed to go in only to turn round.
+ */
+export const VUELVE_A_MIRAR_S = 12;
 
 /** Seconds each thing takes. */
 export const DURA: Readonly<Record<Accion, number>> = {
@@ -313,6 +318,8 @@ export interface Rutina {
   antojar(cual: Antojo): void;
   /** Takes back one of those still waiting their turn. */
   quitar(n: number): void;
+  /** Leaves what she is doing of it, for the next in the line or the way back. */
+  cancelar(): void;
   /** What she is doing of what she was asked. */
   readonly antojo: Antojo | null;
   /** What is still waiting its turn, in order. */
@@ -386,6 +393,8 @@ export function crearRutina(
   let antojo: Antojo | null = null;
   /** The rest of it. Each one is made when it starts, from wherever she is then. */
   let porHacer: (() => Paso)[] = [];
+  /** What is left of looking out of her window after coming back in. */
+  let sigueMirando = 0;
   /** Each time she comes down as light, on the other side of where she went up. */
   let haciaDondeBaja: 1 | -1 = 1;
   /** She went out into the snow or the rain for it, and they do not send her back in. */
@@ -449,7 +458,7 @@ export function crearRutina(
   const puedeDejarlo = (): boolean => {
     const { accion } = tramo.paso;
     // At her window she has nothing to do but look.
-    if (accion === 'refugiarse') return cae && hace >= DURA.refugiarse;
+    if (accion === 'refugiarse') return cae && hace >= DURA.refugiarse && sigueMirando <= 0;
     if (tramo.paso !== plan[i] || cae) return false;
     // Carrying her stool to the second sunset she does not drop it.
     if (recorrido < Math.abs(tramo.paso.grados - tramo.sale) * UNIDADES_POR_GRADO)
@@ -469,8 +478,10 @@ export function crearRutina(
       ir(porHacer.shift()!());
       return;
     }
-    if (cae) porLaLluvia('refugiarse', cerca(0));
-    else if (llevaCafe) {
+    if (cae) {
+      sigueMirando = VUELVE_A_MIRAR_S;
+      porLaLluvia('refugiarse', cerca(0));
+    } else if (llevaCafe) {
       llevaCafe = false;
       porLaLluvia('devolver', cerca(VOLCANES[1] - AL_PIE_DE_LA_CAFETERA));
     } else {
@@ -576,6 +587,18 @@ export function crearRutina(
     quitar(n) {
       pedidos = pedidos.filter((_, i) => i !== n);
     },
+    cancelar() {
+      if (antojo === null) return;
+      if (tramo.paso.accion === 'abrigarse') {
+        // Still wrapping up indoors: the next thing goes out of the same door, or back to the window.
+        antojo = elSiguiente();
+        if (antojo) porHacer = pasosDe(antojo);
+        else porLaLluvia('refugiarse', grados);
+        return;
+      }
+      porHacer = [];
+      terminarAntojo();
+    },
     avanzar(dt, llueve = false, nieva = false) {
       conCafe = nieva;
       cae = llueve;
@@ -600,6 +623,8 @@ export function crearRutina(
         if (recorrido < total) return momento(caminataA(recorrido, total, andar));
       } else {
         hace += dt;
+        if (paso.accion === 'refugiarse' && hace >= DURA.refugiarse)
+          sigueMirando = Math.max(0, sigueMirando - dt);
       }
       grados = paso.grados;
       const dura = DURA[paso.accion];
