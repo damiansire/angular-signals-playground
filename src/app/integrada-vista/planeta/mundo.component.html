@@ -233,6 +233,50 @@
     <path d="M80 -124H100L96 -100H84Z" fill="#ffd46a" stroke="#6b4632" stroke-width="3" />
   </g>
 
+  @if (muneco() > 0) {
+    <!-- The snowman she builds when asked, against the wall of her house. It melts with the snow. -->
+    <g [attr.transform]="'rotate(' + -gradosDelMuneco + ') translate(0 -640)'">
+      <g class="pl__muneco" [class.pl__muneco--derrite]="derrite()">
+        <g class="pl__brota">
+          <ellipse cy="-2" rx="54" ry="10" fill="#d4e3f2" />
+          <circle cy="-38" r="42" fill="#f7fbff" />
+          <path d="M-20 -76A42 42 0 0 0 -8 4A42 42 0 0 1 -20 -76Z" fill="#d4e3f2" />
+        </g>
+        @if (muneco() > 1) {
+          <g class="pl__brota">
+            <circle cy="-100" r="30" fill="#f7fbff" />
+            <path d="M-14 -126A30 30 0 0 0 -6 -72A30 30 0 0 1 -14 -126Z" fill="#d4e3f2" />
+          </g>
+        }
+        @if (muneco() > 2) {
+          <g class="pl__brota">
+            <circle cy="-146" r="22" fill="#f7fbff" />
+            <path d="M-10 -166A22 22 0 0 0 -4 -126A22 22 0 0 1 -10 -166Z" fill="#d4e3f2" />
+          </g>
+        }
+        @if (muneco() > 3) {
+          <g class="pl__brota">
+            <path
+              d="M-26 -104L-70 -132M-58 -125L-66 -142M28 -104L54 -118M46 -114L54 -128"
+              stroke="#85553a"
+              stroke-width="5"
+              stroke-linecap="round"
+              fill="none"
+            />
+            <circle cx="-8" cy="-150" r="3.6" fill="#3a2f3d" />
+            <circle cx="9" cy="-150" r="3.6" fill="#3a2f3d" />
+            <path d="M0 -142L-24 -137L0 -134Z" fill="#f08a2a" />
+            <circle cy="-108" r="3.6" fill="#3a2f3d" />
+            <circle cy="-92" r="3.6" fill="#3a2f3d" />
+            <!-- The same scarf as hers. -->
+            <path d="M-24 -126Q0 -116 24 -126L26 -118Q0 -106 -26 -118Z" fill="#d3202c" />
+            <path d="M14 -120L22 -96L32 -100L26 -122Z" fill="#a5121f" />
+          </g>
+        }
+      </g>
+    </g>
+  }
+
   <!-- The garden's fence and its sign, behind the plants. -->
   @for (g of cerca; track g) {
     <g [attr.transform]="'rotate(' + -g + ') translate(0 -640)'">

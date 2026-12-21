@@ -15,6 +15,8 @@ import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
+import { angieEnLuz, type AngieEnLuz } from '../angie-en-luz';
+import { cuerpoQueSeDisuelve, tramo } from '../haces-de-luz';
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
 import type { Emisora } from '../musica-de-fondo';
@@ -22,18 +24,22 @@ import { MUSICA_EMISORAS } from '../musica-emisoras';
 import { tocarEnLinea, tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
 import { BanquitoComponent } from './banquito.component';
+import { BufandaComponent } from './bufanda.component';
 import { CafeteraComponent } from './cafetera.component';
 import { CosechaComponent } from './cosecha.component';
+import { EstrellaDeAngieComponent } from './estrella-de-angie.component';
 import { GorroComponent } from './gorro.component';
 import { LLEGA_DE_LA_ELECCION } from './llegada';
 import { MundoComponent } from './mundo.component';
 import { NAVIDAD } from './navidad';
 import { NubeComponent } from './nube.component';
+import { ANTOJOS, PedidosDeAngieComponent } from './pedidos-de-angie.component';
 import { ESTRELLAS } from './planeta-dibujo';
 import {
   BANQUITO,
   DESDE_LA_ELECCION,
   DURA,
+  EN_COLA,
   HUERTO_INICIAL,
   SALE_A_LOS,
   VOLCANES,
@@ -42,10 +48,12 @@ import {
   crearRutina,
   trabajar,
   type Accion,
+  type Antojo,
   type Cantero,
   type Cultivo,
   type Momento,
   type Paso,
+  type Rutina,
 } from './rutina';
 import { SolComponent } from './sol.component';
 import { TazaComponent } from './taza.component';
@@ -63,6 +71,36 @@ type Clima = 'lluvia' | 'nieve';
 
 /** In the house, at its door or out on the path. */
 type Profundidad = 'adentro' | 'umbral' | 'afuera';
+
+/** What she does when asked, and what she goes out with: not part of her day. */
+const DEL_ANTOJO: readonly Accion[] = [
+  'abrigarse',
+  'cafecito',
+  'vuelta',
+  'pasear',
+  'bailar',
+  'charco',
+  'ascender',
+  'descender',
+  'patinar',
+  'resbalar',
+  'muneco',
+];
+/** She keeps her scarf or her umbrella until she is back to her day or in her house. */
+const CON_ABRIGO: readonly Accion[] = [...DEL_ANTOJO, 'refugiarse', 'devolver'];
+
+/**
+ * How far her body goes into light before she leaves as a star (`cuerpoQueSeDisuelve`): the gem and
+ * the face are gone, and the wisps nearly. The same curve backwards brings her back.
+ */
+const EN_LUZ = 0.74;
+/** Seconds into going up when only light is left, and into coming down when she starts to form. */
+const SE_DISUELVE_S = 1.2;
+const SE_FORMA_DESDE_S = 0.8;
+const SE_FORMA_HASTA_S = 2.1;
+
+/** Out in the snow she wraps up in her scarf; in the rain she takes her umbrella. */
+type Abrigo = 'bufanda' | 'paraguas';
 
 /**
  * This page speaks English while the game it shares its stations with speaks Spanish, so the names
@@ -123,12 +161,15 @@ const ARCOIRIS_MS = 16_000;
   selector: 'app-planeta',
   imports: [
     BanquitoComponent,
+    BufandaComponent,
     CafeteraComponent,
     CosechaComponent,
+    EstrellaDeAngieComponent,
     GorroComponent,
     MascotaVivaComponent,
     MundoComponent,
     NubeComponent,
+    PedidosDeAngieComponent,
     RouterLink,
     SolComponent,
     TazaComponent,
@@ -146,6 +187,7 @@ export class PlanetaComponent {
   protected readonly bichos = [24, 47, 83, 101, 139, 158, 197, 221, 256, 283, 317, 338];
 
   private readonly angie = viewChild.required(MascotaVivaComponent);
+  private readonly cajaDeAngie = viewChild.required<ElementRef<HTMLElement>>('cajaDeAngie');
   private readonly mundo = viewChild.required<ElementRef<HTMLElement>>('mundo');
   private readonly humo = viewChild.required<ElementRef<HTMLElement>>('humo');
   private readonly luces = viewChild.required<ElementRef<HTMLElement>>('luces');
@@ -195,6 +237,32 @@ export class PlanetaComponent {
   protected readonly senal = signal(false);
   protected readonly vida = signal(false);
   protected readonly flota = signal<'notas' | 'zzz' | null>(null);
+
+  // ─── What she is asked for ───────────────────────────────────────────────────────────────────
+
+  /** Without movement the planet is a still picture: there is nobody to ask. */
+  protected readonly quieta = sinMovimiento();
+  protected readonly antojo = signal<Antojo | null>(null);
+  /** What waits its turn. The routine makes a new line each time it changes. */
+  protected readonly cola = signal<readonly Antojo[]>([]);
+  protected readonly enCola = EN_COLA;
+  /** The buttons there are now: each weather has its own. */
+  protected readonly antojos = computed(() =>
+    ANTOJOS.filter(({ con }) => con.includes(this.clima() ?? 'sol')),
+  );
+  protected readonly abrigo = signal<Abrigo | null>(null);
+  /** The puddle under her feet, and each jump in it, to splash again. */
+  protected readonly charco = signal(false);
+  protected readonly salpica = signal(0);
+  /** Turned into light: what she wears goes with her. */
+  protected readonly enLuz = signal(false);
+  /** The star she is, going up or coming down. */
+  protected readonly estrellaDeAngie = signal<'sube' | 'baja' | null>(null);
+  private luz: AngieEnLuz | null = null;
+  /** How much of the snowman stands: 0 is none, 4 has its face. */
+  protected readonly muneco = signal(0);
+  private derretido: ReturnType<typeof setTimeout> | undefined;
+  private rutina: Rutina | null = null;
 
   // ─── The rain and the snow ────────────────────────────────────────────────────────────────────────────────
 
@@ -289,6 +357,7 @@ export class PlanetaComponent {
         llega && !quieta
           ? crearRutina(this.canteros, 'destapar', DESDE_LA_ELECCION)
           : crearRutina(this.canteros, quieta ? 'escuchar' : desde);
+      this.rutina = rutina;
       this.pintar(rutina.avanzar(0));
       // `?llueve` opens with rain, and `?nieva` with snow, to review them. Whoever chose to listen
       // to music at Christmas finds the snow already falling: that is the weather it was made for.
@@ -306,6 +375,8 @@ export class PlanetaComponent {
           this.cuaje + (this.clima() === 'nieve' ? dt / CUAJA_S : -dt / SE_DERRITE_S),
         );
         this.pintar(rutina.avanzar(dt, this.clima() !== null, this.clima() === 'nieve'));
+        this.antojo.set(rutina.antojo);
+        this.cola.set(rutina.cola);
         cuadro = requestAnimationFrame(correr);
       };
       cuadro = requestAnimationFrame(correr);
@@ -314,6 +385,7 @@ export class PlanetaComponent {
       cancelAnimationFrame(cuadro);
       clearTimeout(this.esconder);
       clearTimeout(this.finDelArcoiris);
+      clearTimeout(this.derretido);
       this.callar();
     });
   }
@@ -329,6 +401,15 @@ export class PlanetaComponent {
     this.pintarCielo(m);
 
     if (m.paso !== this.pasoActual || !!m.caminata !== this.caminaba) {
+      const { accion } = m.paso;
+      // Asked for something, she drops what she was doing, as with the rain.
+      if (DEL_ANTOJO.includes(accion) && !DEL_ANTOJO.includes(this.pasoActual?.accion ?? 'salir')) {
+        this.soltarTodo();
+        this.angie().dejarDeEscuchar();
+      }
+      if (!CON_ABRIGO.includes(accion)) this.abrigo.set(null);
+      // The rain may come while she is light: she is herself again at once.
+      if (accion !== 'ascender' && accion !== 'descender') this.volverDeLaLuz();
       this.pasoActual = m.paso;
       this.caminaba = !!m.caminata;
       if (m.caminata) this.salirHacia(m.paso, m.grados);
@@ -339,9 +420,18 @@ export class PlanetaComponent {
       return;
     }
     while (this.hitos.length && this.hitos[0][0] <= m.hace) this.hitos.shift()![1]();
-    if (m.paso.accion === 'escuchar') {
+    const { accion } = m.paso;
+    if (this.luz && (accion === 'ascender' || accion === 'descender')) {
+      const t =
+        accion === 'ascender'
+          ? EN_LUZ * Math.min(1, m.hace / SE_DISUELVE_S)
+          : EN_LUZ * (1 - tramo(m.hace, SE_FORMA_DESDE_S, SE_FORMA_HASTA_S));
+      this.luz.pintar(cuerpoQueSeDisuelve(t), t, m.hace);
+    }
+    if (accion === 'escuchar' || accion === 'bailar') {
       const tiempo = Math.floor((m.hace * 1000) / TIEMPO_MS);
-      if (tiempo !== this.tiempo && m.hace > 1.6 && m.hace < DURA.escuchar - 1) {
+      const empieza = accion === 'escuchar' ? 1.6 : 0.3;
+      if (tiempo !== this.tiempo && m.hace > empieza && m.hace < DURA[accion] - 1) {
         this.tiempo = tiempo;
         this.angie().escuchar(tiempo);
       }
@@ -394,14 +484,17 @@ export class PlanetaComponent {
   private salirHacia({ accion }: Paso, grados: number): void {
     this.hitos = [];
     this.soltarTodo();
-    // From the rain she runs; the snow makes her happy.
-    if (accion === 'refugiarse') this.angie().expresar(this.nieva() ? 'guia' : 'no_intervenir');
+    // From the rain she runs; the snow makes her happy, and so does running and gliding for fun.
+    // Under her umbrella the rain does not frighten her either.
+    if (accion === 'refugiarse')
+      this.angie().expresar(this.nieva() || this.abrigo() ? 'guia' : 'no_intervenir');
+    if (['vuelta', 'pasear', 'patinar', 'resbalar'].includes(accion)) this.angie().expresar('guia');
     // The second time she takes the stool she was sitting on.
     const loLleva = accion === 'atardecer' && Math.abs(grados - (this.banquito() ?? 0)) < 1;
     if (loLleva) this.banquito.set(null);
     this.enMano.set(
       accion === 'refugiarse'
-        ? this.nieva()
+        ? this.nieva() || this.abrigo()
           ? null
           : 'hoja'
         : accion === 'regar'
@@ -707,6 +800,7 @@ export class PlanetaComponent {
             () => {
               this.puerta.set(false);
               this.enMano.set(null);
+              this.abrigo.set(null);
               a.expresar(null);
             },
           ],
@@ -732,6 +826,179 @@ export class PlanetaComponent {
           [2.3, () => a.saltar(0.5)],
           [2.5, () => a.expresarUnRato('guia', 1000)],
         ];
+      case 'abrigarse':
+        // From her window: while the camera goes back she wraps up, and then out of the door.
+        return [
+          [0, () => this.profundidad.set('adentro')],
+          [0, () => this.ventanas.set(true)],
+          [0.9, () => this.abrigo.set(this.clima() === 'lluvia' ? 'paraguas' : 'bufanda')],
+          [1.2, () => this.puerta.set(true)],
+          [1.5, () => this.profundidad.set('umbral')],
+          [1.9, () => this.profundidad.set('afuera')],
+          [2.5, () => this.puerta.set(false)],
+          [2.6, () => this.ventanas.set(false)],
+          [2.7, () => a.saltar(0.5)],
+          [2.9, () => a.expresarUnRato('guia', 1000)],
+        ];
+      case 'cafecito':
+        // With the pot in her hands she puts it back on its volcano to heat it again.
+        if (this.llevaCafetera())
+          return [
+            [0.15, () => a.saltar(0.5)],
+            [
+              0.5,
+              () => {
+                this.llevaCafetera.set(false);
+                this.hierve.set(true);
+              },
+            ],
+            [2.6, () => this.hierve.set(false)],
+            [2.8, () => a.saltar(0.5)],
+            [
+              3.1,
+              () => {
+                this.llevaCafetera.set(true);
+                a.expresar('guia');
+              },
+            ],
+            [4.6, () => a.expresar(null)],
+          ];
+        return [
+          [0, () => this.hierve.set(true)],
+          [0.35, () => a.saltar(0.5)],
+          [0.7, () => this.taza.set('mira')],
+          [0.9, () => this.hierve.set(false)],
+          [1.5, () => this.taza.set('sorbo')],
+          [1.5, () => a.expresar('silencio')],
+          [3, () => this.taza.set('mira')],
+          [3, () => a.expresar(null)],
+          [3.4, () => a.expresar('guia')],
+          [4.6, () => this.taza.set(null)],
+        ];
+      case 'vuelta':
+        return [
+          [0, () => a.saltar(0.7)],
+          [0.5, () => a.saludar()],
+          [2, () => a.expresar(null)],
+        ];
+      case 'pasear':
+        // Back where she set off, after the whole lap under the rain.
+        return [
+          [0, () => a.expresar('guia')],
+          [0.4, () => a.saludar()],
+          [1.6, () => a.expresar(null)],
+        ];
+      case 'charco': {
+        const salto = (fuerza: number) => (): void => a.saltar(fuerza);
+        const plaf = (): void => this.salpica.update((n) => n + 1);
+        return [
+          [0, () => this.charco.set(true)],
+          [0.2, () => a.expresar('guia')],
+          [0.3, salto(0.9)],
+          [0.75, plaf],
+          [1.5, salto(0.9)],
+          [1.95, plaf],
+          [2.7, salto(1.1)],
+          [3.2, plaf],
+          [3.7, () => a.saludar()],
+          [4.4, () => this.charco.set(false)],
+        ];
+      }
+      case 'ascender':
+        // As on the hill: eyes closed, she floats, resonates and turns into light (`pintar`).
+        return [
+          [
+            0,
+            () => {
+              this.luz ??= angieEnLuz(this.cajaDeAngie().nativeElement, false);
+              this.enLuz.set(true);
+              this.manosDelAbrazo(0);
+              a.expresar('silencio');
+            },
+          ],
+          [SE_DISUELVE_S - 0.2, () => this.estrellaDeAngie.set('sube')],
+          [DURA.ascender - 0.05, () => this.estrellaDeAngie.set(null)],
+        ];
+      case 'descender':
+        // Meanwhile the planet has turned under the sky: she falls as a star and forms again.
+        return [
+          [0, () => this.estrellaDeAngie.set('baja')],
+          [SE_FORMA_DESDE_S, () => this.estrellaDeAngie.set(null)],
+          [SE_FORMA_HASTA_S, () => this.volverDeLaLuz()],
+          [SE_FORMA_HASTA_S, () => a.saltar(0.4)],
+          [SE_FORMA_HASTA_S + 0.1, () => a.expresarUnRato('guia', 1200)],
+        ];
+      case 'bailar':
+        // To the beat of the radio (`pintar`), with a hop every few beats.
+        return [
+          [0, () => this.flota.set('notas')],
+          [0, () => a.expresar('guia')],
+          [2.2, () => a.saltar(0.45)],
+          [4.4, () => a.saltar(0.45)],
+          [6.6, () => a.saltar(0.6)],
+          [
+            DURA.bailar - 1,
+            () => {
+              this.flota.set(null);
+              a.dejarDeEscuchar();
+              a.saludar();
+            },
+          ],
+          [DURA.bailar - 0.4, () => a.expresar(null)],
+        ];
+      case 'patinar':
+        // The first glide goes well: she keeps her balance and is proud of it.
+        return [
+          [0, () => a.inclinarse(1)],
+          [0.5, () => a.inclinarse(-1)],
+          [1, () => a.saludar()],
+        ];
+      case 'resbalar':
+        // The way back does not.
+        return [
+          [0, () => a.expresar('no_intervenir')],
+          [0, () => a.saltar(0.8)],
+          [0.45, () => a.sentarse()],
+          [1.7, () => a.expresar('guia')],
+          [1.9, () => a.suspirar()],
+          [2.7, () => a.pararse()],
+          [3, () => a.saludar()],
+          [3.5, () => a.expresar(null)],
+        ];
+      case 'muneco':
+        return [
+          [0.2, () => this.agachada.set(true)],
+          [0.7, () => this.muneco.set(1)],
+          [1.9, () => this.muneco.set(2)],
+          [2.9, () => this.agachada.set(false)],
+          [3, () => a.saltar(0.45)],
+          [3.4, () => this.muneco.set(3)],
+          [4.4, () => this.muneco.set(4)],
+          [4.4, () => a.inclinarse(1)],
+          [4.9, () => a.expresar('guia')],
+          [5.3, () => a.saludar()],
+          [6.5, () => a.expresar(null)],
+        ];
+    }
+  }
+
+  /** Her body back to its own springs and CSS. */
+  private volverDeLaLuz(): void {
+    if (this.luz) this.manosDelAbrazo(null);
+    this.luz?.limpiar();
+    this.luz = null;
+    this.enLuz.set(false);
+    this.estrellaDeAngie.set(null);
+  }
+
+  /**
+   * The hands she holds things with sitting down: `angieEnLuz` takes them only in its hug, and left
+   * alone they floated in the sky. `null` gives them back to her CSS.
+   */
+  private manosDelAbrazo(opacidad: number | null): void {
+    for (const el of this.cajaDeAngie().nativeElement.querySelectorAll<SVGElement>('.mv__abrazo')) {
+      if (opacidad === null) el.style.removeProperty('opacity');
+      else el.style.setProperty('opacity', String(opacidad));
     }
   }
 
@@ -751,7 +1018,12 @@ export class PlanetaComponent {
     const antes = this.clima();
     const ahora = antes === cual ? null : cual;
     this.clima.set(ahora);
+    this.soloLoQueVaConElTiempo();
     clearTimeout(this.finDelArcoiris);
+    // The snowman melts with the snow, and only once it has.
+    clearTimeout(this.derretido);
+    if (ahora !== 'nieve')
+      this.derretido = setTimeout(() => this.muneco.set(0), SE_DERRITE_S * 1000);
     // The rainbow needs the sun, and rain.
     this.arcoiris.set(!ahora && antes === 'lluvia' && !this.deNoche());
     if (ahora) {
@@ -776,6 +1048,31 @@ export class PlanetaComponent {
       this.asomada.set(ahora !== null);
       this.ventanaPuesta.set(ahora !== null);
     }
+  }
+
+  protected pedir(cual: Antojo): void {
+    this.rutina?.antojar(cual);
+    this.cola.set(this.rutina?.cola ?? []);
+  }
+
+  /**
+   * When the weather changes, what was asked for another one leaves her list: no snowman under the
+   * rain, no puddle in the sun. What she is doing she finishes.
+   */
+  private soloLoQueVaConElTiempo(): void {
+    const rutina = this.rutina;
+    if (!rutina) return;
+    const ahora = this.clima() ?? 'sol';
+    for (let n = rutina.cola.length - 1; n >= 0; n--) {
+      const { con } = ANTOJOS.find((a) => a.cual === rutina.cola[n])!;
+      if (!con.includes(ahora)) rutina.quitar(n);
+    }
+    this.cola.set(rutina.cola);
+  }
+
+  protected quitar(n: number): void {
+    this.rutina?.quitar(n);
+    this.cola.set(this.rutina?.cola ?? []);
   }
 
   /** The sun is what is left when nothing falls: it only stops the rain or the snow. */

@@ -1,0 +1,52 @@
+<!-- Her list: what she is doing now, next to the buttons, and what waits its turn, which can be
+  taken back. -->
+@if (antojo() || cola().length) {
+  <ol class="pd__fila" aria-label="Angie's to-do list">
+    @if (antojo(); as ahora) {
+      <li class="pd__fila-ahora" [title]="nombreDe(ahora)">
+        <svg [appIconoDelAntojo]="ahora" />
+        <span class="pd__oculto">Now: {{ nombreDe(ahora) }}</span>
+      </li>
+    }
+    @for (c of cola(); track $index) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-label]="'Take back: ' + nombreDe(c)"
+          [title]="'Take back: ' + nombreDe(c)"
+          (click)="quitar.emit($index)"
+        >
+          <svg [appIconoDelAntojo]="c" />
+          <span class="pd__fila-quitar" aria-hidden="true">×</span>
+        </button>
+      </li>
+    }
+  </ol>
+}
+<div class="pd__pedir" role="group" aria-label="Ask Angie">
+  @for (a of enLaColumna(); track a.cual) {
+    <button
+      type="button"
+      [class.pd__antojo--puesto]="antojo() === a.cual"
+      [disabled]="cerrado()"
+      [attr.aria-label]="a.nombre"
+      (click)="pedir.emit(a.cual)"
+    >
+      <!-- On hover or focus the button opens to the left with its name: the pill grows from it. -->
+      <span class="pd__nombre" aria-hidden="true">{{ a.nombre }}</span>
+      <svg [appIconoDelAntojo]="a.cual" />
+    </button>
+  }
+</div>
+<!-- Rising as light is a power more than a chore: alone, down in the corner across from the weather. -->
+<button
+  class="pd__ascender"
+  type="button"
+  [class.pd__antojo--puesto]="antojo() === 'ascender'"
+  [disabled]="cerrado()"
+  [attr.aria-label]="ascender.nombre"
+  (click)="pedir.emit('ascender')"
+>
+  <span class="pd__nombre" aria-hidden="true">{{ ascender.nombre }}</span>
+  <svg appIconoDelAntojo="ascender" />
+</button>

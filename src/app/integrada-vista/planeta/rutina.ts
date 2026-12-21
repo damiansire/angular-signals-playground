@@ -15,6 +15,8 @@ const ESCALA = LADO_DE_ANGIE / 1080;
 export const VELOCIDAD = 54;
 /** Running home from the rain. */
 export const CORRIENDO = 190;
+/** On the snow, without lifting her feet. */
+export const DESLIZA = 135;
 
 /** Where each place is, in degrees walked from the door of her house. */
 export const LUGARES = {
@@ -36,6 +38,14 @@ export const VOLCANES = [23, LUGARES.volcanes, 37] as const;
 export const AL_PIE_DE_LA_CAFETERA = 6;
 /** Her stool waits a few steps before the stone, on the side where the sun sets. */
 export const BANQUITO = LUGARES.piedra - 10;
+/** The snowman goes up beside her house, by the wall on the side of the volcanoes. */
+export const MUNECO = 14;
+/** How far she glides on the snow before turning back. */
+export const PATINADA = 26;
+/** The puddle she jumps in is a few steps ahead of her. */
+export const AL_CHARCO = 10;
+/** Gone up as light, she comes down this far away, one way or the other. */
+export const SALTO_DE_LUZ = 28;
 
 export const CULTIVOS = ['zanahoria', 'tomate', 'calabaza', 'frutilla', 'zanahoria'] as const;
 export type Cultivo = (typeof CULTIVOS)[number];
@@ -89,7 +99,29 @@ export type Accion =
   // The sun is back: the pot goes back on its volcano.
   | 'devolver'
   | 'refugiarse'
-  | 'escampar';
+  | 'escampar'
+  // What she is asked for (`Antojo`). From her window she first puts on her scarf and goes out.
+  | 'abrigarse'
+  | 'cafecito'
+  | 'vuelta'
+  | 'pasear'
+  | 'charco'
+  // She turns into light and goes up to the sky; on the way down she lands a little further on.
+  | 'ascender'
+  | 'descender'
+  | 'bailar'
+  | 'patinar'
+  | 'resbalar'
+  | 'muneco';
+
+/**
+ * What whoever listens can ask her for. She does it as soon as she can, and then goes back to her day,
+ * or to her window if it is still snowing. Like the rain, it takes no time of the day.
+ */
+export type Antojo =
+  'cafe' | 'vuelta' | 'pasear' | 'bailar' | 'charco' | 'patinar' | 'muneco' | 'ascender';
+/** How many can wait their turn, besides the one she is doing. */
+export const EN_COLA = 4;
 
 /** Seconds each thing takes. */
 export const DURA: Readonly<Record<Accion, number>> = {
@@ -113,7 +145,24 @@ export const DURA: Readonly<Record<Accion, number>> = {
   // She gets to the window; then she stays there for as long as it rains.
   refugiarse: 3.4,
   escampar: 3.6,
+  abrigarse: 3.4,
+  cafecito: 5.2,
+  // She gets back to where she set off, after running all the way round.
+  vuelta: 2.4,
+  // The same lap under her umbrella, at a stroll.
+  pasear: 2,
+  charco: 4.8,
+  ascender: 2.2,
+  descender: 2.4,
+  bailar: 9,
+  // She makes it to the end of the glide; on the way back she falls.
+  patinar: 2.2,
+  resbalar: 3.8,
+  muneco: 7,
 };
+
+/** Calm things she can leave halfway for what she is asked, and start again after. */
+const SE_PUEDE_DEJAR: readonly Accion[] = ['comer', 'siesta', 'escuchar', 'atardecer', 'mirar'];
 
 export interface Paso {
   readonly accion: Accion;
@@ -192,24 +241,46 @@ export interface Caminata {
   readonly apertura: number;
 }
 
+/** How she goes: strolling, running, or gliding on the snow. */
+export type Andar = 'camina' | 'corre' | 'desliza' | 'vuela';
+
 const PASO = zancada() * ESCALA;
-/** Running, her legs open wider. */
-const ZANCADA_CORRIENDO = zancada(27) * ESCALA;
+/** Running, her legs open wider; gliding, one push carries her several steps. */
+const ZANCADA: Readonly<Record<Andar, number>> = {
+  camina: PASO,
+  corre: zancada(27) * ESCALA,
+  desliza: PASO * 4,
+  // As light she has no legs: whatever the step, nobody sees it.
+  vuela: PASO * 4,
+};
+const RAPIDEZ: Readonly<Record<Andar, number>> = {
+  camina: VELOCIDAD,
+  corre: CORRIENDO,
+  desliza: DESLIZA,
+  vuela: 260,
+};
 
 /** The step she is in after `recorrido` of the `total` units of this walk. */
-export function caminataA(recorrido: number, total: number, corre = false): Caminata {
-  const pasos = Math.max(1, Math.round(total / (corre ? ZANCADA_CORRIENDO : PASO)));
+export function caminataA(recorrido: number, total: number, andar: Andar = 'camina'): Caminata {
+  const pasos = Math.max(1, Math.round(total / ZANCADA[andar]));
   return {
     fase: 0.5 + (recorrido / total) * pasos,
-    apertura: aperturaPara(total / pasos / ESCALA),
+    // Gliding, her legs open as much as for a step, and the snow carries her the rest.
+    apertura: aperturaPara((andar === 'desliza' ? PASO : total / pasos) / ESCALA),
   };
 }
 
 /** She does not start or stop at full speed. */
-function velocidadA(recorrido: number, total: number, corre: boolean): number {
+function velocidadA(recorrido: number, total: number, andar: Andar): number {
   const arranca = 0.35 + recorrido / 30;
   const frena = 0.35 + (total - recorrido) / 30;
-  return (corre ? CORRIENDO : VELOCIDAD) * Math.min(1, arranca, frena);
+  return RAPIDEZ[andar] * Math.min(1, arranca, frena);
+}
+
+function andarDe(accion: Accion): Andar {
+  if (['refugiarse', 'cafetera', 'vuelta', 'cafecito'].includes(accion)) return 'corre';
+  if (accion === 'descender') return 'vuela';
+  return accion === 'patinar' || accion === 'resbalar' ? 'desliza' : 'camina';
 }
 
 const UNIDADES_POR_GRADO = (RADIO * Math.PI) / 180;
@@ -235,6 +306,17 @@ export interface Rutina {
    * stops for the coffee on the way.
    */
   avanzar(dt: number, llueve?: boolean, nieva?: boolean): Momento;
+  /**
+   * Asks her for something, after what she was already asked: one after the other, without going
+   * home in between. Without movement there is nothing to ask: the picture is still.
+   */
+  antojar(cual: Antojo): void;
+  /** Takes back one of those still waiting their turn. */
+  quitar(n: number): void;
+  /** What she is doing of what she was asked. */
+  readonly antojo: Antojo | null;
+  /** What is still waiting its turn, in order. */
+  readonly cola: readonly Antojo[];
   readonly dia: number;
 }
 
@@ -291,27 +373,138 @@ export function crearRutina(
   let conCafe = false;
   /** She has the pot in her hands, and has to put it back. */
   let llevaCafe = false;
+  /** Something falls now. */
+  let cae = false;
+  /** What she was asked for and has not started, and what she is doing of it. */
+  let pedidos: readonly Antojo[] = [];
+  /** The first in the line. A new line each time: whoever shows it keeps the one it read. */
+  const elSiguiente = (): Antojo | null => {
+    const [primero = null, ...resto] = pedidos;
+    pedidos = resto;
+    return primero;
+  };
+  let antojo: Antojo | null = null;
+  /** The rest of it. Each one is made when it starts, from wherever she is then. */
+  let porHacer: (() => Paso)[] = [];
+  /** Each time she comes down as light, on the other side of where she went up. */
+  let haciaDondeBaja: 1 | -1 = 1;
+  /** She went out into the snow or the rain for it, and they do not send her back in. */
+  let conElTiempo = false;
 
   const ir = (paso: Paso): void => {
+    // Always the short way round, but for the laps she was asked for.
+    if (paso.accion !== 'vuelta' && paso.accion !== 'pasear') {
+      while (grados - paso.grados > 180) grados -= 360;
+      while (paso.grados - grados > 180) grados += 360;
+    }
     tramo = { paso, sale: grados, desde: hora };
     recorrido = 0;
     hace = 0;
+  };
+  /** The same place, the turn of the planet nearest to where she is. */
+  const cerca = (aDonde: number): number => aDonde + 360 * Math.round((grados - aDonde) / 360);
+  /** Something she was asked for: like the rain, it takes no time of the day. */
+  const aca = (accion: Accion, aDonde: number): Paso => ({
+    accion,
+    grados: aDonde,
+    desde: hora,
+    hasta: hora,
+  });
+
+  const pasosDe = (cual: Antojo): (() => Paso)[] => {
+    switch (cual) {
+      case 'cafe':
+        return [() => aca('cafecito', cerca(VOLCANES[1] - AL_PIE_DE_LA_CAFETERA))];
+      case 'vuelta':
+        return [() => aca('vuelta', grados + 360)];
+      case 'pasear':
+        return [() => aca('pasear', grados + 360)];
+      case 'charco':
+        return [() => aca('charco', grados + AL_CHARCO)];
+      case 'ascender':
+        haciaDondeBaja = haciaDondeBaja === 1 ? -1 : 1;
+        return [
+          () => aca('ascender', grados),
+          () => aca('descender', grados + haciaDondeBaja * SALTO_DE_LUZ),
+        ];
+      case 'bailar':
+        return [() => aca('bailar', grados)];
+      case 'patinar':
+        return [() => aca('patinar', grados + PATINADA), () => aca('resbalar', grados - PATINADA)];
+      case 'muneco':
+        return [() => aca('muneco', cerca(MUNECO - ALCANCE_DE_LA_MANO))];
+    }
+  };
+
+  const empezarAntojo = (): void => {
+    antojo = elSiguiente()!;
+    conElTiempo = cae;
+    // From her window she wraps up and goes out the door first.
+    const desdeLaVentana = tramo.paso.accion === 'refugiarse';
+    porHacer = [...(desdeLaVentana ? [() => aca('abrigarse', grados)] : []), ...pasosDe(antojo)];
+    ir(porHacer.shift()!());
+  };
+
+  /** Whether what she is doing can wait for what she is asked. */
+  const puedeDejarlo = (): boolean => {
+    const { accion } = tramo.paso;
+    // At her window she has nothing to do but look.
+    if (accion === 'refugiarse') return cae && hace >= DURA.refugiarse;
+    if (tramo.paso !== plan[i] || cae) return false;
+    // Carrying her stool to the second sunset she does not drop it.
+    if (recorrido < Math.abs(tramo.paso.grados - tramo.sale) * UNIDADES_POR_GRADO)
+      return accion !== 'atardecer';
+    return SE_PUEDE_DEJAR.includes(accion);
+  };
+
+  /**
+   * Done with what she was asked: the next thing, or to her window if it still snows, or back to her
+   * day.
+   */
+  const terminarAntojo = (): void => {
+    antojo = elSiguiente();
+    if (antojo) {
+      // Already out, and wrapped up if it snows: straight on to it.
+      porHacer = pasosDe(antojo);
+      ir(porHacer.shift()!());
+      return;
+    }
+    if (cae) porLaLluvia('refugiarse', cerca(0));
+    else if (llevaCafe) {
+      llevaCafe = false;
+      porLaLluvia('devolver', cerca(VOLCANES[1] - AL_PIE_DE_LA_CAFETERA));
+    } else {
+      // Asked from her window in the morning, she is already out of the house.
+      if (plan[i].accion === 'salir') i++;
+      ir(plan[i]);
+    }
   };
   /** Something the rain makes her do takes no time of the day: the day is waiting. */
   const porLaLluvia = (accion: Accion, aDonde: number): void =>
     ir({ accion, grados: aDonde, desde: hora, hasta: hora });
 
   const llover = (): void => {
+    // The rain cuts what she was asked for, and nobody asks for anything under it.
+    const salioPorUnAntojo = antojo !== null;
+    antojo = null;
+    pedidos = [];
+    porHacer = [];
     const enLaCama = tramo.paso.accion === 'dormir' && hace > 0;
     dormia = enLaCama ? Math.max(YA_ADENTRO, hace) : YA_ADENTRO;
     // In bed, or not out yet, she only gets to the window.
     const saliendo = tramo.paso.accion === 'escampar' && hace < SALE_A_LOS;
-    const enCasa = enLaCama || saliendo || plan[i].accion === 'salir';
+    const enCasa = enLaCama || saliendo || (plan[i].accion === 'salir' && !salioPorUnAntojo);
     porLaLluvia(enCasa ? 'refugiarse' : 'sorpresa', grados);
   };
 
   const seguir = (): void => {
     const { accion } = tramo.paso;
+    if (antojo !== null) {
+      const despues = porHacer.shift();
+      if (despues) ir(despues());
+      else terminarAntojo();
+      return;
+    }
     if (accion === 'sorpresa' && conCafe && !llevaCafe) {
       // The pot sits on her volcano; the other way round is shorter from the far side of the planet.
       porLaLluvia(
@@ -348,6 +541,11 @@ export function crearRutina(
         grados = plan[0].grados;
         hora = plan[0].desde;
       }
+      // Not from her bed, nor between one sunset and the next: her stool is there.
+      if (pedidos.length && accion !== 'dormir' && accion !== 'atardecer') {
+        empezarAntojo();
+        return;
+      }
       ir(plan[i]);
     }
   };
@@ -366,22 +564,40 @@ export function crearRutina(
     get dia() {
       return dia;
     },
+    get antojo() {
+      return antojo;
+    },
+    get cola() {
+      return pedidos;
+    },
+    antojar(cual) {
+      if (pedidos.length < EN_COLA) pedidos = [...pedidos, cual];
+    },
+    quitar(n) {
+      pedidos = pedidos.filter((_, i) => i !== n);
+    },
     avanzar(dt, llueve = false, nieva = false) {
       conCafe = nieva;
+      cae = llueve;
       const { accion } = tramo.paso;
-      const avisada = accion === 'sorpresa' || accion === 'cafetera' || accion === 'refugiarse';
+      const avisada =
+        accion === 'sorpresa' ||
+        accion === 'cafetera' ||
+        accion === 'refugiarse' ||
+        (antojo !== null && conElTiempo);
       if (llueve && !avisada) llover();
+      else if (pedidos.length && antojo === null && puedeDejarlo()) empezarAntojo();
 
       const { paso, sale, desde } = tramo;
       const total = Math.abs(paso.grados - sale) * UNIDADES_POR_GRADO;
       const alAbrigo = paso.accion === 'refugiarse';
-      const corre = alAbrigo || paso.accion === 'cafetera';
+      const andar = andarDe(paso.accion);
       if (recorrido < total) {
-        recorrido = Math.min(total, recorrido + velocidadA(recorrido, total, corre) * dt);
+        recorrido = Math.min(total, recorrido + velocidadA(recorrido, total, andar) * dt);
         const k = recorrido / total;
         grados = sale + (paso.grados - sale) * k;
         hora = desde + (paso.desde - desde) * k;
-        if (recorrido < total) return momento(caminataA(recorrido, total, corre));
+        if (recorrido < total) return momento(caminataA(recorrido, total, andar));
       } else {
         hace += dt;
       }

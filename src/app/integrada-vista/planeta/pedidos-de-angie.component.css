@@ -1,0 +1,235 @@
+/* Over the whole scene, letting the touches through: each part goes to its own corner. */
+:host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+:host > * {
+  pointer-events: auto;
+}
+/* What to ask her for, up the right edge, in her own pink, not the blue of what falls. In the
+   middle of the height: down in the corner a row of them reached the weather on a phone. */
+.pd__pedir {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pd__pedir button,
+.pd__fila button,
+.pd__fila .pd__fila-ahora {
+  display: grid;
+  place-items: center;
+  color: #c4005a;
+  background: #fffdf6;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(30, 30, 70, 0.22);
+}
+.pd__pedir button {
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  transition:
+    opacity 0.5s,
+    background 0.2s;
+}
+svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+/* The name is the same pill as the button, behind its icon, cut until it opens: it reads as the
+   button stretching to the left, not a tooltip beside it. */
+.pd__pedir button,
+.pd__ascender {
+  position: relative;
+  isolation: isolate;
+}
+.pd__nombre {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 52px 0 18px;
+  white-space: nowrap;
+  color: inherit;
+  background: inherit;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(30, 30, 70, 0.22);
+  font:
+    700 16px/1 'Baloo 2',
+    system-ui,
+    sans-serif;
+  clip-path: inset(0 0 0 calc(100% - 44px) round 22px);
+  transition: clip-path 0.28s cubic-bezier(0.3, 0, 0.2, 1);
+}
+:is(.pd__pedir button, .pd__ascender):is(:hover, :focus-visible) .pd__nombre {
+  clip-path: inset(-20px -20px -20px -20px round 22px);
+}
+.pd__pedir button:hover:not(:disabled) {
+  background: #f1ead8;
+}
+.pd__pedir .pd__antojo--puesto,
+.pd__pedir .pd__antojo--puesto:hover:not(:disabled) {
+  color: #fffdf6;
+  background: #c4005a;
+}
+.pd__pedir button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+/* Her list, in a row at the top left under «Back», as a to-do list reads: what she is doing now
+   first, then what waits its turn. It is where the credit of the rain goes, and the rain empties it. */
+.pd__fila {
+  position: absolute;
+  left: 32px;
+  top: 100px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd__fila li {
+  animation: pd-a-la-fila 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+@keyframes pd-a-la-fila {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+}
+.pd__fila button {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.pd__fila button svg {
+  width: 20px;
+  height: 20px;
+}
+.pd__fila .pd__fila-ahora > svg {
+  width: 26px;
+  height: 26px;
+}
+.pd__fila .pd__fila-ahora {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  color: #fffdf6;
+  background: #c4005a;
+  cursor: default;
+  outline: 3px solid #fffdf6;
+}
+@media (max-width: 760px) {
+  /* On a phone the bar goes under «Back», and her list under the bar. */
+  .pd__fila {
+    left: 24px;
+    top: 164px;
+  }
+}
+.pd__fila-quitar {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  color: #fffdf6;
+  background: #8a2b4f;
+  border-radius: 50%;
+  font:
+    700 14px/1 system-ui,
+    sans-serif;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.pd__fila button:is(:hover, :focus-visible) .pd__fila-quitar {
+  opacity: 1;
+}
+@media (hover: none) {
+  /* Without a pointer to hover there is nothing to find out by: the cross is always there. */
+  .pd__fila-quitar {
+    opacity: 1;
+  }
+}
+/* The buttons leave with the other controls when nobody moves; her list stays, like the credit. */
+.pd__pedir {
+  transition: opacity 0.5s;
+}
+:host(.pd--escondido) :is(.pd__pedir, .pd__ascender):not(:has(:focus-visible), :focus-visible) {
+  opacity: 0;
+}
+.pd__pedir button {
+  animation: pd-entra 0.5s ease-out backwards;
+}
+@keyframes pd-entra {
+  from {
+    opacity: 0;
+  }
+}
+:focus-visible {
+  outline: 3px solid #3d2ecc;
+  outline-offset: 2px;
+}
+.pd__oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd__fila li,
+  .pd__pedir button {
+    animation: none;
+  }
+  .pd__nombre {
+    transition: none;
+  }
+}
+
+/* Her light: alone in the corner, a little bigger, in the pink and gold of her ribbons. */
+.pd__ascender {
+  position: absolute;
+  right: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: #fffdf6;
+  background: linear-gradient(140deg, #ff5fa8, #ffb347);
+  border-radius: 999px;
+  box-shadow:
+    0 4px 14px rgba(30, 30, 70, 0.22),
+    0 0 18px rgba(255, 170, 120, 0.55);
+  cursor: pointer;
+  transition: opacity 0.5s;
+  animation: pd-entra 0.5s ease-out backwards;
+}
+.pd__ascender svg {
+  width: 28px;
+  height: 28px;
+}
+.pd__ascender .pd__nombre {
+  padding-right: 60px;
+  color: #fffdf6;
+  clip-path: inset(0 0 0 calc(100% - 52px) round 26px);
+}
+.pd__ascender:disabled {
+  cursor: default;
+  opacity: 0.55;
+}

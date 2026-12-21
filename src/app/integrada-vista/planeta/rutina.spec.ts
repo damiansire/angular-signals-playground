@@ -1,12 +1,17 @@
 import {
   ALCANCE,
   ALCANCE_DE_LA_MANO,
+  AL_CHARCO,
   BANQUITO,
   DESDE_LA_ELECCION,
   DURA,
+  EN_COLA,
   HUERTO_INICIAL,
   LADO_DE_ANGIE,
+  MUNECO,
+  PATINADA,
   RADIO,
+  SALTO_DE_LUZ,
   VELOCIDAD,
   amanecer,
   caminataA,
@@ -16,6 +21,7 @@ import {
   planDelDia,
   trabajar,
   type Accion,
+  type Antojo,
   type Cantero,
   type Momento,
 } from './rutina';
@@ -294,6 +300,206 @@ describe('la rutina de Angie en su planeta', () => {
       correr(0.5, false);
       correr(5, true);
       expect(acciones(ms)).toEqual(['comer', 'sorpresa', 'refugiarse', 'escampar', 'refugiarse']);
+    });
+  });
+
+  describe('lo que le piden', () => {
+    const acciones = (ms: readonly Momento[]): string[] =>
+      ms.map((m) => m.paso.accion).filter((a, n, todas) => a !== todas[n - 1]);
+    /**
+     * Opens the day at `desde`, asks her for `cual` after `pide` seconds and runs `segundos`. With
+     * `nieva` it snows from `nieva` seconds on.
+     */
+    function pedir(
+      desde: Accion,
+      cual: Antojo,
+      { pide = 1, segundos = 60, nieva = Infinity } = {},
+    ): Momento[] {
+      const rutina = crearRutina(() => HUERTO_INICIAL, desde);
+      return Array.from({ length: Math.round(segundos / CUADRO) }, (_, n) => {
+        if (Math.abs(n * CUADRO - pide) < CUADRO / 2) rutina.antojar(cual);
+        const cae = n * CUADRO >= nieva;
+        return rutina.avanzar(CUADRO, cae, cae);
+      });
+    }
+    const sinSaltos = (ms: readonly Momento[]): void => {
+      for (let i = 1; i < ms.length; i++) {
+        const d = (ms[i].grados - ms[i - 1].grados + 360) % 360;
+        expect(Math.min(d, 360 - d)).toBeLessThan(0.4);
+      }
+    };
+
+    it('deja algo tranquilo a medias, lo hace y vuelve a lo que hacía', () => {
+      const ms = pedir('escuchar', 'bailar');
+      expect(acciones(ms).slice(0, 3)).toEqual(['escuchar', 'bailar', 'escuchar']);
+      const baila = ms.filter((m) => m.paso.accion === 'bailar');
+      expect(baila.length * CUADRO).toBeCloseTo(DURA.bailar, 0);
+      // The day waits for it.
+      for (const m of baila) expect(m.hora).toBeCloseTo(baila[0].hora);
+      sinSaltos(ms);
+    });
+
+    it('lo que no se deja a medias lo termina antes', () => {
+      const ms = pedir('regar', 'bailar', { pide: 0.5 });
+      const [regar, despues] = acciones(ms);
+      expect(regar).toBe('regar');
+      expect(despues).toBe('bailar');
+      const baila = ms.findIndex((m) => m.paso.accion === 'bailar');
+      expect(baila * CUADRO).toBeCloseTo(DURA.regar, 1);
+    });
+
+    it('da la vuelta entera al planeta corriendo y vuelve a su día donde lo dejó', () => {
+      const ms = pedir('siesta', 'vuelta');
+      const vuelta = ms.filter((m) => m.paso.accion === 'vuelta');
+      const corriendo = vuelta.filter((m) => m.caminata);
+      expect(corriendo.length * CUADRO).toBeLessThan(30);
+      // All the way round, to the left as the day goes.
+      expect(corriendo.every((m) => m.rumbo === -1)).toBe(true);
+      const recorrido = corriendo
+        .slice(1)
+        .reduce((suma, m, n) => suma + (((m.grados - corriendo[n].grados + 540) % 360) - 180), 0);
+      expect(recorrido).toBeGreaterThan(350);
+      const llega = vuelta.at(-1)!;
+      expect(((llega.grados - 180 + 540) % 360) - 180).toBeCloseTo(0, 0);
+      expect(acciones(ms).slice(0, 3)).toEqual(['siesta', 'vuelta', 'siesta']);
+      sinSaltos(ms);
+    });
+
+    it('patina hasta un poco más allá y, al volver, se cae donde empezó', () => {
+      const ms = pedir('mirar', 'patinar');
+      expect(acciones(ms).slice(0, 4)).toEqual(['mirar', 'patinar', 'resbalar', 'mirar']);
+      const en = (accion: Accion): Momento =>
+        ms.find((m) => m.paso.accion === accion && !m.caminata)!;
+      expect(en('patinar').grados - en('resbalar').grados).toBeCloseTo(PATINADA, 0);
+      expect(ms.find((m) => m.paso.accion === 'resbalar' && m.caminata)!.rumbo).toBe(1);
+    });
+
+    it('caminando, deja el camino enseguida; con su banquito a cuestas, no', () => {
+      const ms = pedir('comer', 'cafe', { pide: DURA.comer + 1 });
+      const [, haciaLaSiesta, cafe] = acciones(ms);
+      expect(haciaLaSiesta).toBe('siesta');
+      expect(cafe).toBe('cafecito');
+      // From the first sunset to the second she carries her stool: it waits until she sits down.
+      const banquito = pedir('atardecer', 'bailar', { pide: DURA.atardecer + 1 });
+      const segundo = banquito.findIndex((m, n) => n > 0 && m.paso !== banquito[n - 1].paso);
+      expect(banquito[segundo].paso.grados).toBeCloseTo(BANQUITO - 5);
+      expect(acciones(banquito).slice(0, 3)).toEqual(['atardecer', 'bailar', 'atardecer']);
+    });
+
+    it('desde la ventana se abriga, sale a la nieve y vuelve a la ventana', () => {
+      const ms = pedir('comer', 'muneco', { pide: 25, nieva: 1, segundos: 70 });
+      expect(acciones(ms)).toEqual([
+        'comer',
+        'sorpresa',
+        'cafetera',
+        'refugiarse',
+        'abrigarse',
+        'muneco',
+        'refugiarse',
+      ]);
+      const hace = ms.find((m) => m.paso.accion === 'muneco' && !m.caminata)!;
+      expect(hace.grados).toBeCloseTo(MUNECO - ALCANCE_DE_LA_MANO, 0);
+      sinSaltos(ms);
+    });
+
+    it('si la nieve la despertó, sale igual y vuelve a la ventana', () => {
+      const ms = pedir('dormir', 'cafe', { nieva: 8, pide: 9, segundos: 40 });
+      expect(acciones(ms)).toEqual(['dormir', 'refugiarse', 'abrigarse', 'cafecito', 'refugiarse']);
+    });
+
+    it('la lluvia corta lo que le pidieron', () => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, 'siesta');
+      const ms: Momento[] = [];
+      rutina.antojar('vuelta');
+      rutina.antojar('bailar');
+      for (let s = 0; s < 3; s += CUADRO) ms.push(rutina.avanzar(CUADRO));
+      expect(rutina.antojo).toBe('vuelta');
+      expect(rutina.cola).toEqual(['bailar']);
+      for (let s = 0; s < 20; s += CUADRO) ms.push(rutina.avanzar(CUADRO, true));
+      expect(rutina.antojo).toBeNull();
+      expect(rutina.cola).toEqual([]);
+      expect(acciones(ms)).toEqual(['vuelta', 'sorpresa', 'refugiarse']);
+    });
+
+    it('hace en fila todo lo que le pidieron, sin volver a la ventana entre una cosa y otra', () => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, 'comer');
+      const ms: Momento[] = [];
+      for (let s = 0; s < 80; s += CUADRO) {
+        if (Math.abs(s - 25) < CUADRO / 2) rutina.antojar('muneco');
+        if (Math.abs(s - 26) < CUADRO / 2) {
+          rutina.antojar('vuelta');
+          rutina.antojar('bailar');
+          rutina.antojar('patinar');
+          // The snowman is under way: the first waiting is the lap.
+          rutina.quitar(0);
+        }
+        ms.push(rutina.avanzar(CUADRO, s >= 1, s >= 1));
+      }
+      expect(acciones(ms)).toEqual([
+        'comer',
+        'sorpresa',
+        'cafetera',
+        'refugiarse',
+        'abrigarse',
+        'muneco',
+        'bailar',
+        'patinar',
+        'resbalar',
+        'refugiarse',
+      ]);
+      expect(rutina.cola).toEqual([]);
+      sinSaltos(ms);
+    });
+
+    it('la fila tiene un largo', () => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, 'regar');
+      for (let n = 0; n < EN_COLA + 3; n++) rutina.antojar('bailar');
+      expect(rutina.cola.length).toBe(EN_COLA);
+    });
+
+    it('bajo la lluvia sale con su paraguas: pasea alrededor del planeta y salta en un charco', () => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, 'comer');
+      const ms: Momento[] = [];
+      for (let s = 0; s < 140; s += CUADRO) {
+        if (Math.abs(s - 20) < CUADRO / 2) {
+          rutina.antojar('charco');
+          rutina.antojar('pasear');
+        }
+        // Rain, not snow: it does not send her back in.
+        ms.push(rutina.avanzar(CUADRO, s >= 1, false));
+      }
+      expect(acciones(ms)).toEqual([
+        'comer',
+        'sorpresa',
+        'refugiarse',
+        'abrigarse',
+        'charco',
+        'pasear',
+        'refugiarse',
+      ]);
+      const salta = ms.find((m) => m.paso.accion === 'charco' && !m.caminata)!;
+      expect(salta.grados).toBeCloseTo(AL_CHARCO, 0);
+      // A stroll, not a run: the whole lap, the way the day goes.
+      const paseo = ms.filter((m) => m.paso.accion === 'pasear' && m.caminata);
+      expect(paseo.length * CUADRO).toBeGreaterThan(60);
+      expect(paseo.every((m) => m.rumbo === -1)).toBe(true);
+      sinSaltos(ms);
+    });
+
+    it('se vuelve luz, sube al cielo y baja un poco más allá, cada vez para otro lado', () => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, 'siesta');
+      const ms: Momento[] = [];
+      rutina.antojar('ascender');
+      rutina.antojar('ascender');
+      for (let s = 0; s < 20; s += CUADRO) ms.push(rutina.avanzar(CUADRO));
+      expect(acciones(ms)).toEqual(['ascender', 'descender', 'ascender', 'descender', 'siesta']);
+      const bajadas = ms.filter(
+        (m, n) => m.paso.accion === 'descender' && !m.caminata && ms[n - 1].caminata,
+      );
+      expect(bajadas.map((m) => Math.round(m.grados))).toEqual([180 - SALTO_DE_LUZ, 180]);
+      for (const m of ms.filter((m) => m.paso.accion !== 'siesta'))
+        expect(m.hora).toBeCloseTo(ms[0].hora);
+      sinSaltos(ms);
     });
   });
 });

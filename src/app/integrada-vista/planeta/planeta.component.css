@@ -1050,3 +1050,39 @@
     transition: none !important;
   }
 }
+
+/* The puddle she jumps in: each jump throws drops out of its edges, in a low arc to each side. */
+.pl__charco {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pl-charco 0.4s ease-out backwards;
+}
+@keyframes pl-charco {
+  from {
+    transform: scale(0.2, 0.5);
+  }
+}
+.pl__chapoteo {
+  animation: pl-chapoteo 0.75s linear both;
+}
+@keyframes pl-chapoteo {
+  from {
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: translate(calc(var(--dx) * 0.6), var(--dy));
+    animation-timing-function: ease-in;
+  }
+  to {
+    transform: translate(var(--dx), 0);
+    opacity: 0;
+  }
+}
+
+/* Turned into light, what she wears and carries goes with her body. */
+.pl__lo-que-lleva {
+  transition: opacity 0.6s;
+}
+.pl__angie--luz .pl__lo-que-lleva {
+  opacity: 0;
+}

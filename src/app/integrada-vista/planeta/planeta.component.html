@@ -100,6 +100,8 @@
           [rosaTapada]="rosaTapada()"
           [campanaEnElAire]="campanaEnElAire()"
           [navidad]="navidad"
+          [muneco]="muneco()"
+          [derrite]="clima() !== 'nieve'"
         />
       </div>
 
@@ -172,14 +174,53 @@
       </div>
 
       <div
+        #cajaDeAngie
         class="pl__angie"
         [class]="'pl__angie--' + profundidad()"
         [class.pl__angie--con-taza]="taza() !== null"
+        [class.pl__angie--luz]="enLuz()"
       >
+        @if (estrellaDeAngie(); as va) {
+          <!-- The star she is: up out of the sky, and down onto the planet a little further on. -->
+          <app-estrella-de-angie [va]="va" />
+        }
         <div class="pl__angie-cuerpo" [class.pl__angie-cuerpo--agachada]="agachada()">
           <app-mascota-viva [vidaPropia]="vida()" [conLamparita]="conLamparita()">
-            <svg:g mvEnLaMano>
-              @if (llevaCafetera()) {
+            <svg:g mvEnLaMano class="pl__lo-que-lleva">
+              @if (abrigo() === 'paraguas') {
+                <!-- Her umbrella, yellow against the grey sky. The stick goes up beside her head, where it
+                  shows: from her fist to the middle of the cloth. -->
+                <svg:path
+                  d="M196 520L352 60"
+                  stroke="#6b4632"
+                  stroke-width="18"
+                  stroke-linecap="round"
+                />
+                <svg:path
+                  d="M196 520Q170 566 186 600Q212 634 248 604"
+                  fill="none"
+                  stroke="#6b4632"
+                  stroke-width="18"
+                  stroke-linecap="round"
+                />
+                <svg:g transform="translate(-170 -60) rotate(18 530 140)">
+                  <svg:path
+                    d="M90 150C120 -60 300 -110 560 -110C820 -110 1000 -60 1030 150Q912 110 795 150Q677 110 560 150Q442 110 325 150Q207 110 90 150Z"
+                    fill="#f6b21c"
+                  />
+                  <svg:path
+                    d="M560 -110Q440 -20 325 150Q442 110 560 150ZM560 -110Q680 -20 795 150Q677 110 560 150Z"
+                    fill="#ffd34d"
+                  />
+                  <svg:path
+                    d="M560 -110Q300 -60 90 150M560 -110Q820 -60 1030 150"
+                    fill="none"
+                    stroke="#d98f0b"
+                    stroke-width="8"
+                  />
+                  <svg:circle cx="560" cy="-122" r="16" fill="#6b4632" />
+                </svg:g>
+              } @else if (llevaCafetera()) {
                 <!-- The whole pot, from over the volcano: she takes it in out of the snow. -->
                 <svg:g appCafetera transform="translate(160 828) scale(-3.4 3.4)" />
               } @else if (verduraEnMano(); as v) {
@@ -283,7 +324,10 @@
                 />
               }
             </svg:g>
-            <svg:g mvDelante>
+            <svg:g mvDelante class="pl__lo-que-lleva">
+              @if (abrigo() === 'bufanda') {
+                <svg:g appBufanda />
+              }
               @if (navidad) {
                 <svg:g appGorro />
               }
@@ -318,6 +362,30 @@
                 d="M0 -18C14 2 14 16 0 18C-14 16 -14 2 0 -18Z"
                 fill="#3fa9d6"
               />
+            }
+          </svg>
+        }
+        @if (charco()) {
+          <!-- The puddle under her feet, and a crown of drops at each jump. -->
+          <svg class="pl__encima" viewBox="0 0 1080 1080">
+            <ellipse class="pl__charco" cx="540" cy="928" rx="300" ry="34" fill="#5fa8d6" />
+            <ellipse cx="470" cy="920" rx="120" ry="9" fill="#a9d8f2" />
+            @for (s of [salpica()]; track s) {
+              @if (s > 0) {
+                @for (g of [0, 1, 2, 3, 4, 5, 6, 7]; track g) {
+                  <circle
+                    class="pl__chapoteo"
+                    [style.--dx.px]="(g < 4 ? -1 : 1) * (70 + (g % 4) * 45)"
+                    [style.--dy.px]="-(110 + ((g * 7) % 4) * 45)"
+                    [attr.cx]="540 + (g < 4 ? -1 : 1) * (170 + (g % 4) * 30)"
+                    cy="922"
+                    [attr.r]="22 + (g % 3) * 7"
+                    fill="#eef8ff"
+                    stroke="#3f8fc4"
+                    stroke-width="8"
+                  />
+                }
+              }
             }
           </svg>
         }
@@ -590,6 +658,18 @@
       </svg>
     </button>
   </div>
+  @if (!quieta) {
+    <!-- What to ask her for, up the right edge, and her list, at the top left. -->
+    <app-pedidos-de-angie
+      [antojos]="antojos()"
+      [antojo]="antojo()"
+      [cola]="cola()"
+      [cerrado]="cola().length >= enCola"
+      [class.pd--escondido]="escondido()"
+      (pedir)="pedir($event)"
+      (quitar)="quitar($event)"
+    />
+  }
   @if (credito(); as c) {
     <a class="pl__credito" [href]="c.enlace" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true">

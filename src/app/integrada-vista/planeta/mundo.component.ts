@@ -8,6 +8,7 @@ import {
   BANQUITO,
   HUERTO_INICIAL,
   LUGARES,
+  MUNECO,
   VOLCANES,
   gradosDelCantero,
   type Cantero,
@@ -42,6 +43,10 @@ export class MundoComponent {
   readonly campanaEnElAire = input(false);
   /** Her house dressed for Christmas. */
   readonly navidad = input(false);
+  /** How much of the snowman she has built: the three balls, and then its face. 0 is none. */
+  readonly muneco = input(0);
+  /** The snow has stopped: the snowman goes with it. */
+  readonly derrite = input(false);
 
   protected readonly matas = MATAS;
   protected readonly flores = FLORES;
@@ -51,6 +56,7 @@ export class MundoComponent {
   protected readonly piedra = PIEDRA_DE_LA_COLINA;
   protected readonly volcanes = VOLCANES;
   protected readonly gradosDelCantero = gradosDelCantero;
+  protected readonly gradosDelMuneco = MUNECO;
   /** The fence goes along the whole garden, a little past its plots. */
   protected readonly cerca = Array.from({ length: 11 }, (_, i) => LUGARES.huerto - 20 + i * 4);
 
