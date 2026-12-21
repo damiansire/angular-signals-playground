@@ -1075,6 +1075,10 @@
   opacity: 1;
   animation: aa-cursor 1.2s ease-in-out infinite;
 }
+/* The music has no star: its own notes already say where the cursor is. */
+.aa__item--musica.aa__item--cursor .aa__cursor {
+  display: none;
+}
 @keyframes aa-cursor {
   50% {
     scale: 0.7;
