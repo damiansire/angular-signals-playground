@@ -2403,6 +2403,11 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       la pantalla) y solo se enciende el lado de la opción apuntada o enfocada. Mirado con el
       puntero sobre «Continuar» y sobre «Escuchar música».
 - [x] (2026-12-21) La estrella del cursor ya no toca la primera letra: el item le reserva su ancho y un
-      hueco. «Escuchar música» lleva su nota con notas que suben, entre la estrella y las palabras,
-      con las dos líneas alineadas; con movimiento reducido queda quieta.
+      hueco. «Escuchar música» lleva su nota con notas que suben, con las dos líneas alineadas; con
+      movimiento reducido queda quieta.
+- [x] (2026-12-21, Damian) Los íconos van en una columna y los títulos en otra: la nota de «Escuchar
+      música» ocupa la columna de la estrella (es más ancha y sobresale a la izquierda) y su título
+      empieza donde empiezan los demás. Antes iba entre la estrella y las palabras, con un relleno
+      propio que corría su texto 54 unidades a la derecha. Mirado a 3396×1355, 1920×1055, 1211×908 y
+      390×844: misma x de texto en reposo y la nota sin pegarse a la «E».
 - [x] (2026-12-21) «Adelantar» pasa al principio de la barra del juego, antes de la pausa.

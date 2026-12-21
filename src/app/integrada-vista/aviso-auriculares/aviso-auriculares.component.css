@@ -957,19 +957,16 @@
 .aa__item--musica .aa__titulo {
   font-size: calc(32 * var(--u));
 }
-.aa__item--musica {
-  padding-left: calc(0.2em + 26 * var(--u) + 16 * var(--u) + 46 * var(--u) + 8 * var(--u));
-}
 /* The music says what it is: its note and the ones that rise from it, one after the other. */
-/* Between the star and the words, in the room its item leaves for it, centred on the two lines
-   together (both stay aligned). */
+/* In the star's column, reaching a little out of it (it is wider): its words start where the
+   others do (Damian, 2026-12-21). Centred on the two lines together. */
 .aa__notas {
   position: absolute;
   top: 50%;
-  left: calc(0.2em + 26 * var(--u) + 16 * var(--u));
+  left: calc(0.2em - 15 * var(--u));
   translate: 0 -50%;
-  width: calc(46 * var(--u));
-  height: calc(46 * var(--u));
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
   overflow: visible;
   fill: currentColor;
   stroke: currentColor;
@@ -1157,14 +1154,10 @@
     white-space: normal;
     padding-left: calc(0.2em + 0.9rem + 0.55rem);
   }
-  .aa__item--musica {
-    padding-left: calc(0.2em + 0.9rem + 0.55rem + 1.9rem + 0.35rem);
-  }
-  /* Into part of the star's room: the music never shows the star, and there it sat too far in. */
   .aa__notas {
-    left: calc(0.2em + 0.5rem);
-    width: 1.9rem;
-    height: 1.9rem;
+    left: calc(0.2em - 0.65rem);
+    width: 1.6rem;
+    height: 1.6rem;
   }
   /* Centred on the whole choice, title and line below: each one is a box of its own here. */
   .aa__cursor,
