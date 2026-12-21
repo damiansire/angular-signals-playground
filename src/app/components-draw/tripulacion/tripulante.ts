@@ -22,8 +22,13 @@ const CARAS: Record<Animo, { cejas: number; ojos: number; alto: number }> = {
   harta: { cejas: -16, ojos: 0.9, alto: 1.5 },
 };
 
-const QUEJAS = ['¡ey!', '¡piloto a bordo!', '¡la pintura!', '¡estoy manejando!'];
-const HARTA = ['¡basta!', '¡ya va!', '¡uf!'];
+const QUEJAS = [
+  $localize`¡ey!`,
+  $localize`¡piloto a bordo!`,
+  $localize`¡la pintura!`,
+  $localize`¡estoy manejando!`,
+];
+const HARTA = [$localize`¡basta!`, $localize`¡ya va!`, $localize`¡uf!`];
 
 /** Dónde mira la cabina, en el dibujo de la nave: el centro entre los dos ojos. */
 const OJOS = { x: 28, y: -18 };

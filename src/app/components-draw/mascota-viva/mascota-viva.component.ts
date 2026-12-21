@@ -51,12 +51,12 @@ const RESPIRO_TRAS_TOQUE_MS = 2500;
 
 /** Lo que dice según dónde la tocan. Un toque en la lamparita no es lo mismo que uno en la panza. */
 const PALABRAS = {
-  arriba: ['¡ay!', '¡la frente!', '¡ey!'],
-  foco: ['¡idea!', '¡clic!', '¡zzt!'],
-  panza: ['¡jaja!', '¡cosquillas!', '¡boing!'],
-  pies: ['¡mis pies!', '¡hop!', '¡ojo!'],
-  harta: ['¡basta!', '¡ya va!', '¡uf!'],
-  mareada: ['me mareo…', 'uuuh…'],
+  arriba: [$localize`¡ay!`, $localize`¡la frente!`, $localize`¡ey!`],
+  foco: [$localize`¡idea!`, $localize`¡clic!`, $localize`¡zzt!`],
+  panza: [$localize`¡jaja!`, $localize`¡cosquillas!`, $localize`¡boing!`],
+  pies: [$localize`¡mis pies!`, $localize`¡hop!`, $localize`¡ojo!`],
+  harta: [$localize`¡basta!`, $localize`¡ya va!`, $localize`¡uf!`],
+  mareada: [$localize`me mareo…`, $localize`uuuh…`],
 };
 
 // Seated she faces front on the edge of the hill: the gem rests on the rim and the legs hang down
