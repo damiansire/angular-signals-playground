@@ -1,4 +1,5 @@
 import {
+  CLAVE_EFECTOS,
   CLAVE_SONIDO,
   crearSonido,
   leerPreferencia,
@@ -260,6 +261,41 @@ describe('sonido', () => {
 
       s.hablar('cap', 'Otra vez', 3000);
       expect(ctx.osciladores.length).toBe(agendados);
+    });
+
+    it('apagar los efectos calla su bus y guarda la preferencia; las voces siguen', () => {
+      const ctx = new ContextoFalso();
+      const almacen = almacenEnMemoria();
+      const s = crearSonido({
+        crearContexto: () => ctx as unknown as AudioContext,
+        almacen,
+        documento: null,
+      });
+      s.desbloquear();
+      const bus = s.salidaDeEfectos()!.salida as GainNode;
+      expect(bus.gain.value).toBe(1);
+
+      expect(s.alternarEfectos()).toBe(false);
+      expect(almacen.datos.get(CLAVE_EFECTOS)).toBe('0');
+      expect(bus.gain.value).toBe(0);
+      expect(s.activo(), 'the sound switch stays as it was').toBe(true);
+
+      s.efecto('toque');
+      expect(ctx.osciladores.length, 'no synthesized effect').toBe(0);
+      s.hablar('naveA', 'ahora', 2000);
+      expect(ctx.osciladores.length, 'the voice still speaks').toBe(3);
+    });
+
+    it('con los efectos guardados en apagado, su bus nace callado', () => {
+      const ctx = new ContextoFalso();
+      const s = crearSonido({
+        crearContexto: () => ctx as unknown as AudioContext,
+        almacen: almacenEnMemoria({ [CLAVE_EFECTOS]: '0' }),
+        documento: null,
+      });
+      s.desbloquear();
+      expect(s.efectosActivos()).toBe(false);
+      expect((s.salidaDeEfectos()!.salida as GainNode).gain.value).toBe(0);
     });
 
     it('con la preferencia guardada en apagado arranca callado', () => {

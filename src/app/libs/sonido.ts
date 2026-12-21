@@ -143,11 +143,19 @@ export function planDeBlips(texto: string, ventanaMs: number, perfil: PerfilVoz)
 }
 
 export const CLAVE_SONIDO = 'signals-sonido';
+/**
+ * The effects alone, under the sound switch: music and voices go on without them (Damian,
+ * 2026-12-21: «agrega una opcion para desactivar efectos de sonido»).
+ */
+export const CLAVE_EFECTOS = 'signals-efectos';
 
 /** Encendido salvo que el usuario lo haya apagado: el default es lo que casi todos van a usar. */
-export function leerPreferencia(almacen: Pick<Storage, 'getItem'> | null): boolean {
+export function leerPreferencia(
+  almacen: Pick<Storage, 'getItem'> | null,
+  clave: string = CLAVE_SONIDO,
+): boolean {
   try {
-    return almacen?.getItem(CLAVE_SONIDO) !== '0';
+    return almacen?.getItem(clave) !== '0';
   } catch {
     return true;
   }
@@ -166,6 +174,10 @@ export interface Sonido {
   activo(): boolean;
   /** Prende, apaga o alterna. Devuelve el estado nuevo y lo guarda. */
   alternar(encendido?: boolean): boolean;
+  /** Whether the sound effects play, under `activo`: off, music and voices still sound. */
+  efectosActivos(): boolean;
+  /** Turns the effects on, off or toggles them. Returns the new state and keeps it. */
+  alternarEfectos(encendidos?: boolean): boolean;
   /** Abre el contexto. Hay que llamarlo desde un gesto; también se engancha solo al primero. */
   desbloquear(): void;
   efecto(efecto: Efecto): void;
@@ -194,6 +206,11 @@ export interface Sonido {
    * always sits well above the music (docs/sonido.md, «La voz sobre la música»).
    */
   salidaDeMusica(): SalidaDeAudio | null;
+  /**
+   * The effects' own bus, inside the common output: silent while the effects are off, so a loop
+   * that is already sounding (the prologue's hum, the hill's static) goes quiet with the switch.
+   */
+  salidaDeEfectos(): SalidaDeAudio | null;
   /** Avisa cuando cambia la preferencia, para que cada botón de sonido muestre lo mismo. */
   alCambiar(fn: (activo: boolean) => void): () => void;
   /**
@@ -282,8 +299,10 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
   let ctx: AudioContext | null = null;
   let salidaComun: GainNode | null = null;
   let busDeMusica: GainNode | null = null;
+  let busDeEfectos: GainNode | null = null;
   let roto = entorno.crearContexto ? false : !existeWebAudio();
   let encendido = leerPreferencia(almacen);
+  let efectos = leerPreferencia(almacen, CLAVE_EFECTOS);
   let vivas = 0;
   const agendadas = new Set<OscillatorNode>();
   const oyentes = new Set<(activo: boolean) => void>();
@@ -431,6 +450,9 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
         salidaComun.connect(compresor);
         busDeMusica = ctx.createGain();
         busDeMusica.connect(salidaComun);
+        busDeEfectos = ctx.createGain();
+        busDeEfectos.gain.value = +efectos;
+        busDeEfectos.connect(salidaComun);
       }
       if (ctx.state === 'suspended' && documento?.visibilityState !== 'hidden') {
         // `resume()` devuelve una promesa que puede rechazar (política de autoplay): se ignora a
@@ -456,6 +478,14 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
   }
   documento?.addEventListener('visibilitychange', alCambiarVisibilidad);
 
+  function guardar(clave: string, valor: boolean): void {
+    try {
+      almacen?.setItem(clave, valor ? '1' : '0');
+    } catch {
+      // Sin almacenamiento la preferencia dura lo que dura la pestaña, que ya es algo.
+    }
+  }
+
   function callar(): void {
     for (const osc of agendadas) {
       try {
@@ -474,11 +504,7 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
     activo: () => encendido,
     alternar(valor) {
       encendido = valor ?? !encendido;
-      try {
-        almacen?.setItem(CLAVE_SONIDO, encendido ? '1' : '0');
-      } catch {
-        // Sin almacenamiento la preferencia dura lo que dura la pestaña, que ya es algo.
-      }
+      guardar(CLAVE_SONIDO, encendido);
       aSalvo(() => {
         if (salidaComun) salidaComun.gain.value = encendido ? VOLUMEN_COMUN : 0;
       });
@@ -487,9 +513,16 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
       for (const fn of oyentes) fn(encendido);
       return encendido;
     },
+    efectosActivos: () => efectos,
+    alternarEfectos(valor) {
+      efectos = valor ?? !efectos;
+      guardar(CLAVE_EFECTOS, efectos);
+      if (busDeEfectos) busDeEfectos.gain.value = +efectos;
+      return efectos;
+    },
     desbloquear,
     efecto(efecto) {
-      if (!listo()) return;
+      if (!listo() || !efectos) return;
       aSalvo(() => {
         const ahora = ctx!.currentTime + 0.01;
         switch (efecto) {
@@ -547,6 +580,7 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
     callar,
     salida: () => (listo() && ctx && salidaComun ? { ctx, salida: salidaComun } : null),
     salidaDeMusica: () => (listo() && ctx && busDeMusica ? { ctx, salida: busDeMusica } : null),
+    salidaDeEfectos: () => (listo() && ctx && busDeEfectos ? { ctx, salida: busDeEfectos } : null),
     alCambiar(fn) {
       oyentes.add(fn);
       return () => oyentes.delete(fn);
