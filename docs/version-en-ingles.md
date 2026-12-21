@@ -243,5 +243,9 @@ lado antes de grabar.
    faltan.
 4. Si se quiere, sumar la detección por `navigator.language` como script en línea mínimo, solo en
    la primera visita.
-5. **Tarjetas para compartir en inglés** (`docs/tarjeta-social/`), los textos de `<noscript>` y la
-   pasada de `DESIGN-CHECKLIST.md` con `npm run escenas` contra `npm run start:en`.
+5. Los textos de `<noscript>` en inglés y la pasada de `DESIGN-CHECKLIST.md` con `npm run escenas`
+   contra `npm run start:en`.
+
+Las tarjetas para compartir en inglés ya están (2026-12-21): dos ilustraciones que eligió Damian,
+`tarjeta-en.jpg` (`/en/` y `/en/play`) y `tarjeta-musica-en.jpg` (`/en/music`), recortadas a 1200×630
+desde sus fuentes en `docs/tarjeta-social/`. El español sigue con sus capturas.
