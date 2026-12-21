@@ -64,7 +64,22 @@ test('the English pages live under en/, in English', () => {
     assert.equal(valor(html, 'property', 'og:url'), `${SITIO}en/${propia}`);
     assert.match(html, /<html lang="en"/);
     assert.doesNotMatch(html, /og:locale" content="es/);
+    assert.equal(
+      valor(html, 'property', 'og:site_name'),
+      'Angular Signals: an interactive introduction',
+    );
   }
+});
+
+test('each page names the site in its own language', () => {
+  assert.equal(
+    valor(conMetadatos(raiz, PAGINAS.play), 'property', 'og:site_name'),
+    'Angular Signals: introducción interactiva',
+  );
+  assert.equal(
+    valor(musica, 'property', 'og:site_name'),
+    'Angular Signals: an interactive introduction',
+  );
 });
 
 test('every address of the router has its own page, so no deep link goes through 404.html', async () => {

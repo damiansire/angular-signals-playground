@@ -85,6 +85,13 @@ export const PAGINAS_EN = {
   play: JUGAR_EN,
 };
 
+// The site name shows under every link preview (Slack prints it as the source), so it follows the
+// language of the page instead of staying as written in src/index.html.
+const NOMBRE_DEL_SITIO = {
+  es: 'Angular Signals: introducción interactiva',
+  en: 'Angular Signals: an interactive introduction',
+};
+
 const escapar = (texto) =>
   texto.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
@@ -95,6 +102,7 @@ export function conMetadatos(html, pagina) {
     [/<title>[^<]*<\/title>/, `<title>${escapar(pagina.title)}</title>`],
     ...[
       ['name', 'description', pagina.description],
+      ['property', 'og:site_name', NOMBRE_DEL_SITIO[pagina.lang]],
       ['property', 'og:title', pagina.title],
       ['property', 'og:description', pagina.description],
       ['property', 'og:url', pagina.url],
