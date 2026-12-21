@@ -2422,3 +2422,29 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       propio que corría su texto 54 unidades a la derecha. Mirado a 3396×1355, 1920×1055, 1211×908 y
       390×844: misma x de texto en reposo y la nota sin pegarse a la «E».
 - [x] (2026-12-21) «Adelantar» pasa al principio de la barra del juego, antes de la pausa.
+
+## Lo que se le pide a Angie en su planeta (2026-12-21, pedido de Damian)
+
+- [x] (2026-12-21) Lo que lleva puesto o en la mano se va con ella cuando se vuelve luz: el gorro, la
+      bufanda y el paraguas quedaban flotando en el cielo. Y las manos con las que sostiene algo sentada
+      (`.mv__abrazo`): `angieEnLuz` sólo las apaga en su modo abrazo. Mirado en una tira de cuadros del
+      ascenso desde la mesa, donde come sentada.
+- [x] (2026-12-21) Un `@keyframes` nuevo no repite el nombre de otro del mismo archivo: `pl-salpica` ya
+      era el de los salpicones de la lluvia, y el charco tomaba el suyo. Antes de sumar uno, buscar
+      `@keyframes <nombre>` en el CSS.
+- [x] (2026-12-21) El texto para lectores de pantalla dentro de un ícono en grilla va con
+      `position: absolute`: una regla compartida (`li > *`) le dio `position: relative`, ocupó una fila
+      de la grilla y el ícono del «ahora» quedaba alto. Medido con `getBoundingClientRect`.
+- [x] (2026-12-21) Lo que se dibuja en las unidades de Angie (1080 por lado) se piensa en pantalla: en
+      el planeta mide unos 270 px, así que una gota de radio 10 quedaba de 2 px. Y sobre el cielo gris de
+      la lluvia el celeste no se ve: las gotas del charco son blancas con borde azul.
+- [x] (2026-12-21) Lo que cuelga de su mano (`mvEnLaMano`) se dibuja detrás de la gema: el palo del
+      paraguas subía por detrás de su cabeza y la tela parecía flotar. Sube por el costado, donde se ve.
+- [x] (2026-12-21) Al pasar CSS a un componente hijo, las reglas del padre que lo alcanzaban dejan de
+      hacerlo (encapsulación): los íconos del panel quedaron negros y grandes hasta pasar su regla.
+- [x] (2026-12-21) El sorbo de la taza mueve las manos y no el dibujo entero: los hombros quedan quietos,
+      los brazos se doblan (`d` animado), la taza se inclina desde el borde y le tapa la boca. Antes subía
+      todo en bloque y se leía como una taza que flota.
+- [ ] Mirar en la PC de Damian, con pantalla, el paso de la ventana al planeta cuando sale por un pedido:
+      en Chromium sin pantalla, a 1663×875, un cuadro del zoom salió partido (la familia del pendiente de
+      la ventana con lluvia de `docs/planeta.md`), y a 3396×1355 todo corre en cámara lenta.

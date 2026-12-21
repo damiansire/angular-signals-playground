@@ -109,13 +109,52 @@ encuentra ya nevando (pedido de Damian, 2026-12-21): Angie corre a casa y la cá
 ventana. `?llueve` lo cambia por lluvia. La dirección era `/planeta`, y esa sigue llevando acá con su
 query.
 
+## Lo que se le pide
+
+Pedido de Damian (2026-12-21): botones a la derecha para que Angie haga cosas «como experimentación»
+(ponerse un suéter y salir por más café, dar la vuelta al planeta, intentar patinar); después, que los
+pedidos se encadenen como en Los Sims, que con lluvia salga con paraguas y que pueda ascender como luz.
+
+- **Los botones** van en una columna a la derecha, en el medio de la altura; al apoyarse encima, el botón
+  se estira hacia la izquierda con su nombre. Cada clima tiene los suyos (`ANTOJOS`, en
+  `pedidos-de-angie.component.ts`):
+
+  | Pedido                | Sol | Lluvia | Nieve | Qué hace                                                         |
+  | --------------------- | --- | ------ | ----- | ---------------------------------------------------------------- |
+  | More coffee           | sí  | sí     | sí    | Corre a su volcán; con nieve recalienta la cafetera que se llevó |
+  | Run around the planet | sí  |        | sí    | Una vuelta entera corriendo                                      |
+  | Stroll in the rain    |     | sí     |       | La misma vuelta caminando bajo el paraguas (más de un minuto)    |
+  | Dance                 | sí  | sí     | sí    | Baila al pulso de la radio donde está                            |
+  | Jump in a puddle      |     | sí     |       | Salta tres veces en un charco que salpica                        |
+  | Try skating           |     |        | sí    | Se desliza hasta los volcanes y, a la vuelta, se cae y se ríe    |
+  | Build a snowman       |     |        | sí    | Lo arma contra la pared de su casa; se derrite con la nieve      |
+  | Rise as light         | sí  | sí     | sí    | Se vuelve luz como en la colina y baja un poco más allá          |
+
+  «Rise as light» tiene su botón aparte, abajo a la derecha, frente al clima.
+
+- **La fila** (como la de Los Sims) va arriba a la izquierda, bajo «Back»: primero lo que está haciendo y
+  después lo que espera, hasta cuatro; cada uno se saca con un toque. Se queda a la vista cuando los
+  controles se van. Al cambiar el clima se van de la fila los que no van con el nuevo; la lluvia que empieza
+  con sol la vacía, porque corre a su casa.
+- **Cuándo:** si camina, deja el camino; si hace algo tranquilo (comer, la siesta, la radio, el atardecer,
+  mirar el cielo), lo deja y después lo empieza de nuevo; lo demás lo termina. Con su banquito a cuestas
+  espera a sentarse. Nada de esto gasta hora del día, igual que la lluvia.
+- **Desde la ventana** sale abrigada: con nieve, una bufanda (no un suéter: no tiene torso, y le taparía la
+  cara); con lluvia, un paraguas amarillo. Hace todo lo de la fila sin volver a entrar y después vuelve a
+  la ventana.
+- La lógica está en `rutina.ts` (`antojar`, `cola`, `quitar`), con tests; la pantalla, en
+  `planeta.component.ts`. El ascenso usa `angieEnLuz` y `cuerpoQueSeDisuelve`, los de la colina.
+
 ## Falta decidir o hacer
 
 - **Qué temas suenan:** hoy, los 12 de la colina, el manual, el arco I y la vuelta a casa. Los de más
   adelante tienen nombres que cuentan el final («Siempre fuiste tú»).
 - Un botón para pausar el movimiento (WCAG 2.2.2); con movimiento reducido ya queda quieto.
 - El huerto no se guarda: cada visita empieza el mismo día.
-- Sin efectos de sonido (regar, masticar, la manzana).
+- Sin efectos de sonido (regar, masticar, la manzana, el charco, el ascenso).
+- Más pedidos, si gustan estos: una guerra de bolas de nieve, un ángel en la nieve, regar con la lluvia,
+  pescar en el estanque, remontar un barrilete con viento.
+- Con movimiento reducido no hay pedidos: el planeta es una foto quieta.
 - **Con la PC cargada, al cerrarse la ventana con lluvia en una pantalla ultra ancha todavía pueden
   faltar pedazos uno o dos cuadros.** Con la memoria normal ya no (2026-12-21, `DESIGN-CHECKLIST.md`):
   se sacó la máscara del círculo y los redibujados de cada cuadro. Con `--gpu 256` pierde 1 a 3: la pared
