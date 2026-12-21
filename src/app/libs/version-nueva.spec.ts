@@ -2,7 +2,7 @@ import { ENTRE_RECARGAS_MS, esArchivoDeOtraVersion, puedeRecargar } from './vers
 
 describe('version-nueva', () => {
   it('reconoce el import que falta en cada navegador', () => {
-    const url = 'https://damiansire.github.io/angular-signals-playground/chunk-B0pXC6tJ.js';
+    const url = 'https://damiansire.github.io/angular-signals-adventure/chunk-B0pXC6tJ.js';
     expect(
       esArchivoDeOtraVersion(new TypeError(`Failed to fetch dynamically imported module: ${url}`)),
     ).toBe(true);

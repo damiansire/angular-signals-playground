@@ -51,7 +51,7 @@ export class HttpResourceComponent {
   readonly id = signal(1);
   readonly pedidos = inject(RedDeLaDemo).pedidos;
 
-  // Relative, with no leading slash: on Pages the app lives under /angular-signals-playground/, and
+  // Relative, with no leading slash: on Pages the app lives under /angular-signals-adventure/, and
   // the English build reads the Spanish root's copy (`ESTA_VERSION.recursos`).
   readonly tripulante = httpResource(
     () => `${ESTA_VERSION.recursos}datos/tripulacion/${this.id()}.json`,

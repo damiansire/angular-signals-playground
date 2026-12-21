@@ -1,7 +1,7 @@
 import { enLaOtraVersion } from './idioma';
 
 describe('the link to the other language', () => {
-  const sitio = 'https://damiansire.github.io/angular-signals-playground/';
+  const sitio = 'https://damiansire.github.io/angular-signals-adventure/';
 
   it('goes from the Spanish root to the same address under en/', () => {
     expect(enLaOtraVersion(sitio, `${sitio}music?llueve`, 'en/')).toBe(`${sitio}en/music?llueve`);

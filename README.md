@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://damiansire.github.io/angular-signals-playground/">
+<a href="https://damiansire.github.io/angular-signals-adventure/">
   <img src="docs/preview/angie-viaja.webp" width="820" alt="Angie, a pink gem with a face, stands on her tiny planet while it turns from sunset to night. She becomes a star, crosses the sky, falls through the clouds and sits on her stone while the sun comes up. The title comes in: Las aventuras de Angie por el SignalVerso.">
 </a>
 
@@ -9,9 +9,12 @@
 **Three ships that only speak RxJS get pulled into a world where none of their operators work.<br>
 The way out is learning Signals.**
 
-### [▶ Play it now](https://damiansire.github.io/angular-signals-playground/)
+### [▶ Play it now](https://damiansire.github.io/angular-signals-adventure/)
 
 Nothing to install. Headphones recommended. The game speaks Spanish; the code speaks Angular 22.
+
+**🚧 Alpha:** you can play it from start to end, but bugs are being fixed actively and parts of the
+story are still on the way.
 
 </div>
 
@@ -95,12 +98,12 @@ What happens after chapter 11 is not in this README.
 
 Teaching a class, or looking for one thing? Any page opens from its URL, and you can share it.
 
-| Go to…                          | URL                                                                                                                         |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| A page of the trip              | [`/?nivel=2&sub-nivel=1`](https://damiansire.github.io/angular-signals-playground/?nivel=2&sub-nivel=1) (chapter 2, page 1) |
-| The cinematic of a chapter      | `/cine/6`, or frozen on one frame with `/cine/6?cuadro=cruce`                                                               |
-| Angie's planet, with music      | `/music`                                                                                                                    |
-| A shopping cart made of signals | `/practica/carrito`                                                                                                         |
+| Go to…                          | URL                                                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| A page of the trip              | [`/?nivel=2&sub-nivel=1`](https://damiansire.github.io/angular-signals-adventure/?nivel=2&sub-nivel=1) (chapter 2, page 1) |
+| The cinematic of a chapter      | `/cine/6`, or frozen on one frame with `/cine/6?cuadro=cruce`                                                              |
+| Angie's planet, with music      | `/music`                                                                                                                   |
+| A shopping cart made of signals | `/practica/carrito`                                                                                                        |
 
 ## Run it on your machine
 

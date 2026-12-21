@@ -7,7 +7,7 @@
 // Después, pasar el PNG a JPEG (calidad 90) en public/tarjeta-inicio.jpg.
 import { abrir, dormir } from './navegador.mjs';
 
-const url = process.argv[2] || 'https://damiansire.github.io/angular-signals-playground/';
+const url = process.argv[2] || 'https://damiansire.github.io/angular-signals-adventure/';
 const salida = process.argv[3] || 'tarjeta-inicio.png';
 
 const pagina = await abrir(url, 9335);
