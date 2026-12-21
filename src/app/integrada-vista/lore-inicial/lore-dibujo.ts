@@ -1508,16 +1508,9 @@ export function dibujarArca(padre: SVGGElement): Arca {
   }
   // The kid at a porthole, waving at whoever passes.
   const ojo = el(raiz, 'g', { transform: 'translate(520 474)' });
-  el(ojo, 'circle', { r: 40, fill: `url(#${P}-ventana-calida)`, stroke: TINTA, 'stroke-width': 5 });
-  el(ojo, 'circle', { cy: -6, r: 12, fill: '#6b3a2a' });
-  el(ojo, 'path', { d: 'M-14 40C-14 16 14 16 14 40Z', fill: '#ff7a9c' });
-  const brazoDelNene = el(ojo, 'g', { transform: 'translate(10 18)' });
-  el(brazoDelNene, 'path', {
-    d: 'M0 0L14 -22',
-    stroke: '#6b3a2a',
-    'stroke-width': 6,
-    'stroke-linecap': 'round',
-  });
+  el(ojo, 'circle', { r: 40, fill: `url(#${P}-ventana-calida)` });
+  const brazoDelNene = dibujarNene(ojo).hombro;
+  el(ojo, 'circle', { r: 40, fill: 'none', stroke: TINTA, 'stroke-width': 5 });
   // The programmer, in a window of the ark: the same hoodie, the same mug, steaming again.
   const casa = el(raiz, 'g', { transform: 'translate(1160 430) scale(1.35)' });
   el(casa, 'rect', {
@@ -1592,6 +1585,92 @@ export function dibujarArca(padre: SVGGElement): Arca {
 }
 
 /** Smaller ships of the fleet, further back: lights and hulls, each at its own distance. */
+/** What `dibujarNene` hands back: the shoulder the lore turns, the arm a scene animates by CSS. */
+export interface Nene {
+  /** At the shoulder, `translate(10 18)`: the lore rewrites this transform to wave. */
+  readonly hombro: SVGGElement;
+  /** Inside the shoulder, untransformed, so a CSS `rotate` turns it about the shoulder. */
+  readonly brazo: SVGGElement;
+}
+
+const PIEL = '#f1b88f';
+const PELO = '#6b3a2a';
+const REMERA = '#ff7a9c';
+
+/**
+ * The kid at the ark's porthole, in the porthole's own frame (a window of radius 40 at the origin):
+ * the lore's ark, the epilogue's lit porthole and the kid's portrait in the dialog all draw this one,
+ * so the kid looks the same in all three. The epilogue's camera goes in ×2.4 on this window, so it
+ * needs a face. The window's glass and rim are the caller's: they go under and over it.
+ */
+export function dibujarNene(padre: SVGElement): Nene {
+  const nene = el(padre, 'g', { class: 'lore-nene' });
+  const linea = { stroke: TINTA, 'stroke-width': 2.2, 'stroke-linejoin': 'round' };
+  // Shoulders down to the window's edge (radius 37, under the rim), so no clip path is needed.
+  el(nene, 'rect', { x: -8.5, y: 6, width: 7, height: 10, fill: PIEL });
+  el(nene, 'path', {
+    d: 'M-30 21.7C-27 15-17 13-5 13C7 13 17 15 22 22L25 27.3A37 37 0 0 1-30 21.7Z',
+    fill: REMERA,
+    ...linea,
+  });
+  el(nene, 'path', {
+    d: 'M-9 13.4Q-5 18-1 13.4',
+    fill: 'none',
+    stroke: TINTA,
+    'stroke-width': 1.6,
+    'stroke-linecap': 'round',
+  });
+
+  const cabeza = el(nene, 'g', { transform: 'translate(-5 -3)' });
+  for (const x of [-12.3, 12.3]) el(cabeza, 'circle', { cx: x, cy: 2, r: 3, fill: PIEL, ...linea });
+  el(cabeza, 'circle', { r: 12.5, fill: PIEL, ...linea });
+  el(cabeza, 'path', {
+    d: 'M-12.6-5C-13.5-13.5-7-16 0-15.5C7-16 13.4-13 12.4-5C9.5-9.5 4-10.5-1-9.5C-6-10.5-10.5-9-12.6-5Z',
+    fill: PELO,
+    ...linea,
+  });
+  el(cabeza, 'path', {
+    d: 'M-1-15.5C0-21 5.5-22 8-18.5',
+    fill: 'none',
+    stroke: PELO,
+    'stroke-width': 3,
+    'stroke-linecap': 'round',
+  });
+  for (const x of [-4.2, 4.2]) {
+    el(cabeza, 'ellipse', { cx: x, cy: 2, rx: 1.8, ry: 2.5, fill: TINTA });
+    el(cabeza, 'circle', { cx: x + 0.6, cy: 1, r: 0.75, fill: '#fff' });
+    el(cabeza, 'circle', { cx: x * 1.86, cy: 6.5, r: 2.3, fill: '#ff8a9a', opacity: 0.7 });
+  }
+  el(cabeza, 'path', {
+    d: 'M-2.6 7.6Q0 10 2.6 7.6',
+    fill: 'none',
+    stroke: TINTA,
+    'stroke-width': 1.6,
+    'stroke-linecap': 'round',
+  });
+
+  // The arm points up from the shoulder; its bounding box starts at the shoulder (0, 0) and only
+  // goes up and right, so `transform-origin: 0% 100%` on a fill box is the shoulder.
+  const hombro = el(nene, 'g', { transform: 'translate(10 18)' });
+  const brazo = el(hombro, 'g');
+  const tramo = { fill: 'none', 'stroke-linecap': 'round' } as const;
+  el(brazo, 'path', { d: 'M0 0L9 -20', stroke: TINTA, 'stroke-width': 10.4, ...tramo });
+  el(brazo, 'path', { d: 'M2.5 -5L9 -20', stroke: PIEL, 'stroke-width': 6, ...tramo });
+  el(brazo, 'path', { d: 'M0 0L2.5 -5', stroke: REMERA, 'stroke-width': 8, ...tramo });
+  el(brazo, 'circle', { cx: 10, cy: -23, r: 4.6, fill: PIEL, ...linea });
+
+  // A glint on the glass, over the kid: it reads as a window and not as a sticker.
+  el(nene, 'path', {
+    d: 'M-27-16A31 31 0 0 1-14-28',
+    fill: 'none',
+    stroke: '#fff',
+    'stroke-width': 3.5,
+    'stroke-linecap': 'round',
+    opacity: 0.5,
+  });
+  return { hombro, brazo };
+}
+
 export function dibujarFlotaDeAtras(
   padre: SVGGElement,
 ): readonly { g: SVGGElement; x: number; y: number }[] {

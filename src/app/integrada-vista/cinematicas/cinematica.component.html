@@ -88,12 +88,7 @@
             } @else if (l.quien === 'remache') {
               <app-remache class="cine__retrato-remache" [retrato]="true" />
             } @else if (l.quien === 'nino') {
-              <!-- The kid at the porthole, as the lore's ark draws them (lore-dibujo.ts). -->
-              <svg class="cine__retrato-nino" viewBox="-44 -44 88 88">
-                <circle r="40" fill="#ffc65c" stroke="#24172b" stroke-width="5" />
-                <circle cy="-6" r="12" fill="#6b3a2a" />
-                <path d="M-14 40C-14 16 14 16 14 40Z" fill="#ff7a9c" />
-              </svg>
+              <app-retrato-nino />
             } @else {
               <svg viewBox="-78 -64 166 116">
                 <use [attr.href]="simboloDe(l.quien)" x="-150" y="-70" width="245" height="135" />

@@ -12,6 +12,7 @@ import {
   dibujarArca,
   dibujarCieloDeAfuera,
   dibujarFlotaDeAtras,
+  dibujarNene,
 } from '../../lore-inicial/lore-dibujo';
 
 /**
@@ -184,15 +185,7 @@ import {
               />
               <circle r="40" fill="url(#lore-ventana-calida)" />
               <circle class="cine-ef__senal" r="40" fill="url(#cine-ef-senal)" />
-              <circle cy="-6" r="12" fill="#6b3a2a" />
-              <path d="M-14 40C-14 16 14 16 14 40Z" fill="#ff7a9c" />
-              <!-- With a hand at the end: up close, a bare stroke read as a stick, not a wave. -->
-              <g transform="translate(10 18)">
-                <g class="cine-ef__brazo">
-                  <path d="M0 0L14 -22" stroke="#6b3a2a" stroke-width="6" stroke-linecap="round" />
-                  <circle cx="14" cy="-22" r="5" fill="#6b3a2a" />
-                </g>
-              </g>
+              <g #nene></g>
               <circle r="40" fill="none" stroke="#2b1b33" stroke-width="5" />
             </g>
           </svg>
@@ -442,6 +435,7 @@ export class EscenaEpilogoFlotaComponent {
   private readonly cielo = viewChild.required<ElementRef<SVGGElement>>('cielo');
   private readonly atras = viewChild.required<ElementRef<SVGGElement>>('atras');
   private readonly arca = viewChild.required<ElementRef<SVGGElement>>('arca');
+  private readonly nene = viewChild.required<ElementRef<SVGGElement>>('nene');
 
   constructor() {
     // The lore draws imperatively, with its own gradients: drawn once, after the template exists.
@@ -450,6 +444,7 @@ export class EscenaEpilogoFlotaComponent {
       dibujarCieloDeAfuera(this.cielo().nativeElement, defs);
       dibujarFlotaDeAtras(this.atras().nativeElement);
       dibujarArca(this.arca().nativeElement);
+      dibujarNene(this.nene().nativeElement).brazo.classList.add('cine-ef__brazo');
     });
   }
 }

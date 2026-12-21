@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
 import { RemacheComponent } from '../../components-draw/remache/remache.component';
+import { RetratoNinoComponent } from './retrato-nino.component';
 import { caraDeAngie } from '../caras-de-angie';
 import { NgComponentOutlet } from '@angular/common';
 
@@ -101,7 +102,7 @@ interface Evento {
  */
 @Component({
   selector: 'app-cinematica',
-  imports: [NgComponentOutlet, MascotaVivaComponent, RemacheComponent],
+  imports: [NgComponentOutlet, MascotaVivaComponent, RemacheComponent, RetratoNinoComponent],
   templateUrl: './cinematica.component.html',
   styleUrl: './cinematica.component.css',
   encapsulation: ViewEncapsulation.None,

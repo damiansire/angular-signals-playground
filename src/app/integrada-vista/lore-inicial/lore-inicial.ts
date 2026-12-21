@@ -707,8 +707,9 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     arca.ropa.forEach((r, k) =>
       fijar(r, { transform: `rotate(${r2(Math.sin(tt * 0.004 + k) * 14)})` }),
     );
+    // A wider swing would put the kid's hand over their own face.
     fijar(arca.brazoDelNene, {
-      transform: `translate(10 18) rotate(${r2(-20 + Math.sin(tt * 0.014) * 38)})`,
+      transform: `translate(10 18) rotate(${r2(-8 + Math.sin(tt * 0.014) * 22)})`,
     });
     const f = tt * 0.004;
     fijar(arca.vapor, {
