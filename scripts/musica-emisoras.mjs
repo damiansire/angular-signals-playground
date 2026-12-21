@@ -90,7 +90,10 @@ for (const [momento, { volumen, emisoras }] of Object.entries(plan.momentos)) {
   }
 }
 
-for (const f of readdirSync(MUSICA)) {
+// Folders are not loops: public/musica/local/ holds music that only plays on this computer.
+for (const f of readdirSync(MUSICA, { withFileTypes: true })
+  .filter((e) => e.isFile())
+  .map((e) => e.name)) {
   if (!vigentes.has(f)) {
     rmSync(join(MUSICA, f));
     console.log(`removed ${f}`);
