@@ -199,11 +199,16 @@ corto: nada de reescrituras masivas ni cambios de stack.
   de la primera pantalla (`angie-viaja.webp`, la aventura hasta el título; `angie-musica.webp`, la
   música) y una escena del lore, de una cinemática y del viaje. Si cambia algo de lo que muestran, hay
   que regenerarlas con `node docs/preview/capturar.mjs`, el dev server corriendo y, para las
-  animaciones, un ffmpeg en `FFMPEG`. La `og:image` es otra, `public/tarjeta-social.jpg`,
-  la colina con el título del juego y Angie con capa (`capa.svg`), capturada con
-  `docs/tarjeta-social/capturar.mjs`:
-  si cambia la colina o el título, hay que regenerarla.
-- `/music` tiene su propia tarjeta: `public/tarjeta-musica.jpg` (el planeta sin controles, capturado
-  con `docs/tarjeta-social/capturar-musica.mjs`) y sus textos en `scripts/paginas-compartibles.mjs`,
-  que el deploy usa para escribir `music.html` con un 200: con el 404 del fallback, las vistas
-  previas no se arman. Una dirección nueva que se comparta se suma a `PAGINAS` ahí.
+  animaciones, un ffmpeg en `FFMPEG`. Las tarjetas para compartir (`og:image`) son otras, una por
+  link, en `public/` y capturadas con los scripts de `docs/tarjeta-social/`:
+  - **Inicio** (`/`): `tarjeta-inicio.jpg`, el planeta de la elección con «¿Qué hacemos hoy?» y el
+    menú (`capturar-inicio.mjs`). Sus textos están en `src/index.html`.
+  - **Nueva partida** (`/jugar`): `tarjeta-social.jpg`, la colina con el título del juego y Angie con
+    capa (`capturar.mjs`, `capa.svg`).
+  - **Música** (`/music`, y `/planeta`, su dirección vieja): `tarjeta-musica.jpg`, el planeta sin
+    controles (`capturar-musica.mjs`).
+
+  Los textos de `/jugar` y `/music` están en `scripts/paginas-compartibles.mjs`, que el deploy usa
+  para escribir `jugar.html` y `music.html` con un 200: con el 404 del fallback, las vistas previas
+  no se arman. Una dirección nueva que se comparta se suma a `PAGINAS` ahí. Si cambia lo que muestra
+  una tarjeta, hay que regenerarla.
