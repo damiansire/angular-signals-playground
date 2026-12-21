@@ -5,7 +5,10 @@
  * no guarda cookies ni nada en el navegador, por eso no hace falta un banner de consentimiento.
  */
 export const HOST_PUBLICADO = 'damiansire.github.io';
-export const CONTADOR = 'https://angular-signals-playground.goatcounter.com/count';
+// Its own site since the repo was renamed (2026-12-21). The visits from before, and the ones that still
+// arrive through the old address, are in angular-signals-playground.goatcounter.com: the 404 page of the
+// damiansire.github.io repo counts those before sending them here.
+export const CONTADOR = 'https://angular-signals-adventure.goatcounter.com/count';
 
 export interface Visita {
   host: string;
