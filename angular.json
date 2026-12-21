@@ -67,6 +67,10 @@
                 {
                   "glob": "favicon.*",
                   "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "public-en"
                 }
               ]
             }

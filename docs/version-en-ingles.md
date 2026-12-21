@@ -3,9 +3,11 @@
 Evaluación del 2026-12-21. El pedido: una versión en inglés con la misma calidad y el mismo
 rendimiento que la de hoy, compilada aparte, para que la app no elija el idioma mientras corre.
 
-**Estado (2026-12-21):** hechos los pasos 1 y 2 del orden de abajo, o sea la base y todos los textos
-marcados. El inglés compila y abre en `/en/`, pero todavía muestra el español: falta traducir. Cómo
-quedó, en [Implementación](#implementación); lo que sigue, en [Próximos pasos](#próximos-pasos).
+**Estado (2026-12-21):** hechos los pasos 1 a 3 del orden de abajo. Los 1.280 textos están
+traducidos en `src/locale/messages.en.json` y la pantalla de inicio en español ofrece «English». Las
+voces en inglés están grabadas hasta el capítulo 2 (149 de 179): el prólogo, y las cinemáticas y el viaje de los capítulos 1 y 2. Faltan el lore, la colina y 17 líneas del manual, que siguen con los blips hasta que haya cupo. Cómo quedó, en
+[Implementación](#implementación) y [Traducción](#traducción); lo que sigue, en
+[Próximos pasos](#próximos-pasos).
 
 ## Decisión de arquitectura
 
@@ -209,29 +211,43 @@ después de `load`):
 El español baja +6,3 KB (0,6 %; con el gzip de Pages, unos 2 KB) y los tiempos quedan dentro del
 ruido. El sitio publicado pasa de 46 MB a 49 MB: `en/` suma solo su JS.
 
+## Traducción
+
+Borrador de Claude del 2026-12-21, en seis tandas con un glosario común (nombres, metáforas e
+identificadores de código iguales en todo el juego). Los diálogos todavía los tiene que revisar
+Damian: la hoja con las 179 líneas con voz hasta el capítulo 2 se arma con español e inglés lado a
+lado antes de grabar.
+
+- **Controles en inglés:** `scripts/ingles.test.mjs` carga las traducciones en el `$localize` de
+  Angular y corre sobre el inglés las mismas reglas que los specs corren sobre el español: palabras,
+  renglones y columnas de cada línea, las cajas del prólogo, las cinemáticas y la forma de cada
+  desafío. `npm run traducciones -- --check` frena una traducción que pierda o cambie un
+  placeholder.
+- **Sin español en `/en/`:** el bundle en inglés solo conserva nombres de clases, ids y un error
+  interno. Las 85 escenas en inglés no tienen ningún texto que desborde su caja y que en español no
+  desborde.
+- **Lo que quedó como decisión:** los precios del carrito siguen en pesos con formato `es-AR`;
+  «Quien lee, avisa» quedó como título «Whoever Reads, Notifies» y como línea «Readers get told»;
+  la voz de cada personaje en inglés se eligió por su descripción (`idiomas.en` en
+  `scripts/voces.json`) y falta escucharla.
+
 ## Próximos pasos
 
-1. **Traducir** `src/locale/messages.en.json`: primero la interfaz y las páginas, después los guiones,
-   que revisa Damian antes de grabar. Tener en cuenta:
-   - Las líneas de código marcadas (desafíos, carrito, prólogo) tienen que seguir siendo código
-     válido, con la sangría al principio del mensaje. Los nombres que se repiten entre el código y
-     los rótulos (`billetera`, `tablero`, `envioGratis`…) se traducen igual en todos lados.
-     `ayuda-del-hueco.ts` lee la forma de algunas líneas del prólogo (`const x$ = algo$.pipe(` y el
-     operador al principio del renglón).
-   - Los nombres de las emisoras pueden salir de `NOMBRES_EN` de `planeta/planeta.component.ts`, que
-     ya están en inglés.
-   - `integrada-vista.component.ts` pinta del color de Angie la palabra `SignalVerso` del título por
-     su texto: si la traducción la cambia, hay que cambiar también ese `Set`.
-   - Los precios del carrito usan `Intl.NumberFormat('es-AR', ARS)`: falta decidir moneda y formato
-     para el inglés.
-   - 51 líneas de `cinematicas-datos.ts` tienen el salto de línea puesto a mano para el globo.
+1. **Revisar la traducción** con Damian, empezando por los diálogos con voz.
 2. **Detectar traducciones viejas.** Un texto con id propio (los guiones) puede cambiar en español sin
    que el build lo note. Conviene que `traducciones.mjs` guarde de qué español salió cada traducción
    y avise cuando cambió.
-3. **Voces en inglés**, con el OK de Damian para gastar crédito: que `scripts/voces.mjs` lea las
-   traducciones (`loadTranslations` de `@angular/localize`), escriba `voces-grabadas.en.ts` y deje los
-   mp3 en `public-en/voces/`, sumado como asset del build `en`.
-4. **Mostrar el selector** (`ofrecerLaOtra: true` en `esta-version.ts`) y, si se quiere, sumar la
-   detección por `navigator.language` como script en línea mínimo, solo en la primera visita.
-5. **Tarjetas para compartir en inglés** (`docs/tarjeta-social/`), los textos de `<noscript>` y la
-   pasada de `DESIGN-CHECKLIST.md` con `npm run escenas` contra `npm run start:en`.
+3. **Terminar las voces en inglés hasta el capítulo 2** (Damian dio el OK el 2026-12-21; ese día
+   salieron 149 de 179 antes de que las 4 claves se quedaran sin cupo):
+   `FFMPEG=<ffmpeg> node scripts/voces.mjs --idioma en --hasta-capitulo 2 --go` genera las 30 que
+   faltan en `public-en/voces/` y reescribe `voces-grabadas.en.ts`. Sin `--go` dice cuántas faltan.
+   Las voces de cada personaje se eligieron por su descripción (`idiomas.en` en
+   `scripts/voces.json`): falta escucharlas. Del capítulo 3 en adelante, otro OK de Damian.
+4. Si se quiere, sumar la detección por `navigator.language` como script en línea mínimo, solo en
+   la primera visita.
+5. Los textos de `<noscript>` en inglés y la pasada de `DESIGN-CHECKLIST.md` con `npm run escenas`
+   contra `npm run start:en`.
+
+Las tarjetas para compartir en inglés ya están (2026-12-21): dos ilustraciones que eligió Damian,
+`tarjeta-en.jpg` (`/en/` y `/en/play`) y `tarjeta-musica-en.jpg` (`/en/music`), recortadas a 1200×630
+desde sus fuentes en `docs/tarjeta-social/`. El español sigue con sus capturas.

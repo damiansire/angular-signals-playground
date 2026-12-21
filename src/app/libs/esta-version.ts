@@ -11,6 +11,6 @@ export const ESTA_VERSION = {
   recursos: '',
   /** The other version: its name in its own language, and its folder from this `<base href>`. */
   otra: { idioma: 'en', nombre: 'English', carpeta: 'en/' },
-  /** Until its texts are translated, English is offered only while developing. */
-  ofrecerLaOtra: false,
+  /** Whether the start screen offers the other version (it always does while developing). */
+  ofrecerLaOtra: true,
 } as const;

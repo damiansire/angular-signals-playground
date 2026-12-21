@@ -25,7 +25,7 @@ const MUSICA = {
     'Music to code to: Angie strolls around her little planet, tends her rose and her garden, eats, naps and listens to music while you work. Free, in the browser.',
   url: `${SITIO}music`,
   imagen: `${SITIO}tarjeta-musica.jpg`,
-  alt: 'Angie, a pink gem in a Santa hat, waves in front of her pink-roofed house on her little green planet, next to a rose under a glass dome, with the sun in the sky.',
+  alt: 'Angie, a pink gem in a Santa hat, holds a mug of hot chocolate at her round window, wreathed for Christmas with a red bow, a little tree behind her and snow falling outside.',
   locale: 'en_US',
 };
 
@@ -45,28 +45,36 @@ const JUGAR = {
 // pointing at the new address.
 export const PAGINAS = { music: MUSICA, planeta: MUSICA, play: JUGAR };
 
-// The English site, in en/. Until the English cards are captured (docs/tarjeta-social/), they show the
-// Spanish images, so their alt text quotes what is written on them.
+// The English site, in en/. Its cards are illustrations Damian chose on 2026-12-21, with the title in
+// English (sources in docs/tarjeta-social/): the root and /play share the adventure's, and /music has
+// its own.
 const SITIO_EN = `${SITIO}en/`;
+const ILUSTRACION_EN =
+  "Angie's Adventures Through the SignalVerse: Angie, a pink gem with a backpack, runs happily across a green hill holding up a lit bulb, under radio towers, floating islands and a bright sun.";
 const INICIO_EN = {
   lang: 'en',
   title: 'Angular Signals with Angie: an adventure to learn and music to code to',
   description:
     'Angie shows you her planet and asks what we are doing today: an interactive adventure to learn Angular Signals (signal, computed, effect, linkedSignal and resource) or music to code to while she strolls around. Free, in the browser.',
   url: SITIO_EN,
-  imagen: `${SITIO}tarjeta-inicio.jpg`,
-  alt: 'Angie, a pink gem with headphones, waves on her planet, half day and half night, and asks «¿Qué hacemos hoy?» (what are we doing today?). Beside her, the menu: a new game and music.',
+  imagen: `${SITIO}tarjeta-en.jpg`,
+  alt: ILUSTRACION_EN,
   locale: 'en_US',
 };
-const MUSICA_EN = { ...MUSICA, url: `${SITIO_EN}music` };
+const MUSICA_EN = {
+  ...MUSICA,
+  url: `${SITIO_EN}music`,
+  imagen: `${SITIO}tarjeta-musica-en.jpg`,
+  alt: "Angie's Adventures Through the SignalVerse, Music Edition: cozy beats and tunes. Angie, a pink gem in a Santa hat and big headphones, sits smiling on a snowy hill with a mug of hot chocolate and a lit bulb, among Christmas lights, music notes and radio towers.",
+};
 const JUGAR_EN = {
   lang: 'en',
   title: "Angie's adventures through the SignalVerse · Angular Signals",
   description:
     'An interactive introduction to Angular Signals: Angie waits for you on the hill and teaches you the rules of her world. signal, computed, effect, linkedSignal and resource, each one on a screen that answers when you touch it. Free, in the browser.',
   url: `${SITIO_EN}play`,
-  imagen: `${SITIO}tarjeta-social.jpg`,
-  alt: "Las aventuras de Angie por el SignalVerso (Angie's adventures through the SignalVerse): Angie, a pink gem, happy and with a purple cape in the wind, holds up her lit little lamp sitting on a rock at the top of a green hill, with the sun beside her.",
+  imagen: `${SITIO}tarjeta-en.jpg`,
+  alt: ILUSTRACION_EN,
   locale: 'en_US',
 };
 /** `index` is the English root itself: its index.html is rewritten in place. */

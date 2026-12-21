@@ -7,6 +7,11 @@
 //   node scripts/voces.mjs --muestras   las líneas de "muestras" con cada acento, en pruebas/voces/
 //   node scripts/voces.mjs --indice     solo reescribe el índice con los mp3 que ya están
 //   --grupo <g>                         con --go, genera y limpia solo ese grupo (p.ej. lore)
+//   --idioma en                         the English voices: texts from src/locale/messages.en.json,
+//                                       voices and styles from `idiomas.en` in voces.json, takes in
+//                                       public-en/voces and the index in voces-grabadas.en.ts
+//   --hasta-capitulo <n>                with --go, only generates the lines up to chapter n (the hill,
+//                                       the lore, the prologue and the manual come before chapter 1)
 //   node scripts/voces.mjs --tempo-muestras lore [--tempos 1.15,1.2,1.25]
 //                                       el grupo entero, seguido, a cada tempo, en pruebas/voces/
 //                                       (no gasta nada: usa las tomas que ya están)
@@ -19,6 +24,7 @@
 // The texts are marked for translation with $localize (docs/version-en-ingles.md): Angular's own
 // runtime gives back the Spanish source, the same as the app shows.
 import '@angular/localize/init';
+import { loadTranslations } from '@angular/localize';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -27,11 +33,31 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const config = JSON.parse(readFileSync(join(raiz, 'scripts/voces.json'), 'utf8'));
+const base = JSON.parse(readFileSync(join(raiz, 'scripts/voces.json'), 'utf8'));
 const args = process.argv.slice(2);
+const IDIOMA = args.includes('--idioma') ? args[args.indexOf('--idioma') + 1] : 'es';
+/**
+ * Another language changes only what it names in `idiomas.<lang>` (voices and styles, per-group style,
+ * pronunciations, where the takes and the index go); the characters, the groups and the keys are
+ * the same ones.
+ */
+const propio = IDIOMA === 'es' ? {} : base.idiomas?.[IDIOMA];
+if (!propio) throw new Error(`voces.json no tiene "idiomas.${IDIOMA}"`);
+const config = {
+  ...base,
+  ...propio,
+  grupos: Object.fromEntries(
+    Object.entries(base.grupos).map(([g, v]) => [g, { ...v, ...(propio.grupos?.[g] ?? {}) }]),
+  ),
+};
+if (IDIOMA !== 'es') {
+  // The scripts are read through $localize: with the translations loaded they come out in English.
+  const mensajes = join(raiz, `src/locale/messages.${IDIOMA}.json`);
+  loadTranslations(JSON.parse(readFileSync(mensajes, 'utf8')).translations);
+}
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
-const VOCES = join(raiz, 'public/voces');
-const INDICE = join(raiz, 'src/app/integrada-vista/voces-grabadas.ts');
+const VOCES = join(raiz, config.carpeta ?? 'public/voces');
+const INDICE = join(raiz, config.indice ?? 'src/app/integrada-vista/voces-grabadas.ts');
 const TMP = join(tmpdir(), 'voces-signals');
 /** El cupo por minuto del modelo es de 10 pedidos: 7 s entre uno y otro deja margen. */
 const ENTRE_PEDIDOS_MS = 7000;
@@ -79,11 +105,12 @@ async function lineasPorGrupo() {
   const lore = await modulo('src/app/integrada-vista/lore-inicial/lore-guion.ts', 'lore');
   return {
     prologo: prologo.GUION,
-    cine: cine.CINEMATICAS.flatMap((c) => c.lineas),
+    cine: cine.CINEMATICAS.flatMap((c) => c.lineas.map((l) => ({ ...l, capitulo: c.capitulo }))),
     viaje: Object.entries(viaje.GUION_DEL_VIAJE).flatMap(([pagina, momentos]) =>
       Object.entries(momentos).map(([momento, l]) => ({
         ...l,
         id: viaje.idDeLineaDelViaje(pagina, momento),
+        capitulo: Number(pagina.split('/')[0]),
       })),
     ),
     manual: Object.entries(manual.GUION_DEL_MANUAL).flatMap(([pagina, momentos]) =>
@@ -128,7 +155,15 @@ function pedidoDe(linea, grupo, acento) {
     .update([config.modelo, voz, estilo, texto].join('|'))
     .digest('hex')
     .slice(0, 8);
-  return { id: linea.id, grupo, texto, estilo, voz, archivo: `${linea.id}.${hash}.mp3` };
+  return {
+    id: linea.id,
+    grupo,
+    capitulo: linea.capitulo ?? 0,
+    texto,
+    estilo,
+    voz,
+    archivo: `${linea.id}.${hash}.mp3`,
+  };
 }
 
 const rutaDe = (p) => join(VOCES, p.grupo, p.archivo);
@@ -301,7 +336,11 @@ function escribirIndice(pedidos) {
       return `  '${p.id}': { archivo: 'voces/${archivo}', ms: ${duracionMs(suena)} },`;
     });
   const ts = `/**
- * Generado por \`scripts/voces.mjs\` (docs/voces.md): no se edita a mano.
+ * Generado por \`scripts/voces.mjs${IDIOMA === 'es' ? '' : ` --idioma ${IDIOMA}`}\` (docs/voces.md): no se edita a mano.${
+   IDIOMA === 'es'
+     ? ''
+     : `\n * The ${IDIOMA} build reads it instead of voces-grabadas.ts (\`fileReplacements\` in angular.json).`
+ }
  *
  * La voz de Gemini de cada línea (del prólogo, de las cinemáticas y de las hojas del viaje), por id,
  * con lo que dura. La duración es del archivo, no del navegador: así cada reloj es el mismo con
@@ -512,14 +551,21 @@ const enElGrupo = (g) => !soloGrupo || g === soloGrupo;
 const todas = Object.keys(config.grupos).flatMap((g) => grupos[g].map((l) => ({ l, g })));
 const pedidos = todas.map(({ l, g }) => pedidoDe(l, g, config.acento)).filter(Boolean);
 const sinVoz = todas.filter(({ l }) => !config.hablantes[l.quien]).map(({ l }) => l.id);
-const faltan = pedidos.filter((p) => !existsSync(rutaDe(p)) && enElGrupo(p.grupo));
+// The index and the clean-up always see every line; the limit only says what to generate now.
+const iHasta = args.indexOf('--hasta-capitulo');
+const hasta = iHasta >= 0 ? Number(args[iHasta + 1]) : Infinity;
+const faltan = pedidos.filter(
+  (p) => !existsSync(rutaDe(p)) && enElGrupo(p.grupo) && p.capitulo <= hasta,
+);
 
 for (const g of Object.keys(config.grupos)) {
   const del = pedidos.filter((p) => p.grupo === g);
   const sin = faltan.filter((p) => p.grupo === g).length;
   console.log(`${g}: ${del.length} líneas con voz, faltan ${sin}`);
 }
-console.log(`acento: ${config.acento}`);
+console.log(
+  `idioma: ${IDIOMA} · acento: ${config.acento}${hasta < Infinity ? ` · hasta el capítulo ${hasta}` : ''}`,
+);
 if (sinVoz.length) console.log(`sin voz (siguen con blips): ${sinVoz.join(', ')}`);
 
 if (args.includes('--go')) await generar(faltan);

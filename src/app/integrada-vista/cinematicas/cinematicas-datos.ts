@@ -21,8 +21,8 @@ import {
 export const CINEMATICAS: readonly Cinematica[] = [
   {
     capitulo: 1,
-    titulo: 'El que avisa',
-    ley: 'Un valor avisa solo a quien lo lee.',
+    titulo: $localize`El que avisa`,
+    ley: $localize`Un valor avisa solo a quien lo lee.`,
     // The amber box opens the chapter as before: it lies next to Remache on her planet, and it
     // becomes the society's money box (docs/historia/propuesta-la-sociedad.md).
     apertura: ['titulo', 'naves', 'planeta'],
@@ -69,8 +69,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 2,
-    titulo: 'El que se entera por otro',
-    ley: 'Un derivado no se toca: sigue a su fuente.',
+    titulo: $localize`El que se entera por otro`,
+    ley: $localize`Un derivado no se toca: sigue a su fuente.`,
     // The dotted molecule became the market network: planets joined by dotted lines
     // (docs/historia/propuesta-la-sociedad.md). The first two lines are the hint of Angie's lamp.
     apertura: ['titulo', 'naves', 'planetas', 'mascota'],
@@ -140,8 +140,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 3,
-    titulo: 'El que sale a hacer algo',
-    ley: 'El que actúa repite cuando cambia lo que leyó.',
+    titulo: $localize`El que sale a hacer algo`,
+    ley: $localize`El que actúa repite cuando cambia lo que leyó.`,
     apertura: ['titulo', 'naves', 'baliza-coral'],
     beats: ['baliza-coral', 'hilo-lectura', 'baliza-doble', 'rastro'],
     lineas: [
@@ -186,8 +186,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 4,
-    titulo: '¿Cambió, o solo se parece?',
-    ley: 'Antes de avisar, el valor compara: ¿cambió de verdad?',
+    titulo: $localize`¿Cambió, o solo se parece?`,
+    ley: $localize`Antes de avisar, el valor compara: ¿cambió de verdad?`,
     apertura: ['titulo', 'naves'],
     beats: ['siete-dos-veces', 'coordenadas-gemelas', 'balanza', 'criterio'],
     lineas: [
@@ -243,8 +243,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 5,
-    titulo: 'Cuando el observador interviene',
-    ley: 'Puedes pisar un derivado; su fuente lo reinicia.',
+    titulo: $localize`Cuando el observador interviene`,
+    ley: $localize`Puedes pisar un derivado; su fuente lo reinicia.`,
     apertura: ['titulo', 'naves', 'mapa-rutas'],
     beats: ['mapa-rutas', 'mano-pisa', 'sector-nuevo', 'marcador-suspenso'],
     lineas: [
@@ -299,8 +299,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 6,
-    titulo: 'El dato que todavía viaja',
-    ley: 'Un dato que viaja tiene estado: cargando, error, valor.',
+    titulo: $localize`El dato que todavía viaja`,
+    ley: $localize`Un dato que viaja tiene estado: cargando, error, valor.`,
     apertura: ['titulo', 'naves', 'estado-en-viaje'],
     beats: ['estado-en-viaje', 'onda-debil', 'dos-paquetes', 'cruce'],
     lineas: [
@@ -362,8 +362,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 7,
-    titulo: 'Los bordes del aparato',
-    ley: 'Un aparato recibe por un borde, avisa por otro.',
+    titulo: $localize`Los bordes del aparato`,
+    ley: $localize`Un aparato recibe por un borde, avisa por otro.`,
     apertura: ['titulo', 'naves'],
     beats: ['repetidor', 'frecuencia-vieja', 'borde-salida', 'vacio'],
     lineas: [
@@ -420,8 +420,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 8,
-    titulo: 'Mirar la pantalla misma',
-    ley: 'Pantalla y streams también se leen como valores.',
+    titulo: $localize`Mirar la pantalla misma`,
+    ley: $localize`Pantalla y streams también se leen como valores.`,
     apertura: ['titulo', 'naves'],
     beats: ['pipes-esclusa', 'puente', 'pantalla-vacia', 'pantalla-aparece'],
     lineas: [
@@ -476,8 +476,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 9,
-    titulo: 'Medir después de pintar',
-    ley: 'Para medir la pantalla, espera a que esté pintada.',
+    titulo: $localize`Medir después de pintar`,
+    ley: $localize`Para medir la pantalla, espera a que esté pintada.`,
     apertura: ['titulo', 'naves', 'antena-boceto'],
     beats: ['antena-boceto', 'regla-cero', 'pintado', 'oidos-apilados'],
     lineas: [
@@ -527,8 +527,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 10,
-    titulo: 'Esperar a que se estabilice',
-    ley: 'Ante una ráfaga de avisos, actúa cuando se calme.',
+    titulo: $localize`Esperar a que se estabilice`,
+    ley: $localize`Ante una ráfaga de avisos, actúa cuando se calme.`,
     apertura: ['titulo', 'naves'],
     beats: ['rafaga', 'eco-multiple', 'temperatura', 'calma'],
     lineas: [
@@ -584,8 +584,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 11,
-    titulo: 'Quien lee, avisa',
-    ley: 'Nadie revisa todo el árbol: quien lee, avisa.',
+    titulo: $localize`Quien lee, avisa`,
+    ley: $localize`Nadie revisa todo el árbol: quien lee, avisa.`,
     apertura: ['titulo', 'naves', 'arbol-completo'],
     beats: ['arbol-completo', 'lectores-encendidos', 'zone-se-apaga', 'pregunta-brilla'],
     lineas: [
@@ -637,8 +637,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   // que va a entrar. Angie lo sabe porque ya entró. Es el borrador del recorrido pasado en limpio.
   {
     capitulo: CAPITULO_REVELACION,
-    titulo: 'Porque entré',
-    ley: 'Quien espera sabe cómo termina el mensaje.',
+    titulo: $localize`Porque entré`,
+    ley: $localize`Quien espera sabe cómo termina el mensaje.`,
     apertura: ['titulo', 'naves', 'molecula-entera'],
     beats: ['molecula-entera', 'salida-iris', 'nave4-entra', 'regreso'],
     lineas: [
@@ -697,8 +697,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   },
   {
     capitulo: 12,
-    titulo: 'Quien lee, vuelve',
-    ley: 'No se escapa de un mundo: se lo entiende.',
+    titulo: $localize`Quien lee, vuelve`,
+    ley: $localize`No se escapa de un mundo: se lo entiende.`,
     apertura: ['titulo', 'naves', 'molecula-entera'],
     beats: ['molecula-entera', 'salida-iris', 'nave4-entra', 'regreso'],
     lineas: [
@@ -775,8 +775,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   // "Epílogo"). It tells how Angular changed without naming it: first the attitude, then the API.
   {
     capitulo: CAPITULO_EPILOGO_COLINA,
-    titulo: 'La colina, todos juntos',
-    ley: 'Lo que se entiende, se lleva a casa.',
+    titulo: $localize`La colina, todos juntos`,
+    ley: $localize`Lo que se entiende, se lleva a casa.`,
     apertura: ['titulo', 'naves', 'mascota'],
     beats: ['helado', 'papas', 'sol-puerta', 'sin-apuro'],
     lineas: [
@@ -827,8 +827,8 @@ export const CINEMATICAS: readonly Cinematica[] = [
   // closed doors. The kid is the one who waved from a porthole; that window is the first to change.
   {
     capitulo: CAPITULO_EPILOGO_FLOTA,
-    titulo: 'La flota',
-    ley: 'Un cambio se adopta cuando deja de dar miedo.',
+    titulo: $localize`La flota`,
+    ley: $localize`Un cambio se adopta cuando deja de dar miedo.`,
     apertura: ['titulo', 'arca', 'naves'],
     beats: ['arca', 'nino', 'toda-la-flota', 'tocable', 'una-nave', 'ventana-signal'],
     lineas: [

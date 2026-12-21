@@ -14,3 +14,11 @@ test('a text the app no longer has is dropped', () => {
   assert.deepEqual(traducciones, { a: 'Hello' });
   assert.deepEqual(sobrantes, ['viejo']);
 });
+
+test('a translation that loses or renames a placeholder is caught', () => {
+  const { sinSusMarcas } = alDia(
+    { a: 'Quedan {$n} monedas', b: '{$x} de {$y}' },
+    { a: '{$n} coins left', b: '{$x} of {$z}' },
+  );
+  assert.deepEqual(sinSusMarcas, ['b']);
+});

@@ -406,10 +406,10 @@ export const DICHO = [$localize`Este es mi planeta.`, $localize`¿Qué hacemos h
  * events (`estadisticas-del-recorrido.ts`).
  */
 export const EXPERIENCIAS = [
-  { id: 'nada', texto: 'No sé qué son' },
-  { id: 'oido', texto: 'Los he escuchado nombrar' },
-  { id: 'uso', texto: 'Los uso pero no los entiendo' },
-  { id: 'experto', texto: 'Soy un experto' },
+  { id: 'nada', texto: $localize`No sé qué son` },
+  { id: 'oido', texto: $localize`Los he escuchado nombrar` },
+  { id: 'uso', texto: $localize`Los uso pero no los entiendo` },
+  { id: 'experto', texto: $localize`Soy un experto` },
 ] as const;
 export type Experiencia = (typeof EXPERIENCIAS)[number]['id'];
 
