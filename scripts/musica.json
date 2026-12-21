@@ -440,6 +440,30 @@
       "bpm": 80,
       "prompt": "This is the source of a short musical sting: the very first 3 to 5 seconds matter most and must stand alone: start immediately on the first beat with no lead-in, play the sting, let it ring out, then continue softly. Mood: the gentle end of a short story scene in a space RPG. A minor. The sting: two soft notes falling (A then E) on music box and harp with a soft string chord underneath, ringing out calmly. After it, a quiet pad. No drums.",
       "sting": true
+    },
+    {
+      "id": "nieve-a",
+      "momento": "nieve",
+      "nombre": "Cajita bajo la nieve",
+      "idea": "Cuando nieva en el planeta: Navidad acogedora con celesta y cajita",
+      "bpm": 76,
+      "prompt": "Mood: Christmas on a tiny planet; snow is falling softly and the little gem girl watches it from her cozy window with a warm cup. 76 BPM, F major, 4/4. An original, gentle melody (not any existing carol or known song) on celesta and music box over warm felt piano chords (Fmaj7, Dm9, Bbmaj7, C7sus4), light pizzicato strings, very soft sleigh bells kept far back in the mix, and a warm airy pad. No drums. Cozy, tender and quietly magical, like a snowy evening indoors."
+    },
+    {
+      "id": "nieve-b",
+      "momento": "nieve",
+      "nombre": "Lo-fi navideño",
+      "idea": "Cuando nieva: el lo-fi de siempre, con Navidad",
+      "bpm": 78,
+      "prompt": "Mood: cozy Christmas lo-fi while snow falls on a tiny planet. 78 BPM, F major, 4/4. Mellow Rhodes chords (Fmaj9, Am9, Bbmaj7, C9sus4), a round soft bass, a glockenspiel playing a few scattered, original wintry notes (never a known carol), soft sleigh bells in place of a shaker, and a very quiet, gentle beat with a soft kick and brushed snare kept far back in the mix. No vinyl crackle, no noise. Warm, relaxed and festive."
+    },
+    {
+      "id": "nieve-c",
+      "momento": "nieve",
+      "nombre": "Jazz junto a la cafetera",
+      "idea": "Cuando nieva: jazz navideño alegre, para jugar en la nieve",
+      "bpm": 84,
+      "prompt": "Mood: playful Christmas jazz while a little gem girl builds a snowman and throws snowballs on her tiny snowy planet. 84 BPM, F major, 4/4, light swing. A cozy jazz trio: warm acoustic piano comping and an original, gentle melody (not any existing carol or known song), walking upright bass, soft brushed drums, a vibraphone answering now and then, and soft sleigh bells kept low in the mix. Cheerful, warm and unhurried, like a holiday evening by the fire."
     }
   ]
 }
