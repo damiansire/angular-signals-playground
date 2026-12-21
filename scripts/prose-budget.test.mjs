@@ -1,6 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { CEILING, countProse, nextBaseline, offenders } from './prose-budget.mjs';
+import {
+  CEILING,
+  conTextos,
+  countProse,
+  nextBaseline,
+  offenders,
+  textosDe,
+} from './prose-budget.mjs';
 
 test('cuenta la prosa visible', () => {
   assert.equal(countProse('<p>Elegí qué tocaste.</p>'), 3);
@@ -97,4 +104,38 @@ test('una pantalla ya conocida solo puede bajar su línea base', () => {
   assert.deepEqual(nextBaseline([{ screen: 'v.html', words: 80 }], { 'v.html': 60 }), {
     'v.html': 60,
   });
+});
+
+test('cuenta los textos del componente como si estuvieran en el template', () => {
+  const textos = textosDe(`
+    class X {
+      protected readonly textos = {
+        elegi: $localize\`Elegí un usuario de la lista\`,
+        quedan: (n: number) => $localize\`:cuenta:Quedan \${n}:n: monedas\`,
+        comprar: partes($localize\`Comprar \${HUECO}:moneda: ahora\`),
+        concepto: $localize\`Un signal avisa cuando cambia\`,
+        boton: $localize\`Agregar uno más\`,
+      };
+    }`);
+  const conLosTextos = conTextos(
+    `<app-x [concept]="textos.concepto" />
+     <p>{{ textos.elegi }}</p>
+     <p>{{ textos.quedan(cuantas()) }}</p>
+     <p>{{ textos.comprar[0] }}<app-moneda />{{ textos.comprar[1] }}</p>
+     <button type="button">{{ textos.boton }}</button>`,
+    textos,
+  );
+  const comoAntes = countProse(
+    `<app-x concept="Un signal avisa cuando cambia" />
+     <p>Elegí un usuario de la lista</p>
+     <p>Quedan {{ cuantas() }} monedas</p>
+     <p>Comprar <app-moneda /> ahora</p>
+     <button type="button">Agregar uno más</button>`,
+  );
+  assert.equal(countProse(conLosTextos), comoAntes);
+  assert.equal(comoAntes, 5 + 6 + 2 + 2);
+});
+
+test('un texto que el componente no tiene se queda como interpolación', () => {
+  assert.equal(countProse(conTextos('<p>{{ textos.nada }}</p>', new Map())), 0);
 });

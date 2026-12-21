@@ -20,7 +20,8 @@
  * con intención. Para el uso normal está `--update`, que solo puede bajar.
  */
 
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import ts from 'typescript';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -75,6 +76,83 @@ export function countProse(html) {
   return text.split(/\s+/).filter((word) => /[a-záéíóúñü]/i.test(word)).length;
 }
 
+/**
+ * The texts of a component: the `textos` object of its class (docs/version-en-ingles.md). They are
+ * written with `$localize` in TypeScript instead of `i18n` in the template, whose runtime costs
+ * ~13 kB on the first load, so the prose of a screen now lives half in its .ts. Each text is read as
+ * the template showed it before: what a placeholder (`${n}:n:`) stands for was an interpolation and
+ * does not count, and the pieces around a `HUECO` are kept apart (`partes`).
+ */
+export function textosDe(fuente) {
+  const textos = new Map();
+  const archivo = ts.createSourceFile('c.ts', fuente, ts.ScriptTarget.Latest, true);
+  const sinMeta = (texto) => texto.replace(/^:[^:]*:/, '');
+  const leer = (nodo) => {
+    if (ts.isArrowFunction(nodo)) return leer(nodo.body);
+    if (ts.isParenthesizedExpression(nodo)) return leer(nodo.expression);
+    if (ts.isCallExpression(nodo) && nodo.arguments.length === 1) return leer(nodo.arguments[0]);
+    if (!ts.isTaggedTemplateExpression(nodo) || nodo.tag.getText() !== '$localize') return null;
+    const plantilla = nodo.template;
+    if (ts.isNoSubstitutionTemplateLiteral(plantilla)) return [[sinMeta(plantilla.text)]];
+    const partes = [[sinMeta(plantilla.head.text)]];
+    for (const tramo of plantilla.templateSpans) {
+      const texto = sinMeta(tramo.literal.text);
+      if (tramo.expression.getText() === 'HUECO') partes.push([texto]);
+      else partes.at(-1).push(' ', texto);
+    }
+    return partes;
+  };
+  const visitar = (nodo) => {
+    if (
+      ts.isPropertyDeclaration(nodo) &&
+      nodo.name.getText() === 'textos' &&
+      nodo.initializer &&
+      ts.isObjectLiteralExpression(nodo.initializer)
+    ) {
+      for (const prop of nodo.initializer.properties) {
+        const partes = ts.isPropertyAssignment(prop) ? leer(prop.initializer) : null;
+        if (partes)
+          textos.set(
+            prop.name.getText(),
+            partes.map((p) => p.join('')),
+          );
+      }
+    }
+    ts.forEachChild(nodo, visitar);
+  };
+  visitar(archivo);
+  return textos;
+}
+
+/** The template with each `textos.x` it shows written back in place, as the screen reads it. */
+export function conTextos(html, textos) {
+  const valor = (clave, indice) => {
+    const partes = textos.get(clave);
+    if (!partes) return null;
+    return indice === undefined ? partes.join(' ') : (partes[+indice] ?? '');
+  };
+  return html
+    .replace(
+      /\{\{\s*textos\.(\w+)(?:\[(\d+)\])?(?:\([^}]*\))?\s*\}\}/g,
+      (todo, clave, indice) => valor(clave, indice) ?? todo,
+    )
+    .replace(
+      /\[(concept|action|observe)\]="textos\.(\w+)(?:\([^"]*\))?"/g,
+      (todo, atributo, clave) => {
+        const texto = valor(clave);
+        return texto === null ? todo : `${atributo}="${texto.replaceAll('"', "'")}"`;
+      },
+    );
+}
+
+/** The prose of a template, with the texts of its component in place. */
+function prosaDe(path) {
+  const html = readFileSync(path, 'utf8');
+  const componente = path.replace(/\.html$/, '.ts');
+  if (!existsSync(componente)) return countProse(html);
+  return countProse(conTextos(html, textosDe(readFileSync(componente, 'utf8'))));
+}
+
 function templatesOf(dir, found = []) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
@@ -90,7 +168,7 @@ export function scan(root = SUB_LEVELS) {
     .filter((path) => path.includes(`${sep}sub-levels${sep}`))
     .map((path) => ({
       screen: relative(REPO, path).split(sep).join('/'),
-      words: countProse(readFileSync(path, 'utf8')),
+      words: prosaDe(path),
     }))
     .sort((a, b) => b.words - a.words);
 }
