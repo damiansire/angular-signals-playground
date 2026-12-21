@@ -18,7 +18,7 @@ export class ModelTwoWayComponent {
     tocaLasEstrellas: $localize`Toca las estrellas o resetea desde el padre.`,
     elValorSeSincroniza: $localize`El valor se sincroniza hijo↔padre en ambos sentidos.`,
     elValorEstaSincronizado: partes(
-      $localize`Toca las estrellas (cambia el hijo) o resetea desde el padre: el valor está ${HUECO}:sincronizado: en ambos sentidos.`,
+      $localize`Toca las estrellas (cambia el hijo) o resetea desde el padre: el valor está ${HUECO}:inicioNegrita:sincronizado${HUECO}:finNegrita: en ambos sentidos.`,
     ),
     valorEnElPadre: partes($localize`Valor en el padre: ${HUECO}:valor: / 5`),
     resetearDesdeElPadre: $localize`Resetear desde el padre`,
