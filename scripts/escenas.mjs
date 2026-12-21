@@ -32,7 +32,7 @@ export const PAGINAS = [7, 3, 3, 2, 2, 3, 6, 4, 2, 3, 1];
  */
 const CUADROS = [
   'guardar',
-  'hilo-lectura',
+  'red',
   'rastro',
   'balanza',
   'marcador-suspenso',
