@@ -292,7 +292,13 @@
   @for (n of [1, 2, 3]; track n) {
     <div [class]="'aa__nube aa__nube--' + n"><app-nube /></div>
   }
-  <div class="aa__mundo" [style.--giro]="grados() + 'deg'"><app-mundo [navidad]="navidad" /></div>
+  <div
+    class="aa__mundo"
+    [class.aa__mundo--gira]="elegida() !== null"
+    [style.--giro]="grados() + 'deg'"
+  >
+    <app-mundo [navidad]="navidad" />
+  </div>
   <div class="aa__volumen"></div>
   <div class="aa__tinte"></div>
   <!-- What comes out of her hands: the song of her headphones toward the day, and toward the night a

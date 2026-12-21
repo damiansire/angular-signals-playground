@@ -589,6 +589,10 @@
   width: calc(2000 * var(--u));
   height: calc(2000 * var(--u));
   transform: rotate(var(--giro));
+}
+/* It turns only when something is chosen. From the start it went from the registered 0deg to its
+   place, almost a whole lap of the planet behind the menu as the page opened. */
+.aa__mundo--gira {
   transition: --giro 1.4s cubic-bezier(0.4, 0, 0.3, 1);
 }
 .aa__volumen {
