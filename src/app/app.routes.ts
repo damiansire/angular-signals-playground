@@ -26,6 +26,9 @@ export const routes: Routes = [
   },
   // Its first address: bookmarks and the `?desde=` / `?llueve` links keep working (the query stays).
   { path: 'planeta', redirectTo: 'music' },
+  // The shareable link to the adventure: it has its own preview card (jugar.html, made at deploy)
+  // and opens the same start, where a tap is still needed to let the page sound.
+  { path: 'jugar', redirectTo: '' },
   // La vista integrada ES la raíz `/`: es la entrada.
   { path: '', component: IntegradaVistaComponent },
   // Cualquier URL desconocida (incluidos bookmarks viejos como /signals/level/..., /lab o /poc)
