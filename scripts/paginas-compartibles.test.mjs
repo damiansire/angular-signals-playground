@@ -1,7 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { conMetadatos, PAGINAS, PAGINAS_EN, SITIO } from './paginas-compartibles.mjs';
+import {
+  conMetadatos,
+  PAGINAS,
+  PAGINAS_EN,
+  rutasConocidas,
+  SITIO,
+} from './paginas-compartibles.mjs';
 
 const raiz = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
 const musica = conMetadatos(raiz, PAGINAS.music);
@@ -59,4 +65,18 @@ test('the English pages live under en/, in English', () => {
     assert.match(html, /<html lang="en"/);
     assert.doesNotMatch(html, /og:locale" content="es/);
   }
+});
+
+test('every address of the router has its own page, so no deep link goes through 404.html', async () => {
+  const rutas = await rutasConocidas();
+  const app = readFileSync(new URL('../src/app/app.routes.ts', import.meta.url), 'utf8');
+  for (const [, ruta] of app.matchAll(/path: '([^']*)'/g)) {
+    if (ruta === '' || ruta === '**' || ruta in PAGINAS) continue;
+    const fija = ruta.split('/:')[0];
+    assert.ok(
+      rutas.some((r) => r === ruta || (ruta.includes('/:') && r.startsWith(`${fija}/`))),
+      ruta,
+    );
+  }
+  assert.ok(rutas.includes('cine/1'));
 });

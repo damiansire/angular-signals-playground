@@ -6,11 +6,15 @@
 // The English build lives in en/ (docs/version-en-ingles.md): it gets the same pages, with its own
 // texts, and its index.html gets the English card of the root.
 //
-//   node scripts/paginas-compartibles.mjs [build folder]   (writes music.html, planeta.html and play.html,
-//                                                            and the same in en/ when it was built)
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+// Every other address the router answers gets a plain copy of index.html (`rutasConocidas`), so that
+// no deep link costs a detour through 404.html.
+//
+//   node scripts/paginas-compartibles.mjs [build folder]   (writes music.html, planeta.html, play.html
+//                                                            and the known routes, and the same in en/)
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const SITIO = 'https://damiansire.github.io/angular-signals-playground/';
 
@@ -105,6 +109,28 @@ export function conMetadatos(html, pagina) {
   }, html);
 }
 
+/**
+ * The other addresses the router answers (`app.routes.ts`), each with its own index.html copy: a deep
+ * link gets a 200 and opens with no detour through 404.html, in either language. Only an unknown
+ * address is left to 404.html. A route with a parameter lists its values here.
+ */
+export async function rutasConocidas() {
+  await import('@angular/localize/init');
+  const { build } = await import('esbuild');
+  const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const salida = join(tmpdir(), 'paginas-compartibles', 'cinematicas.mjs');
+  await build({
+    entryPoints: [join(raiz, 'src/app/integrada-vista/cinematicas/cinematicas-datos.ts')],
+    bundle: true,
+    format: 'esm',
+    platform: 'neutral',
+    outfile: salida,
+    logLevel: 'error',
+  });
+  const { CINEMATICAS } = await import(`${pathToFileURL(salida).href}?t=${Date.now()}`);
+  return ['practica/carrito', ...CINEMATICAS.map((c) => `cine/${c.capitulo}`)];
+}
+
 /** Writes `paginas` next to the index.html of `carpeta`, the index itself included if listed. */
 function escribir(carpeta, paginas) {
   const raiz = readFileSync(join(carpeta, 'index.html'), 'utf8');
@@ -116,9 +142,24 @@ function escribir(carpeta, paginas) {
   }
 }
 
+/** A plain copy of the index.html of `carpeta` for each known route, as <route>.html. */
+function copiar(carpeta, rutas) {
+  const indice = readFileSync(join(carpeta, 'index.html'));
+  for (const ruta of rutas) {
+    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
+    writeFileSync(join(carpeta, `${ruta}.html`), indice);
+  }
+  console.log(`${carpeta}: ${rutas.length} routes`);
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const carpeta = process.argv[2] || 'dist/angular-examples/browser';
+  const rutas = await rutasConocidas();
   escribir(carpeta, PAGINAS);
+  copiar(carpeta, rutas);
   const ingles = join(carpeta, 'en');
-  if (existsSync(join(ingles, 'index.html'))) escribir(ingles, PAGINAS_EN);
+  if (existsSync(join(ingles, 'index.html'))) {
+    escribir(ingles, PAGINAS_EN);
+    copiar(ingles, rutas);
+  }
 }
