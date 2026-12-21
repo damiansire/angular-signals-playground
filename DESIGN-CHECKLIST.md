@@ -320,13 +320,23 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       nave, `»` deja su lugar vacío (`visibility: hidden`, sin hit-test: la barra solo recibe el toque
       en sus botones) y ahí está el «saltar este arreglo» de la nave abierta.
 - [ ] (2026-12-21, pedido de Damian) La cámara entra a la nave y sale de ella como un zoom: se anima
-      desde `nave-abierta.ts` con la escala creciendo por el mismo factor en cada instante y
-      alrededor del punto que no se mueve. Una transición CSS entre dos matrices mueve la escala en
+      desde `nave-abierta.ts` con la escala creciendo por el mismo factor en cada instante. Una
+      transición CSS entre dos matrices mueve la escala en
       línea recta (lenta y de golpe al final: era el salto) y además le ganaría a la animación. La
       salida disuelve el cielo y la escena abierta en el último tramo del zoom, no después. En un
       ancho, la nave queda en el medio del alto y la orden del capitán va arriba como título, sin
       caja; en el estante, la pieza puesta deja una copia tenue y su nombre baja a la pieza del
       caño. Medido en vivo: la escala va de 0,10 a 1 sin saltos en la entrada y en la salida.
+      Defecto resuelto (2026-12-21, pedido de Damian): el zoom giraba alrededor del único punto
+      quieto, y con la nave de la historia abajo ese punto quedaba abajo: la nave crecía abajo y
+      recién al final subía al medio. Ahora el paneo va adelantado (`fotosDelVuelo`, con spec): al
+      entrar llega al medio mientras la nave todavía es chica, y al salir se va recién al final.
+      Medido a 1920×1055: a los 300 ms el centro de la nave ya está en el medio del alto.
+- [ ] (2026-12-21, pedido de Damian) En la nave abierta el caño nunca se queda vacío: después de la
+      primera corrida sigue mandando valores (`FLUJO_MS`) por la pieza puesta, así cambiar de pieza
+      cambia algo que se está viendo. Se corta con otra pieza o al salir (cada valor abandonado se
+      borra, no queda clavado en el caño), con movimiento reducido (leído en cada vuelta) y con la
+      pestaña oculta, donde las animaciones se frenan y los valores se apilarían.
 - [ ] Con el manual abierto en el prólogo, la fila de arriba es solo del HUD (pausa, sonido,
       pantalla completa, ir al inicio), por encima de la pantalla del libro. El libro, sus marcas
       y "1 de 5" van debajo del título de la ley, adentro de la página: en la fila del HUD se

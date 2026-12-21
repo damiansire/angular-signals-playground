@@ -56,6 +56,8 @@ const ENGRANAJES_MS = 420;
 const CAIDA_MS = 360;
 /** Between one value and the next: both are in the pipe at the same time. */
 const ENTRE_VALORES_MS = 560;
+/** Between one value and the next once the run is over and the pipe just keeps flowing. */
+const FLUJO_MS = 900;
 
 /** The stripe, the bell of the nozzle and the shade of the belly, in the ship's own units. */
 const FRANJA = 'M-56 -4C-20 -9 24 -9 64 -1L65 5C24 -2-20 -1-57 4Z';
@@ -85,6 +87,39 @@ function degradado(
   const g = el(defs, tipo, { id: `na-${id}`, ...a });
   for (const [offset, color, opacidad] of paradas)
     el(g, 'stop', { offset, 'stop-color': color, 'stop-opacity': opacidad ?? 1 });
+}
+
+const PASOS_DEL_VUELO = 32;
+
+/**
+ * The camera's way from one framing to another, as key frames. The scale grows by the same factor
+ * every instant (a straight line between two scales is slow for a long while and then all at once).
+ * The way across does not follow it: a pure zoom keeps one point still, and with the story's ship
+ * low on the screen that point was low too, so the ship grew big at the bottom and only reached the
+ * middle at the end. Here the point that ends in the middle of the close shot gets there early on
+ * the way in, while the ship is still small, and leaves late on the way out.
+ */
+export function fotosDelVuelo(
+  desde: DOMMatrixReadOnly,
+  destino: DOMMatrixReadOnly,
+  medio: { readonly x: number; readonly y: number },
+  pasos = PASOS_DEL_VUELO,
+): DOMMatrix[] {
+  const entra = Math.abs(destino.a) >= Math.abs(desde.a);
+  const cerca = entra ? destino : desde;
+  const ancla = cerca.inverse().transformPoint(medio);
+  const p0 = desde.transformPoint(ancla);
+  const p1 = destino.transformPoint(ancla);
+  const ritmo = (u: number): number => (entra ? 1 - Math.pow(1 - u, 2.6) : Math.pow(u, 2.6));
+  const escala = (a: number, b: number, u: number): number =>
+    a > 0 && b > 0 ? a * Math.pow(b / a, u) : a + (b - a) * u;
+  return Array.from({ length: pasos + 1 }, (_, i) => {
+    const u = i / pasos;
+    const [sx, sy] = [escala(desde.a, destino.a, u), escala(desde.d, destino.d, u)];
+    const g = ritmo(u);
+    const [px, py] = [p0.x + (p1.x - p0.x) * g, p0.y + (p1.y - p0.y) * g];
+    return new DOMMatrix([sx, 0, 0, sy, px - sx * ancla.x, py - sy * ancla.y]);
+  });
 }
 
 export function abrirNave(
@@ -663,7 +698,11 @@ export function abrirNave(
     // What does not pass is stopped by the mesh, not by the middle of the piece.
     const hasta = sale.pasa ? P.hueco : P.hueco + 27 * e;
     await llevarA(valor, puesto(P.fuente - 40 * e), puesto(hasta), IDA_MS);
-    if (mio !== turno) return;
+    // Left behind by a newer run or by leaving: it does not stay stuck in the pipe.
+    if (mio !== turno) {
+      valor.remove();
+      return;
+    }
 
     boton.classList.remove('na-obra');
     void boton.getBoundingClientRect();
@@ -673,7 +712,15 @@ export function abrirNave(
     if (!sale.pasa) {
       const frasco = puesto(P.hueco + 24 * e, y + 61 * e, 0.72);
       await llevarA(valor, puesto(hasta), frasco, CAIDA_MS, 'ease-in');
-      if (mio !== turno || entra !== 'agua') return;
+      if (entra !== 'agua') {
+        // The stream keeps dropping them: each one shows where it went, and then makes room.
+        await espera(ENGRANAJES_MS);
+        return valor.remove();
+      }
+      if (mio !== turno) {
+        valor.remove();
+        return;
+      }
       valor.remove();
       cuerpo.classList.add('na-con-agua');
       return;
@@ -719,7 +766,23 @@ export function abrirNave(
       if (sano) golpe(nave, ['none', 'translateX(-10px)', 'translateX(22px)', 'none'], 700);
       else golpe(motor, ['none', 'translateX(-5px)', 'translateX(5px)', 'none'], 280);
     }
+    void fluir(operador, mio);
     return true;
+  }
+
+  /**
+   * After the run the pipe keeps going: a stream never stops, and a piece that changes nothing
+   * while nothing flows feels dead when it is touched. It goes on until another run or leaving.
+   */
+  async function fluir(operador: Operador, mio: number): Promise<void> {
+    for (let i = 0; !quieto;) {
+      await espera(FLUJO_MS);
+      // Reduced motion can be turned on with the sheet open: it is read again every time.
+      if (mio !== turno || sinMovimiento()) return;
+      // A hidden tab holds the animations back while the timer goes on: they would pile up.
+      if (document.hidden) continue;
+      void viajar(operador, hueco.entradas[i++ % hueco.entradas.length], mio);
+    }
   }
 
   /** Where the ship is in the story, in this scene's own coordinates. */
@@ -738,16 +801,13 @@ export function abrirNave(
   const DE_CERCA = 'matrix(1, 0, 0, 1, 0, 0)';
 
   /**
-   * The camera travels as a true zoom: about the one point that stays where it is, and with the
-   * scale growing by the same factor every instant. A CSS transition between two matrices moves
-   * the scale in a straight line, which is slow for a long while and then all at once at the end:
-   * that was the jump. The final value is set first and the animation only covers the way there,
-   * so cutting it short (leaving while still going in) starts from wherever the camera is.
+   * The final value is set first and the animation only covers the way there, so cutting it short
+   * (leaving while still going in) starts from wherever the camera is. The way itself is
+   * `fotosDelVuelo`.
    */
   let vuelo: Animation | null = null;
   const comoTexto = (m: DOMMatrixReadOnly): string =>
     `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map((q) => q.toFixed(5)).join(', ')})`;
-  const PASOS_DEL_VUELO = 32;
 
   function viajarA(destino: string, ms: number): void {
     const desde = new DOMMatrix(getComputedStyle(camara).transform);
@@ -755,24 +815,11 @@ export function abrirNave(
     vuelo = null;
     camara.style.transform = destino;
     if (quieto || ms <= 0) return;
-    // How the way there bends the picture: x' = a·x + e, y' = d·y + f, with no turn in it.
-    const r = new DOMMatrix(destino).multiply(desde.inverse());
-    const quieta = (k: number): boolean => Math.abs(1 - k) < 1e-3;
-    const centro = (k: number, t: number): number => (quieta(k) ? 0 : t / (1 - k));
-    const [cx, cy] = [centro(r.a, r.e), centro(r.d, r.f)];
-    const fotos = Array.from({ length: PASOS_DEL_VUELO + 1 }, (_, i) => {
-      const u = i / PASOS_DEL_VUELO;
-      const [sx, sy] = [Math.pow(r.a, u), Math.pow(r.d, u)];
-      const paso = new DOMMatrix([
-        sx,
-        0,
-        0,
-        sy,
-        quieta(r.a) ? r.e * u : cx * (1 - sx),
-        quieta(r.d) ? r.f * u : cy * (1 - sy),
-      ]);
-      return { transform: comoTexto(paso.multiply(desde)) };
-    });
+    const [vx, vy, ancho, alto] = P.vista;
+    const fotos = fotosDelVuelo(desde, new DOMMatrix(destino), {
+      x: vx + ancho / 2,
+      y: vy + alto / 2,
+    }).map((m) => ({ transform: comoTexto(m) }));
     const este = camara.animate(fotos, {
       duration: ms,
       easing: 'cubic-bezier(0.45, 0, 0.25, 1)',
