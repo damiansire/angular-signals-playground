@@ -128,22 +128,22 @@ const NOMBRES_EN: Readonly<Record<string, string>> = {
   'casa-c': 'Homecoming Sky',
   'casa-a': 'Heading Home',
   'casa-b': 'Quiet Flight',
-};
-/** The themes of this first version: none of their names tells how the story ends. */
-export const TEMAS: readonly Emisora[] = (['colina', 'manual', 'arco1', 'casa'] as const).flatMap(
-  enIngles,
   'nieve-a': 'Music Box in the Snow',
   'nieve-b': 'Christmas Lo-fi',
   'nieve-c': 'Fireside Jazz',
-);
+};
 const enIngles = (m: 'colina' | 'manual' | 'arco1' | 'casa' | 'nieve'): Emisora[] =>
   MUSICA_EMISORAS[m].emisoras.map((e) => ({ ...e, nombre: NOMBRES_EN[e.id] ?? e.nombre }));
+/** The themes of this first version: none of their names tells how the story ends. */
+export const TEMAS: readonly Emisora[] = (['colina', 'manual', 'arco1', 'casa'] as const).flatMap(
+  enIngles,
+);
+/** Made for the snow, which falls only at Christmas: the first one comes with it. */
+export const NAVIDENAS: readonly Emisora[] = enIngles('nieve');
 /**
  * The rain's own theme: three hours hosted outside the repository (docs/planeta.md), from its second
  * song on. If it cannot be heard, it rains with the lo-fi of the manual.
  */
-/** Made for the snow, which falls only at Christmas: the first one comes with it. */
-export const NAVIDENAS: readonly Emisora[] = enIngles('nieve');
 const LLUVIA = {
   nombre: 'Tokyo Rain Lofi',
   direccion: 'https://pub-d59025ac274a4d7396fc8113d5f7facb.r2.dev/rain.webm',
