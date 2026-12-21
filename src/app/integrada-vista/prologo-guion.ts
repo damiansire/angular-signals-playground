@@ -74,19 +74,31 @@ export function textoVisible(linea: Pick<LineaGuion, 'txt'>): string {
 
 export const GUION: readonly LineaGuion[] = [
   // ACTO 0 · vuelven a casa. Charla de nada, a propósito: sin esto no hay a quién perder después.
-  { id: 'casa-volver', quien: 'cap', txt: 'Al fin es hora de volver a casa.' },
-  { id: 'casa-familia', quien: 'naveA', txt: 'Extraño a mi familia.' },
-  { id: 'casa-helado', quien: 'naveB', txt: 'Yo quiero comer helado de chocolate.' },
+  {
+    id: 'casa-volver',
+    quien: 'cap',
+    txt: $localize`:@@casa-volver:Al fin es hora de volver a casa.`,
+  },
+  { id: 'casa-familia', quien: 'naveA', txt: $localize`:@@casa-familia:Extraño a mi familia.` },
+  {
+    id: 'casa-helado',
+    quien: 'naveB',
+    txt: $localize`:@@casa-helado:Yo quiero comer helado de chocolate.`,
+  },
   // Estas dos se PISAN, y es la única superposición del guion: la exploradora entra mientras el
   // otro todavía está hablando, que es lo que hace que se lea como una interrupción y no un turno.
-  { id: 'casa-unas', quien: 'naveA', txt: 'Y yo quiero unas papas fritas…' },
+  { id: 'casa-unas', quien: 'naveA', txt: $localize`:@@casa-unas:Y yo quiero unas papas fritas…` },
   {
     id: 'casa-apuren',
     pisa: 500,
     quien: 'nave4',
-    txt: '¡Oigan! Dejen de desear y apúrense, van muy lento.',
+    txt: $localize`:@@casa-apuren:¡Oigan! Dejen de desear y apúrense, van muy lento.`,
   },
-  { id: 'linea-msxheigk', quien: 'naveA', txt: 'Siempre tan aguafiestas.' },
+  {
+    id: 'linea-msxheigk',
+    quien: 'naveA',
+    txt: $localize`:@@linea-msxheigk:Siempre tan aguafiestas.`,
+  },
 
   // ACTO 1 · la anomalía. Lo que falla son los operadores: perseguir el cambio no alcanza cuando el
   // cambio es más rápido que vos. Es el argumento del nivel 0 contado como accidente.
@@ -94,17 +106,25 @@ export const GUION: readonly LineaGuion[] = [
     id: 'anom-que-pasa',
     hueco: 300,
     quien: 'cap',
-    txt: 'Esperen… ¿qué está sucediendo?',
+    txt: $localize`:@@anom-que-pasa:Esperen… ¿qué está sucediendo?`,
   },
-  { id: 'anom-sin-control', quien: 'naveA', txt: 'No tengo control de los sistemas.' },
-  { id: 'anom-atraidos', quien: 'naveB', txt: 'Estamos siendo atraídos.' },
+  {
+    id: 'anom-sin-control',
+    quien: 'naveA',
+    txt: $localize`:@@anom-sin-control:No tengo control de los sistemas.`,
+  },
+  {
+    id: 'anom-atraidos',
+    quien: 'naveB',
+    txt: $localize`:@@anom-atraidos:Estamos siendo atraídos.`,
+  },
   // `dur` acá no es drama: es que la orden tiene que seguir en pantalla mientras las naves
   // todavía están disparando operadores. Apagarla antes deja el gesto contado por la mitad.
   {
     id: 'anom-rxjs',
     dur: 6200,
     quien: 'cap',
-    txt: '¡Activen todos los operadores de RxJS, rápido!',
+    txt: $localize`:@@anom-rxjs:¡Activen todos los operadores de RxJS, rápido!`,
   },
   // The burst of every operator does not stop the pull, so the captain gives one order per ship.
   // Each order opens its sheet of the minigame (`abre` in `operadores-del-prologo.ts`) and the
@@ -114,65 +134,109 @@ export const GUION: readonly LineaGuion[] = [
   {
     id: 'anom-cambio',
     quien: 'naveA',
-    txt: 'La anomalía nos cambió los operadores del motor.',
+    txt: $localize`:@@anom-cambio:La anomalía nos cambió los operadores del motor.`,
   },
-  { id: 'anom-dupliquen', quien: 'cap', txt: '¡Dupliquen la velocidad!' },
-  { id: 'anom-duplicada', quien: 'cap', txt: '¡Velocidad duplicada con éxito!' },
-  { id: 'anom-por-que', quien: 'naveB', txt: 'Pero entonces… ¿por qué seguimos siendo atraídos?' },
-  { id: 'anom-a-cuanto', quien: 'naveA', txt: '¿Seguro que se duplicó? ¿A qué velocidad vamos?' },
-  { id: 'anom-midela', quien: 'cap', txt: 'Nave A, mídela en tu panel.' },
-  { id: 'anom-medida', quien: 'naveA', txt: 'Antes íbamos a 10. Ahora vamos a 20.' },
-  { id: 'anom-arrastra', quien: 'cap', txt: 'Es el doble… y nos sigue arrastrando.' },
-  { id: 'anom-agua', quien: 'naveB', txt: '¡Me está entrando agua al motor! ¿Qué hago?' },
+  {
+    id: 'anom-dupliquen',
+    quien: 'cap',
+    txt: $localize`:@@anom-dupliquen:¡Dupliquen la velocidad!`,
+  },
+  {
+    id: 'anom-duplicada',
+    quien: 'cap',
+    txt: $localize`:@@anom-duplicada:¡Velocidad duplicada con éxito!`,
+  },
+  {
+    id: 'anom-por-que',
+    quien: 'naveB',
+    txt: $localize`:@@anom-por-que:Pero entonces… ¿por qué seguimos siendo atraídos?`,
+  },
+  {
+    id: 'anom-a-cuanto',
+    quien: 'naveA',
+    txt: $localize`:@@anom-a-cuanto:¿Seguro que se duplicó? ¿A qué velocidad vamos?`,
+  },
+  { id: 'anom-midela', quien: 'cap', txt: $localize`:@@anom-midela:Nave A, mídela en tu panel.` },
+  {
+    id: 'anom-medida',
+    quien: 'naveA',
+    txt: $localize`:@@anom-medida:Antes íbamos a 10. Ahora vamos a 20.`,
+  },
+  {
+    id: 'anom-arrastra',
+    quien: 'cap',
+    txt: $localize`:@@anom-arrastra:Es el doble… y nos sigue arrastrando.`,
+  },
+  {
+    id: 'anom-agua',
+    quien: 'naveB',
+    txt: $localize`:@@anom-agua:¡Me está entrando agua al motor! ¿Qué hago?`,
+  },
   {
     id: 'anom-filtra',
     quien: 'cap',
-    txt: '¡Filtra el agua! Que al motor llegue solo combustible.',
+    txt: $localize`:@@anom-filtra:¡Filtra el agua! Que al motor llegue solo combustible.`,
   },
-  { id: 'anom-limpio', quien: 'naveB', txt: 'Motor limpio, capitán.' },
+  { id: 'anom-limpio', quien: 'naveB', txt: $localize`:@@anom-limpio:Motor limpio, capitán.` },
   {
     id: 'anom-pipes',
     dur: 4600,
     quien: 'naveA',
-    txt: 'Los pipes están recargando energía.',
+    txt: $localize`:@@anom-pipes:Los pipes están recargando energía.`,
   },
-  { id: 'anom-lento', quien: 'naveB', txt: 'No funcionará, es demasiado lento.' },
+  {
+    id: 'anom-lento',
+    quien: 'naveB',
+    txt: $localize`:@@anom-lento:No funcionará, es demasiado lento.`,
+  },
 
   // El capitán deja de dar órdenes y empieza a describir: tres tirones, cada uno más largo, hasta
   // nombrar lo que se rompe. Ahí el problema deja de ser operativo y pasa a ser de física.
-  { id: 'anom-fuerza', quien: 'cap', txt: '¿Qué es esta fuerza…?' },
-  { id: 'anom-velocidad', quien: 'cap', txt: 'Esta velocidad…' },
+  { id: 'anom-fuerza', quien: 'cap', txt: $localize`:@@anom-fuerza:¿Qué es esta fuerza…?` },
+  { id: 'anom-velocidad', quien: 'cap', txt: $localize`:@@anom-velocidad:Esta velocidad…` },
   // Antes de rendirse a la física nueva, el capitán busca en el libro de la física vieja. El manual
   // explica cómo funciona la pantalla en casa, y su última página es la que la anomalía contradice.
-  { id: 'anom-manual', quien: 'cap', txt: '¡Rápido, el manual de a bordo!' },
+  {
+    id: 'anom-manual',
+    quien: 'cap',
+    txt: $localize`:@@anom-manual:¡Rápido, el manual de a bordo!`,
+  },
   {
     id: 'anom-leyes',
     quien: 'cap',
-    txt: 'Debería ser imposible. Esto contradice todas las leyes del espacio Zone.js.',
+    txt: $localize`:@@anom-leyes:Debería ser imposible. Esto contradice todas las leyes del espacio Zone.js.`,
   },
 
   // La exploradora quedó AFUERA y ve cómo se los llevan. Sus cuatro líneas son el último intento de
   // que el sistema conocido alcance: volver a donde las herramientas funcionan.
-  { id: 'expl-que-pasa', quien: 'nave4', txt: '¿Qué les pasa?' },
-  { id: 'expl-no-responden', quien: 'nave4', txt: '¿Por qué no responden?' },
-  { id: 'expl-hacia-ahi', quien: 'nave4', txt: '¿Por qué van hacia ahí?' },
+  { id: 'expl-que-pasa', quien: 'nave4', txt: $localize`:@@expl-que-pasa:¿Qué les pasa?` },
+  {
+    id: 'expl-no-responden',
+    quien: 'nave4',
+    txt: $localize`:@@expl-no-responden:¿Por qué no responden?`,
+  },
+  {
+    id: 'expl-hacia-ahi',
+    quien: 'nave4',
+    txt: $localize`:@@expl-hacia-ahi:¿Por qué van hacia ahí?`,
+  },
   // El ESPACIO es Zone.js; RxJS son las herramientas que ahí adentro funcionan. Nombrarlos igual
   // hacía que se leyeran como dos lugares distintos.
   {
     id: 'expl-vuelvan',
     quien: 'nave4',
-    txt: '¡No! Vuelvan al espacio de Zone.js, están yendo a un espacio desconocido.',
+    txt: $localize`:@@expl-vuelvan:¡No! Vuelvan al espacio de Zone.js, están yendo a un espacio desconocido.`,
   },
   {
     id: 'anom-perdiendo',
     quien: 'cap',
-    txt: 'Los sistemas no responden a tiempo. Estamos perdiendo el control.',
+    txt: $localize`:@@anom-perdiendo:Los sistemas no responden a tiempo. Estamos perdiendo el control.`,
   },
   {
     id: 'anom-grito',
     dur: 1800,
     quien: 'todos',
-    txt: '¡Ahhhh!',
+    txt: $localize`:@@anom-grito:¡Ahhhh!`,
   },
 
   // ACTO 2 · del otro lado. La orden de escapar choca contra que acá esquivar YA es todo lo que se
@@ -181,51 +245,51 @@ export const GUION: readonly LineaGuion[] = [
     id: 'dentro-vivos',
     hueco: 1000,
     quien: 'naveA',
-    txt: 'Estamos vivos…',
+    txt: $localize`:@@dentro-vivos:Estamos vivos…`,
   },
   // Las dos gritan A LA VEZ, cada una desde su costado: no se turnan para avisar de algo que les
   // está cayendo encima. La bola que dispara el grito es la misma que después esquivan.
-  { id: 'dentro-cuidado', quien: 'naveB', txt: '¡Cuidado!' },
+  { id: 'dentro-cuidado', quien: 'naveB', txt: $localize`:@@dentro-cuidado:¡Cuidado!` },
   {
     id: 'dentro-esquiva-ya',
     junto: true,
     quien: 'naveA',
-    txt: '¡Esquiva, rápido!',
+    txt: $localize`:@@dentro-esquiva-ya:¡Esquiva, rápido!`,
   },
-  { id: 'dentro-que-es', quien: 'naveB', txt: '¿Qué es esto?' },
+  { id: 'dentro-que-es', quien: 'naveB', txt: $localize`:@@dentro-que-es:¿Qué es esto?` },
   {
     id: 'dentro-nunca-visto',
     quien: 'naveA',
-    txt: 'No lo sé, nunca había visto nada como esto.',
+    txt: $localize`:@@dentro-nunca-visto:No lo sé, nunca había visto nada como esto.`,
   },
   // Acá se lanzan hacia adelante y frenan de golpe sobre la línea de abajo: el intento de escapar y
   // el "apenas puedo esquivar" son el mismo gesto visto de afuera y de adentro.
   {
     id: 'dentro-escapemos',
     quien: 'cap',
-    txt: 'Sea lo que sea, debemos escapar. Rápido.',
+    txt: $localize`:@@dentro-escapemos:Sea lo que sea, debemos escapar. Rápido.`,
   },
   {
     id: 'dentro-esquivar',
     quien: 'naveA',
-    txt: 'Apenas puedo esquivar las partículas. No me pidas escapar.',
+    txt: $localize`:@@dentro-esquivar:Apenas puedo esquivar las partículas. No me pidas escapar.`,
   },
   // El diagnóstico va de lo concreto a lo general: primero la herramienta que no responde, después
   // la categoría entera.
   {
     id: 'dentro-switchmap',
     quien: 'naveB',
-    txt: '`switchMap` no funciona, tampoco puedo usar los pipes.',
+    txt: $localize`:@@dentro-switchmap:\`switchMap\` no funciona, tampoco puedo usar los pipes.`,
   },
   {
     id: 'dentro-azar',
     quien: 'cap',
-    txt: 'Ningún operador de RxJS sirve a este nivel.',
+    txt: $localize`:@@dentro-azar:Ningún operador de RxJS sirve a este nivel.`,
   },
   {
     id: 'dentro-rendicion',
     quien: 'cap',
-    txt: 'Aunque intentemos escapar, con tantas moléculas será imposible.',
+    txt: $localize`:@@dentro-rendicion:Aunque intentemos escapar, con tantas moléculas será imposible.`,
   },
   // Cierra con la palabra que ella va a repetir: el corte deja de ser un corte porque lo escuchó.
   { id: 'dentro-caotico', quien: 'cap', txt: LO_QUE_DICE_EL_SOL },
@@ -237,108 +301,164 @@ export const GUION: readonly LineaGuion[] = [
     id: 'react-escucharon',
     dur: 2400,
     quien: 'naveA',
-    txt: '¿Escucharon eso?',
+    txt: $localize`:@@react-escucharon:¿Escucharon eso?`,
   },
   {
     id: 'react-quien',
     dur: 2600,
     quien: 'naveB',
-    txt: '¿Quién ha hablado?',
+    txt: $localize`:@@react-quien:¿Quién ha hablado?`,
   },
   // "Armonía" no es una metáfora: los puntos hacen movimiento armónico simple, y así está escrito
   // en `tusi-math`. La frase describe literalmente lo que la pantalla va a hacer.
   {
     id: 'voz-armonia',
     quien: 'voz',
-    txt: 'Pero desde la mía…\ntodo está en armonía.',
+    txt: $localize`:@@voz-armonia:Pero desde la mía…\ntodo está en armonía.`,
   },
   // Describe lo que ve, y lo que ve ES el final de la intro que sigue: dos círculos, movimiento
   // uniforme. Nadie más puede verlo todavía, y esa distancia es lo que el reclamo pone en palabras.
   {
     id: 'voz-circulos',
     quien: 'voz',
-    txt: 'Dos hermosos círculos de movimiento uniforme,\ny una melodía espléndida.',
+    txt: $localize`:@@voz-circulos:Dos hermosos círculos de movimiento uniforme,\ny una melodía espléndida.`,
   },
 
   // ACTO 4 · el reclamo. Primera vez que le CONTESTAN: hasta acá solo preguntaban al aire. Es lo
   // que vuelve creíble al personaje, porque alguien dice en voz alta lo que el público piensa.
-  { id: 'reclamo-melodia', quien: 'naveA', txt: '¿Melodía?' },
+  { id: 'reclamo-melodia', quien: 'naveA', txt: $localize`:@@reclamo-melodia:¿Melodía?` },
   {
     id: 'reclamo-circulos',
     junto: true,
     quien: 'naveB',
-    txt: '¿Círculos?',
+    txt: $localize`:@@reclamo-circulos:¿Círculos?`,
   },
-  { id: 'reclamo-loco', quien: 'cap', txt: '¿Estás loca?' },
+  { id: 'reclamo-loco', quien: 'cap', txt: $localize`:@@reclamo-loco:¿Estás loca?` },
   // La pregunta que el CHOQUE contesta: la mascota nace acá, ni un segundo antes. Apareciendo sin
   // que nadie la llame es un efecto; apareciendo acá, es una respuesta.
-  { id: 'reclamo-quien-eres', quien: 'cap', txt: '¿Quién eres?' },
-  { id: 'reclamo-casi-matan', quien: 'naveA', txt: 'Esas moléculas casi nos matan.' },
+  { id: 'reclamo-quien-eres', quien: 'cap', txt: $localize`:@@reclamo-quien-eres:¿Quién eres?` },
+  {
+    id: 'reclamo-casi-matan',
+    quien: 'naveA',
+    txt: $localize`:@@reclamo-casi-matan:Esas moléculas casi nos matan.`,
+  },
   // Una frase por caja y en un renglón: la queja larga se parte donde se toma aire.
   {
     id: 'reclamo-armonioso',
     quien: 'cap',
-    txt: 'Es lo más caótico que vivimos en nuestras vidas…',
+    txt: $localize`:@@reclamo-armonioso:Es lo más caótico que vivimos en nuestras vidas…`,
   },
-  { id: 'reclamo-tranquilo', quien: 'cap', txt: '…y tú, tan tranquila, lo llamas armonioso.' },
+  {
+    id: 'reclamo-tranquilo',
+    quien: 'cap',
+    txt: $localize`:@@reclamo-tranquilo:…y tú, tan tranquila, lo llamas armonioso.`,
+  },
 
   // ACTO 5 · la tesis, en tres golpes cada vez más largos. Ya tiene cuerpo: deja de ser "la voz".
-  { id: 'orden-caos-es-orden', quien: 'mascota', txt: 'El caos es orden.' },
-  { id: 'orden-no-comprenden', quien: 'mascota', txt: 'Un orden que no comprenden…' },
+  {
+    id: 'orden-caos-es-orden',
+    quien: 'mascota',
+    txt: $localize`:@@orden-caos-es-orden:El caos es orden.`,
+  },
+  {
+    id: 'orden-no-comprenden',
+    quien: 'mascota',
+    txt: $localize`:@@orden-no-comprenden:Un orden que no comprenden…`,
+  },
   {
     id: 'orden-malinterpretado',
     quien: 'mascota',
-    txt: 'Lo que ustedes ven como caos es un orden malinterpretado.',
+    txt: $localize`:@@orden-malinterpretado:Lo que ustedes ven como caos es un orden malinterpretado.`,
   },
 
   // ACTO 6 · el pacto, que es el puente al recorrido. Lo que lo hace un pacto y no un favor es que
   // ella se NIEGA primero: no los saca, les enseña. Salir queda del lado de ellos, que es exactamente
   // el trato que la app le propone a quien la abre.
-  { id: 'leccion-entiendes', quien: 'cap', txt: '¿Tú entiendes este mundo?' },
-  { id: 'leccion-sacanos', quien: 'naveB', txt: 'Sácanos de aquí.' },
-  { id: 'leccion-no-intervengo', quien: 'mascota', txt: 'No puedo intervenir con ustedes.' },
-  { id: 'leccion-curso', quien: 'mascota', txt: 'Ustedes deben seguir su curso natural.' },
-  { id: 'leccion-tirados', quien: 'naveA', txt: '¿Y nos dejarás aquí tirados?' },
-  { id: 'leccion-comprender', quien: 'mascota', txt: 'No… Los ayudaré a comprender el mundo.' },
+  {
+    id: 'leccion-entiendes',
+    quien: 'cap',
+    txt: $localize`:@@leccion-entiendes:¿Tú entiendes este mundo?`,
+  },
+  { id: 'leccion-sacanos', quien: 'naveB', txt: $localize`:@@leccion-sacanos:Sácanos de aquí.` },
+  {
+    id: 'leccion-no-intervengo',
+    quien: 'mascota',
+    txt: $localize`:@@leccion-no-intervengo:No puedo intervenir con ustedes.`,
+  },
+  {
+    id: 'leccion-curso',
+    quien: 'mascota',
+    txt: $localize`:@@leccion-curso:Ustedes deben seguir su curso natural.`,
+  },
+  {
+    id: 'leccion-tirados',
+    quien: 'naveA',
+    txt: $localize`:@@leccion-tirados:¿Y nos dejarás aquí tirados?`,
+  },
+  {
+    id: 'leccion-comprender',
+    quien: 'mascota',
+    txt: $localize`:@@leccion-comprender:No… Los ayudaré a comprender el mundo.`,
+  },
   {
     id: 'leccion-depende',
     quien: 'mascota',
-    txt: 'Pero si saldrán de aquí o no, dependerá de ustedes…',
+    txt: $localize`:@@leccion-depende:Pero si saldrán de aquí o no, dependerá de ustedes…`,
   },
   {
     id: 'leccion-dejar-atras',
     quien: 'mascota',
-    txt: 'Y de si tienen la capacidad de dejar atrás lo que conocen y creen correcto.',
+    txt: $localize`:@@leccion-dejar-atras:Y de si tienen la capacidad de dejar atrás lo que conocen y creen correcto.`,
   },
-  { id: 'leccion-listos', quien: 'cap', txt: 'Estamos listos para lo que sea.' },
-  { id: 'leccion-que-hacer', quien: 'naveB', txt: '¿Qué debemos hacer?' },
+  {
+    id: 'leccion-listos',
+    quien: 'cap',
+    txt: $localize`:@@leccion-listos:Estamos listos para lo que sea.`,
+  },
+  {
+    id: 'leccion-que-hacer',
+    quien: 'naveB',
+    txt: $localize`:@@leccion-que-hacer:¿Qué debemos hacer?`,
+  },
   {
     id: 'leccion-reglas',
     quien: 'mascota',
-    txt: 'Lo más importante es entender que este mundo sigue reglas.',
+    txt: $localize`:@@leccion-reglas:Lo más importante es entender que este mundo sigue reglas.`,
   },
   // Cierra el arco de la palabra: "caos" entró como queja en `dentro-caotico` y sale acá como
   // diagnóstico equivocado.
   {
     id: 'leccion-armonia',
     quien: 'mascota',
-    txt: 'Eso que ustedes llaman caos no era más que armonía…',
+    txt: $localize`:@@leccion-armonia:Eso que ustedes llaman caos no era más que armonía…`,
   },
-  { id: 'leccion-particulas', quien: 'mascota', txt: '…partículas siguiendo las reglas.' },
+  {
+    id: 'leccion-particulas',
+    quien: 'mascota',
+    txt: $localize`:@@leccion-particulas:…partículas siguiendo las reglas.`,
+  },
   // ACTO 7 · Signal Space. La pregunta del viaje nace acá, con la pantalla que vienen arrastrando
   // desde la anomalía; Angie no la contesta con palabras: muestra el árbol (el 6 de la Introducción
   // de antes) y la deja abierta, como hilo hasta la penúltima etapa.
   {
     id: 'leccion-pantalla',
     quien: 'cap',
-    txt: 'Nuestra pantalla sigue marcando la velocidad vieja.',
+    txt: $localize`:@@leccion-pantalla:Nuestra pantalla sigue marcando la velocidad vieja.`,
   },
-  { id: 'leccion-pregunta', quien: 'naveB', txt: '¿Y quién le avisó a la pantalla?' },
-  { id: 'leccion-arbol', quien: 'mascota', txt: 'Aquí nadie revisa todo. Miren el árbol.' },
+  {
+    id: 'leccion-pregunta',
+    quien: 'naveB',
+    txt: $localize`:@@leccion-pregunta:¿Y quién le avisó a la pantalla?`,
+  },
+  {
+    id: 'leccion-arbol',
+    quien: 'mascota',
+    txt: $localize`:@@leccion-arbol:Aquí nadie revisa todo. Miren el árbol.`,
+  },
   {
     id: 'leccion-guarden',
     quien: 'mascota',
-    txt: 'Guarden esa pregunta. Los acompaña todo el viaje.',
+    txt: $localize`:@@leccion-guarden:Guarden esa pregunta. Los acompaña todo el viaje.`,
   },
   // La frase del final, partida en dos cajas sin cambiarle una palabra: `frase` arranca con la
   // primera y `orden` se ancla al final de la segunda.
@@ -346,12 +466,12 @@ export const GUION: readonly LineaGuion[] = [
     id: 'frase-complejo',
     hueco: 800,
     quien: 'mascota',
-    txt: 'Hasta lo que parece más complejo e inalcanzable…',
+    txt: $localize`:@@frase-complejo:Hasta lo que parece más complejo e inalcanzable…`,
   },
   {
     id: 'frase-angulo',
     quien: 'mascota',
-    txt: '…se vuelve fácil y predecible si lo miras desde el ángulo correcto.',
+    txt: $localize`:@@frase-angulo:…se vuelve fácil y predecible si lo miras desde el ángulo correcto.`,
   },
 ];
 

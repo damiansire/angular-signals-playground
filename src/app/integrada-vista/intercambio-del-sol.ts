@@ -4,7 +4,7 @@
  * vista desde los dos lados del bucle (docs/historia), así que tiene que decir exactamente lo mismo.
  * Por eso se escribe una sola vez y la colina y el guion del prólogo la toman de acá.
  */
-export const LO_QUE_DICE_EL_SOL = 'Esto es demasiado caótico.';
+export const LO_QUE_DICE_EL_SOL = $localize`:@@dentro-caotico:Esto es demasiado caótico.`;
 
 /** `\n` es el corte de renglón, el mismo en la nube de la colina y en la caja del prólogo. */
-export const LO_QUE_RESPONDE_ANGIE = 'Supongo que sí…\nDesde su perspectiva puede ser caótico.';
+export const LO_QUE_RESPONDE_ANGIE = $localize`:@@voz-supongo:Supongo que sí…\nDesde su perspectiva puede ser caótico.`;

@@ -36,188 +36,455 @@ export type MomentoDeLaPagina = keyof GuionDeLaPagina;
 export const GUION_DEL_VIAJE: Readonly<Record<string, GuionDeLaPagina>> = {
   // 1 · La moneda que avisa
   '1/1': {
-    llegada: { quien: 'remache', txt: 'Mi pizarra. Ahí anoto todo lo mío.' },
-    toca: { quien: 'mascota', txt: 'Elige qué guardar. Después, un valor.' },
-    mira: { quien: 'mascota', txt: 'El nombre no cambia. Las monedas, sí.' },
-    desafio: { quien: 'remache', txt: 'Me pagaron uno.\n¿Por qué nadie aplaudió?' },
-    resuelta: { quien: 'cap', txt: 'En una caja que avisa,\ntodos se enteran.' },
+    llegada: {
+      quien: 'remache',
+      txt: $localize`:@@viaje-1-1-llegada:Mi pizarra. Ahí anoto todo lo mío.`,
+    },
+    toca: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-1-toca:Elige qué guardar. Después, un valor.`,
+    },
+    mira: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-1-mira:El nombre no cambia. Las monedas, sí.`,
+    },
+    desafio: {
+      quien: 'remache',
+      txt: $localize`:@@viaje-1-1-desafio:Me pagaron uno.\n¿Por qué nadie aplaudió?`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-1-1-resuelta:En una caja que avisa,\ntodos se enteran.`,
+    },
   },
   '1/2': {
-    llegada: { quien: 'naveA', txt: 'Pasemos la pizarra a cajas que avisen.' },
-    toca: { quien: 'mascota', txt: 'Toca cada valor. Guárdalo en una caja.' },
-    mira: { quien: 'mascota', txt: 'Número, texto o lista: todo entra.' },
-    desafio: { quien: 'remache', txt: 'Mi tablero copia el número.\n¿Está mal?' },
-    resuelta: { quien: 'naveB', txt: '¡El tablero se enteró solo!' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-1-2-llegada:Pasemos la pizarra a cajas que avisen.`,
+    },
+    toca: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-2-toca:Toca cada valor. Guárdalo en una caja.`,
+    },
+    mira: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-2-mira:Número, texto o lista: todo entra.`,
+    },
+    desafio: {
+      quien: 'remache',
+      txt: $localize`:@@viaje-1-2-desafio:Mi tablero copia el número.\n¿Está mal?`,
+    },
+    resuelta: { quien: 'naveB', txt: $localize`:@@viaje-1-2-resuelta:¡El tablero se enteró solo!` },
   },
   '1/3': {
-    llegada: { quien: 'cap', txt: '¿Todas las cajas se pueden escribir?' },
-    toca: { quien: 'mascota', txt: 'Toca cada caja. Mira cómo nace.' },
-    mira: { quien: 'mascota', txt: 'Solo la billetera se escribe.\nLas otras, se leen.' },
-    desafio: { quien: 'naveB', txt: 'Voy a escribir el total de todos.' },
-    resuelta: { quien: 'naveA', txt: 'El total no se escribe. Se calcula.' },
+    llegada: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-1-3-llegada:¿Todas las cajas se pueden escribir?`,
+    },
+    toca: { quien: 'mascota', txt: $localize`:@@viaje-1-3-toca:Toca cada caja. Mira cómo nace.` },
+    mira: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-3-mira:Solo la billetera se escribe.\nLas otras, se leen.`,
+    },
+    desafio: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-1-3-desafio:Voy a escribir el total de todos.`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-1-3-resuelta:El total no se escribe. Se calcula.`,
+    },
   },
   '1/4': {
-    llegada: { quien: 'remache', txt: '¿Y cómo cuento lo que hay adentro?' },
-    toca: { quien: 'mascota', txt: 'Llama a la caja:\nabre y cierra paréntesis.' },
-    mira: { quien: 'mascota', txt: 'Sin paréntesis, tienes la caja.\nCon ellos, monedas.' },
-    desafio: { quien: 'remache', txt: 'Quiero el doble,\npero me sale cualquier cosa.' },
-    resuelta: { quien: 'naveB', txt: 'Con paréntesis.\nAsí sabe quién la lee.' },
+    llegada: {
+      quien: 'remache',
+      txt: $localize`:@@viaje-1-4-llegada:¿Y cómo cuento lo que hay adentro?`,
+    },
+    toca: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-4-toca:Llama a la caja:\nabre y cierra paréntesis.`,
+    },
+    mira: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-4-mira:Sin paréntesis, tienes la caja.\nCon ellos, monedas.`,
+    },
+    desafio: {
+      quien: 'remache',
+      txt: $localize`:@@viaje-1-4-desafio:Quiero el doble,\npero me sale cualquier cosa.`,
+    },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-1-4-resuelta:Con paréntesis.\nAsí sabe quién la lee.`,
+    },
   },
   '1/5': {
-    llegada: { quien: 'cap', txt: 'Cada nave arranca con 10.' },
-    toca: { quien: 'mascota', txt: 'Escribe cuánto.\nToca set en cada billetera.' },
-    mira: { quien: 'mascota', txt: 'Mira: la billetera toma justo ese número.' },
-    desafio: { quien: 'remache', txt: 'Le sumo uno y se rompe.' },
-    resuelta: { quien: 'cap', txt: 'Con set cambia,\ny todos se enteran.' },
+    llegada: { quien: 'cap', txt: $localize`:@@viaje-1-5-llegada:Cada nave arranca con 10.` },
+    toca: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-5-toca:Escribe cuánto.\nToca set en cada billetera.`,
+    },
+    mira: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-5-mira:Mira: la billetera toma justo ese número.`,
+    },
+    desafio: { quien: 'remache', txt: $localize`:@@viaje-1-5-desafio:Le sumo uno y se rompe.` },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-1-5-resuelta:Con set cambia,\ny todos se enteran.`,
+    },
   },
   '1/6': {
-    llegada: { quien: 'remache', txt: 'Arreglé tu motor.\nSon tres monedas.' },
-    toca: { quien: 'mascota', txt: 'Toca cobrar varias veces.' },
-    mira: { quien: 'mascota', txt: 'Cada cobro parte de lo que había.' },
-    desafio: { quien: 'naveA', txt: '¡Me borraste los ahorros!' },
-    resuelta: { quien: 'naveA', txt: 'update parte del valor de antes.' },
+    llegada: {
+      quien: 'remache',
+      txt: $localize`:@@viaje-1-6-llegada:Arreglé tu motor.\nSon tres monedas.`,
+    },
+    toca: { quien: 'mascota', txt: $localize`:@@viaje-1-6-toca:Toca cobrar varias veces.` },
+    mira: { quien: 'mascota', txt: $localize`:@@viaje-1-6-mira:Cada cobro parte de lo que había.` },
+    desafio: { quien: 'naveA', txt: $localize`:@@viaje-1-6-desafio:¡Me borraste los ahorros!` },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-1-6-resuelta:update parte del valor de antes.`,
+    },
   },
   '1/7': {
-    llegada: { quien: 'naveB', txt: 'Me di mil monedas. ¿Soy rica?' },
-    toca: { quien: 'mascota', txt: 'Suma desde la tesorería.\nDespués, desde afuera.' },
-    mira: { quien: 'mascota', txt: 'Afuera se lee.\nSolo la tesorería escribe.' },
-    desafio: { quien: 'cap', txt: 'Que la lean todos.\nQue la escriba uno.' },
-    resuelta: { quien: 'naveB', txt: 'asReadonly: se mira, no se toca.' },
+    llegada: { quien: 'naveB', txt: $localize`:@@viaje-1-7-llegada:Me di mil monedas. ¿Soy rica?` },
+    toca: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-7-toca:Suma desde la tesorería.\nDespués, desde afuera.`,
+    },
+    mira: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-1-7-mira:Afuera se lee.\nSolo la tesorería escribe.`,
+    },
+    desafio: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-1-7-desafio:Que la lean todos.\nQue la escriba uno.`,
+    },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-1-7-resuelta:asReadonly: se mira, no se toca.`,
+    },
   },
   // 2 · La red de mercado
   '2/1': {
-    llegada: { quien: 'naveA', txt: 'Mi suma depende de otras cajas.' },
-    toca: { quien: 'mascota', txt: 'Cambia una billetera. Mira el total.' },
-    mira: { quien: 'mascota', txt: 'Nadie suma a mano.\nEl total se entera.' },
-    desafio: { quien: 'remache', txt: 'Anoté el precio con flete.\nYa cambió.' },
-    resuelta: { quien: 'cap', txt: 'Cambió una caja.\nLa suma se rehízo sola.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-2-1-llegada:Mi suma depende de otras cajas.`,
+    },
+    toca: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-2-1-toca:Cambia una billetera. Mira el total.`,
+    },
+    mira: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-2-1-mira:Nadie suma a mano.\nEl total se entera.`,
+    },
+    desafio: {
+      quien: 'remache',
+      txt: $localize`:@@viaje-2-1-desafio:Anoté el precio con flete.\nYa cambió.`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-2-1-resuelta:Cambió una caja.\nLa suma se rehízo sola.`,
+    },
   },
   '2/2': {
-    llegada: { quien: 'naveB', txt: 'Según el camino,\nlee unas cajas u otras.' },
-    toca: { quien: 'mascota', txt: 'Elige la ruta. Sube el otro peaje.' },
-    mira: { quien: 'mascota', txt: 'Ese peaje no cuenta:\nno pasas por ahí.' },
-    desafio: { quien: 'remache', txt: 'Yo leo los dos peajes.\nPor si acaso.' },
-    resuelta: { quien: 'naveA', txt: 'Escucha solo lo que leyó\nla última vez.' },
+    llegada: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-2-2-llegada:Según el camino,\nlee unas cajas u otras.`,
+    },
+    toca: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-2-2-toca:Elige la ruta. Sube el otro peaje.`,
+    },
+    mira: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-2-2-mira:Ese peaje no cuenta:\nno pasas por ahí.`,
+    },
+    desafio: {
+      quien: 'remache',
+      txt: $localize`:@@viaje-2-2-desafio:Yo leo los dos peajes.\nPor si acaso.`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-2-2-resuelta:Escucha solo lo que leyó\nla última vez.`,
+    },
   },
   '2/3': {
-    llegada: { quien: 'cap', txt: '¿Calcula aunque nadie la mire?' },
-    toca: { quien: 'mascota', txt: 'Carga mercadería.\nDespués, mira el tablero.' },
-    mira: { quien: 'mascota', txt: 'Cuenta cuando miras.\nY solo una vez.' },
-    desafio: { quien: 'remache', txt: 'Cada vez que preguntan,\nrecuento toda la red.' },
-    resuelta: { quien: 'naveB', txt: 'No. Calcula al leerla,\ny una sola vez.' },
+    llegada: { quien: 'cap', txt: $localize`:@@viaje-2-3-llegada:¿Calcula aunque nadie la mire?` },
+    toca: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-2-3-toca:Carga mercadería.\nDespués, mira el tablero.`,
+    },
+    mira: {
+      quien: 'mascota',
+      txt: $localize`:@@viaje-2-3-mira:Cuenta cuando miras.\nY solo una vez.`,
+    },
+    desafio: {
+      quien: 'remache',
+      txt: $localize`:@@viaje-2-3-desafio:Cada vez que preguntan,\nrecuento toda la red.`,
+    },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-2-3-resuelta:No. Calcula al leerla,\ny una sola vez.`,
+    },
   },
   // 3 · La baliza
   '3/1': {
-    llegada: { quien: 'naveB', txt: 'Puse una baliza:\nsuena cuando cambia la caja.' },
-    resuelta: { quien: 'naveA', txt: 'Sonó sola.\nSolo por lo que leyó.' },
+    llegada: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-3-1-llegada:Puse una baliza:\nsuena cuando cambia la caja.`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-3-1-resuelta:Sonó sola.\nSolo por lo que leyó.`,
+    },
   },
   '3/2': {
-    llegada: { quien: 'cap', txt: 'Esta baliza suena cada tanto.' },
-    resuelta: { quien: 'naveB', txt: 'Al irnos, se apaga con nosotros.' },
+    llegada: { quien: 'cap', txt: $localize`:@@viaje-3-2-llegada:Esta baliza suena cada tanto.` },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-3-2-resuelta:Al irnos, se apaga con nosotros.`,
+    },
   },
   '3/3': {
-    llegada: { quien: 'naveA', txt: 'Salir a hacer algo deja rastro.' },
-    resuelta: { quien: 'cap', txt: 'onCleanup barre\nantes de repetir.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-3-3-llegada:Salir a hacer algo deja rastro.`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-3-3-resuelta:onCleanup barre\nantes de repetir.`,
+    },
   },
   // 4 · Las coordenadas gemelas
   '4/1': {
-    llegada: { quien: 'naveB', txt: 'Mismas coordenadas.\n¿Es la misma caja?' },
-    resuelta: { quien: 'naveA', txt: 'Mismo valor, nadie se entera.\nOtro objeto, sí.' },
+    llegada: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-4-1-llegada:Mismas coordenadas.\n¿Es la misma caja?`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-4-1-resuelta:Mismo valor, nadie se entera.\nOtro objeto, sí.`,
+    },
   },
   '4/2': {
-    llegada: { quien: 'cap', txt: 'Que compare como yo quiero.' },
-    resuelta: { quien: 'naveB', txt: 'Con equal,\nel criterio es nuestro.' },
+    llegada: { quien: 'cap', txt: $localize`:@@viaje-4-2-llegada:Que compare como yo quiero.` },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-4-2-resuelta:Con equal,\nel criterio es nuestro.`,
+    },
   },
   // 5 · El mapa de rutas
   '5/1': {
-    llegada: { quien: 'naveA', txt: 'El mapa propone la primera ruta.' },
-    resuelta: { quien: 'cap', txt: 'Cambió la fuente:\nla ruta volvió a empezar.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-5-1-llegada:El mapa propone la primera ruta.`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-5-1-resuelta:Cambió la fuente:\nla ruta volvió a empezar.`,
+    },
   },
   '5/2': {
-    llegada: { quien: 'naveB', txt: 'Si mi ruta sigue existiendo,\nla guardo.' },
-    resuelta: { quien: 'naveA', txt: 'Si sigue valiendo,\nse queda la mía.' },
+    llegada: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-5-2-llegada:Si mi ruta sigue existiendo,\nla guardo.`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-5-2-resuelta:Si sigue valiendo,\nse queda la mía.`,
+    },
   },
   // 6 · La transmisión
   '6/1': {
-    llegada: { quien: 'cap', txt: 'Pregunto afuera\ny espero la respuesta.' },
-    resuelta: { quien: 'naveB', txt: 'Cargando, error o valor:\ntodo avisa.' },
+    llegada: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-6-1-llegada:Pregunto afuera\ny espero la respuesta.`,
+    },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-6-1-resuelta:Cargando, error o valor:\ntodo avisa.`,
+    },
   },
   '6/2': {
-    llegada: { quien: 'naveA', txt: 'La respuesta llega por un stream.' },
-    resuelta: { quien: 'cap', txt: 'Un stream también\nentra en la caja.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-6-2-llegada:La respuesta llega por un stream.`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-6-2-resuelta:Un stream también\nentra en la caja.`,
+    },
   },
   '6/3': {
-    llegada: { quien: 'naveB', txt: 'Basta la dirección para preguntar.' },
-    resuelta: { quien: 'naveA', txt: 'Cambió la dirección:\npreguntó de nuevo solo.' },
+    llegada: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-6-3-llegada:Basta la dirección para preguntar.`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-6-3-resuelta:Cambió la dirección:\npreguntó de nuevo solo.`,
+    },
   },
   // 7 · El repetidor
   '7/1': {
-    llegada: { quien: 'cap', txt: 'Armemos un repetidor\npara la exploradora.' },
-    resuelta: { quien: 'naveB', txt: 'Entra por input,\nsale por output.' },
+    llegada: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-7-1-llegada:Armemos un repetidor\npara la exploradora.`,
+    },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-7-1-resuelta:Entra por input,\nsale por output.`,
+    },
   },
   '7/2': {
-    llegada: { quien: 'naveA', txt: 'Que el repetidor hable\npara los dos lados.' },
-    resuelta: { quien: 'cap', txt: 'model: lo cambio yo,\no lo cambia ella.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-7-2-llegada:Que el repetidor hable\npara los dos lados.`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-7-2-resuelta:model: lo cambio yo,\no lo cambia ella.`,
+    },
   },
   '7/3': {
-    llegada: { quien: 'naveB', txt: 'Sin frecuencia\nno tendría que encender.' },
-    resuelta: { quien: 'naveA', txt: 'required lo exige.\ntransform lo traduce.' },
+    llegada: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-7-3-llegada:Sin frecuencia\nno tendría que encender.`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-7-3-resuelta:required lo exige.\ntransform lo traduce.`,
+    },
   },
   '7/4': {
-    llegada: { quien: 'cap', txt: 'Cada campo del formulario\nes una caja.' },
-    resuelta: { quien: 'naveB', txt: 'Escribo, y la validez\nse entera sola.' },
+    llegada: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-7-4-llegada:Cada campo del formulario\nes una caja.`,
+    },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-7-4-resuelta:Escribo, y la validez\nse entera sola.`,
+    },
   },
   '7/5': {
-    llegada: { quien: 'naveA', txt: 'El panel cambia\nsegún lo que elijo.' },
-    resuelta: { quien: 'cap', txt: 'Cambia el modelo,\ny las reglas se acomodan.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-7-5-llegada:El panel cambia\nsegún lo que elijo.`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-7-5-resuelta:Cambia el modelo,\ny las reglas se acomodan.`,
+    },
   },
   '7/6': {
-    llegada: { quien: 'naveB', txt: '¿Y si transmito\nantes de verificar el canal?' },
-    resuelta: { quien: 'naveA', txt: 'Sin verificar, no sale.\nsubmit la retiene.' },
+    llegada: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-7-6-llegada:¿Y si transmito\nantes de verificar el canal?`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-7-6-resuelta:Sin verificar, no sale.\nsubmit la retiene.`,
+    },
   },
   // 8 · Los pipes se traducen
   '8/1': {
-    llegada: { quien: 'naveA', txt: 'Quiero ver la pieza de adentro.' },
-    resuelta: { quien: 'cap', txt: 'viewChild la encuentra\ny avisa si cambia.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-8-1-llegada:Quiero ver la pieza de adentro.`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-8-1-resuelta:viewChild la encuentra\ny avisa si cambia.`,
+    },
   },
   '8/2': {
-    llegada: { quien: 'naveB', txt: 'Los pipes viejos\nhablan otro idioma.' },
-    resuelta: { quien: 'naveA', txt: 'toSignal y toObservable\ntraducen de ida y vuelta.' },
+    llegada: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-8-2-llegada:Los pipes viejos\nhablan otro idioma.`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-8-2-resuelta:toSignal y toObservable\ntraducen de ida y vuelta.`,
+    },
   },
   '8/3': {
-    llegada: { quien: 'cap', txt: 'Ahora son muchas piezas,\ny van y vienen.' },
-    resuelta: { quien: 'naveB', txt: 'La lista se actualiza sola.' },
+    llegada: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-8-3-llegada:Ahora son muchas piezas,\ny van y vienen.`,
+    },
+    resuelta: { quien: 'naveB', txt: $localize`:@@viaje-8-3-resuelta:La lista se actualiza sola.` },
   },
   '8/4': {
-    llegada: { quien: 'naveA', txt: 'Lo que nos mandan de afuera\ntambién cuenta.' },
-    resuelta: { quien: 'cap', txt: 'contentChild mira\nlo que pusieron adentro.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-8-4-llegada:Lo que nos mandan de afuera\ntambién cuenta.`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-8-4-resuelta:contentChild mira\nlo que pusieron adentro.`,
+    },
   },
   // 9 · La antena
   '9/1': {
-    llegada: { quien: 'naveB', txt: 'Necesito medir la antena\nya dibujada.' },
-    resuelta: { quien: 'naveA', txt: 'Después de pintar, mide.\nNo antes.' },
+    llegada: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-9-1-llegada:Necesito medir la antena\nya dibujada.`,
+    },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-9-1-resuelta:Después de pintar, mide.\nNo antes.`,
+    },
   },
   '9/2': {
-    llegada: { quien: 'cap', txt: 'Si la antena cambia,\napago la vieja.' },
-    resuelta: { quien: 'naveB', txt: 'onCleanup corta lo anterior\nantes de seguir.' },
+    llegada: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-9-2-llegada:Si la antena cambia,\napago la vieja.`,
+    },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-9-2-resuelta:onCleanup corta lo anterior\nantes de seguir.`,
+    },
   },
   // 10 · La tormenta
   '10/1': {
-    llegada: { quien: 'naveA', txt: 'Con la tormenta\nllegan mil avisos.' },
-    resuelta: { quien: 'cap', txt: 'Espero a que pare,\ny leo uno solo.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-10-1-llegada:Con la tormenta\nllegan mil avisos.`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-10-1-resuelta:Espero a que pare,\ny leo uno solo.`,
+    },
   },
   '10/2': {
-    llegada: { quien: 'naveB', txt: 'A mano: espero y cancelo.' },
-    resuelta: { quien: 'naveA', txt: 'Un timer por cambio.\nEl viejo se borra.' },
+    llegada: { quien: 'naveB', txt: $localize`:@@viaje-10-2-llegada:A mano: espero y cancelo.` },
+    resuelta: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-10-2-resuelta:Un timer por cambio.\nEl viejo se borra.`,
+    },
   },
   '10/3': {
-    llegada: { quien: 'cap', txt: 'Angular ya trae\nsu propio paraguas.' },
-    resuelta: { quien: 'naveB', txt: 'debounced calma la caja,\nsin pipes.' },
+    llegada: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-10-3-llegada:Angular ya trae\nsu propio paraguas.`,
+    },
+    resuelta: {
+      quien: 'naveB',
+      txt: $localize`:@@viaje-10-3-resuelta:debounced calma la caja,\nsin pipes.`,
+    },
   },
   // 11 · Quien lee, avisa
   '11/1': {
-    llegada: { quien: 'naveA', txt: 'Sin Zone.js,\n¿quién revisa la pantalla?' },
-    resuelta: { quien: 'cap', txt: 'Quien lee, avisa.\nNadie revisa de más.' },
+    llegada: {
+      quien: 'naveA',
+      txt: $localize`:@@viaje-11-1-llegada:Sin Zone.js,\n¿quién revisa la pantalla?`,
+    },
+    resuelta: {
+      quien: 'cap',
+      txt: $localize`:@@viaje-11-1-resuelta:Quien lee, avisa.\nNadie revisa de más.`,
+    },
   },
 };
 

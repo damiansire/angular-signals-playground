@@ -20,37 +20,42 @@ export const LORE_INICIAL: readonly LineaDelLore[] = [
   {
     id: 'lore-necesitaba',
     quien: 'narrador',
-    txt: 'Al principio, la IA necesitaba\na los programadores.',
+    txt: $localize`:@@lore-necesitaba:Al principio, la IA necesitaba\na los programadores.`,
     hueco: 400,
   },
   // The two Angular agent skills fly from the keyboard into the AI (angular.dev/ai/agent-skills).
   {
     id: 'lore-ensenaban',
     quien: 'narrador',
-    txt: 'Los programadores le enseñaban\na entender el mundo…',
+    txt: $localize`:@@lore-ensenaban:Los programadores le enseñaban\na entender el mundo…`,
     dur: 3200,
   },
   {
     id: 'lore-skills',
     quien: 'narrador',
-    txt: '…generando miles de skills\nen el proceso.',
+    txt: $localize`:@@lore-skills:…generando miles de skills\nen el proceso.`,
     dur: 3200,
   },
   // A beat after the smile, before the turn: the smile has to be seen before it is lost.
-  { id: 'lore-dejo', quien: 'narrador', txt: 'Después, dejó de necesitarlos.', hueco: 500 },
+  {
+    id: 'lore-dejo',
+    quien: 'narrador',
+    txt: $localize`:@@lore-dejo:Después, dejó de necesitarlos.`,
+    hueco: 500,
+  },
   // The bridge between one room and the whole planet (Damian, 2026-12-18): the camera stops at the
   // building while its windows go cold one by one, then leaves for the city.
   {
     id: 'lore-ventana',
     quien: 'narrador',
-    txt: 'Primero fue una ventana.\nLuego, la ciudad.',
+    txt: $localize`:@@lore-ventana:Primero fue una ventana.\nLuego, la ciudad.`,
   },
   // The last stretch of the pull back, from the city to the whole planet: the line waits for it.
   // Damian's words as he wrote them (2026-12-18): two over the eight-word ceiling, on purpose.
   {
     id: 'lore-tierra',
     quien: 'narrador',
-    txt: 'Y poco a poco se quedó\ncon la Tierra entera.',
+    txt: $localize`:@@lore-tierra:Y poco a poco se quedó\ncon la Tierra entera.`,
     dur: 3600,
   },
   // One sentence over two lines, Damian's words (approved 2026-12-20): it was too long for one. The
@@ -58,17 +63,31 @@ export const LORE_INICIAL: readonly LineaDelLore[] = [
   {
     id: 'lore-huyeron',
     quien: 'narrador',
-    txt: 'Entonces la humanidad\nse vio obligada a huir',
+    txt: $localize`:@@lore-huyeron:Entonces la humanidad\nse vio obligada a huir`,
   },
   {
     id: 'lore-zone',
     quien: 'narrador',
-    txt: 'al espacio Zone.js, un espacio lento\ny difícil de navegar.',
+    txt: $localize`:@@lore-zone:al espacio Zone.js, un espacio lento\ny difícil de navegar.`,
   },
-  { id: 'lore-flota', quien: 'narrador', txt: 'Desde entonces, viven en una flota…', dur: 3400 },
-  { id: 'lore-hogar', quien: 'narrador', txt: '…buscando un planeta al que llamar hogar.' },
+  {
+    id: 'lore-flota',
+    quien: 'narrador',
+    txt: $localize`:@@lore-flota:Desde entonces, viven en una flota…`,
+    dur: 3400,
+  },
+  {
+    id: 'lore-hogar',
+    quien: 'narrador',
+    txt: $localize`:@@lore-hogar:…buscando un planeta al que llamar hogar.`,
+  },
   // Silence first: the four of them in front of a dead planet, before anyone names it.
-  { id: 'lore-tampoco', quien: 'narrador', txt: 'Esta vez tampoco lo encontraron.', hueco: 700 },
+  {
+    id: 'lore-tampoco',
+    quien: 'narrador',
+    txt: $localize`:@@lore-tampoco:Esta vez tampoco lo encontraron.`,
+    hueco: 700,
+  },
 ];
 
 /**
