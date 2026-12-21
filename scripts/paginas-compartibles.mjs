@@ -25,7 +25,7 @@ const MUSICA = {
     'Music to code to: Angie strolls around her little planet, tends her rose and her garden, eats, naps and listens to music while you work. Free, in the browser.',
   url: `${SITIO}music`,
   imagen: `${SITIO}tarjeta-musica.jpg`,
-  alt: 'Angie, a pink gem in a Santa hat, holds a mug of hot chocolate at her round window, wreathed for Christmas with a red bow, a little tree behind her and snow falling outside.',
+  alt: "Angie's Adventures Through the SignalVerse, Music Edition: cozy beats and tunes. Angie, a pink gem in a Santa hat and big headphones, sits smiling on a snowy hill with a mug of hot chocolate and a lit bulb, among Christmas lights, music notes and radio towers.",
   locale: 'en_US',
 };
 
