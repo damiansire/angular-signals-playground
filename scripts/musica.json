@@ -468,6 +468,14 @@
       "idea": "Cuando nieva: jazz navideño alegre, para jugar en la nieve",
       "bpm": 84,
       "prompt": "Mood: playful Christmas jazz while a little gem girl builds a snowman and throws snowballs on her tiny snowy planet. 84 BPM, F major, 4/4, light swing. A cozy jazz trio: warm acoustic piano comping and an original, gentle melody (not any existing carol or known song), walking upright bass, soft brushed drums, a vibraphone answering now and then, and soft sleigh bells kept low in the mix. Cheerful, warm and unhurried, like a holiday evening by the fire."
+    },
+    {
+      "id": "nieve-d",
+      "momento": "nieve",
+      "nombre": "Trineo",
+      "idea": "Cuando nieva: alegre y con cascabeles, con el aire de Jingle Bells",
+      "bpm": 120,
+      "prompt": "Mood: a merry sleigh ride through the snow around a tiny planet, in the spirit of a classic jingle-bell Christmas song but with an original melody (not Jingle Bells or any other existing carol). 120 BPM, F major, 4/4, bright and bouncy. Sleigh bells clearly marking a trotting horse rhythm on every beat, wood-block clip-clops, a bouncy piano playing a simple, catchy, cheerful original tune, tubular chimes and glockenspiel sparkles, plucked strings and a walking upright bass. Joyful, festive and playful, like children laughing in the snow."
     }
   ]
 }
