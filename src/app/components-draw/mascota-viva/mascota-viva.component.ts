@@ -92,7 +92,7 @@ type Postura = 'parada' | 'caminando' | 'sentada';
  */
 const REPOSO: Record<Postura, Readonly<Record<string, number>>> = {
   parada: {},
-  caminando: { cara: 12, mirarX: 12, mirarY: 1 },
+  caminando: { cara: 30, mirarX: 14, mirarY: 1 },
   // Thoughtful, she looks at the sun: the sky they are going to arrive from.
   sentada: { mirarX: 13, mirarY: -10, cara: 10, giro: 3 },
 };

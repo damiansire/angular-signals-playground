@@ -59,7 +59,7 @@ export function posturaDePaso(fase: number, apertura = APERTURA, rumbo: 1 | -1 =
     piernaL: rumbo * lado * barrido,
     piernaR: -rumbo * lado * barridoR,
     alzar: -10 * arco,
-    giro: rumbo * (2 + 1.2 * lado * (u - 0.5)),
+    giro: rumbo * (4 + 1.2 * lado * (u - 0.5)),
     // Cada brazo va a contratiempo de la pierna de su lado, y más corto: es lo que suelta el cuerpo.
     brazoL: -rumbo * lado * barrido * 0.45,
     brazoR: rumbo * lado * barrido * 0.45,
