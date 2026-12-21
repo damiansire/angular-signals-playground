@@ -24,32 +24,34 @@
   <header class="practice__barra">
     <!-- El recorrido vive en la raíz. Antes apuntaba a /recorrido, que el router no define:
          llegaba a destino de rebote por el comodín ** que redirige a '', no por estar bien. -->
-    <a class="practice__back" routerLink="/">← Volver al recorrido</a>
-    <p class="practice__kicker">Práctica · <b>la bodega</b></p>
+    <a class="practice__back" routerLink="/">{{ textos.volverAlRecorrido }}</a>
+    <p class="practice__kicker">
+      {{ textos.laBodega[0] }}<b>{{ textos.laBodega[1] }}</b>
+    </p>
   </header>
   <app-tripulacion class="practice__cielo" capitulo="carrito" />
 
   <div class="practice__cuerpo">
-    <h1 class="practice__title">Carrito reactivo</h1>
+    <h1 class="practice__title">{{ textos.carritoReactivo }}</h1>
 
     <div class="practice__grid">
       <!-- ── El widget que se toca ─────────────────────────────────────────── -->
-      <section class="cart" aria-label="Carrito">
+      <section class="cart" [attr.aria-label]="textos.carrito">
         <ul class="cart__list" data-part="signal" [class.is-linked]="linked() === 'signal'">
           @for (p of catalog; track p.id) {
             <li class="line">
               <div class="line__info">
                 <span class="line__name">{{ p.name }}</span>
-                <span class="line__price">{{ money(p.price) }} c/u</span>
+                <span class="line__price">{{ textos.precioPorUnidad(money(p.price)) }}</span>
               </div>
-              <div class="stepper" role="group" [attr.aria-label]="'Cantidad de ' + p.name">
+              <div class="stepper" role="group" [attr.aria-label]="textos.cantidadDe(p.name)">
                 <button
                   type="button"
                   class="stepper__btn"
                   (pointerdown)="tocar($event)"
                   (click)="dec(p.id)"
                   [disabled]="qtyOf(p.id) === 0"
-                  [attr.aria-label]="'Quitar uno de ' + p.name"
+                  [attr.aria-label]="textos.quitarUnoDe(p.name)"
                 >
                   −
                 </button>
@@ -59,7 +61,7 @@
                   class="stepper__btn"
                   (pointerdown)="tocar($event)"
                   (click)="inc(p.id)"
-                  [attr.aria-label]="'Agregar uno de ' + p.name"
+                  [attr.aria-label]="textos.agregarUnoDe(p.name)"
                 >
                   +
                 </button>
@@ -78,7 +80,7 @@
           (click)="toggleCoupon()"
         >
           <span class="coupon__check" aria-hidden="true">{{ coupon() ? '✓' : '' }}</span>
-          Cupón CAFE10 (10% off)
+          {{ textos.cuponCafe10 }}
         </button>
 
         <dl class="summary" aria-live="polite">
@@ -87,12 +89,12 @@
             data-part="subtotal"
             [class.is-linked]="linked() === 'subtotal'"
           >
-            <dt>Subtotal ({{ count() }} u.)</dt>
+            <dt>{{ textos.subtotalUnidades(count()) }}</dt>
             <dd>{{ money(subtotal()) }}</dd>
           </div>
           @if (discount() > 0) {
             <div class="summary__row summary__row--save">
-              <dt>Descuento</dt>
+              <dt>{{ textos.descuento }}</dt>
               <dd>−{{ money(discount()) }}</dd>
             </div>
           }
@@ -103,10 +105,10 @@
         </dl>
 
         <p class="saved" data-part="effect" [class.is-linked]="linked() === 'effect'">
-          <span aria-hidden="true">💾</span> Se guarda solo
+          <span aria-hidden="true">💾</span> {{ textos.seGuardaSolo }}
         </p>
         <button type="button" class="cart__reset" (pointerdown)="tocar($event)" (click)="reset()">
-          Vaciar carrito
+          {{ textos.vaciarCarrito }}
         </button>
       </section>
 
@@ -119,34 +121,39 @@
           [class.is-linked]="linked() === 'envio'"
           aria-live="polite"
         >
-          <p class="goal__label">Reto</p>
+          <p class="goal__label">{{ textos.reto }}</p>
           <p class="goal__text">
             @if (freeShipping()) {
-              Envío gratis conseguido. Mira: nunca escribiste "envío gratis", se
-              <em>derivó</em> del subtotal.
+              {{ textos.envioGratisConseguido[0] }}<em>{{ textos.envioGratisConseguido[1] }}</em
+              >{{ textos.envioGratisConseguido[2] }}
             } @else {
-              Llega a {{ money(freeShippingGoal) }} de subtotal para el envío gratis. Te faltan
-              <strong>{{ money(missingForFree()) }}</strong>.
+              {{ textos.llegaALaMeta(money(freeShippingGoal))[0]
+              }}<strong>{{ money(missingForFree()) }}</strong
+              >{{ textos.llegaALaMeta(money(freeShippingGoal))[1] }}
             }
           </p>
           <div
             class="goal__bar"
             role="progressbar"
-            aria-label="Progreso al envío gratis"
+            [attr.aria-label]="textos.progresoAlEnvioGratis"
             [attr.aria-valuenow]="subtotal()"
             [attr.aria-valuemax]="freeShippingGoal"
           >
             <span class="goal__fill" [style.width.%]="progress() * 100"></span>
           </div>
           <p class="goal__status">
-            {{ freeShipping() ? '✓ Envío gratis' : (progress() * 100 | number: '1.0-0') + '%' }}
+            {{
+              freeShipping()
+                ? textos.envioGratisLogrado
+                : (progress() * 100 | number: '1.0-0') + '%'
+            }}
           </p>
         </section>
 
         <section class="how">
-          <p class="how__title">El código que lo mueve</p>
+          <p class="how__title">{{ textos.elCodigoQueLoMueve }}</p>
           <p class="how__hint">
-            Pasa el mouse por cada línea y sigue la flecha hasta lo que maneja.
+            {{ textos.pasaElMouse }}
           </p>
           <div class="how__editor">
             <div class="how__chrome" aria-hidden="true">
@@ -155,21 +162,16 @@
               <span class="how__dot how__dot--e"></span>
               <em class="how__file">cart.ts</em>
             </div>
-            <pre class="how__code"><code><span class="c">// una sola fuente:</span>
-<span class="frag" data-code="signal" tabindex="0" role="button" [class.is-active]="linked() === 'signal'" (mouseenter)="linkTo('signal')" (mouseleave)="unlink()" (focus)="linkTo('signal')" (keydown.enter)="linkTo('signal')" (keydown.space)="$event.preventDefault(); linkTo('signal')" (blur)="unlink()" aria-label="qty es un signal: es la única fuente, controla las cantidades del carrito">qty = <span class="t-sig">signal</span>({{ '{' }} <span class="t-prop">cafe</span>: <span class="t-num">1</span> {{ '}' }});</span>
+            <pre class="how__code"><code><span class="c">{{ textos.unaSolaFuente }}</span>
+<span class="frag" data-code="signal" tabindex="0" role="button" [class.is-active]="linked() === 'signal'" (mouseenter)="linkTo('signal')" (mouseleave)="unlink()" (focus)="linkTo('signal')" (keydown.enter)="linkTo('signal')" (keydown.space)="$event.preventDefault(); linkTo('signal')" (blur)="unlink()" [attr.aria-label]="textos.qtyEsUnSignal">{{ textos.codigoDeQty[0] }}<span class="t-sig">signal</span>{{ textos.codigoDeQty[1] }}<span class="t-prop">{{ textos.codigoDeQty[2] }}</span>{{ textos.codigoDeQty[3] }}<span class="t-num">1</span>{{ textos.codigoDeQty[4] }}</span>
 
-<span class="c">// todo lo demás se deriva:</span>
-<span class="frag" data-code="subtotal" tabindex="0" role="button" [class.is-active]="linked() === 'subtotal'" (mouseenter)="linkTo('subtotal')" (mouseleave)="unlink()" (focus)="linkTo('subtotal')" (keydown.enter)="linkTo('subtotal')" (keydown.space)="$event.preventDefault(); linkTo('subtotal')" (blur)="unlink()" aria-label="subtotal es un computed: deriva del carrito y alimenta la fila del subtotal">subtotal = <span class="t-cmp">computed</span>(() =>
-  catalogo.<span class="t-fn">reduce</span>((s, p) =>
-    s + p.<span class="t-prop">precio</span> * qty()[p.<span class="t-prop">id</span>], <span class="t-num">0</span>));</span>
+<span class="c">{{ textos.todoLoDemasSeDeriva }}</span>
+<span class="frag" data-code="subtotal" tabindex="0" role="button" [class.is-active]="linked() === 'subtotal'" (mouseenter)="linkTo('subtotal')" (mouseleave)="unlink()" (focus)="linkTo('subtotal')" (keydown.enter)="linkTo('subtotal')" (keydown.space)="$event.preventDefault(); linkTo('subtotal')" (blur)="unlink()" [attr.aria-label]="textos.subtotalEsUnComputed">{{ textos.codigoDelSubtotal[0] }}<span class="t-cmp">computed</span>{{ textos.codigoDelSubtotal[1] }}<span class="t-fn">reduce</span>{{ textos.codigoDelSubtotal[2] }}<span class="t-prop">{{ textos.codigoDelSubtotal[3] }}</span>{{ textos.codigoDelSubtotal[4] }}<span class="t-prop">id</span>{{ textos.codigoDelSubtotal[5] }}<span class="t-num">0</span>{{ textos.codigoDelSubtotal[6] }}</span>
 
-<span class="frag" data-code="envio" tabindex="0" role="button" [class.is-active]="linked() === 'envio'" (mouseenter)="linkTo('envio')" (mouseleave)="unlink()" (focus)="linkTo('envio')" (keydown.enter)="linkTo('envio')" (keydown.space)="$event.preventDefault(); linkTo('envio')" (blur)="unlink()" aria-label="envioGratis es un computed: deriva del subtotal y resuelve el reto">envioGratis = <span class="t-cmp">computed</span>(() =>
-  subtotal() >= <span class="t-num">12000</span>);</span>
+<span class="frag" data-code="envio" tabindex="0" role="button" [class.is-active]="linked() === 'envio'" (mouseenter)="linkTo('envio')" (mouseleave)="unlink()" (focus)="linkTo('envio')" (keydown.enter)="linkTo('envio')" (keydown.space)="$event.preventDefault(); linkTo('envio')" (blur)="unlink()" [attr.aria-label]="textos.envioGratisEsUnComputed">{{ textos.codigoDelEnvioGratis[0] }}<span class="t-cmp">computed</span>{{ textos.codigoDelEnvioGratis[1] }}<span class="t-num">12000</span>{{ textos.codigoDelEnvioGratis[2] }}</span>
 
-<span class="c">// se guarda solo, sin ngOnDestroy:</span>
-<span class="frag" data-code="effect" tabindex="0" role="button" [class.is-active]="linked() === 'effect'" (mouseenter)="linkTo('effect')" (mouseleave)="unlink()" (focus)="linkTo('effect')" (keydown.enter)="linkTo('effect')" (keydown.space)="$event.preventDefault(); linkTo('effect')" (blur)="unlink()" aria-label="effect: persiste el carrito solo, sin lifecycle hooks"><span class="t-eff">effect</span>(() =>
-  localStorage.<span class="t-fn">setItem</span>(
-    <span class="t-str">'carrito'</span>, JSON.<span class="t-fn">stringify</span>(qty())));</span></code></pre>
+<span class="c">{{ textos.seGuardaSoloSinNgOnDestroy }}</span>
+<span class="frag" data-code="effect" tabindex="0" role="button" [class.is-active]="linked() === 'effect'" (mouseenter)="linkTo('effect')" (mouseleave)="unlink()" (focus)="linkTo('effect')" (keydown.enter)="linkTo('effect')" (keydown.space)="$event.preventDefault(); linkTo('effect')" (blur)="unlink()" [attr.aria-label]="textos.effectPersisteElCarrito">{{ textos.codigoDelEffect[0] }}<span class="t-eff">effect</span>{{ textos.codigoDelEffect[1] }}<span class="t-fn">setItem</span>{{ textos.codigoDelEffect[2] }}<span class="t-str">{{ textos.codigoDelEffect[3] }}</span>{{ textos.codigoDelEffect[4] }}<span class="t-fn">stringify</span>{{ textos.codigoDelEffect[5] }}</span></code></pre>
           </div>
         </section>
       </aside>

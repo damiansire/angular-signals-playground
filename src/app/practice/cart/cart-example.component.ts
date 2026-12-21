@@ -31,6 +31,7 @@ import {
 } from '../../components-draw/tripulacion/tripulacion.component';
 import { RetratoDeNaveComponent } from '../../components-draw/tripulacion/retrato-de-nave.component';
 import { palabrasDeLinea } from '../../libs/guion';
+import { HUECO, partes } from '../../libs/textos';
 import {
   type FotoDelCarrito,
   GUION_DEL_CARRITO,
@@ -107,13 +108,65 @@ export function wireColorFor(key: LinkKey): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartExampleComponent {
+  protected readonly textos = {
+    volverAlRecorrido: $localize`← Volver al recorrido`,
+    laBodega: partes($localize`Práctica · ${HUECO}:abreNegrita:la bodega`),
+    carritoReactivo: $localize`Carrito reactivo`,
+    carrito: $localize`Carrito`,
+    precioPorUnidad: (precio: string) => $localize`${precio}:precio: c/u`,
+    cantidadDe: (producto: string) => $localize`Cantidad de ${producto}:producto:`,
+    quitarUnoDe: (producto: string) => $localize`Quitar uno de ${producto}:producto:`,
+    agregarUnoDe: (producto: string) => $localize`Agregar uno de ${producto}:producto:`,
+    cuponCafe10: $localize`Cupón CAFE10 (10% off)`,
+    subtotalUnidades: (unidades: number) => $localize`Subtotal (${unidades}:unidades: u.)`,
+    descuento: $localize`Descuento`,
+    seGuardaSolo: $localize`Se guarda solo`,
+    vaciarCarrito: $localize`Vaciar carrito`,
+    reto: $localize`Reto`,
+    envioGratisConseguido: partes(
+      $localize`Envío gratis conseguido. Mira: nunca escribiste "envío gratis", se ${HUECO}:abreEnfasis:derivó${HUECO}:cierraEnfasis: del subtotal.`,
+    ),
+    llegaALaMeta: (meta: string) =>
+      partes(
+        $localize`Llega a ${meta}:meta: de subtotal para el envío gratis. Te faltan ${HUECO}:faltan:.`,
+      ),
+    progresoAlEnvioGratis: $localize`Progreso al envío gratis`,
+    envioGratisLogrado: $localize`✓ Envío gratis`,
+    elCodigoQueLoMueve: $localize`El código que lo mueve`,
+    pasaElMouse: $localize`Pasa el mouse por cada línea y sigue la flecha hasta lo que maneja.`,
+    unaSolaFuente: $localize`// una sola fuente:`,
+    qtyEsUnSignal: $localize`qty es un signal: es la única fuente, controla las cantidades del carrito`,
+    codigoDeQty: partes(
+      $localize`qty = ${HUECO}:signal:({ ${HUECO}:abrePropiedad:cafe${HUECO}:cierraPropiedad:: ${HUECO}:uno: });`,
+    ),
+    todoLoDemasSeDeriva: $localize`// todo lo demás se deriva:`,
+    subtotalEsUnComputed: $localize`subtotal es un computed: deriva del carrito y alimenta la fila del subtotal`,
+    codigoDelSubtotal: partes(
+      $localize`subtotal = ${HUECO}:computed:(() =>
+  catalogo.${HUECO}:reduce:((s, p) =>
+    s + p.${HUECO}:abrePropiedad:precio${HUECO}:cierraPropiedad: * qty()[p.${HUECO}:id:], ${HUECO}:cero:));`,
+    ),
+    envioGratisEsUnComputed: $localize`envioGratis es un computed: deriva del subtotal y resuelve el reto`,
+    codigoDelEnvioGratis: partes(
+      $localize`envioGratis = ${HUECO}:computed:(() =>
+  subtotal() >= ${HUECO}:umbral:);`,
+    ),
+    seGuardaSoloSinNgOnDestroy: $localize`// se guarda solo, sin ngOnDestroy:`,
+    effectPersisteElCarrito: $localize`effect: persiste el carrito solo, sin lifecycle hooks`,
+    codigoDelEffect: partes(
+      $localize`${HUECO}:effect:(() =>
+  localStorage.${HUECO}:setItem:(
+    ${HUECO}:abreCadena:'carrito'${HUECO}:cierraCadena:, JSON.${HUECO}:stringify:(qty())));`,
+    ),
+  };
+
   readonly freeShippingGoal = FREE_SHIPPING;
 
   readonly catalog: readonly Product[] = [
-    { id: 'cafe', name: 'Café de especialidad 250g', price: 4200 },
-    { id: 'medialunas', name: 'Medialunas x6', price: 3600 },
-    { id: 'filtros', name: 'Filtros V60 x40', price: 2800 },
-    { id: 'taza', name: 'Taza cerámica', price: 5400 },
+    { id: 'cafe', name: $localize`Café de especialidad 250g`, price: 4200 },
+    { id: 'medialunas', name: $localize`Medialunas x6`, price: 3600 },
+    { id: 'filtros', name: $localize`Filtros V60 x40`, price: 2800 },
+    { id: 'taza', name: $localize`Taza cerámica`, price: 5400 },
   ];
 
   // ── La única fuente de verdad ───────────────────────────────────────────────
@@ -151,7 +204,11 @@ export class CartExampleComponent {
   protected readonly naveDe = (quien: QuienDelViaje): number => NAVE_DEL_VIAJE[quien];
   protected readonly luzDe = (quien: QuienDelViaje): string => LUZ_DE[quien];
   protected nombreDeNave(quien: QuienDelViaje): string {
-    return quien === 'cap' ? 'Capitán' : quien === 'naveA' ? 'Nave A' : 'Nave B';
+    return quien === 'cap'
+      ? $localize`Capitán`
+      : quien === 'naveA'
+        ? $localize`Nave A`
+        : $localize`Nave B`;
   }
 
   constructor() {

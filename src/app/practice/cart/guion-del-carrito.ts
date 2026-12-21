@@ -15,12 +15,12 @@ export type MomentoDelCarrito = 'llegada' | 'cantidad' | 'cupon' | 'envio' | 'si
  * lo que la práctica viene a mostrar: vos tocás cantidades y el resto se entera.
  */
 export const GUION_DEL_CARRITO: Readonly<Record<MomentoDelCarrito, LineaDelViaje>> = {
-  llegada: { quien: 'cap', txt: 'Cargamos la bodega.\nTú tocas las cantidades.' },
-  cantidad: { quien: 'naveA', txt: 'Cambió una cantidad.\nEl total se rehízo solo.' },
-  cupon: { quien: 'naveB', txt: 'El cupón cambia el total,\nno el carrito.' },
-  envio: { quien: 'cap', txt: '¡Envío gratis!\nY nadie lo escribió.' },
-  sinEnvio: { quien: 'naveB', txt: 'Bajó el subtotal.\nEl envío se recalculó.' },
-  vacio: { quien: 'naveA', txt: 'Vacía,\ny se guardó sola.' },
+  llegada: { quien: 'cap', txt: $localize`Cargamos la bodega.\nTú tocas las cantidades.` },
+  cantidad: { quien: 'naveA', txt: $localize`Cambió una cantidad.\nEl total se rehízo solo.` },
+  cupon: { quien: 'naveB', txt: $localize`El cupón cambia el total,\nno el carrito.` },
+  envio: { quien: 'cap', txt: $localize`¡Envío gratis!\nY nadie lo escribió.` },
+  sinEnvio: { quien: 'naveB', txt: $localize`Bajó el subtotal.\nEl envío se recalculó.` },
+  vacio: { quien: 'naveA', txt: $localize`Vacía,\ny se guardó sola.` },
 };
 
 /**
