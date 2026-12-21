@@ -1177,8 +1177,9 @@
   .aa__item--musica {
     padding-left: calc(0.2em + 0.9rem + 0.55rem + 1.9rem + 0.35rem);
   }
+  /* Into part of the star's room: the music never shows the star, and there it sat too far in. */
   .aa__notas {
-    left: calc(0.2em + 0.9rem + 0.55rem);
+    left: calc(0.2em + 0.5rem);
     width: 1.9rem;
     height: 1.9rem;
   }
