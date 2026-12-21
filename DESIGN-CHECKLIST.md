@@ -2165,6 +2165,17 @@ verificable con `/cine/<n>?cuadro=<beat>` (fotograma congelado) o `/cine/<n>` (r
       `--gpu 128`, y `destellos.py --desde --hasta` sobre el tramo del acercamiento: el epílogo da 0.
       Lo que se ve de cerca se mira de cerca: el brazo del niño, un trazo pelado, de lejos saludaba y
       de cerca era un palito; ahora tiene mano.
+- [ ] (2026-12-21) La cámara no arranca en el mismo cuadro que la línea que la dispara: cambiar la
+      línea del diálogo cuesta un cuadro largo (~120 ms a 3396×1355, sin script: lo mide un
+      `long-animation-frame`), y la cámara que arrancaba ahí daba un tirón de 150 a 230 ms. Arranca
+      300 ms después (`transition-delay`). Se mide con los cuadros de `requestAnimationFrame` de la
+      página, no con el screencast: con la ventana tapada, Windows deja de dibujarla y la medición
+      sale vacía. Descartado: `will-change: transform` en el mundo (no cambia nada).
+- [ ] (2026-12-21) Un personaje que sale en más de un lugar se dibuja una sola vez. El niño de la
+      flota es `dibujarNene` (`lore-dibujo.ts`) en el arca del lore, en la ventana del epílogo y en su
+      retrato del diálogo. Defecto resuelto: eran tres copias de una bola marrón con un palito, y de
+      cerca no se leía como un nene. Las puntas del pelo no caen sobre las orejas: así parecían
+      auriculares, que Angie ya no usa.
 
 ## La cinemática del lore (`lore-inicial/`, 2026-12-18)
 
