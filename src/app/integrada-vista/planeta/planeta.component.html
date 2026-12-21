@@ -324,6 +324,16 @@
                 />
               }
             </svg:g>
+            <svg:g mvPieL class="pl__lo-que-lleva">
+              @if (patines()) {
+                <svg:g appPatin lado="l" />
+              }
+            </svg:g>
+            <svg:g mvPieR class="pl__lo-que-lleva">
+              @if (patines()) {
+                <svg:g appPatin lado="r" />
+              }
+            </svg:g>
             <svg:g mvDelante class="pl__lo-que-lleva">
               @if (abrigo() === 'bufanda') {
                 <svg:g appBufanda />

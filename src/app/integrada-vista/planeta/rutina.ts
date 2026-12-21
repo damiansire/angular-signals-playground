@@ -16,7 +16,7 @@ export const VELOCIDAD = 54;
 /** Running home from the rain. */
 export const CORRIENDO = 190;
 /** On the snow, without lifting her feet. */
-export const DESLIZA = 135;
+export const DESLIZA = 170;
 
 /** Where each place is, in degrees walked from the door of her house. */
 export const LUGARES = {
@@ -40,8 +40,6 @@ export const AL_PIE_DE_LA_CAFETERA = 6;
 export const BANQUITO = LUGARES.piedra - 10;
 /** The snowman goes up beside her house, by the wall on the side of the volcanoes. */
 export const MUNECO = 14;
-/** How far she glides on the snow before turning back. */
-export const PATINADA = 26;
 /** The puddle she jumps in is a few steps ahead of her. */
 export const AL_CHARCO = 10;
 /** Gone up as light, she comes down this far away, one way or the other. */
@@ -110,8 +108,9 @@ export type Accion =
   | 'ascender'
   | 'descender'
   | 'bailar'
+  // Skating: she goes into her house for her skates, and round the whole planet on them.
+  | 'calzarse'
   | 'patinar'
-  | 'resbalar'
   | 'muneco';
 
 /**
@@ -160,9 +159,9 @@ export const DURA: Readonly<Record<Accion, number>> = {
   ascender: 2.2,
   descender: 2.4,
   bailar: 9,
-  // She makes it to the end of the glide; on the way back she falls.
+  calzarse: 3.2,
+  // Back where she set off, after the whole lap gliding.
   patinar: 2.2,
-  resbalar: 3.8,
   muneco: 7,
 };
 
@@ -285,7 +284,7 @@ function velocidadA(recorrido: number, total: number, andar: Andar): number {
 function andarDe(accion: Accion): Andar {
   if (['refugiarse', 'cafetera', 'vuelta', 'cafecito'].includes(accion)) return 'corre';
   if (accion === 'descender') return 'vuela';
-  return accion === 'patinar' || accion === 'resbalar' ? 'desliza' : 'camina';
+  return accion === 'patinar' ? 'desliza' : 'camina';
 }
 
 const UNIDADES_POR_GRADO = (RADIO * Math.PI) / 180;
@@ -402,7 +401,7 @@ export function crearRutina(
 
   const ir = (paso: Paso): void => {
     // Always the short way round, but for the laps she was asked for.
-    if (paso.accion !== 'vuelta' && paso.accion !== 'pasear') {
+    if (!['vuelta', 'pasear', 'patinar'].includes(paso.accion)) {
       while (grados - paso.grados > 180) grados -= 360;
       while (paso.grados - grados > 180) grados += 360;
     }
@@ -439,7 +438,7 @@ export function crearRutina(
       case 'bailar':
         return [() => aca('bailar', grados)];
       case 'patinar':
-        return [() => aca('patinar', grados + PATINADA), () => aca('resbalar', grados - PATINADA)];
+        return [() => aca('calzarse', cerca(0)), () => aca('patinar', grados + 360)];
       case 'muneco':
         return [() => aca('muneco', cerca(MUNECO - ALCANCE_DE_LA_MANO))];
     }

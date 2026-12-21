@@ -33,6 +33,7 @@ import { LLEGA_DE_LA_ELECCION } from './llegada';
 import { MundoComponent } from './mundo.component';
 import { NAVIDAD } from './navidad';
 import { NubeComponent } from './nube.component';
+import { PatinComponent } from './patin.component';
 import { ANTOJOS, PedidosDeAngieComponent } from './pedidos-de-angie.component';
 import { ESTRELLAS } from './planeta-dibujo';
 import {
@@ -82,8 +83,8 @@ const DEL_ANTOJO: readonly Accion[] = [
   'charco',
   'ascender',
   'descender',
+  'calzarse',
   'patinar',
-  'resbalar',
   'muneco',
 ];
 /** She keeps her scarf or her umbrella until she is back to her day or in her house. */
@@ -169,6 +170,7 @@ const ARCOIRIS_MS = 16_000;
     MascotaVivaComponent,
     MundoComponent,
     NubeComponent,
+    PatinComponent,
     PedidosDeAngieComponent,
     RouterLink,
     SolComponent,
@@ -251,6 +253,8 @@ export class PlanetaComponent {
     ANTOJOS.filter(({ con }) => con.includes(this.clima() ?? 'sol')),
   );
   protected readonly abrigo = signal<Abrigo | null>(null);
+  /** Her skates, from her house until she is back in it or back to her day. */
+  protected readonly patines = signal(false);
   /** The puddle under her feet, and each jump in it, to splash again. */
   protected readonly charco = signal(false);
   protected readonly salpica = signal(0);
@@ -407,7 +411,10 @@ export class PlanetaComponent {
         this.soltarTodo();
         this.angie().dejarDeEscuchar();
       }
-      if (!CON_ABRIGO.includes(accion)) this.abrigo.set(null);
+      if (!CON_ABRIGO.includes(accion)) {
+        this.abrigo.set(null);
+        this.patines.set(false);
+      }
       // The rain may come while she is light: she is herself again at once.
       if (accion !== 'ascender' && accion !== 'descender') this.volverDeLaLuz();
       this.pasoActual = m.paso;
@@ -488,7 +495,7 @@ export class PlanetaComponent {
     // Under her umbrella the rain does not frighten her either.
     if (accion === 'refugiarse')
       this.angie().expresar(this.nieva() || this.abrigo() ? 'guia' : 'no_intervenir');
-    if (['vuelta', 'pasear', 'patinar', 'resbalar'].includes(accion)) this.angie().expresar('guia');
+    if (['vuelta', 'pasear', 'patinar'].includes(accion)) this.angie().expresar('guia');
     // The second time she takes the stool she was sitting on.
     const loLleva = accion === 'atardecer' && Math.abs(grados - (this.banquito() ?? 0)) < 1;
     if (loLleva) this.banquito.set(null);
@@ -801,6 +808,7 @@ export class PlanetaComponent {
               this.puerta.set(false);
               this.enMano.set(null);
               this.abrigo.set(null);
+              this.patines.set(false);
               a.expresar(null);
             },
           ],
@@ -946,24 +954,27 @@ export class PlanetaComponent {
           ],
           [DURA.bailar - 0.4, () => a.expresar(null)],
         ];
+      case 'calzarse':
+        // In for her skates and out on them. From her window she was already at the door.
+        return [
+          [0.1, () => this.puerta.set(true)],
+          [0.4, () => this.profundidad.set('umbral')],
+          [0.8, () => this.profundidad.set('adentro')],
+          [1.1, () => this.puerta.set(false)],
+          [1.5, () => this.patines.set(true)],
+          [1.7, () => this.puerta.set(true)],
+          [2, () => this.profundidad.set('umbral')],
+          [2.4, () => this.profundidad.set('afuera')],
+          [2.9, () => this.puerta.set(false)],
+          [2.9, () => a.saltar(0.4)],
+          [3, () => a.expresarUnRato('guia', 1000)],
+        ];
       case 'patinar':
-        // The first glide goes well: she keeps her balance and is proud of it.
+        // Back at her door after the whole lap on the ice: a little spin, and a bow.
         return [
           [0, () => a.inclinarse(1)],
           [0.5, () => a.inclinarse(-1)],
           [1, () => a.saludar()],
-        ];
-      case 'resbalar':
-        // The way back does not.
-        return [
-          [0, () => a.expresar('no_intervenir')],
-          [0, () => a.saltar(0.8)],
-          [0.45, () => a.sentarse()],
-          [1.7, () => a.expresar('guia')],
-          [1.9, () => a.suspirar()],
-          [2.7, () => a.pararse()],
-          [3, () => a.saludar()],
-          [3.5, () => a.expresar(null)],
         ];
       case 'muneco':
         return [

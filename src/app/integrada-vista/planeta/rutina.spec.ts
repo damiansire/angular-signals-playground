@@ -9,7 +9,6 @@ import {
   HUERTO_INICIAL,
   LADO_DE_ANGIE,
   MUNECO,
-  PATINADA,
   RADIO,
   SALTO_DE_LUZ,
   VUELVE_A_MIRAR_S,
@@ -366,13 +365,18 @@ describe('la rutina de Angie en su planeta', () => {
       sinSaltos(ms);
     });
 
-    it('patina hasta un poco más allá y, al volver, se cae donde empezó', () => {
-      const ms = pedir('mirar', 'patinar');
-      expect(acciones(ms).slice(0, 4)).toEqual(['mirar', 'patinar', 'resbalar', 'mirar']);
-      const en = (accion: Accion): Momento =>
-        ms.find((m) => m.paso.accion === accion && !m.caminata)!;
-      expect(en('patinar').grados - en('resbalar').grados).toBeCloseTo(PATINADA, 0);
-      expect(ms.find((m) => m.paso.accion === 'resbalar' && m.caminata)!.rumbo).toBe(1);
+    it('para patinar va a su casa por los patines y da la vuelta entera al planeta', () => {
+      const ms = pedir('mirar', 'patinar', { segundos: 90 });
+      expect(acciones(ms).slice(0, 4)).toEqual(['mirar', 'calzarse', 'patinar', 'mirar']);
+      const calza = ms.find((m) => m.paso.accion === 'calzarse' && !m.caminata)!;
+      expect(Math.round(calza.grados) % 360).toBe(0);
+      const desliza = ms.filter((m) => m.paso.accion === 'patinar' && m.caminata);
+      const recorrido = desliza
+        .slice(1)
+        .reduce((suma, m, n) => suma + (((m.grados - desliza[n].grados + 540) % 360) - 180), 0);
+      expect(recorrido).toBeGreaterThan(350);
+      expect(desliza.length * CUADRO).toBeLessThan(35);
+      sinSaltos(ms);
     });
 
     it('caminando, deja el camino enseguida; con su banquito a cuestas, no', () => {
@@ -425,7 +429,7 @@ describe('la rutina de Angie en su planeta', () => {
     it('hace en fila todo lo que le pidieron, sin volver a la ventana entre una cosa y otra', () => {
       const rutina = crearRutina(() => HUERTO_INICIAL, 'comer');
       const ms: Momento[] = [];
-      for (let s = 0; s < 80; s += CUADRO) {
+      for (let s = 0; s < 110; s += CUADRO) {
         if (Math.abs(s - 25) < CUADRO / 2) rutina.antojar('muneco');
         if (Math.abs(s - 26) < CUADRO / 2) {
           rutina.antojar('vuelta');
@@ -444,8 +448,8 @@ describe('la rutina de Angie en su planeta', () => {
         'abrigarse',
         'muneco',
         'bailar',
+        'calzarse',
         'patinar',
-        'resbalar',
         'refugiarse',
       ]);
       expect(rutina.cola).toEqual([]);
