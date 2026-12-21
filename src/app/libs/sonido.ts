@@ -196,6 +196,12 @@ export interface Sonido {
   salidaDeMusica(): SalidaDeAudio | null;
   /** Avisa cuando cambia la preferencia, para que cada botón de sonido muestre lo mismo. */
   alCambiar(fn: (activo: boolean) => void): () => void;
+  /**
+   * Keeps the audio running while the tab is hidden, until the returned function is called. Only
+   * for a screen whose sound is the point (the radio on /music): the game's scenes pause with the
+   * tab, so they still go silent with it (docs/sonido.md, rule 5).
+   */
+  seguirConLaPestanaOculta(): () => void;
   destruir(): void;
 }
 
@@ -436,11 +442,13 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
   }
 
   const alGesto = (): void => desbloquear();
+  let pedidosDeSeguir = 0;
   const alCambiarVisibilidad = (): void => {
     aSalvo(() => {
       if (!ctx) return;
-      if (documento?.visibilityState === 'hidden') void ctx.suspend().catch(() => undefined);
-      else if (encendido) void ctx.resume().catch(() => undefined);
+      if (documento?.visibilityState === 'hidden') {
+        if (pedidosDeSeguir === 0) void ctx.suspend().catch(() => undefined);
+      } else if (encendido) void ctx.resume().catch(() => undefined);
     });
   };
   for (const gesto of GESTOS) {
@@ -542,6 +550,17 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
     alCambiar(fn) {
       oyentes.add(fn);
       return () => oyentes.delete(fn);
+    },
+    seguirConLaPestanaOculta() {
+      pedidosDeSeguir++;
+      let soltado = false;
+      return () => {
+        if (soltado) return;
+        soltado = true;
+        pedidosDeSeguir--;
+        // Released while hidden: it goes silent as if the tab had just been hidden.
+        if (pedidosDeSeguir === 0) alCambiarVisibilidad();
+      };
     },
     destruir() {
       callar();

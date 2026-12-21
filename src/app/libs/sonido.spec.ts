@@ -301,6 +301,39 @@ describe('sonido', () => {
       expect(ctx.state).toBe('closed');
     });
 
+    it('sigue sonando con la pestaña oculta mientras alguien lo pide', () => {
+      const ctx = new ContextoFalso();
+      const escuchas = new Map<string, EventListener>();
+      const documento = {
+        visibilityState: 'visible' as DocumentVisibilityState,
+        addEventListener: (tipo: string, fn: EventListener) => void escuchas.set(tipo, fn),
+        removeEventListener: (tipo: string) => void escuchas.delete(tipo),
+      };
+      const s = crearSonido({ crearContexto: () => ctx as unknown as AudioContext, documento });
+      escuchas.get('pointerdown')!(new Event('pointerdown'));
+      const ocultar = (): void => {
+        documento.visibilityState = 'hidden';
+        escuchas.get('visibilitychange')!(new Event('visibilitychange'));
+      };
+
+      const soltar = s.seguirConLaPestanaOculta();
+      ocultar();
+      expect(ctx.suspendidas).toBe(0);
+
+      // Released while the tab is still hidden: it goes silent then, not when the tab comes back.
+      soltar();
+      expect(ctx.suspendidas).toBe(1);
+      soltar();
+      expect(ctx.suspendidas).toBe(1);
+
+      documento.visibilityState = 'visible';
+      escuchas.get('visibilitychange')!(new Event('visibilitychange'));
+      s.seguirConLaPestanaOculta()();
+      ocultar();
+      expect(ctx.suspendidas).toBe(2);
+      s.destruir();
+    });
+
     describe('voces grabadas', () => {
       /** Espera a que se resuelvan las promesas de bajar y decodificar. */
       const asentar = () => new Promise((r) => setTimeout(r));
