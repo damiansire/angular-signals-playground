@@ -35,7 +35,7 @@ released versions to back-port to.
 ## Reporting
 
 Please report privately through GitHub's
-[security advisories](https://github.com/damiansire/angular-signals-playground/security/advisories/new)
+[security advisories](https://github.com/damiansire/angular-signals-adventure/security/advisories/new)
 rather than opening a public issue.
 
 Expect an acknowledgement within a few days. This is a personal project

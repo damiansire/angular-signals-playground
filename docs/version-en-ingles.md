@@ -12,8 +12,8 @@ quedó, en [Implementación](#implementación); lo que sigue, en [Próximos paso
 Se usa la traducción en la compilación de Angular (`@angular/localize`): cada traducción se escribe
 adentro del código al compilar, así que salen dos sitios:
 
-- `/angular-signals-playground/`: español, el idioma de origen, con `subPath: ''`.
-- `/angular-signals-playground/en/`: inglés.
+- `/angular-signals-adventure/`: español, el idioma de origen, con `subPath: ''`.
+- `/angular-signals-adventure/en/`: inglés.
 
 No se carga ningún diccionario en el navegador, ninguna función elige el texto y cada versión pesa
 lo mismo que hoy. El idioma se elige con un link y, opcionalmente, con un script mínimo en
