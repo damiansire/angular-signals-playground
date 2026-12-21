@@ -3,8 +3,12 @@
 // previews (WhatsApp, Facebook, LinkedIn, Slack, X) are not built for a 404 page. Crawlers do not
 // run the app either, so the card has to be in the HTML that the server sends.
 //
-//   node scripts/paginas-compartibles.mjs [build folder]   (writes music.html, planeta.html and play.html)
-import { readFileSync, writeFileSync } from 'node:fs';
+// The English build lives in en/ (docs/version-en-ingles.md): it gets the same pages, with its own
+// texts, and its index.html gets the English card of the root.
+//
+//   node scripts/paginas-compartibles.mjs [build folder]   (writes music.html, planeta.html and play.html,
+//                                                            and the same in en/ when it was built)
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -36,6 +40,38 @@ const JUGAR = {
 // /planeta is the old address of /music, and its links are still around: it gets the same card,
 // pointing at the new address.
 export const PAGINAS = { music: MUSICA, planeta: MUSICA, play: JUGAR };
+
+// The English site, in en/. Until the English cards are captured (docs/tarjeta-social/), they show the
+// Spanish images, so their alt text quotes what is written on them.
+const SITIO_EN = `${SITIO}en/`;
+const INICIO_EN = {
+  lang: 'en',
+  title: 'Angular Signals with Angie: an adventure to learn and music to code to',
+  description:
+    'Angie shows you her planet and asks what we are doing today: an interactive adventure to learn Angular Signals (signal, computed, effect, linkedSignal and resource) or music to code to while she strolls around. Free, in the browser.',
+  url: SITIO_EN,
+  imagen: `${SITIO}tarjeta-inicio.jpg`,
+  alt: 'Angie, a pink gem with headphones, waves on her planet, half day and half night, and asks «¿Qué hacemos hoy?» (what are we doing today?). Beside her, the menu: a new game and music.',
+  locale: 'en_US',
+};
+const MUSICA_EN = { ...MUSICA, url: `${SITIO_EN}music` };
+const JUGAR_EN = {
+  lang: 'en',
+  title: "Angie's adventures through the SignalVerse · Angular Signals",
+  description:
+    'An interactive introduction to Angular Signals: Angie waits for you on the hill and teaches you the rules of her world. signal, computed, effect, linkedSignal and resource, each one on a screen that answers when you touch it. Free, in the browser.',
+  url: `${SITIO_EN}play`,
+  imagen: `${SITIO}tarjeta-social.jpg`,
+  alt: "Las aventuras de Angie por el SignalVerso (Angie's adventures through the SignalVerse): Angie, a pink gem, happy and with a purple cape in the wind, holds up her lit little lamp sitting on a rock at the top of a green hill, with the sun beside her.",
+  locale: 'en_US',
+};
+/** `index` is the English root itself: its index.html is rewritten in place. */
+export const PAGINAS_EN = {
+  index: INICIO_EN,
+  music: MUSICA_EN,
+  planeta: MUSICA_EN,
+  play: JUGAR_EN,
+};
 
 const escapar = (texto) =>
   texto.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -69,13 +105,20 @@ export function conMetadatos(html, pagina) {
   }, html);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const carpeta = process.argv[2] || 'dist/angular-examples/browser';
+/** Writes `paginas` next to the index.html of `carpeta`, the index itself included if listed. */
+function escribir(carpeta, paginas) {
   const raiz = readFileSync(join(carpeta, 'index.html'), 'utf8');
-  for (const [ruta, pagina] of Object.entries(PAGINAS)) {
+  for (const [ruta, pagina] of Object.entries(paginas)) {
     // Pages serves /music from music.html with a 200; a music/index.html would cost a redirect to
     // /music/ first.
     writeFileSync(join(carpeta, `${ruta}.html`), conMetadatos(raiz, pagina));
-    console.log(`${ruta}.html: ${pagina.title}`);
+    console.log(`${join(carpeta, ruta)}.html: ${pagina.title}`);
   }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const carpeta = process.argv[2] || 'dist/angular-examples/browser';
+  escribir(carpeta, PAGINAS);
+  const ingles = join(carpeta, 'en');
+  if (existsSync(join(ingles, 'index.html'))) escribir(ingles, PAGINAS_EN);
 }

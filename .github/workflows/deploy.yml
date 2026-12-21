@@ -59,9 +59,14 @@ jobs:
       - run: npm ci
       # base-href apunta al sub-path del project page: sin esto los assets y el
       # router se referencian desde la raíz del dominio y dan 404 bajo /<repo>/.
-      - run: npm run build -- --configuration production --base-href /angular-signals-playground/
+      - run: npx ng build --configuration production --base-href /angular-signals-playground/
+      # The English version, compiled apart into en/ (docs/version-en-ingles.md): the Spanish build
+      # empties the output folder, this one adds to it.
+      - run: npx ng build --configuration production,en --base-href /angular-signals-playground/
       # Fallback SPA: Pages sirve 404.html ante una ruta desconocida (deep-link o
       # reload). Copiar el index deja que el router de Angular resuelva la ruta.
+      # Pages only reads the root 404.html: a deep link under en/ is sent to the English index by a
+      # script in src/index.html.
       - run: cp dist/angular-examples/browser/index.html dist/angular-examples/browser/404.html
       # Deep links that get shared (/music) need a real page with their own preview card: a 404
       # status makes link previews fail, and crawlers do not run the app.

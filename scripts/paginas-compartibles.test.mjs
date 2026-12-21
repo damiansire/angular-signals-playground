@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { conMetadatos, PAGINAS, SITIO } from './paginas-compartibles.mjs';
+import { conMetadatos, PAGINAS, PAGINAS_EN, SITIO } from './paginas-compartibles.mjs';
 
 const raiz = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
 const musica = conMetadatos(raiz, PAGINAS.music);
@@ -44,8 +44,19 @@ test('a missing tag fails instead of shipping a half card', () => {
 });
 
 test('every image of a card is in public/', () => {
-  for (const { imagen } of Object.values(PAGINAS)) {
+  for (const { imagen } of [...Object.values(PAGINAS), ...Object.values(PAGINAS_EN)]) {
     const archivo = imagen.split('/').pop();
     assert.ok(existsSync(new URL(`../public/${archivo}`, import.meta.url)), archivo);
+  }
+});
+
+test('the English pages live under en/, in English', () => {
+  for (const [ruta, pagina] of Object.entries(PAGINAS_EN)) {
+    const html = conMetadatos(raiz, pagina);
+    // /planeta is the old address of /music, and points at it.
+    const propia = { index: '', planeta: 'music' }[ruta] ?? ruta;
+    assert.equal(valor(html, 'property', 'og:url'), `${SITIO}en/${propia}`);
+    assert.match(html, /<html lang="en"/);
+    assert.doesNotMatch(html, /og:locale" content="es/);
   }
 });
