@@ -34,13 +34,12 @@ Una nave de carga vieja, estrellada hace años, que todavía piensa como en Zone
 pizarra y grita cada cambio a todo el planeta. En cada página, **lo roto es la costumbre de Remache y
 el arreglo es signals**: cada desafío tiene un "antes" con cara.
 
-Tiene voz propia, distinta de la de la tripulación y de Angie. Se elige de oído y se genera
-cuando su texto esté aprobado, porque generar gasta crédito ([voces](../voces.md)).
+Tiene voz propia, distinta de la de la tripulación y de Angie: `es-419-tutor-3`, la voz femenina
+más grave y de más edad del catálogo, generada el 2026-12-21 ([voces](../voces.md)).
 
 ## Capítulo 1 · La moneda que avisa
 
-**En el juego desde el 2026-12-21**, con el texto aprobado y con voz, salvo las líneas de Remache,
-que esperan la suya (H15) y mientras tanto van con blips. La línea "Mira" de 1/3
+**En el juego desde el 2026-12-21**, con el texto aprobado y con voz. La línea "Mira" de 1/3
 quedó con nueve palabras, una más que el techo de una línea: está tal cual se aprobó, y la versión
 de ocho es decisión de Damian.
 
@@ -155,8 +154,8 @@ pista de la lamparita no va en este capítulo: abre la cinemática 2.
 
 ## Capítulo 2 · La red de mercado
 
-**En el juego desde el 2026-12-21**, con el texto aprobado y con voz, salvo las de Remache, como el
-capítulo 1. Las seis líneas ♻ conservan su voz grabada.
+**En el juego desde el 2026-12-21**, con el texto aprobado y con voz, como el capítulo 1. Las seis
+líneas ♻ conservan su voz grabada.
 
 La molécula punteada pasa a ser la red: planetas unidos por líneas punteadas. En la cinemática,
 Remache le pregunta a Angie por una lucecita que titila a lo lejos y el cielo se llena de luces; en
@@ -291,4 +290,4 @@ Cuando se retome, se le muestra a Damian el texto exacto de cada línea antes de
 4. ~~La cinemática 2 y las páginas 2/1 a 2/3~~: aprobadas tal cual el 2026-12-21.
 
 Recién con el texto aprobado se toca el código y se generan las voces. Los capítulos 1 y 2 ya están
-en el código, y sus voces también (generadas el 2026-12-21), menos las de Remache.
+en el código, y sus voces también, con las de Remache (generadas el 2026-12-21).

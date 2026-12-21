@@ -116,10 +116,11 @@ colina mientras suena la radio.
 | Capitán     | `cap`            | `es-419-podcaster-3`  |
 | Nave A      | `naveA`          | `es-419-assistant-1`  |
 | Nave B      | `naveB`          | `es-419-assistant-9`  |
-| Exploradora | `nave4`          | `es-419-csagent-7`    |
+| Exploradora | `nave4`          | `es-419-commercial-6` |
 | Angie       | `voz`, `mascota` | `es-419-commercial-6` |
 | Narrador    | `narrador`       | `es-419-csagent-9`    |
 | Niño        | `nino`           | `es-419-commercial-8` |
+| Remache     | `remache`        | `es-419-tutor-3`      |
 
 La voz del narrador del lore la eligió Damian de oído entre cuatro muestras (2026-12-18). No tiene
 que parecerse a la de Angie: quemaría el twist. `--grupo lore` con `--go` genera y limpia solo ese
@@ -128,6 +129,13 @@ grupo, para no gastar en líneas que otra sesión todavía está escribiendo.
 La voz del niño de la flota (epílogo) es provisoria: no hay voces de chicos, y `commercial-8` salió de
 cuatro muestras de su línea que Damian todavía no escuchó (2026-12-21), en
 `pruebas/voces/nino/`. Si elige otra, cambiarla en `voces.json` regenera solo `ep-manual`.
+
+La exploradora habla con la voz de Angie (T7), por eso comparten `commercial-6`.
+
+La de Remache (capítulos 1 y 2) la eligió Claude el 2026-12-21, cuando Damian pidió terminar las
+voces sin pasar por muestras: `tutor-3` es la voz femenina más grave y de más edad del catálogo
+(56 años), y no se parece a la de la tripulación ni a la de Angie. Si Damian elige otra, cambiarla en
+`voces.json` regenera solo sus 13 líneas.
 
 La lista de voces de un idioma (no gasta cupo):
 `GET https://generativelanguage.googleapis.com/v1beta/voices?language_code=es-419&page_size=200`

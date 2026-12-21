@@ -24,15 +24,13 @@ Lo decidido que todavía no está hecho:
   muestras. Las dos escenas del epílogo ya están en el juego, con voz.
 - **J3 y J4.** El desafío final, como lo describe el recorrido en "La salida".
 - **J6.** La heladería de la colina.
-- **H15** (2026-12-21). La voz de Remache: se elige y se genera cuando su texto esté aprobado, porque
-  generar gasta crédito.
 - **J9** (2026-12-21). Angie guía las diez páginas de los capítulos 1 y 2 desde el 2026-12-21
   ([ADR 0043](../adr/0043-angie-guia-cada-pagina-del-viaje.md)). Faltan las líneas de Angie de los
   capítulos 3 a 11, que se escriben con cada capítulo: hasta entonces esas páginas conservan su
   tarjeta.
 - **Capítulos 1 y 2 de la sociedad** (2026-12-21). Las dos cinemáticas y las páginas 1/1 a 2/3
-  están en el juego con el texto aprobado y con voz (las 41 nuevas, generadas el 2026-12-21).
-  Faltan las 13 líneas de Remache, que esperan su voz (H15): hasta entonces van con blips.
+  están en el juego con el texto aprobado y con voz, también las 13 de Remache (`es-419-tutor-3`,
+  elegida por Claude a pedido de Damian el 2026-12-21, sin muestras: falta que la escuche).
 
 ## Arreglos de docs
 
