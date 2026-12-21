@@ -277,6 +277,21 @@ describe('AvisoAuricularesComponent, las dos opciones', () => {
     expect(pasos).toEqual([]);
   });
 
+  it('el link al código abre el repositorio aparte y sale del Tab al elegir', async () => {
+    const { host, fixture } = await abrir();
+    const enlace = host.querySelector<HTMLElement>('app-enlace-al-codigo')!;
+    const repo = enlace.querySelector('a')!;
+    expect(repo.href).toBe('https://github.com/damiansire/angular-signals-adventure');
+    expect([repo.target, repo.rel]).toEqual(['_blank', 'noopener']);
+    expect(repo.getAttribute('aria-label')).toBe('Código en GitHub');
+    expect(enlace.inert).toBe(false);
+
+    elegirLaAventura(host);
+    await fixture.whenStable();
+
+    expect(enlace.inert).toBe(true);
+  });
+
   it('el puntero sobre una opción trae adelante su lado, y al salir vuelve', async () => {
     const { host, fixture } = await abrir();
     const mira = async (tipo: string, clase: string) => {

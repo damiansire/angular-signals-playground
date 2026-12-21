@@ -981,6 +981,15 @@ entrar desarma a Angie en luz y se hace noche, la costura con el prólogo.
       Medido con teclas y clicks reales a 375×553, 390×844, 844×390, 900×1000, 1024×768, 1280×800,
       1663×875, 1920×1008 y 3396×1355, con y sin partida y en la confirmación: menú adentro, sin
       cruces con el globo, Angie ni el parlante, nada desplazado.
+- [ ] (2026-12-21, Damian) El link al repositorio es una ficha de ícono abajo a la derecha, gemela
+      del parlante (`app-enlace-al-codigo`), y se va con el menú al elegir. Es un componente aparte
+      porque el CSS del aviso ya estaba en su presupuesto (21 kB). Defectos resueltos: (1) en un celular
+      bajo con partida (375×667) o acostado (812×375) el menú llega al borde de abajo y la ficha lo
+      pisaba: en vertical por debajo de 760 px de alto, y en cualquier pantalla por debajo de 480,
+      va debajo del parlante; (2) al elegir quedaba en opacidad 0 pero tabulable durante la caída:
+      va `inert` (con spec). Medido a 360×760 (el borde: 19 px del menú, también en «¿Borrar
+      tu partida?»), 375×553, 375×667, 390×844, 812×375, 844×390, 854×480, 900×1000, 1024×768,
+      1280×720, 1663×875, 1920×1055 y 3396×1355: cero cruces con `getBoundingClientRect()`.
 - [ ] (2026-12-17) El aviso preguntaba una sola vez "¿Qué tanto sabes de signals?" con cuatro
       niveles (ADR 0033). Se quitó el 2026-12-18 (ADR 0037, Damian): tomados los auriculares, la
       pantalla pasa sola a la colina. Que no vuelva: sin respuesta guardada, ningún nivel en pantalla

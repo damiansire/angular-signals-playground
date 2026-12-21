@@ -82,6 +82,7 @@ import {
   type Opcion,
 } from './eleccion';
 import { crearSonidoDeLaCaida, type SonidoDeLaCaida } from './sonido-de-la-caida';
+import { EnlaceAlCodigoComponent } from './enlace-al-codigo.component';
 
 type Momento =
   'esperando' | 'probando' | 'anocheciendo' | 'cayendo' | 'retomando' | 'alPlaneta' | 'listo';
@@ -137,7 +138,14 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
  */
 @Component({
   selector: 'app-aviso-auriculares',
-  imports: [GorroComponent, MascotaVivaComponent, MundoComponent, NubeComponent, SolComponent],
+  imports: [
+    EnlaceAlCodigoComponent,
+    GorroComponent,
+    MascotaVivaComponent,
+    MundoComponent,
+    NubeComponent,
+    SolComponent,
+  ],
   templateUrl: './aviso-auriculares.component.html',
   styleUrl: './aviso-auriculares.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

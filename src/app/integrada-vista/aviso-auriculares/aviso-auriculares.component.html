@@ -517,6 +517,7 @@
     >{{ otro.nombre }}</a
   >
 }
+<app-enlace-al-codigo [oculto]="elegida() !== null" />
 <p class="aa__lado" aria-live="polite">
   @switch (suena()) {
     @case ('izquierda') {
