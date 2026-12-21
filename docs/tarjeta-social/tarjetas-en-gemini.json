@@ -1,0 +1,24 @@
+{
+  "nota": "Pedidos a Gemini de las tarjetas en ingles (2026-12-21). La de inicio es inicio-c tal cual; la de musica es musica-d retocada en musica-e, que cambio solo a Angie. Las referencias eran las ilustraciones que eligio Damian antes (en git, docs/tarjeta-social/tarjeta-en.webp y tarjeta-musica-en.webp hasta este commit).",
+  "modelo": "gemini-3-pro-image",
+  "aspecto": "16:9",
+  "tamano": "2K",
+  "estilo": "Same illustration style as the reference images: soft, warm, painterly cartoon with clean shapes, gentle glow and pastel colors. Keep Angie's design identical to the reference images: a pink faceted gem body shaped like a hexagon with a lighter pink-white flat face panel on the front, two small black oval eyes, pink blush cheeks, a small happy mouth, short white arms with pink mitten hands and short pink legs with pink feet. Do not copy the composition of the references. COMPOSITION: the title and Angie are grouped tightly together in the middle of the picture, and the whole group stays within the middle 40% of the image width, with clear space on both sides of it; the title is never wider than that. The background is one single continuous, seamless landscape that runs from the left edge to the right edge of the image. There is no panel, no box, no card, no inner rectangle, no frame, no border, no vignette, no vertical lines, and no change of color, brightness or blur between the middle and the sides. Keep the top and bottom 6% of the image free of the title and of Angie. The title lettering is big, bold, rounded and very legible even when the image is small, spelled exactly as given, with no other words anywhere in the image. No watermark, no logo.",
+  "tomas": [
+    {
+      "id": "inicio-c",
+      "refs": ["refs/inicio-en.webp"],
+      "prompt": "A wide 16:9 illustration of a sunny pastel landscape: rolling green hills, soft clouds, sparkles and gentle flowing signal waves across the whole sky, a radio tower far on the left and a small floating island far on the right. In the middle of the picture, the title stacked on three short centered lines, \"Angie's\" / \"Adventures\" / \"SignalVerse\" (SignalVerse largest), and right below it Angie running happily toward the viewer on the grass, holding up a glowing light bulb in one hand, a small brown backpack on her back."
+    },
+    {
+      "id": "musica-d",
+      "refs": ["refs/musica-en.webp"],
+      "prompt": "A wide 16:9 cozy winter evening illustration: a soft lilac and peach sky, gentle snowfall across the whole picture, snowy pine trees and hills, warm string lights hanging across the top of the sky, a vinyl record half buried in the snow far on the left and a guitar leaning on a snowy rock far on the right. In the middle of the picture: on top, the title on two short centered lines, \"Angie's Adventures\" (small) and \"SignalVerse\" (large); below it, Angie sitting on a snowy mound, smiling with her eyes closed, wearing big cream headphones and a red Santa hat, holding a steaming mug of hot chocolate, with music notes rising around her; right below Angie, a small glowing rounded badge that reads \"Music Edition\"."
+    },
+    {
+      "id": "musica-e",
+      "refs": ["imagenes/musica-d-867385e7.jpg", "refs/musica-en.webp"],
+      "prompt": "Recreate the first image exactly, with a single change: replace the character with Angie exactly as she is drawn in the second image: a pink faceted gem body shaped like a hexagon, with a flat light pink-white face panel on the front, two small black oval eyes (closed and smiling here), pink blush cheeks and a small happy mouth, short white arms with pink mitten hands and pink feet. Keep the same pose, place and size as the character in the first image: sitting on the snowy mound in the middle, eyes closed and smiling, wearing big cream headphones and a red Santa hat, holding a steaming mug of hot chocolate, with the same music notes around her. Take nothing else from the second image. Everything else stays identical to the first image: the title \"Angie's Adventures\" and \"SignalVerse\", the \"Music Edition\" badge, the string lights, the sky, the snow, the pine trees, the vinyl record and the guitar, and the whole composition. No new text, no panel, no frame, no border, no watermark."
+    }
+  ]
+}

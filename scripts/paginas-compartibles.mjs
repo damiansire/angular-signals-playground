@@ -50,7 +50,7 @@ export const PAGINAS = { music: MUSICA, planeta: MUSICA, play: JUGAR };
 // its own.
 const SITIO_EN = `${SITIO}en/`;
 const ILUSTRACION_EN =
-  "Angie's Adventures Through the SignalVerse: Angie, a pink gem with a backpack, runs happily across a green hill holding up a lit bulb, under radio towers, floating islands and a bright sun.";
+  "Angie's Adventures Through the SignalVerse: Angie, a pink gem with a backpack, runs happily across green hills holding up a lit bulb, under a pastel sky with signal waves, a radio tower and a floating island.";
 const INICIO_EN = {
   lang: 'en',
   title: 'Angular Signals with Angie: an adventure to learn and music to code to',
@@ -65,7 +65,7 @@ const MUSICA_EN = {
   ...MUSICA,
   url: `${SITIO_EN}music`,
   imagen: `${SITIO}tarjeta-musica-en.jpg`,
-  alt: "Angie's Adventures Through the SignalVerse, Music Edition: cozy beats and tunes. Angie, a pink gem in a Santa hat and big headphones, sits smiling on a snowy hill with a mug of hot chocolate and a lit bulb, among Christmas lights, music notes and radio towers.",
+  alt: "Angie's Adventures, SignalVerse, Music Edition: Angie, a pink gem in a Santa hat and big headphones, sits smiling with her eyes closed on a snowy rock with a mug of hot chocolate, among music notes, string lights, snowy pines, a vinyl record and a guitar.",
 };
 const JUGAR_EN = {
   lang: 'en',
