@@ -257,6 +257,8 @@ export class PlanetaComponent {
     return this.sonando() && 'credito' in tema ? { tema: tema.nombre, ...tema.credito } : null;
   });
   private musica: Musica | null = null;
+  /** The radio is what this page is for: it goes on playing from another tab. */
+  private soltarLaPestana: (() => void) | null = null;
   private siguiente: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly escondido = signal(false);
@@ -827,6 +829,7 @@ export class PlanetaComponent {
     this.musica?.apagar(0.8);
     const salida = () => sonido().salidaDeMusica();
     const tema = this.tema();
+    this.soltarLaPestana ??= sonido().seguirConLaPestanaOculta();
     this.sonando.set(true);
     this.mostrarControles();
     if ('direccion' in tema) {
@@ -847,6 +850,8 @@ export class PlanetaComponent {
     clearTimeout(this.siguiente);
     this.musica?.apagar(0.6);
     this.musica = null;
+    this.soltarLaPestana?.();
+    this.soltarLaPestana = null;
     this.sonando.set(false);
   }
 
