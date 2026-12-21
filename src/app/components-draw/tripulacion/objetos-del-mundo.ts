@@ -132,7 +132,10 @@ const caja: Dibujo = (l) => {
   };
 };
 
-/** 2 · La molécula punteada: tres átomos y la suma en el medio, unidos por puntos que viajan. */
+/**
+ * 2 · La red de mercado: two planets and the fleet's total, joined by dots that travel. It was the
+ * dotted molecule; the craters make its atoms planets of the network.
+ */
 const molecula: Dibujo = (l) => {
   sombra(l.g, 80, 80);
   const enlaces = el(l.g, 'g');
@@ -153,6 +156,14 @@ const molecula: Dibujo = (l) => {
   const atomo = (x: number, y: number, r: number, relleno: string): SVGGElement => {
     const a = el(l.g, 'g', { transform: `translate(${x} ${y})` });
     el(a, 'circle', { r, fill: relleno, ...trazo });
+    el(a, 'ellipse', {
+      cx: r * 0.3,
+      cy: r * 0.4,
+      rx: r * 0.32,
+      ry: r * 0.14,
+      fill: TINTA,
+      opacity: 0.16,
+    });
     el(a, 'circle', { cx: -r * 0.35, cy: -r * 0.35, r: r * 0.25, fill: '#fff', opacity: 0.6 });
     return a;
   };
