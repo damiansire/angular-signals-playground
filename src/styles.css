@@ -5,6 +5,9 @@
 html {
   height: 100%;
   overflow: hidden;
+  /* iOS Safari paints the strip under the clock and the one behind its floating toolbar with the
+     page's own background: without one they were white bands around the night of the game. */
+  background-color: #14123a;
 }
 body {
   height: 100%;
