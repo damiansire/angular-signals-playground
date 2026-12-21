@@ -92,9 +92,6 @@ const PAUSA_DEL_DICHO_MS = 500;
 /** Looking at a side again within this, she does not hold it out again: it would be a tic. */
 const RESPIRO_DEL_TIENTO_MS = 1200;
 
-/** How long the cups take to fly from her hand to the edges of the screen, and to leave them. */
-const VUELO_MS = 520;
-const SALIDA_MS = 360;
 /** In the fall, when she starts to whiten and when she shrinks into the star (`aviso-auriculares.ts`). */
 const SE_ENCIENDE_MS = 420;
 const SE_VUELVE_ESTRELLA_MS = 520;
@@ -146,8 +143,6 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
     '[attr.data-mira]': 'mirada()',
     '[style.--alba]': 'alba',
     '[class.aa--cayendo]': "momento() === 'cayendo'",
-    '[class.aa--izquierda]': "suena() === 'izquierda'",
-    '[class.aa--derecha]': "suena() === 'derecha'",
     '[class.aa--ambos]': "suena() === 'ambos'",
     '[hidden]': "momento() === 'listo'",
     // The bubble's writing times.
@@ -188,7 +183,7 @@ export class AvisoAuricularesComponent {
   /** Her house and her hat at Christmas: the planet's screen opens on this same picture. */
   protected readonly navidad = inject(NAVIDAD);
   protected readonly momento = signal<Momento>('esperando');
-  /** El lado que está sonando en la prueba: enciende esa copa. */
+  /** The side that sounds in the test: her bubble says it, and the chord lights the halo. */
   protected readonly suena = signal<Lado | null>(null);
   protected readonly estrellas = estrellasDelAlba(11, 70);
   protected readonly radioDeLaLuz = RADIO_DE_LA_LUZ;
@@ -228,7 +223,6 @@ export class AvisoAuricularesComponent {
   protected readonly letrasDelPrimero = this.renglones[0].flat().length;
   protected readonly teclaMs = TECLA_MS;
   protected readonly pausaDelDichoMs = PAUSA_DEL_DICHO_MS;
-  protected readonly lados = ['izquierda', 'derecha'] as const;
   private ultimoTiento = 0;
   protected readonly cortinas = CORTINAS_DE_LA_AURORA;
   protected readonly constelaciones = CONSTELACIONES;
@@ -544,9 +538,6 @@ export class AvisoAuricularesComponent {
     this.mirada.set(null);
     if (conSonido) {
       this.prenderElSonido();
-      // Lent for good: her hand stays empty from here on. On the element and not through a signal, in
-      // the same frame the cups start flying from her hand.
-      this.host.classList.add('aa--dados');
     } else {
       sonido().alternar(false);
       this.host.classList.add('aa--mudo');
@@ -658,8 +649,7 @@ export class AvisoAuricularesComponent {
       return;
     }
     this.momento.set('probando');
-    this.ponerseLosAuriculares();
-    // Without her headphones she listens to where the sound is: she leans toward that side.
+    // She listens to where the sound is: she leans toward that side.
     const vuelca: Record<Lado, () => void> = {
       izquierda: () => this.angie().inclinarse(-1),
       derecha: () => this.angie().inclinarse(1),
@@ -675,72 +665,9 @@ export class AvisoAuricularesComponent {
       });
     }
     this.luego(cuandoSeAbre(plan) * 1000, () => {
-      this.sacarLosAuriculares();
       this.suena.set(null);
       this.caer();
     });
-  }
-
-  /**
-   * The cups fly from her hand to the edges of the screen, each to its side, growing on the way: the
-   * screen is the head of whoever plays. Measured from where they are on her head, which moves.
-   */
-  private ponerseLosAuriculares(): void {
-    const enLaCabeza = (lado: string): DOMRect | undefined =>
-      this.host.querySelector(`.aa__copa-puesta--${lado}`)?.getBoundingClientRect();
-    const desde = { izquierda: enLaCabeza('izquierda'), derecha: enLaCabeza('derecha') };
-    this.host.classList.add('aa--puestos');
-    for (const lado of this.lados) {
-      const copa = this.host.querySelector(`.aa__puesto--${lado} .aa__copa-vuelo`);
-      const puesto = this.host.querySelector<SVGSVGElement>(`.aa__puesto--${lado}`);
-      const origen = desde[lado];
-      if (!copa || !puesto || !origen?.height) continue;
-      const destino = copa.getBoundingClientRect();
-      const dx = origen.left + origen.width / 2 - (destino.left + destino.width / 2);
-      const dy = origen.top + origen.height / 2 - (destino.top + destino.height / 2);
-      const k = origen.height / destino.height;
-      const giro = lado === 'izquierda' ? -8 : 8;
-      // An arc and not a straight line: they are tossed up and land on the ears.
-      puesto.animate(
-        [
-          { translate: `${dx}px ${dy}px`, scale: k, rotate: `${-giro}deg` },
-          {
-            translate: `${dx * 0.45}px ${dy * 0.45 - destino.height * 0.5}px`,
-            scale: (k + 1) / 2,
-            rotate: `${giro * 2}deg`,
-            offset: 0.5,
-          },
-          { translate: '0 0', scale: 1, rotate: `${giro}deg` },
-        ],
-        { duration: VUELO_MS, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1.15)' },
-      );
-      // Where it lands, a ring of light: the cup arrived somewhere, on an ear.
-      puesto.querySelector('.aa__aterriza')?.animate(
-        [
-          { opacity: 0.9, scale: 0.7 },
-          { opacity: 0, scale: 2.1 },
-        ],
-        { duration: 520, delay: VUELO_MS * 0.85, easing: 'ease-out', fill: 'backwards' },
-      );
-    }
-  }
-
-  /** They slide out past the edges: they are on now, and what comes next needs the screen. */
-  private sacarLosAuriculares(): void {
-    for (const lado of this.lados) {
-      const puesto = this.host.querySelector<SVGSVGElement>(`.aa__puesto--${lado}`);
-      const afuera = lado === 'izquierda' ? '-60%' : '60%';
-      puesto
-        ?.animate([{ translate: '0 0' }, { translate: `${afuera} 0`, opacity: 0 }], {
-          duration: SALIDA_MS,
-          easing: 'ease-in',
-          fill: 'forwards',
-        })
-        .finished.then(
-          () => this.host.classList.remove('aa--puestos'),
-          () => undefined,
-        );
-    }
   }
 
   /**

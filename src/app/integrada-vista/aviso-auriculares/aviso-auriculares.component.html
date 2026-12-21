@@ -388,61 +388,6 @@
     [vidaPropia]="momento() === 'esperando'"
     [conLamparita]="enSuPlaneta()"
   >
-    <!-- Her headphones, not drawn on her: only where the cups of the sound test fly from. -->
-    <svg:g mvDelante class="aa__auriculares-puestos">
-      <defs>
-        <linearGradient
-          id="aa-banda"
-          x1="0"
-          y1="120"
-          x2="0"
-          y2="470"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0" stop-color="#7a62e6" />
-          <stop offset="1" stop-color="#4a34c4" />
-        </linearGradient>
-        <linearGradient id="aa-copa" x1="0" y1="-58" x2="0" y2="58" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#6d54e0" />
-          <stop offset="1" stop-color="#3d2ecc" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M322 380C300 210 470 118 640 140C820 164 936 300 914 430"
-        fill="none"
-        stroke="url(#aa-banda)"
-        stroke-width="30"
-        stroke-linecap="round"
-      />
-      <g transform="translate(322 438) rotate(-6)">
-        <g class="aa__copa aa__copa-puesta aa__copa-puesta--izquierda">
-          <rect x="-36" y="-58" width="72" height="116" rx="34" fill="url(#aa-copa)" />
-          <rect x="16" y="-44" width="24" height="88" rx="12" fill="#f6dbe9" />
-          <path
-            d="M-22 -32Q-21 -46 -8 -49"
-            fill="none"
-            stroke="#fff"
-            stroke-opacity=".45"
-            stroke-width="7"
-            stroke-linecap="round"
-          />
-        </g>
-      </g>
-      <g transform="translate(914 486) rotate(6)">
-        <g class="aa__copa aa__copa-puesta aa__copa-puesta--derecha">
-          <rect x="-36" y="-58" width="72" height="116" rx="34" fill="url(#aa-copa)" />
-          <rect x="-40" y="-44" width="24" height="88" rx="12" fill="#f6dbe9" />
-          <path
-            d="M-18 -32Q-17 -46 -4 -49"
-            fill="none"
-            stroke="#fff"
-            stroke-opacity=".45"
-            stroke-width="7"
-            stroke-linecap="round"
-          />
-        </g>
-      </g>
-    </svg:g>
     @if (navidad) {
       <svg:g mvDelante appGorro class="aa__gorro" />
     }
@@ -543,77 +488,6 @@
   }
 </p>
 
-<!-- The cups once they are on: each one at its edge of the screen, as if the screen were the head of
-     whoever plays. They fly there from Angie's hand (`ponerseLosAuriculares`) and light up when their
-     side sounds. The right one is the left one in a mirror, except its letter. -->
-<div class="aa__puestos" aria-hidden="true">
-  @for (lado of lados; track lado) {
-    <svg
-      [class]="'aa__puesto aa__puesto--' + lado"
-      [attr.viewBox]="lado === 'derecha' ? '-20 -80 160 160' : '-60 -80 160 160'"
-    >
-      <defs>
-        <linearGradient
-          [attr.id]="'aa-copa-' + lado"
-          x1="0"
-          y1="-58"
-          x2="0"
-          y2="58"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0" stop-color="#ff5fa8" />
-          <stop offset="1" stop-color="#b0004f" />
-        </linearGradient>
-      </defs>
-      <g
-        [attr.transform]="
-          lado === 'derecha' ? 'translate(40 0) scale(-1 1) translate(-40 0)' : null
-        "
-      >
-        <!-- The ring of light where it lands (`ponerseLosAuriculares`). -->
-        <circle class="aa__aterriza" r="64" fill="none" stroke="#ffd46a" stroke-width="6" />
-        <g class="aa__ondas" fill="none" stroke="#ffd46a" stroke-linecap="round">
-          <path class="aa__onda" stroke-width="7" d="M56 -26Q68 0 56 26" />
-          <!-- Inline, the delay outlives the animation shorthand of the rules that start them. -->
-          <path
-            class="aa__onda"
-            stroke-width="6"
-            style="animation-delay: 0.08s"
-            d="M70 -38Q88 0 70 38"
-          />
-          <path
-            class="aa__onda"
-            stroke-width="5"
-            style="animation-delay: 0.16s"
-            d="M84 -50Q108 0 84 50"
-          />
-        </g>
-        <g class="aa__copa aa__copa-vuelo">
-          <rect
-            x="-37"
-            y="-58"
-            width="74"
-            height="116"
-            rx="34"
-            [attr.fill]="'url(#aa-copa-' + lado + ')'"
-          />
-          <rect x="22" y="-46" width="20" height="92" rx="10" fill="#f6dbe9" />
-          <path
-            d="M-22 -32Q-21 -46 -8 -49"
-            fill="none"
-            stroke="#fff"
-            stroke-opacity=".55"
-            stroke-width="7"
-            stroke-linecap="round"
-          />
-        </g>
-      </g>
-      <text class="aa__letra" [attr.x]="lado === 'derecha' ? 84 : -4" y="16">
-        {{ lado === 'derecha' ? 'R' : 'L' }}
-      </text>
-    </svg>
-  }
-</div>
 <!-- La luz en que se vuelve Angie y su cola. La luz del choque la dibuja la colina (`aterrizar`). -->
 <svg class="aa__luz" aria-hidden="true">
   <defs>
