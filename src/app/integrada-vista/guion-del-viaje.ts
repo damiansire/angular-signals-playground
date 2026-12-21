@@ -29,8 +29,9 @@ export type MomentoDeLaPagina = keyof GuionDeLaPagina;
  * ejercicio es un momento de la historia y no una pantalla suelta, y pasar de uno al otro se siente
  * como seguir viaje. Las claves son los ids de página: capítulo y sub-nivel (`paginasDeEtapa`).
  *
- * Chapter 1 is the society of the stranded (docs/historia/propuesta-la-sociedad.md), approved word
- * for word by Damian on 2026-12-21: what is broken in each challenge is Remache's habit.
+ * Chapters 1 and 2 are the society of the stranded (docs/historia/propuesta-la-sociedad.md),
+ * approved word for word by Damian on 2026-12-21: what is broken in each challenge is Remache's
+ * habit.
  */
 export const GUION_DEL_VIAJE: Readonly<Record<string, GuionDeLaPagina>> = {
   // 1 · La moneda que avisa
@@ -83,17 +84,26 @@ export const GUION_DEL_VIAJE: Readonly<Record<string, GuionDeLaPagina>> = {
     desafio: { quien: 'cap', txt: 'Que la lean todos.\nQue la escriba uno.' },
     resuelta: { quien: 'naveB', txt: 'asReadonly: se mira, no se toca.' },
   },
-  // 2 · La molécula punteada
+  // 2 · La red de mercado
   '2/1': {
     llegada: { quien: 'naveA', txt: 'Mi suma depende de otras cajas.' },
+    toca: { quien: 'mascota', txt: 'Cambia una billetera. Mira el total.' },
+    mira: { quien: 'mascota', txt: 'Nadie suma a mano.\nEl total se entera.' },
+    desafio: { quien: 'remache', txt: 'Anoté el precio con flete.\nYa cambió.' },
     resuelta: { quien: 'cap', txt: 'Cambió una caja.\nLa suma se rehízo sola.' },
   },
   '2/2': {
     llegada: { quien: 'naveB', txt: 'Según el camino,\nlee unas cajas u otras.' },
+    toca: { quien: 'mascota', txt: 'Elige la ruta. Sube el otro peaje.' },
+    mira: { quien: 'mascota', txt: 'Ese peaje no cuenta:\nno pasas por ahí.' },
+    desafio: { quien: 'remache', txt: 'Yo leo los dos peajes.\nPor si acaso.' },
     resuelta: { quien: 'naveA', txt: 'Escucha solo lo que leyó\nla última vez.' },
   },
   '2/3': {
     llegada: { quien: 'cap', txt: '¿Calcula aunque nadie la mire?' },
+    toca: { quien: 'mascota', txt: 'Carga mercadería.\nDespués, mira el tablero.' },
+    mira: { quien: 'mascota', txt: 'Cuenta cuando miras.\nY solo una vez.' },
+    desafio: { quien: 'remache', txt: 'Cada vez que preguntan,\nrecuento toda la red.' },
     resuelta: { quien: 'naveB', txt: 'No. Calcula al leerla,\ny una sola vez.' },
   },
   // 3 · La baliza

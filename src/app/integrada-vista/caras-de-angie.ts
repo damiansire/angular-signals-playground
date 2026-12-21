@@ -29,8 +29,10 @@ export const CARAS_DE_ANGIE: Readonly<Record<string, Expresion>> = {
   // She knows the stranded ones because she waited alone among them for a very long time.
   'c1-muchos': 'nostalgia',
   'c1-guardar': 'guia',
-  'c2-por-otro': 'guia',
-  'c2-nadie-lee': 'guia',
+  // She dodges the question about her lamp: the lights she signalled with, waiting for them.
+  'c2-luces': 'nostalgia',
+  'c2-anota': 'guia',
+  'c2-nadie-mira': 'guia',
   'c3-leyo': 'guia',
   'c4-igual': 'guia',
   // The chocolate ice cream is the one they will eat when they get out: she already had it.

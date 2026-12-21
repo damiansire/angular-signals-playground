@@ -1,23 +1,24 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/mascota-viva.component';
+import { RemacheComponent } from '../../../components-draw/remache/remache.component';
 
 /**
- * Capítulo 2 · El que se entera por otro. Arriba, dos cajas ámbar (velocidad y viento). El
- * capitán suma a mano en un papel (5 + 3 = 8); cambia el viento y su suma queda vieja. Al centro
- * se dibuja sola una molécula menta punteada que ya tiene la suma correcta. Después aparecen los
- * hilos que la unen a sus fuentes: cuando una cambia, un anillo baja por su hilo y la molécula se
- * rehace. Al final, sin nadie que la lea, se apaga y respira; un nuevo cambio del viento no la
- * despierta. Recién cuando el hilo de lectura del capitán la toca, se enciende con el valor nuevo.
+ * Chapter 2 · El que se entera por otro, now the market network. Remache on her planet asks Angie
+ * about a little light she saw at night (one warm light blinks far away; then the sky fills with
+ * lights, and the question is lost among them). On the neighbor planet other stranded ships light
+ * up; each planet has its goods (fuel there, spare parts here) and each gets a price tag. The fleet's
+ * total appears as a dotted node with a question mark; the dotted net draws itself from the three
+ * wallets to it and between the planets, and the total fills in by itself. With nobody looking, it
+ * dims and breathes.
  *
- * Técnicas: la suma a mano es un trazo manuscrito (paths con pathLength="1" que se dibujan por
- * stroke-dashoffset, cifra por cifra); la molécula y los hilos se REVELAN con máscaras cuyo trazo
- * se dibuja (así el punteado aparece de a poco sin deformarse, como el hilo del capítulo 1); los
- * anillos viajan con offset-path sobre el mismo camino que el hilo. Los números cambian por cruce
- * (transiciones con demora por beat), así con movimiento reducido cada cuadro llega igual.
+ * Techniques: the net is REVEALED by masks whose strokes are drawn (stroke-dashoffset), one subpath
+ * per thread so each waits for its own delay, as in chapter 1; the lights come in with a staggered
+ * delay; numbers change by crossing (transitions delayed per beat), so with reduced motion every
+ * frame arrives the same.
  */
 @Component({
   selector: 'app-escena-02',
-  imports: [MascotaVivaComponent],
+  imports: [MascotaVivaComponent, RemacheComponent],
   template: `
     <div class="k-mundo cine-e2">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -30,172 +31,96 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
             width="1600"
             height="900"
           >
-            <path
-              class="cine-e2__revela cine-e2__revela--vel"
-              pathLength="1"
-              d="M 640 290 C 640 348, 680 396, 722 418"
-            />
-            <path
-              class="cine-e2__revela cine-e2__revela--viento"
-              pathLength="1"
-              d="M 960 290 C 960 348, 920 396, 878 418"
-            />
-            <path
-              class="cine-e2__revela cine-e2__revela--cap"
-              pathLength="1"
-              d="M 380 498 C 480 526, 590 560, 694 524"
-            />
+            @for (h of hilos; track $index) {
+              <path class="cine-e2__revela" pathLength="1" [attr.d]="h" [style.--i]="$index" />
+            }
           </mask>
         </defs>
-        <g class="cine-e2__lejos">
-          <line x1="1250" y1="140" x2="1370" y2="100" />
-          <line x1="1370" y1="100" x2="1460" y2="190" />
-          <circle cx="1250" cy="140" r="12" />
-          <circle cx="1370" cy="100" r="9" />
-          <circle cx="1460" cy="190" r="11" />
-          <line x1="470" y1="800" x2="590" y2="760" />
-          <circle cx="470" cy="800" r="10" />
-          <circle cx="590" cy="760" r="13" />
+        <!-- The lights of the night: one of them was Angie's lamp. -->
+        <g class="cine-e2__luces">
+          @for (l of luces; track $index) {
+            <circle [attr.cx]="l[0]" [attr.cy]="l[1]" r="5" [style.--i]="$index" />
+          }
         </g>
-
-        <!-- La suma a mano del capitán: un papel y cinco trazos, en el orden en que se escriben. -->
-        <g class="cine-e2__mano" transform="rotate(-3 460 372)">
-          <rect class="cine-e2__papel" x="406" y="276" width="110" height="192" rx="8" />
-          <path
-            class="cine-e2__letra"
-            style="--d: 800ms"
-            pathLength="1"
-            transform="translate(482 314)"
-            d="M 16 -22 L -5 -21 L -8 -2 C 0 -9, 17 -6, 17 8 C 17 22, 1 26, -11 18"
-          />
-          <path
-            class="cine-e2__letra"
-            style="--d: 1200ms"
-            pathLength="1"
-            transform="translate(434 368)"
-            d="M -13 1 L 13 -1 M 1 -13 L -1 13"
-          />
-          <path
-            class="cine-e2__letra"
-            style="--d: 1400ms"
-            pathLength="1"
-            transform="translate(482 366)"
-            d="M -12 -19 C -2 -27, 16 -23, 13 -10 C 11 -3, 3 -1, -2 -1 C 9 -1, 18 5, 15 15 C 11 26, -6 25, -13 17"
-          />
-          <path
-            class="cine-e2__letra"
-            style="--d: 1800ms; --t: 320ms"
-            pathLength="1"
-            transform="translate(460 402)"
-            d="M -44 0 C -14 -4, 16 3, 46 -2"
-          />
-          <path
-            class="cine-e2__letra"
-            style="--d: 2050ms; --t: 560ms"
-            pathLength="1"
-            transform="translate(480 440)"
-            d="M 9 -19 C 3 -28, -13 -25, -12 -14 C -11 -4, 14 -1, 14 11 C 14 25, -14 26, -14 11 C -14 0, 11 -5, 11 -15 C 11 -19, 10 -21, 8 -22"
-          />
+        <g class="cine-e2__lucecita">
+          <circle cx="1470" cy="120" r="26" class="cine-e2__halo" />
+          <circle cx="1470" cy="120" r="7" />
         </g>
-
-        <!-- Los hilos: dos de las fuentes a la molécula, y el de lectura del capitán. -->
-        <g class="cine-e2__hilos" mask="url(#cine-e2-revela)">
-          <path d="M 640 290 C 640 348, 680 396, 722 418" />
-          <path d="M 960 290 C 960 348, 920 396, 878 418" />
-          <path d="M 380 498 C 480 526, 590 560, 694 524" />
+        <!-- The net of the market. -->
+        <g class="cine-e2__red" mask="url(#cine-e2-revela)">
+          @for (h of hilos; track $index) {
+            <path [attr.d]="h" />
+          }
         </g>
-        <circle class="cine-e2__anillo cine-e2__anillo--vel" r="12" />
-        <circle class="cine-e2__anillo cine-e2__anillo--viento" r="12" />
-        <circle class="cine-e2__anillo cine-e2__anillo--eco" r="12" />
+        <!-- Remache's planet and the neighbor one, each whole inside the frame. -->
+        <g class="cine-e2__planetas">
+          <circle cx="380" cy="1080" r="360" class="cine-e2__suelo" />
+          <ellipse cx="250" cy="800" rx="40" ry="9" class="cine-e2__crater" />
+          <ellipse cx="520" cy="850" rx="50" ry="10" class="cine-e2__crater" />
+          <circle cx="1260" cy="1060" r="300" class="cine-e2__suelo cine-e2__suelo--vecino" />
+          <ellipse cx="1150" cy="850" rx="36" ry="8" class="cine-e2__crater" />
+          <ellipse cx="1390" cy="880" rx="44" ry="9" class="cine-e2__crater" />
+          @for (v of varados; track $index) {
+            <g class="cine-e2__varado" [attr.transform]="v" [style.--i]="$index">
+              <rect x="-26" y="-20" width="52" height="20" rx="7" class="cine-e2__barquito" />
+              <circle cx="-14" cy="-19" r="8" class="cine-e2__barquito-luz" />
+            </g>
+          }
+        </g>
       </svg>
 
-      <div
-        class="k-actor k-onda cine-e2__onda-viento"
-        style="--x: 60; --y: 26; --w: 10; --acento: #eb9b3c"
-      >
-        <span style="--i: 0"></span><span style="--i: 1"></span><span style="--i: 2"></span>
+      <div class="k-actor cine-e2__remache" style="--x: 24; --y: 75; --w: 16">
+        <div class="k-cuerpo"><app-remache /></div>
       </div>
-      <div
-        class="k-actor cine-e2__caja cine-e2__caja--vel"
-        style="--x: 40; --y: 26; --w: 6; --i: 0"
-      >
-        <div class="k-cuerpo">
-          <span class="cine-e2__rotulo">velocidad</span>
-          <div class="cine-e2__cara">
-            <span class="cine-e2__v cine-e2__v--a">5</span>
-            <span class="cine-e2__v cine-e2__v--b">6</span>
-          </div>
+
+      <!-- The goods: spare parts here, fuel on the neighbor planet; each one gets its price. -->
+      <div class="k-actor cine-e2__bien" style="--x: 38; --y: 81; --w: 4.4; --i: 0">
+        <div class="k-cuerpo cine-e2__repuestos"><span></span></div>
+      </div>
+      <div class="k-actor cine-e2__bien" style="--x: 67; --y: 83; --w: 3.4; --i: 1">
+        <div class="k-cuerpo cine-e2__combustible"><span></span></div>
+      </div>
+      <div class="k-actor cine-e2__precio" style="--x: 38; --y: 70; --w: 3.4; --i: 0">
+        <div class="k-cuerpo">3</div>
+      </div>
+      <div class="k-actor cine-e2__precio" style="--x: 67; --y: 72; --w: 3.4; --i: 1">
+        <div class="k-cuerpo">5</div>
+      </div>
+
+      <!-- Each ship's wallet, and the total of the fleet that nobody writes. -->
+      @for (b of billeteras; track $index) {
+        <div
+          class="k-actor cine-e2__billetera"
+          [style.--x]="b.x"
+          [style.--y]="b.y"
+          style="--w: 3.4"
+          [style.--i]="$index"
+        >
+          <div class="k-cuerpo">10</div>
         </div>
-      </div>
-      <div
-        class="k-actor cine-e2__caja cine-e2__caja--viento"
-        style="--x: 60; --y: 26; --w: 6; --i: 1"
-      >
+      }
+      <div class="k-actor cine-e2__total" style="--x: 53; --y: 60; --w: 7">
         <div class="k-cuerpo">
-          <span class="cine-e2__rotulo">viento</span>
-          <div class="cine-e2__cara">
-            <span class="cine-e2__v cine-e2__v--a">3</span>
-            <span class="cine-e2__v cine-e2__v--b">4</span>
-            <span class="cine-e2__v cine-e2__v--c">5</span>
-            <span class="cine-e2__v cine-e2__v--d">7</span>
-          </div>
+          <span class="cine-e2__v cine-e2__v--antes">?</span>
+          <span class="cine-e2__v cine-e2__v--despues">30</span>
         </div>
       </div>
 
-      <div
-        class="k-actor k-onda cine-e2__onda-mol"
-        style="--x: 50; --y: 55; --w: 22; --acento: #62c4ad"
-      >
-        <span style="--i: 0"></span><span style="--i: 1"></span><span style="--i: 2"></span>
-      </div>
-      <!-- El héroe: la molécula derivada. Nadie la escribe; la suma le llega por los hilos. -->
-      <div class="k-actor cine-e2__mol" style="--x: 50; --y: 55; --w: 16">
-        <div class="k-cuerpo">
-          <span class="cine-e2__halo"></span>
-          <div class="cine-e2__vida">
-            <span class="cine-e2__relleno"></span>
-            <svg viewBox="-120 -120 240 240">
-              <defs>
-                <mask
-                  id="cine-e2-revela-mol"
-                  maskUnits="userSpaceOnUse"
-                  x="-120"
-                  y="-120"
-                  width="240"
-                  height="240"
-                >
-                  <circle
-                    class="cine-e2__revela cine-e2__revela--mol"
-                    r="104"
-                    pathLength="1"
-                    transform="rotate(-90)"
-                  />
-                </mask>
-              </defs>
-              <circle class="cine-e2__contorno" r="104" mask="url(#cine-e2-revela-mol)" />
-            </svg>
-            <span class="cine-e2__suma cine-e2__suma--a">9</span>
-            <span class="cine-e2__suma cine-e2__suma--b">11</span>
-            <span class="cine-e2__suma cine-e2__suma--c">13</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="k-actor k-nave" style="--x: 13; --y: 38; --w: 6.2; --i: 0">
+      <div class="k-actor k-nave" style="--x: 17; --y: 24; --w: 6.4; --i: 0">
         <div class="k-cuerpo">
           <svg class="k-flota" viewBox="-70 -40 140 80">
             <use href="#cine-nave" x="-70" y="-40" width="140" height="80" />
           </svg>
         </div>
       </div>
-      <div class="k-actor k-nave k-nave--cap" style="--x: 20; --y: 55; --w: 7.6; --i: 1">
+      <div class="k-actor k-nave k-nave--cap" style="--x: 25; --y: 38; --w: 7.6; --i: 1">
         <div class="k-cuerpo">
           <svg class="k-flota" viewBox="-70 -40 140 80">
             <use href="#cine-nave-cap" x="-70" y="-40" width="140" height="80" />
           </svg>
         </div>
       </div>
-      <div class="k-actor k-nave" style="--x: 11; --y: 72; --w: 6.2; --i: 2">
+      <div class="k-actor k-nave" style="--x: 11; --y: 46; --w: 6; --i: 2">
         <div class="k-cuerpo">
           <svg class="k-flota" viewBox="-70 -40 140 80">
             <use href="#cine-nave-b" x="-70" y="-40" width="140" height="80" />
@@ -203,7 +128,7 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
         </div>
       </div>
 
-      <div class="k-actor k-mascota" style="--x: 84; --y: 64; --w: 10">
+      <div class="k-actor k-mascota" style="--x: 45; --y: 30; --w: 9">
         <div class="k-cuerpo">
           <app-mascota-viva />
         </div>
@@ -211,58 +136,219 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
     </div>
   `,
   styles: `
-    .cine-e2__lejos line {
-      stroke: #cdc3ad;
-      stroke-width: 3;
-      stroke-dasharray: 2 10;
-      stroke-linecap: round;
-    }
-    .cine-e2__lejos circle {
-      fill: #efe7d4;
-      stroke: #cdc3ad;
-      stroke-width: 3;
-    }
-
-    /* ---- La suma a mano: se escribe cifra por cifra y, cuando cambia el viento, queda vieja ---- */
-    .cine-e2__mano {
-      stroke: #3a342a;
-      transition:
-        stroke 700ms ease-out,
-        opacity 700ms ease-out;
-    }
-    .cine.b-suma-a-mano .cine-e2__mano {
-      stroke: #6b6252;
-      opacity: 0.4;
-      transition-delay: 3900ms;
-    }
-    .cine-e2__papel {
-      fill: #fffdf6;
-      stroke: #d9cfb9;
-      stroke-width: 2;
+    /* ---- The planets rise into the frame ---- */
+    .cine-e2__planetas {
       opacity: 0;
-      transition: opacity 320ms ease-out;
+      transform: translateY(160px);
+      transition:
+        opacity 300ms ease-out,
+        transform 900ms var(--resorte-suave, ease-out);
     }
-    .cine.b-suma-a-mano .cine-e2__papel {
+    .cine.b-planetas .cine-e2__planetas {
       opacity: 1;
-      transition-delay: 600ms;
+      transform: none;
     }
-    /* El hueco del patrón es un poco más largo que el trazo: así la tapa redonda no deja un punto
-       suelto al principio antes de escribir. */
-    .cine-e2__letra {
-      fill: none;
-      stroke-width: 4.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: 1 1.1;
-      stroke-dashoffset: 1.05;
-      transition: stroke-dashoffset var(--t, 440ms) cubic-bezier(0.45, 0.05, 0.4, 1) var(--d, 0ms);
+    .cine-e2__suelo {
+      fill: #e9d8b4;
+      stroke: #3a342a;
+      stroke-width: 3;
     }
-    .cine.b-suma-a-mano .cine-e2__letra {
-      stroke-dashoffset: 0;
+    .cine-e2__suelo--vecino {
+      fill: #d9cfe6;
+    }
+    .cine-e2__crater {
+      fill: rgba(60, 40, 20, 0.12);
+    }
+    .cine-e2__remache > .k-cuerpo {
+      rotate: -8deg;
+      opacity: 0;
+      transform: translateY(18cqh);
+      transition:
+        opacity 300ms ease-out 200ms,
+        transform 900ms var(--resorte-suave, ease-out) 120ms;
+    }
+    .cine.b-planetas .cine-e2__remache > .k-cuerpo {
+      opacity: 1;
+      transform: none;
     }
 
-    /* ---- Hilos: punteados, revelados por la máscara ---- */
-    .cine-e2__hilos path {
+    /* ---- The neighbor's stranded ships light up ---- */
+    .cine-e2__barquito {
+      fill: #cdc3ad;
+      stroke: #3a342a;
+      stroke-width: 3;
+    }
+    .cine-e2__barquito-luz {
+      fill: #cdc3ad;
+      stroke: #3a342a;
+      stroke-width: 2.5;
+      transition: fill 300ms ease-out calc(var(--i) * 220ms);
+    }
+    .cine.b-vecino .cine-e2__barquito-luz {
+      fill: #ffd27a;
+    }
+    .cine.b-vecino .cine-e2__varado {
+      animation: cine-e2-salto 600ms cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--i) * 220ms) both;
+    }
+
+    /* ---- Lights in the night: one that blinks, then many ---- */
+    .cine-e2__lucecita circle {
+      fill: #ffd27a;
+      opacity: 0;
+      transition: opacity 400ms ease-out;
+    }
+    /* A soft glow and not a translucent disc: over the night, a translucent yellow reads brown. */
+    .cine-e2__lucecita .cine-e2__halo {
+      filter: blur(8px);
+    }
+    .cine.b-lucecita .cine-e2__lucecita circle {
+      opacity: 1;
+      animation: cine-e2-titila 1.3s ease-in-out infinite;
+    }
+    .cine-e2__luces circle {
+      fill: #ffe3a8;
+      opacity: 0;
+      transition: opacity 500ms ease-out calc(var(--i) * 140ms);
+    }
+    .cine.b-luces .cine-e2__luces circle {
+      opacity: 1;
+      animation: cine-e2-titila 1.8s ease-in-out calc(var(--i) * -0.35s) infinite;
+    }
+
+    /* ---- Goods and their prices ---- */
+    .cine-e2__bien {
+      aspect-ratio: 1 / 1;
+    }
+    .cine-e2__bien > .k-cuerpo {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 3px solid #3a342a;
+      opacity: 0;
+      transform: translateY(-6cqh) scale(0.6);
+      transition:
+        opacity 240ms ease-out calc(var(--i) * 200ms),
+        transform var(--resorte-rebote-ms, 620ms) var(--resorte-rebote, ease-out)
+          calc(var(--i) * 200ms);
+    }
+    .cine.b-carga .cine-e2__bien > .k-cuerpo {
+      opacity: 1;
+      transform: none;
+    }
+    /* A wooden crate of spare parts: planks and a cross. */
+    .cine-e2__repuestos {
+      border-radius: 10%;
+      background:
+        linear-gradient(45deg, transparent 46%, #8a5a2b 46% 54%, transparent 54%),
+        repeating-linear-gradient(#d9a066 0 30%, #b9824c 30% 34%);
+    }
+    /* A red fuel can with its spout. */
+    .cine-e2__combustible {
+      border-radius: 14% 14% 10% 10%;
+      background: linear-gradient(#ff7a68, #d9453a);
+    }
+    .cine-e2__combustible > span {
+      position: absolute;
+      top: -26%;
+      right: 12%;
+      width: 26%;
+      height: 26%;
+      border: 3px solid #3a342a;
+      border-bottom: 0;
+      background: #9a9aa8;
+    }
+    .cine-e2__precio,
+    .cine-e2__billetera {
+      aspect-ratio: 1 / 1;
+    }
+    .cine-e2__precio > .k-cuerpo,
+    .cine-e2__billetera > .k-cuerpo {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1 / 1;
+      border: 3px solid #3a342a;
+      font:
+        700 clamp(10px, 1.6cqw, 26px) / 1 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+      color: #201d16;
+      opacity: 0;
+      transform: scale(0.4);
+      transition:
+        opacity 220ms ease-out calc(var(--i) * 180ms),
+        transform var(--resorte-rebote-ms, 620ms) var(--resorte-rebote, ease-out)
+          calc(var(--i) * 180ms);
+    }
+    /* A price is a coin: round and golden. */
+    .cine-e2__precio > .k-cuerpo {
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 32%, #fff2c2 0%, #ffcf5a 50%, #d9952a 100%);
+    }
+    .cine.b-precios .cine-e2__precio > .k-cuerpo {
+      opacity: 1;
+      transform: none;
+    }
+    /* A wallet is the amber box of chapter 1, small. */
+    .cine-e2__billetera > .k-cuerpo {
+      border-radius: 22%;
+      background: radial-gradient(circle at 38% 30%, #ffe0a8 0%, #f2ab41 55%, #d98a24 100%);
+    }
+    .cine.b-flota .cine-e2__billetera > .k-cuerpo {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ---- The fleet's total: dotted, it fills in by itself, and rests unread ---- */
+    .cine-e2__total {
+      aspect-ratio: 1 / 1;
+    }
+    .cine-e2__total > .k-cuerpo {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 4px dotted #3a342a;
+      background: radial-gradient(circle at 40% 32%, #d8f6ec 0%, #a7ead9 50%, #4fb39b 100%);
+      opacity: 0;
+      transform: scale(0.5);
+      transition:
+        opacity 260ms ease-out 300ms,
+        transform var(--resorte-rebote-ms, 620ms) var(--resorte-rebote, ease-out) 300ms,
+        filter 900ms ease-out;
+    }
+    .cine.b-flota .cine-e2__total > .k-cuerpo {
+      opacity: 1;
+      transform: none;
+    }
+    .cine.b-reposo .cine-e2__total > .k-cuerpo {
+      filter: saturate(0.2) brightness(0.75);
+      animation: cine-e2-respira 2.6s ease-in-out 900ms infinite;
+    }
+    .cine-e2__v {
+      grid-area: 1 / 1;
+      font:
+        700 clamp(14px, 2.8cqw, 44px) / 1 ui-monospace,
+        Menlo,
+        Consolas,
+        monospace;
+      color: #201d16;
+      transition:
+        opacity 260ms ease-out 1200ms,
+        transform var(--resorte-suave-ms, 520ms) var(--resorte-suave, ease-out) 1200ms;
+    }
+    .cine-e2__v--despues {
+      opacity: 0;
+      transform: translateY(40%);
+    }
+    .cine.b-red .cine-e2__v--antes {
+      opacity: 0;
+      transform: translateY(-40%);
+    }
+    .cine.b-red .cine-e2__v--despues {
+      opacity: 1;
+      transform: none;
+    }
+    .cine-e2__red path {
       fill: none;
       stroke: #b9ad98;
       stroke-width: 5;
@@ -275,355 +361,71 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
       stroke-width: 40;
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      transition: stroke-dashoffset 800ms var(--resorte-suave, ease-out) var(--d, 0ms);
+      transition: stroke-dashoffset 900ms var(--resorte-suave, ease-out) calc(var(--i) * 160ms);
     }
-    .cine.b-hilos-fuente .cine-e2__revela--vel,
-    .cine.b-hilos-fuente .cine-e2__revela--viento,
-    .cine.b-reposo .cine-e2__revela--cap {
+    .cine.b-red .cine-e2__revela {
       stroke-dashoffset: 0;
     }
-    .cine.b-hilos-fuente .cine-e2__revela--viento {
-      --d: 120ms;
-    }
-    .cine.b-reposo .cine-e2__revela--cap {
-      --d: 1200ms;
-    }
 
-    /* Los anillos: bajan por el hilo de su fuente. Fuera de su viaje no se ven. */
-    .cine-e2__anillo {
-      fill: #fbf8ef;
-      stroke: #eb9b3c;
-      stroke-width: 5;
-      opacity: 0;
-      offset-rotate: 0deg;
-    }
-    .cine-e2__anillo--vel {
-      offset-path: path('M 640 290 C 640 348, 680 396, 722 418');
-    }
-    .cine-e2__anillo--viento,
-    .cine-e2__anillo--eco {
-      offset-path: path('M 960 290 C 960 348, 920 396, 878 418');
-    }
-    .cine.b-hilos-fuente .cine-e2__anillo--vel {
-      animation: cine-e2-viaja 820ms cubic-bezier(0.45, 0, 0.25, 1) 1000ms both;
-    }
-    .cine.b-hilos-fuente .cine-e2__anillo--viento {
-      animation: cine-e2-viaja 820ms cubic-bezier(0.45, 0, 0.25, 1) 1120ms both;
-    }
-    .cine.b-reposo .cine-e2__anillo--eco {
-      animation: cine-e2-viaja 820ms cubic-bezier(0.45, 0, 0.25, 1) 350ms both;
-    }
-
-    /* ---- Las fuentes: dos cajas ámbar que caen cuando la tarjeta del capítulo se va ---- */
-    .cine-e2__caja {
-      aspect-ratio: 1 / 1;
-    }
-    .cine-e2__caja > .k-cuerpo {
-      position: relative;
-      opacity: 0;
-      transform: translateY(-42cqh) rotate(-8deg) scale(1.08);
-      transition:
-        opacity 200ms linear calc(200ms + var(--i, 0) * 120ms),
-        transform var(--resorte-rebote-ms, 620ms) var(--resorte-rebote, ease-out)
-          calc(200ms + var(--i, 0) * 120ms);
-    }
-    .cine.b-titulo-rincon .cine-e2__caja > .k-cuerpo {
-      opacity: 1;
-      transform: none;
-    }
-    .cine-e2__cara {
-      display: grid;
-      place-items: center;
-      aspect-ratio: 1 / 1;
-      overflow: hidden;
-      border-radius: 22%;
-      border: 2.5px solid #3a342a;
-      background: radial-gradient(circle at 38% 30%, #ffe0a8 0%, #f2ab41 55%, #d98a24 100%);
-      box-shadow:
-        inset 0 -4px 8px rgba(120, 70, 10, 0.35),
-        0 12px 20px -12px rgba(90, 60, 20, 0.55);
-    }
-    .cine-e2__rotulo {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 1cqh);
-      translate: -50% 0;
-      font:
-        600 clamp(8px, 1.05cqw, 14px) / 1 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      color: #bfb29b;
-    }
-    .cine.b-suma-a-mano .cine-e2__caja--viento .cine-e2__cara {
-      animation: cine-e2-late-a 620ms cubic-bezier(0.3, 1.4, 0.5, 1) 3300ms;
-    }
-    .cine.b-hilos-fuente .cine-e2__caja--vel .cine-e2__cara {
-      animation: cine-e2-late-b 620ms cubic-bezier(0.3, 1.4, 0.5, 1) 900ms;
-    }
-    .cine.b-hilos-fuente .cine-e2__caja--viento .cine-e2__cara {
-      animation: cine-e2-late-b 620ms cubic-bezier(0.3, 1.4, 0.5, 1) 1020ms;
-    }
-    .cine.b-reposo .cine-e2__caja--viento .cine-e2__cara {
-      animation: cine-e2-late-c 620ms cubic-bezier(0.3, 1.4, 0.5, 1) 250ms;
-    }
-    .cine-e2__onda-viento,
-    .cine-e2__onda-mol {
-      pointer-events: none;
-    }
-    /* Sin relleno hacia atrás: durante la demora el anillo no se ve, ni asomado detrás del héroe. */
-    .cine.b-suma-a-mano .cine-e2__onda-viento > span {
-      animation-name: cine-onda;
-      animation-delay: calc(3300ms + var(--i, 0) * 240ms);
-      animation-fill-mode: none;
-    }
-
-    /* ---- Los números: cambian por cruce, el viejo sube y el nuevo entra de abajo ---- */
-    .cine-e2__v,
-    .cine-e2__suma {
-      grid-area: 1 / 1;
-      font:
-        700 clamp(10px, 2.5cqw, 36px) / 1 ui-monospace,
-        Menlo,
-        Consolas,
-        monospace;
-      color: #201d16;
-      transition:
-        opacity 260ms ease-out var(--d, 0ms),
-        transform var(--resorte-suave-ms, 520ms) var(--resorte-suave, ease-out) var(--d, 0ms);
-    }
-    .cine-e2__v:not(.cine-e2__v--a),
-    .cine-e2__suma {
-      opacity: 0;
-      transform: translateY(45%);
-    }
-    .cine.b-suma-a-mano .cine-e2__caja--viento .cine-e2__v {
-      --d: 3400ms;
-    }
-    .cine.b-molecula-punteada .cine-e2__suma {
-      --d: 800ms;
-    }
-    .cine.b-hilos-fuente .cine-e2__caja--vel .cine-e2__v {
-      --d: 950ms;
-    }
-    .cine.b-hilos-fuente .cine-e2__caja--viento .cine-e2__v {
-      --d: 1070ms;
-    }
-    .cine.b-hilos-fuente .cine-e2__suma {
-      --d: 1950ms;
-    }
-    .cine.b-reposo .cine-e2__caja--viento .cine-e2__v {
-      --d: 350ms;
-    }
-    .cine.b-reposo .cine-e2__suma {
-      --d: 2150ms;
-    }
-    /* Entran. Cada número sale en un beat posterior al que lo trajo, así la regla de salida
-       (que va después) gana cuando los dos beats están encendidos. */
-    .cine.b-suma-a-mano .cine-e2__caja--viento .cine-e2__v--b,
-    .cine.b-molecula-punteada .cine-e2__suma--a,
-    .cine.b-hilos-fuente .cine-e2__caja--vel .cine-e2__v--b,
-    .cine.b-hilos-fuente .cine-e2__caja--viento .cine-e2__v--c,
-    .cine.b-hilos-fuente .cine-e2__suma--b,
-    .cine.b-reposo .cine-e2__caja--viento .cine-e2__v--d,
-    .cine.b-reposo .cine-e2__suma--c {
-      opacity: 1;
-      transform: none;
-    }
-    /* Salen. */
-    .cine.b-suma-a-mano .cine-e2__caja--viento .cine-e2__v--a,
-    .cine.b-hilos-fuente .cine-e2__caja--vel .cine-e2__v--a,
-    .cine.b-hilos-fuente .cine-e2__caja--viento .cine-e2__v--b,
-    .cine.b-hilos-fuente .cine-e2__suma--a,
-    .cine.b-reposo .cine-e2__caja--viento .cine-e2__v--c,
-    .cine.b-reposo .cine-e2__suma--b {
-      opacity: 0;
-      transform: translateY(-45%);
-    }
-
-    /* ---- La molécula menta: se dibuja sola, se rehace, se duerme y la despierta quien la lee ---- */
-    .cine-e2__mol {
-      aspect-ratio: 1 / 1;
-    }
-    .cine-e2__mol > .k-cuerpo {
-      position: relative;
-      opacity: 0;
-      transform: scale(0.9);
-      transition:
-        opacity 240ms ease-out,
-        transform var(--resorte-suave-ms, 520ms) var(--resorte-suave, ease-out);
-    }
-    .cine.b-molecula-punteada .cine-e2__mol > .k-cuerpo {
-      opacity: 1;
-      transform: none;
-    }
-    .cine-e2__halo {
-      position: absolute;
-      inset: -22%;
-      border-radius: 50%;
-      background: radial-gradient(
-        circle,
-        rgba(98, 196, 173, 0.42) 0%,
-        rgba(98, 196, 173, 0.14) 45%,
-        transparent 68%
-      );
-      opacity: 0;
-      transition: opacity 700ms ease-out 700ms;
-    }
-    .cine.b-molecula-punteada .cine-e2__halo {
-      opacity: 0.7;
-    }
-    /* El único loop propio de la escena, y en el foco: la molécula respira mientras espera. */
-    .cine.b-reposo .cine-e2__halo {
-      animation: cine-e2-respira 2s ease-in-out infinite alternate;
-    }
-    .cine-e2__vida {
-      position: relative;
-      display: grid;
-      place-items: center;
-      aspect-ratio: 1 / 1;
-    }
-    .cine-e2__vida > * {
-      grid-area: 1 / 1;
-    }
-    .cine-e2__relleno {
-      width: 80%;
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      background: radial-gradient(circle at 40% 34%, #f1fbf7 0%, #c4ebe0 52%, #92d6c4 100%);
-      box-shadow: inset 0 -6px 14px rgba(30, 110, 90, 0.25);
-      opacity: 0;
-      transform: scale(0.7);
-      transition:
-        opacity 400ms ease-out 520ms,
-        transform var(--resorte-suave-ms, 520ms) var(--resorte-suave, ease-out) 520ms;
-    }
-    .cine.b-molecula-punteada .cine-e2__relleno {
-      opacity: 1;
-      transform: none;
-    }
-    .cine-e2__contorno {
-      fill: none;
-      stroke: #62c4ad;
-      stroke-width: 9;
-      stroke-linecap: round;
-      stroke-dasharray: 0.1 17;
-    }
-    .cine-e2__revela--mol {
-      stroke-width: 30;
-      transition: stroke-dashoffset 1000ms cubic-bezier(0.5, 0.1, 0.3, 1) 80ms;
-    }
-    .cine.b-molecula-punteada .cine-e2__revela--mol {
-      stroke-dashoffset: 0;
-    }
-    .cine-e2__suma {
-      font-size: clamp(14px, 4.8cqw, 68px);
-    }
-    .cine.b-hilos-fuente .cine-e2__vida {
-      animation: cine-e2-flash 700ms cubic-bezier(0.3, 1.4, 0.5, 1) 1900ms;
-    }
-    /* Se apaga, respira una vez y, cuando el hilo del capitán la toca, se enciende. Termina donde
-       empezó: con movimiento reducido el cuadro final es la molécula encendida. */
-    .cine.b-reposo .cine-e2__vida {
-      animation: cine-e2-duerme 2500ms ease-in-out both;
-    }
-    .cine.b-reposo .cine-e2__onda-mol > span {
-      animation-name: cine-onda;
-      animation-delay: calc(2100ms + var(--i, 0) * 240ms);
-      animation-fill-mode: none;
-    }
-
-    @keyframes cine-e2-viaja {
-      0% {
-        offset-distance: 0%;
-        opacity: 0;
-      }
-      14%,
-      86% {
+    @keyframes cine-e2-titila {
+      0%,
+      100% {
         opacity: 1;
       }
-      100% {
-        offset-distance: 100%;
-        opacity: 0;
+      50% {
+        opacity: 0.35;
       }
     }
-    @keyframes cine-e2-late-a {
-      0%,
-      100% {
-        transform: none;
-      }
-      35% {
-        transform: scale(1.14);
-      }
-    }
-    @keyframes cine-e2-late-b {
-      0%,
-      100% {
-        transform: none;
-      }
-      35% {
-        transform: scale(1.14);
-      }
-    }
-    @keyframes cine-e2-late-c {
-      0%,
-      100% {
-        transform: none;
-      }
-      35% {
-        transform: scale(1.14);
-      }
-    }
-    @keyframes cine-e2-flash {
+    @keyframes cine-e2-salto {
       0%,
       100% {
         transform: none;
       }
       40% {
-        transform: scale(1.1);
-      }
-    }
-    @keyframes cine-e2-duerme {
-      0% {
-        opacity: 1;
-        transform: none;
-      }
-      20% {
-        opacity: 0.38;
-        transform: scale(0.95);
-      }
-      50% {
-        opacity: 0.6;
-        transform: scale(0.97);
-      }
-      80% {
-        opacity: 0.38;
-        transform: scale(0.95);
-      }
-      88% {
-        opacity: 1;
-        transform: scale(1.1);
-      }
-      100% {
-        opacity: 1;
-        transform: none;
+        transform: translateY(-14px);
       }
     }
     @keyframes cine-e2-respira {
-      from {
-        opacity: 0.3;
-        transform: scale(0.94);
+      0%,
+      100% {
+        scale: 1;
       }
-      to {
-        opacity: 0.85;
-        transform: scale(1.05);
+      50% {
+        scale: 0.94;
       }
     }
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Escena02Component {}
+export class Escena02Component {
+  /** The neighbor's stranded ships, on top of its planet. */
+  protected readonly varados = ['translate(1180 768) rotate(-12)', 'translate(1330 768) rotate(9)'];
+  /** Lights all over the night sky, away from the crew and the title. */
+  protected readonly luces: readonly (readonly [number, number])[] = [
+    [620, 110],
+    [880, 70],
+    [1080, 190],
+    [1240, 90],
+    [1380, 260],
+    [760, 220],
+    [1540, 330],
+    [980, 330],
+  ];
+  /** Each ship's wallet, right of its ship, in % of the frame. */
+  protected readonly billeteras = [
+    { x: 25, y: 22 },
+    { x: 34, y: 37 },
+    { x: 19, y: 46 },
+  ];
+  /**
+   * The threads of the net: each wallet to the total, and planet to planet through it. One subpath
+   * each: the mask draws each with its own dash and its own delay.
+   */
+  protected readonly hilos = [
+    'M 400 198 C 560 260, 720 380, 820 510',
+    'M 544 333 C 640 380, 740 440, 812 520',
+    'M 304 414 C 480 470, 660 520, 806 548',
+    'M 600 720 C 680 600, 760 560, 848 560 C 940 560, 1010 640, 1070 760',
+  ];
+}
