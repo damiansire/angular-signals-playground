@@ -5,7 +5,8 @@
 // app no longer has.
 //
 //   node scripts/traducciones.mjs           updates messages.en.json and says how many are still in Spanish
-//   node scripts/traducciones.mjs --check   changes nothing; fails if an entry is missing or left over
+//   node scripts/traducciones.mjs --check   changes nothing; fails if an entry is missing or left over,
+//                                           or if a translation lost or renamed a placeholder
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -28,7 +29,12 @@ export function alDia(origen, ingles) {
   }
   const sobrantes = Object.keys(ingles).filter((id) => !(id in origen));
   const enEspanol = Object.keys(origen).filter((id) => traducciones[id] === origen[id]);
-  return { traducciones, nuevas, sobrantes, enEspanol };
+  // A translation that drops or renames a placeholder loses the value it stands for, silently.
+  const marcas = (texto) => (texto.match(/\{\$[^}]+\}/g) ?? []).sort().join(' ');
+  const sinSusMarcas = Object.keys(origen).filter(
+    (id) => marcas(traducciones[id]) !== marcas(origen[id]),
+  );
+  return { traducciones, nuevas, sobrantes, enEspanol, sinSusMarcas };
 }
 
 function extraer() {
@@ -54,13 +60,19 @@ function extraer() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const origen = extraer();
   const ingles = JSON.parse(readFileSync(INGLES, 'utf8'));
-  const { traducciones, nuevas, sobrantes, enEspanol } = alDia(origen, ingles.translations);
+  const { traducciones, nuevas, sobrantes, enEspanol, sinSusMarcas } = alDia(
+    origen,
+    ingles.translations,
+  );
+  for (const id of sinSusMarcas) {
+    console.error(`${id}: the placeholders differ\n  es: ${origen[id]}\n  en: ${traducciones[id]}`);
+  }
   console.log(
     `${Object.keys(origen).length} texts: ${nuevas.length} new, ${sobrantes.length} left over, ` +
       `${enEspanol.length} still in Spanish`,
   );
   if (process.argv.includes('--check')) {
-    if (nuevas.length || sobrantes.length) {
+    if (nuevas.length || sobrantes.length || sinSusMarcas.length) {
       console.error(
         `Run \`node scripts/traducciones.mjs\`: ${[...nuevas, ...sobrantes].join(', ')}`,
       );
