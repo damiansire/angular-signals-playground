@@ -203,12 +203,12 @@ corto: nada de reescrituras masivas ni cambios de stack.
   link, en `public/` y capturadas con los scripts de `docs/tarjeta-social/`:
   - **Inicio** (`/`): `tarjeta-inicio.jpg`, el planeta de la elección con «¿Qué hacemos hoy?» y el
     menú (`capturar-inicio.mjs`). Sus textos están en `src/index.html`.
-  - **Nueva partida** (`/jugar`): `tarjeta-social.jpg`, la colina con el título del juego y Angie con
+  - **Nueva partida** (`/play`): `tarjeta-social.jpg`, la colina con el título del juego y Angie con
     capa (`capturar.mjs`, `capa.svg`).
   - **Música** (`/music`, y `/planeta`, su dirección vieja): `tarjeta-musica.jpg`, el planeta sin
     controles (`capturar-musica.mjs`).
 
-  Los textos de `/jugar` y `/music` están en `scripts/paginas-compartibles.mjs`, que el deploy usa
-  para escribir `jugar.html` y `music.html` con un 200: con el 404 del fallback, las vistas previas
+  Los textos de `/play` y `/music` están en `scripts/paginas-compartibles.mjs`, que el deploy usa
+  para escribir `play.html` y `music.html` con un 200: con el 404 del fallback, las vistas previas
   no se arman. Una dirección nueva que se comparta se suma a `PAGINAS` ahí. Si cambia lo que muestra
   una tarjeta, hay que regenerarla.
