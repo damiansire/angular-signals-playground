@@ -84,7 +84,7 @@ export class ComputedSignalsComponent {
     { line: 'naveA = signal(10);', active: false },
     { line: 'naveB = signal(10);', active: false },
     { line: 'flota = computed(() => {', active: true },
-    { line: '  return this.capitan() + this.naveA() + this.naveB();', active: true },
+    { line: '  return capitan() + naveA() + naveB();', active: true },
     { line: '});', active: true },
   ];
 }
