@@ -338,21 +338,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'nieve-b',
-        nombre: 'Lo-fi navideño',
+        nombre: $localize`Lo-fi navideño`,
         ruta: 'musica/nieve-b.90d2c182.mp3',
         desde: 1,
         hasta: 50.2493,
       },
       {
         id: 'nieve-a',
-        nombre: 'Cajita bajo la nieve',
+        nombre: $localize`Cajita bajo la nieve`,
         ruta: 'musica/nieve-a.0267ac2b.mp3',
         desde: 1,
         hasta: 52.1796,
       },
       {
         id: 'nieve-c',
-        nombre: 'Jazz junto a la cafetera',
+        nombre: $localize`Jazz junto a la cafetera`,
         ruta: 'musica/nieve-c.42095f07.mp3',
         desde: 1,
         hasta: 46.1765,
