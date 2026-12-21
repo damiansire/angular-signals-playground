@@ -58,8 +58,8 @@
     </g>
   </svg>
 
-  <p hacer>Corre.</p>
-  <p arreglo>Cambia la API.</p>
+  <p hacer>{{ textos.corre }}</p>
+  <p arreglo>{{ textos.cambiaLaApi }}</p>
 
   <app-escena-zona
     escena
@@ -75,12 +75,12 @@
        el código, con la API como hueco, y la corrida. -->
   <section consola class="ocd">
     <div class="ocd-izq">
-      <div class="ocd-codigo" role="group" aria-label="El código que cambia el valor">
+      <div class="ocd-codigo" role="group" [attr.aria-label]="textos.elCodigoQueCambiaElValor">
         <button
           type="button"
           class="ocd-hueco"
           [class.ocd-hueco--parcheada]="api().parcheada"
-          [attr.aria-label]="'Cambiar la API: ' + api().nombre"
+          [attr.aria-label]="textos.cambiarLaApiA(api().nombre)"
           data-guia="api"
           (click)="cambiarApi()"
         >
@@ -99,7 +99,7 @@
           [attr.data-cuenta]="zona().total"
           (click)="correrCodigo()"
         >
-          &#9654; correr
+          &#9654; {{ textos.correr }}
         </button>
       </div>
     </div>

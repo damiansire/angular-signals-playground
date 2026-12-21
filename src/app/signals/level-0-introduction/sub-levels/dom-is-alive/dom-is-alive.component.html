@@ -5,7 +5,7 @@
   [resuelta]="sano()"
   [enPantalla]="true"
   [portada]="true"
-  cierre="El selector elige qué nodo cambia."
+  [cierre]="textos.elSelectorEligeQueNodoCambia"
   (seAbre)="alAbrir()"
 >
   <!-- La portada: los tres instrumentos de la pantalla, y una línea que sale hacia el suyo. -->
@@ -29,7 +29,8 @@
         stroke="#9b87f5"
         stroke-width="1.4"
       />
-      <text x="176" y="30" text-anchor="middle" class="pmp-letrero" fill="#ffd27a">Contador</text>
+      <!-- prettier-ignore -->
+      <text x="176" y="30" text-anchor="middle" class="pmp-letrero" fill="#ffd27a">{{ textos.contador }}</text>
     </g>
     <g class="pmp-pieza" style="--i: 1">
       <rect
@@ -74,9 +75,10 @@
     </g>
   </svg>
 
-  <p hacer>Corre.</p>
+  <p hacer>{{ textos.corre }}</p>
   <p arreglo>
-    Apunta a <code>{{ selectorSano }}</code>.
+    {{ textos.apuntaA[0] }}<code>{{ selectorSano }}</code
+    >{{ textos.apuntaA[1] }}
   </p>
 
   <app-escena-vivo
@@ -96,13 +98,13 @@
     </svg>
 
     <div class="dia-izq">
-      <code class="dia-codigo" role="group" aria-label="La línea que cambia un nodo">
+      <code class="dia-codigo" role="group" [attr.aria-label]="textos.laLineaQueCambiaUnNodo">
         <span class="dia-linea--selector"
           >querySelector(<button
             type="button"
             class="dia-sel"
             [class.dia-sel--bien]="apuntaBien()"
-            [attr.aria-label]="'Cambiar el selector: ' + selector()"
+            [attr.aria-label]="textos.cambiarElSelector(selector())"
             (click)="cambiarSelector()"
           >
             '{{ selector() }}'</button
@@ -117,12 +119,12 @@
           [attr.data-cuenta]="cuenta()"
           (click)="correrCodigo()"
         >
-          &#9654; correr
+          &#9654; {{ textos.correr }}
         </button>
       </div>
     </div>
 
-    <div class="dia-arbol" role="group" aria-label="Los nodos: toca uno para apuntarle">
+    <div class="dia-arbol" role="group" [attr.aria-label]="textos.losNodosTocaUnoParaApuntarle">
       <svg class="dia-ramas" viewBox="0 0 190 106" preserveAspectRatio="none" aria-hidden="true">
         <path d="M95 20C95 48 30 38 30 70M95 20V70M95 20C95 48 160 38 160 70" />
       </svg>

@@ -10,9 +10,9 @@ const K = 'perilla';
 
 /** 11/1 · sin Zone.js, cada cambio revisa solo a quien lo lee. */
 export const ZONELESS_SYSTEM: ManipulableChallenge = {
-  knobs: [{ id: K, positions: 2, label: 'sacar o volver a poner Zone.js' }],
-  gauges: [{ id: 'revisados', label: 'nodos revisados' }],
-  action: 'cambiar un valor',
+  knobs: [{ id: K, positions: 2, label: $localize`sacar o volver a poner Zone.js` }],
+  gauges: [{ id: 'revisados', label: $localize`nodos revisados` }],
+  action: $localize`cambiar un valor`,
   start: { revisados: 0 },
   // Desde v21 zoneless es el default: Zone.js solo vuelve si alguien lo pide con
   // provideZoneChangeDetection(). Tener zone.js en los polyfills, solo, ya no lo trae de vuelta.
@@ -20,7 +20,7 @@ export const ZONELESS_SYSTEM: ManipulableChallenge = {
     { text: 'bootstrapApplication(App, {' },
     { text: '  providers: [' },
     k[K] === 1
-      ? { text: '    // zoneless por defecto desde v21', knob: K }
+      ? { text: $localize`    // zoneless por defecto desde v21`, knob: K }
       : { text: '    provideZoneChangeDetection(),', knob: K },
     { text: '  ],' },
     { text: '});' },

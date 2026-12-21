@@ -6,23 +6,24 @@ import { CodeComponent } from '../../../../components-atom/code/code.component';
 import { guiarConLaMano } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { WHAT_IS_SIGNAL_SYSTEM } from '../../signals-systems';
+import { HUECO, partes } from '../../../../libs/textos';
 
 /** Valores de muestra de cada tipo: tocar un signal lo hace pasar al siguiente. */
 const MUESTRAS: Record<string, readonly string[]> = {
   Number: ['0', '3', '10'],
-  String: ['"Remache"', '"Nave A"'],
+  String: ['"Remache"', $localize`"Nave A"`],
   Boolean: ['false', 'true'],
-  Object: ['{}', '{monedas: 3}'],
-  Array: ['[]', '["repuestos"]'],
+  Object: ['{}', $localize`{monedas: 3}`],
+  Array: ['[]', $localize`["repuestos"]`],
 };
 
 /** What each value is on Remache's slate: the same five things the society keeps (1/1). */
 const NOMBRES: Record<string, string> = {
-  Number: 'monedas',
-  String: 'nave',
-  Boolean: 'vuela',
-  Object: 'ficha',
-  Array: 'carga',
+  Number: $localize`monedas`,
+  String: $localize`nave`,
+  Boolean: $localize`vuela`,
+  Object: $localize`ficha`,
+  Array: $localize`carga`,
 };
 
 /** Una estrella alrededor del consumidor: cada tipo tiene su propio cable hasta él. */
@@ -41,6 +42,12 @@ const LUGARES: Record<string, { col: number; fila: number }> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WhatIsSignalsComponent {
+  protected readonly textos = {
+    signalWrapperEsUnaMetafora: partes(
+      $localize`SignalWrapper${HUECO}:tipo: es una metáfora para entender la idea; no es API real de Angular.`,
+    ),
+  };
+
   readonly closingSystem = WHAT_IS_SIGNAL_SYSTEM;
   readonly clickCount = signal(0);
   readonly dataTypes = signal([
@@ -61,13 +68,13 @@ export class WhatIsSignalsComponent {
       tono: type.isContainer ? ('fuente' as const) : ('caja' as const),
       ...LUGARES[type.text],
       accion: type.isContainer
-        ? `Cambiar el valor de ${NOMBRES[type.text]}`
-        : `Guardar ${NOMBRES[type.text]} en una caja que avisa`,
+        ? $localize`Cambiar el valor de ${NOMBRES[type.text]}:nombre:`
+        : $localize`Guardar ${NOMBRES[type.text]}:nombre: en una caja que avisa`,
     })),
     {
       // The plaza's board: it only hears about what is in a box that warns.
       id: 'pantalla',
-      nombre: 'tablero',
+      nombre: $localize`tablero`,
       valor: this.ultimo(),
       tono: 'consumidor',
       col: 2,

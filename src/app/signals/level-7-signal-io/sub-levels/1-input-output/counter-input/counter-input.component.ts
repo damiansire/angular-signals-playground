@@ -8,7 +8,7 @@ import { Component, ChangeDetectionStrategy, input, output, signal } from '@angu
 })
 export class CounterInputComponent {
   // input() basado en signals reemplaza a @Input().
-  readonly label = input('Contador');
+  readonly label = input($localize`Contador`);
   readonly step = input(1);
 
   // output() reemplaza a @Output() + EventEmitter.

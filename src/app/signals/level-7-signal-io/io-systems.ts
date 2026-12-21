@@ -13,16 +13,16 @@ const knob = (label: string, positions = 2) => [{ id: K, positions, label }];
 
 /** 7/1 · un input es un signal: leerlo en el constructor congela el valor inicial. */
 export const INPUT_OUTPUT_SYSTEM: ManipulableChallenge = {
-  knobs: knob('leer el input una vez o derivarlo'),
-  gauges: [{ id: 'desfasado', label: 'desfasado' }],
-  action: 'cambiar desde el padre',
+  knobs: knob($localize`leer el input una vez o derivarlo`),
+  gauges: [{ id: 'desfasado', label: $localize`desfasado` }],
+  action: $localize`cambiar desde el padre`,
   start: { desfasado: 0 },
   code: (k) => [
-    { text: 'readonly precio = input(0);' },
+    { text: $localize`readonly precio = input(0);` },
     { text: '' },
     k[K] === 1
-      ? { text: 'readonly conIva = computed(() => this.precio() * 1.21);', knob: K }
-      : { text: 'readonly conIva = this.precio() * 1.21;', knob: K },
+      ? { text: $localize`readonly conIva = computed(() => this.precio() * 1.21);`, knob: K }
+      : { text: $localize`readonly conIva = this.precio() * 1.21;`, knob: K },
   ],
   // Leído en la construcción, el input entrega su valor inicial y ahí queda.
   settle: (s: SystemState) => ({ desfasado: s.actions > 0 && s.knobs[K] !== 1 ? 1 : 0 }),
@@ -35,24 +35,24 @@ export const INPUT_OUTPUT_SYSTEM: ManipulableChallenge = {
  * still gets the old one, until the parent sends it back on the next render.
  */
 export const MODEL_SYSTEM: ManipulableChallenge = {
-  knobs: knob('atar el par input y output a mano o usar model'),
-  gauges: [{ id: 'viejos', label: 'guardados viejos' }],
-  action: 'editar en el hijo',
+  knobs: knob($localize`atar el par input y output a mano o usar model`),
+  gauges: [{ id: 'viejos', label: $localize`guardados viejos` }],
+  action: $localize`editar en el hijo`,
   start: { viejos: 0 },
   code: (k) =>
     k[K] === 1
       ? [
-          { text: 'readonly valor = model(0);', knob: K },
+          { text: $localize`readonly valor = model(0);`, knob: K },
           { text: '' },
-          { text: 'this.valor.set(nuevo);' },
-          { text: 'guardar(this.valor());' },
+          { text: $localize`this.valor.set(nuevo);` },
+          { text: $localize`guardar(this.valor());` },
         ]
       : [
-          { text: 'readonly valor = input(0);', knob: K },
-          { text: 'readonly valorChange = output<number>();' },
+          { text: $localize`readonly valor = input(0);`, knob: K },
+          { text: $localize`readonly valorChange = output<number>();` },
           { text: '' },
-          { text: 'this.valorChange.emit(nuevo);' },
-          { text: 'guardar(this.valor());' },
+          { text: $localize`this.valorChange.emit(nuevo);` },
+          { text: $localize`guardar(this.valor());` },
         ],
   settle: (s: SystemState) => ({ viejos: s.knobs[K] === 1 ? 0 : s.actions }),
   healthy: (s: SystemState) => s.actions > 0 && s.values['viejos'] === 0,
@@ -60,16 +60,16 @@ export const MODEL_SYSTEM: ManipulableChallenge = {
 
 /** 7/3 · input.required avisa en build; el opcional te deja el undefined adentro. */
 export const INPUT_REQUIRED_SYSTEM: ManipulableChallenge = {
-  knobs: knob('declarar el input opcional o requerido'),
-  gauges: [{ id: 'undefined', label: 'undefined leídos' }],
-  action: 'usar sin pasarlo',
+  knobs: knob($localize`declarar el input opcional o requerido`),
+  gauges: [{ id: 'undefined', label: $localize`undefined leídos` }],
+  action: $localize`usar sin pasarlo`,
   start: { undefined: 0 },
   code: (k) => [
     k[K] === 1
       ? { text: 'readonly userId = input.required<string>();', knob: K }
       : { text: 'readonly userId = input<string>();', knob: K },
     { text: '' },
-    { text: 'cargar(this.userId());' },
+    { text: $localize`cargar(this.userId());` },
   ],
   // El opcional compila y explota adentro; el requerido no deja pasar el template.
   settle: (s: SystemState) => ({ undefined: s.knobs[K] === 1 ? 0 : s.actions }),
@@ -82,26 +82,26 @@ export const INPUT_REQUIRED_SYSTEM: ManipulableChallenge = {
  * `enviar()`, así que cada edición posterior queda sin validar hasta el próximo envío.
  */
 export const SIGNAL_FORMS_SYSTEM: ManipulableChallenge = {
-  knobs: knob('validar a mano al enviar o derivar la validez del form'),
-  gauges: [{ id: 'sinValidar', label: 'sin validar' }],
-  action: 'editar el correo',
+  knobs: knob($localize`validar a mano al enviar o derivar la validez del form`),
+  gauges: [{ id: 'sinValidar', label: $localize`sin validar` }],
+  action: $localize`editar el correo`,
   start: { sinValidar: 0 },
   code: (k) =>
     k[K] === 1
       ? [
-          { text: 'readonly f = form(this.modelo, (t) => email(t.correo));' },
-          { text: 'readonly valido = computed(() => this.f().valid());', knob: K },
+          { text: $localize`readonly f = form(this.modelo, (t) => email(t.correo));` },
+          { text: $localize`readonly valido = computed(() => this.f().valid());`, knob: K },
           { text: '' },
-          { text: 'enviar() {' },
-          { text: '  if (this.valido()) guardar(this.modelo());' },
+          { text: $localize`enviar() {` },
+          { text: $localize`  if (this.valido()) guardar(this.modelo());` },
           { text: '}' },
         ]
       : [
-          { text: 'readonly f = form(this.modelo);' },
-          { text: 'readonly valido = signal(false);', knob: K },
+          { text: $localize`readonly f = form(this.modelo);` },
+          { text: $localize`readonly valido = signal(false);`, knob: K },
           { text: '' },
-          { text: 'enviar() {' },
-          { text: '  this.valido.set(esCorreo(this.modelo().correo));' },
+          { text: $localize`enviar() {` },
+          { text: $localize`  this.valido.set(esCorreo(this.modelo().correo));` },
           { text: '}' },
         ],
   // Nadie vuelve a validar hasta el próximo envío: cada edición queda con la validez anterior.
@@ -114,21 +114,21 @@ export const SIGNAL_FORMS_SYSTEM: ManipulableChallenge = {
  * It compiles and works on the first render, which is what makes the trap believable.
  */
 export const SIGNAL_RULES_SYSTEM: ManipulableChallenge = {
-  knobs: knob('leer el modelo una vez o dentro de la regla'),
-  gauges: [{ id: 'reglaVieja', label: 'regla vieja' }],
-  action: 'cambiar el modo',
+  knobs: knob($localize`leer el modelo una vez o dentro de la regla`),
+  gauges: [{ id: 'reglaVieja', label: $localize`regla vieja` }],
+  action: $localize`cambiar el modo`,
   start: { reglaVieja: 0 },
   code: (k) =>
     k[K] === 1
       ? [
-          { text: 'readonly f = form(this.modelo, (r) => {' },
-          { text: '  disabled(r.frecuencia, (c) => c.valueOf(r.automatica));', knob: K },
+          { text: $localize`readonly f = form(this.modelo, (r) => {` },
+          { text: $localize`  disabled(r.frecuencia, (c) => c.valueOf(r.automatica));`, knob: K },
           { text: '});' },
         ]
       : [
-          { text: 'const automatica = this.modelo().automatica;' },
-          { text: 'readonly f = form(this.modelo, (r) => {' },
-          { text: '  disabled(r.frecuencia, () => automatica);', knob: K },
+          { text: $localize`const automatica = this.modelo().automatica;` },
+          { text: $localize`readonly f = form(this.modelo, (r) => {` },
+          { text: $localize`  disabled(r.frecuencia, () => automatica);`, knob: K },
           { text: '});' },
         ],
   // The captured constant keeps the first value: every later change leaves the rule behind.
@@ -141,16 +141,16 @@ export const SIGNAL_RULES_SYSTEM: ManipulableChallenge = {
  * should have stopped it is still running. 'none' holds the submission back instead of waiting.
  */
 export const SIGNAL_SUBMIT_SYSTEM: ManipulableChallenge = {
-  knobs: knob('enviar con validadores pendientes o esperarlos'),
-  gauges: [{ id: 'sinVerificar', label: 'sin verificar' }],
-  action: 'transmitir ya',
+  knobs: knob($localize`enviar con validadores pendientes o esperarlos`),
+  gauges: [{ id: 'sinVerificar', label: $localize`sin verificar` }],
+  action: $localize`transmitir ya`,
   start: { sinVerificar: 0 },
   code: (k) => [
     { text: 'submit(this.f, {' },
     k[K] === 1
       ? { text: "  ignoreValidators: 'none',", knob: K }
       : { text: "  ignoreValidators: 'pending',", knob: K },
-    { text: '  action: () => transmitir(this.modelo()),' },
+    { text: $localize`  action: () => transmitir(this.modelo()),` },
     { text: '});' },
   ],
   settle: (s: SystemState) => ({ sinVerificar: s.knobs[K] === 1 ? 0 : s.actions }),

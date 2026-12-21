@@ -1,8 +1,8 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="toSignal()/toObservable() puentean RxJS y signals; untracked() lee sin crear dependencia."
-  action="Toca count+1, base+1 y multiplier+1."
-  observe="multiplier+1 NO recalcula result (untracked); base+1 sí."
+  [concept]="textos.toSignalPuenteaRxjs"
+  [action]="textos.tocaCountBaseMultiplier"
+  [observe]="textos.multiplierNoRecalcula"
 >
   <section class="w-96 p-5 rounded-lg shadow-md bg-white space-y-5">
     <div class="rounded-md bg-gray-50 border border-gray-100 p-4">
@@ -11,7 +11,7 @@
       </p>
       <p class="text-2xl font-bold tabular-nums text-[#0f6b54]">{{ seconds() }}s</p>
       <p class="text-xs text-gray-500">
-        Un <code class="font-mono">interval()</code> de RxJS leído como signal.
+        {{ textos.interval[0] }}<code class="font-mono">interval()</code>{{ textos.interval[1] }}
       </p>
     </div>
 
@@ -20,8 +20,9 @@
         signal → observable → signal (toObservable)
       </p>
       <p class="text-sm text-gray-700">
-        count = <strong>{{ count() }}</strong> · emisiones contadas =
-        <strong class="text-[#0f6b54]">{{ emissions() }}</strong>
+        {{ textos.emisionesContadas[0] }}<strong>{{ count() }}</strong
+        >{{ textos.emisionesContadas[1] }}<strong class="text-[#0f6b54]">{{ emissions() }}</strong
+        >{{ textos.emisionesContadas[2] }}
       </p>
       <button type="button" class="mt-2 boton-tinta" (click)="incCount()">count + 1</button>
     </div>
@@ -33,8 +34,11 @@
         <strong class="text-[#0f6b54]">{{ result() }}</strong>
       </p>
       <p class="text-xs text-gray-500 mb-2">
-        base = {{ base() }} · multiplier = {{ multiplier() }} — subir <em>multiplier</em> NO
-        recalcula result (no es dependencia); subir <em>base</em> sí.
+        {{ textos.subirMultiplierNoRecalcula[0] }}{{ base()
+        }}{{ textos.subirMultiplierNoRecalcula[1] }}{{ multiplier()
+        }}{{ textos.subirMultiplierNoRecalcula[2] }}<em>multiplier</em
+        >{{ textos.subirMultiplierNoRecalcula[3] }}<em>base</em
+        >{{ textos.subirMultiplierNoRecalcula[4] }}
       </p>
       <div class="flex gap-2">
         <button

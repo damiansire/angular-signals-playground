@@ -1,8 +1,8 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="viewChildren() entrega TODOS los elementos que matchean, como un signal que se actualiza solo."
-  action="Agrega y quita nombres."
-  observe="El conteo de elementos encontrados sigue a la lista sin que lo actualices a mano."
+  [concept]="textos.viewChildrenEntregaTodos"
+  [action]="textos.agregaYQuitaNombres"
+  [observe]="textos.elConteoSigueALaLista"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white">
     <div class="flex flex-wrap gap-2 mb-5 min-h-[3rem]">
@@ -14,8 +14,9 @@
     </div>
 
     <p class="text-lg mb-5">
-      Elementos encontrados:
-      <strong class="text-teal-700 tabular-nums">{{ chipCount() }}</strong>
+      {{ textos.elementosEncontrados[0]
+      }}<strong class="text-teal-700 tabular-nums">{{ chipCount() }}</strong
+      >{{ textos.elementosEncontrados[1] }}
     </p>
 
     <div class="flex gap-2">
@@ -24,9 +25,11 @@
         class="flex-1 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold py-2 px-3 rounded"
         (click)="add()"
       >
-        Agregar
+        {{ textos.agregar }}
       </button>
-      <button type="button" class="flex-1 boton-tinta" (click)="removeLast()">Quitar</button>
+      <button type="button" class="flex-1 boton-tinta" (click)="removeLast()">
+        {{ textos.quitar }}
+      </button>
     </div>
   </section>
 </app-column-and-code-layout>

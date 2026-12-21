@@ -1,23 +1,25 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="model() habilita el binding two-way con [(value)]."
-  action="Toca las estrellas o resetea desde el padre."
-  observe="El valor se sincroniza hijo↔padre en ambos sentidos."
+  [concept]="textos.modelHabilitaTwoWay"
+  [action]="textos.tocaLasEstrellas"
+  [observe]="textos.elValorSeSincroniza"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white flex flex-col items-center gap-5">
     <p class="text-sm text-gray-500 text-center">
-      Toca las estrellas (cambia el hijo) o resetea desde el padre: el valor está
-      <strong>sincronizado</strong> en ambos sentidos.
+      {{ textos.elValorEstaSincronizado[0] }}<strong>sincronizado</strong
+      >{{ textos.elValorEstaSincronizado[1] }}
     </p>
 
     <app-rating [(value)]="rating" />
 
     <p class="text-lg">
-      Valor en el padre:
-      <strong class="text-amber-600">{{ rating() }}</strong> / 5
+      {{ textos.valorEnElPadre[0] }}<strong class="text-amber-600">{{ rating() }}</strong
+      >{{ textos.valorEnElPadre[1] }}
     </p>
 
-    <button type="button" class="boton-tinta" (click)="reset()">Resetear desde el padre</button>
+    <button type="button" class="boton-tinta" (click)="reset()">
+      {{ textos.resetearDesdeElPadre }}
+    </button>
   </section>
 </app-column-and-code-layout>
 

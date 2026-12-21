@@ -16,11 +16,19 @@ interface LoQueSeGuarda {
 }
 
 const LO_QUE_SE_GUARDA: readonly LoQueSeGuarda[] = [
-  { tipo: 'Number', nombre: 'monedas', ejemplos: ['0', '3', '10', '1000'] },
-  { tipo: 'String', nombre: 'nave', ejemplos: ['"Remache"', '"Nave A"'] },
-  { tipo: 'Boolean', nombre: 'vuela', ejemplos: ['false', 'true'] },
-  { tipo: 'Object', nombre: 'ficha', ejemplos: ['{ monedas: 10 }', '{ nave: "Remache" }'] },
-  { tipo: 'Array', nombre: 'carga', ejemplos: ['[]', '["repuestos", "combustible"]'] },
+  { tipo: 'Number', nombre: $localize`monedas`, ejemplos: ['0', '3', '10', '1000'] },
+  { tipo: 'String', nombre: $localize`nave`, ejemplos: ['"Remache"', $localize`"Nave A"`] },
+  { tipo: 'Boolean', nombre: $localize`vuela`, ejemplos: ['false', 'true'] },
+  {
+    tipo: 'Object',
+    nombre: $localize`ficha`,
+    ejemplos: [$localize`{ monedas: 10 }`, $localize`{ nave: "Remache" }`],
+  },
+  {
+    tipo: 'Array',
+    nombre: $localize`carga`,
+    ejemplos: ['[]', $localize`["repuestos", "combustible"]`],
+  },
 ];
 
 /**
@@ -34,6 +42,11 @@ const LO_QUE_SE_GUARDA: readonly LoQueSeGuarda[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VariablesComponent {
+  protected readonly textos = {
+    queGuardar: $localize`Qué guardar`,
+    valor: $localize`Valor`,
+  };
+
   readonly closingSystem = PLAIN_VARIABLE_SYSTEM;
   readonly loQueSeGuarda = LO_QUE_SE_GUARDA;
   readonly elegido = signal(LO_QUE_SE_GUARDA[0]);

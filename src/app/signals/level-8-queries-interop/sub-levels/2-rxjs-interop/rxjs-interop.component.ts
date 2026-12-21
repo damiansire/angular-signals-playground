@@ -13,6 +13,7 @@ import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { RXJS_INTEROP_SYSTEM } from '../../queries-systems';
+import { HUECO, partes } from '../../../../libs/textos';
 
 @Component({
   selector: 'app-rxjs-interop',
@@ -21,6 +22,20 @@ import { RXJS_INTEROP_SYSTEM } from '../../queries-systems';
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })
 export class RxjsInteropComponent {
+  protected readonly textos = {
+    toSignalPuenteaRxjs: $localize`toSignal()/toObservable() puentean RxJS y signals; untracked() lee sin crear dependencia.`,
+    tocaCountBaseMultiplier: $localize`Toca count+1, base+1 y multiplier+1.`,
+    multiplierNoRecalcula: $localize`multiplier+1 NO recalcula result (untracked); base+1 sí.`,
+    interval: partes($localize`Un ${HUECO}:interval: de RxJS leído como signal.`),
+    emisionesContadas: partes(
+      $localize`count = ${HUECO}:count: · emisiones contadas = ${HUECO}:emisiones:`,
+    ),
+    // The values sit in the gaps too, so they stay plain template interpolations.
+    subirMultiplierNoRecalcula: partes(
+      $localize`base = ${HUECO}:base: · multiplier = ${HUECO}:multiplier: — subir ${HUECO}:multiplierEnfatizado: NO recalcula result (no es dependencia); subir ${HUECO}:baseEnfatizada: sí.`,
+    ),
+  };
+
   readonly closingSystem = RXJS_INTEROP_SYSTEM;
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
   // Observable -> signal: un cronómetro de RxJS leído como signal.

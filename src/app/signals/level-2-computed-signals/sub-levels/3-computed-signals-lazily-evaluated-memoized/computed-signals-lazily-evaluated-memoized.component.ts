@@ -20,6 +20,14 @@ const MERCADERIA = ['repuestos', 'combustible', 'semillas', 'cables'];
   imports: [ManipulableSystemComponent, CircuitoComponent],
 })
 export class ComputedSignalsLazilyEvaluatedMemoizedComponent {
+  protected readonly textos = {
+    cargarMercaderia: $localize`Cargar mercadería`,
+    tablero: $localize`tablero()`,
+    cargaSetIgual: $localize`carga.set(igual)`,
+    miradasYRecuentos: (miradas: number, recuentos: number) =>
+      $localize`miradas = ${miradas}:miradas: · recuentos = ${recuentos}:recuentos:`,
+  };
+
   readonly closingSystem = COMPUTED_MEMO_SYSTEM;
   private readonly circuito = viewChild<CircuitoComponent>('circuito');
 
@@ -34,7 +42,7 @@ export class ComputedSignalsLazilyEvaluatedMemoizedComponent {
   });
   readonly recuentos = signal(0);
   readonly miradas = signal(0);
-  private readonly ultimaLectura = signal('sin contar');
+  private readonly ultimaLectura = signal($localize`sin contar`);
   /** Angie asks for two touches, in order (J9): load something, then look at the board. */
   private readonly cargo = signal(false);
   private readonly miroDespues = signal(false);
@@ -43,7 +51,7 @@ export class ComputedSignalsLazilyEvaluatedMemoizedComponent {
   readonly nodos = computed<NodoCircuito[]>(() => [
     {
       id: 'carga',
-      nombre: 'carga',
+      nombre: $localize`carga`,
       valor: String(this.carga().length),
       tono: 'fuente',
       col: 1,
@@ -51,7 +59,7 @@ export class ComputedSignalsLazilyEvaluatedMemoizedComponent {
     },
     {
       id: 'tablero',
-      nombre: 'tablero',
+      nombre: $localize`tablero`,
       valor: this.ultimaLectura(),
       tono: 'derivado',
       col: 2,

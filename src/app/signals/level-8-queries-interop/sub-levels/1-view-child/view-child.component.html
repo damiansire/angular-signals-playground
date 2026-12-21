@@ -1,35 +1,34 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="viewChild() entrega un elemento de la vista como signal."
-  action="Escribe y usa Enfocar / Limpiar."
-  observe="El componente opera el input a través del signal de la query."
+  [concept]="textos.viewChildEntregaUnElemento"
+  [action]="textos.escribeYUsaEnfocar"
+  [observe]="textos.elComponenteOperaElInput"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white">
     <p class="text-sm text-gray-500 mb-4">
-      <code class="font-mono">viewChild()</code> entrega el elemento como signal. Escribe algo y usa
-      los botones para operarlo desde el componente.
+      {{ textos.entrega[0] }}<code class="font-mono">viewChild()</code>{{ textos.entrega[1] }}
     </p>
 
     <label
       for="nameField"
       class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1"
     >
-      Campo referenciado
+      {{ textos.campoReferenciado }}
     </label>
     <input
       #nameField
       id="nameField"
       type="text"
       class="w-full border border-gray-300 rounded px-3 py-2 mb-4 focus:outline-none focus:ring-2 focus:ring-teal-400"
-      placeholder="Escribe tu nombre…"
+      [placeholder]="textos.escribeTuNombre"
       [formField]="typedField"
     />
 
     <p class="text-sm text-gray-600 mb-4">
-      Texto leído: <strong class="text-teal-700">{{ typed() || '(vacío)' }}</strong>
-      <br />
-      ¿Query resuelta?
-      <strong class="text-teal-700">{{ resolved() ? 'sí' : 'no' }}</strong>
+      {{ textos.textoLeido[0] }}<strong class="text-teal-700">{{ typed() || textos.vacio }}</strong
+      >{{ textos.textoLeido[1] }}<br />{{ textos.textoLeido[2]
+      }}<strong class="text-teal-700">{{ resolved() ? textos.si : textos.no }}</strong
+      >{{ textos.textoLeido[3] }}
     </p>
 
     <div class="flex gap-2">
@@ -38,9 +37,11 @@
         class="flex-1 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold py-2 px-3 rounded"
         (click)="focusField()"
       >
-        Enfocar
+        {{ textos.enfocar }}
       </button>
-      <button type="button" class="flex-1 boton-tinta" (click)="clearField()">Limpiar</button>
+      <button type="button" class="flex-1 boton-tinta" (click)="clearField()">
+        {{ textos.limpiar }}
+      </button>
     </div>
   </section>
 </app-column-and-code-layout>

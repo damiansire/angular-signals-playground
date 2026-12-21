@@ -10,6 +10,7 @@ import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { VIEW_CHILDREN_SYSTEM } from '../../queries-systems';
+import { HUECO, partes } from '../../../../libs/textos';
 
 @Component({
   selector: 'app-view-children',
@@ -18,6 +19,15 @@ import { VIEW_CHILDREN_SYSTEM } from '../../queries-systems';
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })
 export class ViewChildrenComponent {
+  protected readonly textos = {
+    viewChildrenEntregaTodos: $localize`viewChildren() entrega TODOS los elementos que matchean, como un signal que se actualiza solo.`,
+    agregaYQuitaNombres: $localize`Agrega y quita nombres.`,
+    elConteoSigueALaLista: $localize`El conteo de elementos encontrados sigue a la lista sin que lo actualices a mano.`,
+    elementosEncontrados: partes($localize`Elementos encontrados: ${HUECO}:cuantos:`),
+    agregar: $localize`Agregar`,
+    quitar: $localize`Quitar`,
+  };
+
   readonly closingSystem = VIEW_CHILDREN_SYSTEM;
   readonly names = signal<string[]>(['Ada', 'Alan', 'Grace']);
 

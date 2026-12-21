@@ -1,25 +1,28 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="input() y output() reemplazan a @Input()/@Output() con signals."
-  action="Toca el contador y cambia el paso del input."
-  observe="El hijo recibe step por input y avisa al padre por output."
+  [concept]="textos.inputYOutputReemplazan"
+  [action]="textos.tocaElContador"
+  [observe]="textos.elHijoRecibeStep"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white flex flex-col items-center gap-5">
     <app-counter-input label="Clicks" [step]="step()" (countChange)="onCountChange($event)" />
 
     <div class="text-center">
       <p class="text-sm text-gray-500">
-        Paso (input): <strong class="text-amber-600">{{ step() }}</strong>
+        {{ textos.paso[0] }}<strong class="text-amber-600">{{ step() }}</strong
+        >{{ textos.paso[1] }}
       </p>
       <p class="text-sm text-gray-500">
-        Último valor emitido (output):
-        <strong class="text-gray-800">
-          {{ lastEmitted() === null ? '(vacío)' : lastEmitted() }}
-        </strong>
+        {{ textos.ultimoValorEmitido[0]
+        }}<strong class="text-gray-800">
+          {{ lastEmitted() === null ? textos.vacio : lastEmitted() }} </strong
+        >{{ textos.ultimoValorEmitido[1] }}
       </p>
     </div>
 
-    <button type="button" class="boton-tinta" (click)="changeStep()">Cambiar paso del input</button>
+    <button type="button" class="boton-tinta" (click)="changeStep()">
+      {{ textos.cambiarPasoDelInput }}
+    </button>
   </section>
 </app-column-and-code-layout>
 

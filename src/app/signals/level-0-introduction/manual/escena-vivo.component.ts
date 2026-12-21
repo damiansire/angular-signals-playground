@@ -71,7 +71,7 @@ export class EscenaVivoComponent extends EscenaDelManual {
   protected readonly cielo = CIELO_DEL_ESCENARIO;
   protected readonly descripcion = computed(() => {
     const nodos = (this.corrida()?.dom ?? INITIAL_DOM).map((n) => `${n.selector} ${n.text}`);
-    return `Pantalla de la nave: ${nodos.join(', ')}`;
+    return $localize`Pantalla de la nave: ${nodos.join(', ')}:nodos:`;
   });
 
   private textos = new Map<string, SVGTextElement>();

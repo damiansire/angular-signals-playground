@@ -20,6 +20,16 @@ const VACIO: Tripulante = { nombre: '', correo: '' };
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })
 export class SignalFormsComponent {
+  protected readonly textos = {
+    elModeloManda: $localize`El modelo manda; el form deriva.`,
+    tripulanteNombre: $localize`tripulante.nombre`,
+    tripulanteCorreo: $localize`tripulante.correo`,
+    correoDeEjemplo: $localize`ana@nave.io`,
+    modelo: $localize`modelo()`,
+    sumarABordo: $localize`Sumar a bordo`,
+    tripulacion: $localize`Tripulación`,
+  };
+
   readonly closingSystem = SIGNAL_FORMS_SYSTEM;
 
   /** La fuente de verdad. El form no guarda una copia: lo que se tipea se escribe acá. */
@@ -27,10 +37,10 @@ export class SignalFormsComponent {
 
   // Las reglas se declaran una vez; valid(), errors() y compañía se derivan solos del modelo.
   readonly tripulante = form(this.modelo, (t) => {
-    required(t.nombre, { message: 'Falta el nombre' });
-    minLength(t.nombre, 2, { message: 'Mínimo 2 letras' });
-    required(t.correo, { message: 'Falta el correo' });
-    email(t.correo, { message: 'Correo inválido' });
+    required(t.nombre, { message: $localize`Falta el nombre` });
+    minLength(t.nombre, 2, { message: $localize`Mínimo 2 letras` });
+    required(t.correo, { message: $localize`Falta el correo` });
+    email(t.correo, { message: $localize`Correo inválido` });
   });
 
   /** Lo que sale por el borde: quienes subieron a bordo con el form válido. */
@@ -39,7 +49,7 @@ export class SignalFormsComponent {
   /** El modelo tal cual está ahora, para ver que el input escribe en el signal y no en otro lado. */
   readonly modeloEnVivo = computed(() => {
     const { nombre, correo } = this.modelo();
-    return `{ nombre: "${nombre}", correo: "${correo}" }`;
+    return $localize`{ nombre: "${nombre}", correo: "${correo}" }`;
   });
 
   sumar() {
@@ -50,15 +60,15 @@ export class SignalFormsComponent {
   }
 
   readonly lines: CodeLine[] = [
-    { line: 'modelo = signal({ nombre: "", correo: "" });', active: false },
-    { line: 'tripulante = form(this.modelo, (t) => {', active: true },
-    { line: '  required(t.nombre);', active: false },
-    { line: '  minLength(t.nombre, 2);', active: false },
-    { line: '  email(t.correo);', active: false },
+    { line: $localize`modelo = signal({ nombre: "", correo: "" });`, active: false },
+    { line: $localize`tripulante = form(this.modelo, (t) => {`, active: true },
+    { line: $localize`  required(t.nombre);`, active: false },
+    { line: $localize`  minLength(t.nombre, 2);`, active: false },
+    { line: $localize`  email(t.correo);`, active: false },
     { line: '});', active: true },
     { line: '', active: false },
-    { line: '<input [formField]="tripulante.correo" />', active: true },
-    { line: 'tripulante.correo().errors();', active: false },
-    { line: 'tripulante().valid();', active: false },
+    { line: $localize`<input [formField]="tripulante.correo" />`, active: true },
+    { line: $localize`tripulante.correo().errors();`, active: false },
+    { line: $localize`tripulante().valid();`, active: false },
   ];
 }

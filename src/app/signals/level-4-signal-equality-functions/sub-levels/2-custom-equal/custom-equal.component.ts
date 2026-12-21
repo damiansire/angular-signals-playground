@@ -3,6 +3,7 @@ import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { CUSTOM_EQUAL_SYSTEM } from '../../equality-systems';
+import { HUECO, partes } from '../../../../libs/textos';
 
 @Component({
   selector: 'app-custom-equal',
@@ -11,6 +12,15 @@ import { CUSTOM_EQUAL_SYSTEM } from '../../equality-systems';
   imports: [ColumnAndCodeLayoutComponent, ManipulableSystemComponent],
 })
 export class CustomEqualComponent {
+  protected readonly textos = {
+    conEqualDefines: $localize`Con la opción equal defines cuándo dos valores se consideran iguales (por valor).`,
+    tocaMismoName: $localize`Toca 'Mismo name' varias veces y compáralo con la anterior.`,
+    aquiNoNotifica: $localize`Aquí un objeto nuevo con el mismo name NO notifica: equal lo considera igual.`,
+    notificaciones: partes($localize`Notificaciones: ${HUECO}:cuantas:`),
+    mismoName: $localize`Mismo name (objeto nuevo) → NO notifica`,
+    cambiarNombre: $localize`Cambiar nombre → notifica`,
+  };
+
   readonly closingSystem = CUSTOM_EQUAL_SYSTEM;
   // equal custom: dos usuarios son "iguales" si tienen el mismo name.
   readonly user = signal({ name: 'Ada' }, { equal: (a, b) => a.name === b.name });
@@ -40,6 +50,6 @@ export class CustomEqualComponent {
     { line: '  { equal: (a, b) => a.name === b.name }', active: true },
     { line: ');', active: false },
     { line: '', active: false },
-    { line: "user.set({ name: 'Ada' }); // mismo name -> NO notifica", active: true },
+    { line: $localize`user.set({ name: 'Ada' }); // mismo name -> NO notifica`, active: true },
   ];
 }

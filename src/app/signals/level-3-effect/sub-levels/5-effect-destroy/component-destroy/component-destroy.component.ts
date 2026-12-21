@@ -9,6 +9,13 @@ import { RelojesDelHijo } from '../../../relojes-del-hijo';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComponentDestroyComponent {
+  protected readonly textos = {
+    relojDelHijo: $localize`Reloj del hijo`,
+    actualizarHora: $localize`Actualizar hora`,
+    apagarIntervalo: $localize`Apagar intervalo`,
+    prenderIntervalo: $localize`Prender intervalo`,
+  };
+
   /** Del padre, igual que en 3/2: así la única diferencia entre los dos hijos es el onCleanup. */
   readonly relojes = input.required<RelojesDelHijo>();
   readonly autoRefreshEvent = output<boolean>();

@@ -1,4 +1,4 @@
-<app-column-and-code-layout [codeLines]="lines()" concept="Las reglas leen el modelo.">
+<app-column-and-code-layout [codeLines]="lines()" [concept]="textos.lasReglasLeenElModelo">
   <!-- No intro on purpose: each switch lights the rule it wakes up in the code next to it. -->
   <section class="rgl">
     <div class="rgl-aparato" role="status">
@@ -21,12 +21,12 @@
     <div class="rgl-mandos">
       <label class="rgl-interruptor">
         <input type="checkbox" [formField]="panel.automatica" />
-        <code>automatica</code>
+        <code>{{ textos.automatica }}</code>
       </label>
 
       <div class="rgl-campo" [class.rgl-campo--apagado]="panel.frecuencia().disabled()">
         <label class="rgl-rotulo" for="rgl-frecuencia">
-          <code>frecuencia</code>
+          <code>{{ textos.frecuencia }}</code>
           <code class="rgl-valor">{{ modelo().frecuencia }}</code>
         </label>
         <input id="rgl-frecuencia" class="rgl-dial" type="range" [formField]="panel.frecuencia" />
@@ -39,14 +39,16 @@
 
       <label class="rgl-interruptor">
         <input type="checkbox" [formField]="panel.cifrar" />
-        <code>cifrar</code>
+        <code>{{ textos.cifrar }}</code>
       </label>
 
       <div class="rgl-campo rgl-campo--clave">
         @if (panel.clave().hidden()) {
-          <code class="rgl-oculto">clave: hidden</code>
+          <code class="rgl-oculto">{{ textos.claveHidden }}</code>
         } @else {
-          <label class="rgl-rotulo" for="rgl-clave"><code>clave</code></label>
+          <label class="rgl-rotulo" for="rgl-clave"
+            ><code>{{ textos.clave }}</code></label
+          >
           <input
             id="rgl-clave"
             class="rgl-texto"

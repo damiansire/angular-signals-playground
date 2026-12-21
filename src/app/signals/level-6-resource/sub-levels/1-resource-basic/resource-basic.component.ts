@@ -12,6 +12,15 @@ import { RESOURCE_BASIC_SYSTEM } from '../../resource-systems';
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })
 export class ResourceBasicComponent {
+  protected readonly textos = {
+    resourceConectaUnaPeticion: $localize`resource() conecta una petición reactiva con una carga async basada en Promise.`,
+    eligeUnUsuario: $localize`Elige un usuario (el #4 no existe).`,
+    estadoPasaPorLoading: $localize`El estado pasa por loading → resolved, o error con el #4.`,
+    eligeUnUsuarioRotulo: $localize`Elige un usuario (el #4 no existe)`,
+    cargando: $localize`⏳ Cargando…`,
+    recargar: $localize`Recargar`,
+  };
+
   readonly closingSystem = RESOURCE_BASIC_SYSTEM;
   // id seleccionable (el #4 no existe → demuestra el estado de error).
   readonly userId = signal(1);

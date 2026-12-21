@@ -130,8 +130,8 @@ export class EscenaArbolComponent extends EscenaDelManual {
   protected readonly descripcion = computed(() => {
     const caidas = this.caidas().length;
     return (
-      `Pantalla de la nave: ${this.armadas().length} de ${PIEZAS.length} piezas` +
-      (caidas ? `, ${caidas} fuera de su panel` : '')
+      $localize`Pantalla de la nave: ${this.armadas().length}:armadas: de ${PIEZAS.length}:total: piezas` +
+      (caidas ? $localize`, ${caidas}:caidas: fuera de su panel` : '')
     );
   });
 

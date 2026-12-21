@@ -28,6 +28,7 @@ import {
 import { PaginaDelManualComponent } from '../../manual/pagina-del-manual.component';
 import { EscenaArbolComponent } from '../../manual/escena-arbol.component';
 import { siguienteSinTocar } from '../../manual/guia.logica';
+import { HUECO, partes } from '../../../../libs/textos';
 
 /** Una pieza del renglón como la dibuja la consola; el cierre de `<article>` es el hueco. */
 interface PiezaVista {
@@ -44,7 +45,7 @@ const HOJA = 74;
 const PISO = 62;
 const NODO = { ancho: 64, alto: 22 };
 /** Los dos árboles que se comparan, en el orden en que se leen. */
-const ROTULOS = { antes: 'antes', despues: 'después' } as const;
+const ROTULOS = { antes: $localize`antes`, despues: $localize`después` } as const;
 /**
  * El ancho del árbol es el de su versión más ancha, la del bug: al mover el cierre los nodos se mudan
  * adentro del mismo lienzo, en vez de cambiar de escala todos juntos.
@@ -59,8 +60,8 @@ const PISTA_DEL_ARRASTRE = {
   // En renglones: el globo tiene el ancho de la nave y la pista cortaba en "o / usá". Y cada renglón
   // en trozos que no se parten: con el globo angosto (a 1280 y a 1024 de ancho) el renglón entero no
   // entra, y recortado decía "arrastı". Si no entra, baja el trozo entero.
-  puntero: [['Mantén el click', 'y arrastra,'], ['o usa ↑ ↓.']],
-  dedo: [['Mantén apretado', 'y arrastra.']],
+  puntero: [[$localize`Mantén el click`, $localize`y arrastra,`], [$localize`o usa ↑ ↓.`]],
+  dedo: [[$localize`Mantén apretado`, $localize`y arrastra.`]],
 } as const;
 
 /** Cuánto hay que mover el puntero para que tocar el cierre sea arrastrarlo. */
@@ -118,6 +119,13 @@ const LUGAR_EN_PORTADA = new Map(PORTADA.map((n) => [n.id, n]));
   styleUrl: './html-to-tree.component.css',
 })
 export class HtmlToTreeComponent {
+  protected readonly textos = {
+    tocaLosTags: $localize`Toca los tags.`,
+    mueveEl: partes($localize`Mueve el ${HUECO}:cierre:.`),
+    elHtmlDeLaPantalla: $localize`El HTML de la pantalla`,
+    moverElCierreDeArticle: $localize`Mover el cierre de article: arrástralo, tócalo o usa las flechas`,
+  };
+
   /** Se tocó "Leer" en la portada: la nave festeja que se abre su pantalla. */
   protected readonly abierta = signal(false);
   protected readonly portada = PORTADA.map((n, i) => {
@@ -219,15 +227,17 @@ export class HtmlToTreeComponent {
     const lugarDe = new Map(nodos.map((n) => [n.id, centro(n)]));
     const ramas = nodos
       .filter((n) => vistos.has(n.id) && n.padre)
-      .map((n) => `${TAG[n.id]} dentro de ${TAG[n.padre as NodoId]}`);
+      .map((n) => $localize`${TAG[n.id]}:hijo: dentro de ${TAG[n.padre as NodoId]}:padre:`);
     const visibles = [...cambian].filter((id) => vistos.has(id)).map((id) => TAG[id]);
     return {
       ancho: HOJAS * HOJA,
       alto: 2 * PISO + NODO.alto + 4,
       nodo: NODO,
       descripcion:
-        (ramas.length ? `Árbol de nodos: ${ramas.join(', ')}` : 'Árbol de nodos vacío') +
-        (visibles.length ? `. Cambian de padre: ${visibles.join(', ')}` : ''),
+        (ramas.length
+          ? $localize`Árbol de nodos: ${ramas.join(', ')}:ramas:`
+          : $localize`Árbol de nodos vacío`) +
+        (visibles.length ? $localize`. Cambian de padre: ${visibles.join(', ')}:nodos:` : ''),
       nodos: nodos.map((n) => {
         const { x, y } = centro(n);
         const arriba = n.padre ? lugarDe.get(n.padre) : undefined;

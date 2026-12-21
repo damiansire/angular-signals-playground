@@ -32,6 +32,15 @@ const FRECUENCIA_MAXIMA = 108;
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })
 export class SignalRulesComponent {
+  protected readonly textos = {
+    lasReglasLeenElModelo: $localize`Las reglas leen el modelo.`,
+    automatica: $localize`automatica`,
+    frecuencia: $localize`frecuencia`,
+    cifrar: $localize`cifrar`,
+    claveHidden: $localize`clave: hidden`,
+    clave: $localize`clave`,
+  };
+
   readonly closingSystem = SIGNAL_RULES_SYSTEM;
 
   readonly modelo = signal<PanelDelRepetidor>({
@@ -45,14 +54,14 @@ export class SignalRulesComponent {
     min(r.frecuencia, FRECUENCIA_MINIMA);
     max(r.frecuencia, FRECUENCIA_MAXIMA);
     disabled(r.frecuencia, ({ valueOf }) =>
-      valueOf(r.automatica) ? 'La elige el repetidor' : false,
+      valueOf(r.automatica) ? $localize`La elige el repetidor` : false,
     );
     hidden(r.clave, ({ valueOf }) => !valueOf(r.cifrar));
-    required(r.clave, { message: 'Falta la clave' });
+    required(r.clave, { message: $localize`Falta la clave` });
     // Reads another field, so moving the dial can break or fix a key nobody touched.
     validate(r.clave, ({ value, valueOf }) =>
       value().includes(String(valueOf(r.frecuencia)))
-        ? { kind: 'obvia', message: 'Contiene la frecuencia' }
+        ? { kind: 'obvia', message: $localize`Contiene la frecuencia` }
         : undefined,
     );
   });
@@ -73,22 +82,25 @@ export class SignalRulesComponent {
   readonly lines = computed<CodeLine[]>(() => {
     const errores = this.erroresDeClave().map((error) => error.kind);
     return [
-      { line: 'panel = form(this.modelo, (r) => {', active: false },
+      { line: $localize`panel = form(this.modelo, (r) => {`, active: false },
       {
-        line: '  disabled(r.frecuencia, (c) => c.valueOf(r.automatica));',
+        line: $localize`  disabled(r.frecuencia, (c) => c.valueOf(r.automatica));`,
         active: this.panel.frecuencia().disabled(),
       },
       {
-        line: '  hidden(r.clave, (c) => !c.valueOf(r.cifrar));',
+        line: $localize`  hidden(r.clave, (c) => !c.valueOf(r.cifrar));`,
         active: this.panel.clave().hidden(),
       },
-      { line: '  required(r.clave);', active: errores.includes('required') },
-      { line: '  validate(r.clave, (c) =>', active: errores.includes('obvia') },
+      { line: $localize`  required(r.clave);`, active: errores.includes('required') },
+      { line: $localize`  validate(r.clave, (c) =>`, active: errores.includes('obvia') },
       {
-        line: '    c.value().includes(c.valueOf(r.frecuencia))',
+        line: $localize`    c.value().includes(c.valueOf(r.frecuencia))`,
         active: errores.includes('obvia'),
       },
-      { line: '      ? { kind: "obvia" } : undefined);', active: errores.includes('obvia') },
+      {
+        line: $localize`      ? { kind: "obvia" } : undefined);`,
+        active: errores.includes('obvia'),
+      },
       { line: '});', active: false },
     ];
   });

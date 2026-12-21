@@ -52,8 +52,8 @@
     </g>
   </svg>
 
-  <p hacer>Corre.</p>
-  <p arreglo>Hazlo signal.</p>
+  <p hacer>{{ textos.corre }}</p>
+  <p arreglo>{{ textos.hazloSignal }}</p>
 
   <app-escena-signal
     escena
@@ -67,12 +67,12 @@
        lo que se toca: el código, con la declaración como hueco, y la corrida. -->
   <section consola class="scd">
     <div class="scd-izq">
-      <div class="scd-codigo" role="group" aria-label="El código que cambia el valor">
+      <div class="scd-codigo" role="group" [attr.aria-label]="textos.elCodigoQueCambiaElValor">
         <button
           type="button"
           class="scd-hueco"
           [class.scd-hueco--signal]="declaracion().esSignal"
-          [attr.aria-label]="'Cambiar la declaración: ' + declaracion().renglon"
+          [attr.aria-label]="textos.cambiarLaDeclaracionA(declaracion().renglon)"
           data-guia="declaracion"
           (click)="cambiarDeclaracion()"
         >
@@ -98,7 +98,7 @@
           [attr.data-cuenta]="arbol().total"
           (click)="correrCodigo()"
         >
-          &#9654; correr
+          &#9654; {{ textos.correr }}
         </button>
       </div>
     </div>

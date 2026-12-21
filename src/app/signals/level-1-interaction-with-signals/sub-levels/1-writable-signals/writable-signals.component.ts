@@ -29,14 +29,21 @@ const DINERO_INICIAL = 10;
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, CircuitoComponent, FormField],
 })
 export class WritableSignalsComponent {
+  protected readonly textos = {
+    cuantasMonedasDaSet: $localize`Cuántas monedas da set`,
+    cuanto: $localize`¿Cuánto?`,
+    escribeUnNumero: $localize`Escribe un número: la billetera quedó como estaba.`,
+  };
+
   readonly closingSystem = SET_SIGNAL_SYSTEM;
   readonly billeteras: readonly {
     readonly id: string;
+    readonly nombre: string;
     readonly monedas: WritableSignal<number>;
   }[] = [
-    { id: 'capitan', monedas: signal(0) },
-    { id: 'naveA', monedas: signal(0) },
-    { id: 'naveB', monedas: signal(0) },
+    { id: 'capitan', nombre: $localize`capitan`, monedas: signal(0) },
+    { id: 'naveA', nombre: $localize`naveA`, monedas: signal(0) },
+    { id: 'naveB', nombre: $localize`naveB`, monedas: signal(0) },
   ];
   // A cleared number input writes null, so the draft cannot be a plain number.
   readonly draft = signal<number | null>(null);
@@ -47,14 +54,14 @@ export class WritableSignalsComponent {
   readonly rejected = signal(false);
   /** The wallets that already got their money (J9): the hand goes to the next one. */
   private readonly dadas = signal<ReadonlySet<string>>(new Set());
-  private readonly ultima = signal('capitan');
+  private readonly ultima = signal(this.billeteras[0].nombre);
 
   private readonly circuito = viewChild<CircuitoComponent>('circuito');
 
   readonly nodos = computed<NodoCircuito[]>(() =>
     this.billeteras.map((b, i) => ({
       id: b.id,
-      nombre: b.id,
+      nombre: b.nombre,
       valor: String(b.monedas()),
       tono: 'fuente',
       col: i + 1,
@@ -64,8 +71,8 @@ export class WritableSignalsComponent {
 
   readonly lines = computed<CodeLine[]>(() => [
     { line: `${this.ultima()} = signal(0);`, active: true },
-    { line: 'dar(cuanto) {', active: false },
-    { line: `    this.${this.ultima()}.set(cuanto);`, active: true },
+    { line: $localize`dar(cuanto) {`, active: false },
+    { line: $localize`    this.${this.ultima()}:billetera:.set(cuanto);`, active: true },
     { line: '}', active: false },
   ]);
 
@@ -91,7 +98,7 @@ export class WritableSignalsComponent {
       this.circuito()?.despedirValor(id, String(billetera.monedas()));
     }
     billetera.monedas.set(inputValue);
-    this.ultima.set(id);
+    this.ultima.set(billetera.nombre);
     this.dadas.update((dadas) => new Set(dadas).add(id));
   }
 

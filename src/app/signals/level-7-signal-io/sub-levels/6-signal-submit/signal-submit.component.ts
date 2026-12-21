@@ -24,8 +24,8 @@ const VACIA: Transmision = { canal: '', mensaje: '' };
 const ESPERA_DE_TECLAS_MS = 350;
 const VERIFICAR_CANAL_MS = 800;
 const CRUZAR_EL_ESPACIO_MS = 1100;
-const CANAL_OCUPADO = 'ruido';
-const CANAL_QUE_REBOTA = 'eco';
+const CANAL_OCUPADO = $localize`ruido`;
+const CANAL_QUE_REBOTA = $localize`eco`;
 
 /** Always resolves: an aborted wait only has to stop its timer, nobody reads its result. */
 function esperar(ms: number, corte: AbortSignal): Promise<void> {
@@ -48,17 +48,25 @@ function esperar(ms: number, corte: AbortSignal): Promise<void> {
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })
 export class SignalSubmitComponent {
+  protected readonly textos = {
+    submitRetieneLoNoVerificado: $localize`submit() retiene lo no verificado.`,
+    canal: $localize`canal`,
+    mensaje: $localize`mensaje`,
+    retenida: $localize`retenida`,
+    transmisionesEnviadas: $localize`Transmisiones enviadas`,
+  };
+
   readonly closingSystem = SIGNAL_SUBMIT_SYSTEM;
   readonly cruceMs = CRUZAR_EL_ESPACIO_MS;
-  readonly canales = ['alfa', CANAL_OCUPADO, CANAL_QUE_REBOTA] as const;
+  readonly canales = [$localize`alfa`, CANAL_OCUPADO, CANAL_QUE_REBOTA] as const;
 
   private readonly corte = new AbortController();
 
   readonly modelo = signal<Transmision>({ ...VACIA });
 
   readonly transmision = form(this.modelo, (t) => {
-    required(t.canal, { message: 'Falta el canal' });
-    required(t.mensaje, { message: 'Falta el mensaje' });
+    required(t.canal, { message: $localize`Falta el canal` });
+    required(t.mensaje, { message: $localize`Falta el mensaje` });
     debounce(t.canal, ESPERA_DE_TECLAS_MS);
     validateAsync(t.canal, {
       params: ({ value }) => value(),
@@ -70,8 +78,9 @@ export class SignalSubmitComponent {
             return params === CANAL_OCUPADO;
           },
         }),
-      onSuccess: (ocupado) => (ocupado ? { kind: 'ocupado', message: 'Canal ocupado' } : undefined),
-      onError: () => ({ kind: 'sin-respuesta', message: 'No se pudo verificar' }),
+      onSuccess: (ocupado) =>
+        ocupado ? { kind: 'ocupado', message: $localize`Canal ocupado` } : undefined,
+      onError: () => ({ kind: 'sin-respuesta', message: $localize`No se pudo verificar` }),
     });
   });
 
@@ -97,14 +106,17 @@ export class SignalSubmitComponent {
   readonly lines = computed<CodeLine[]>(() => {
     const etapa = this.etapa();
     return [
-      { line: 'f = form(this.modelo, (t) => {', active: false },
-      { line: '  debounce(t.canal, 350);', active: etapa === 'debounce' },
-      { line: '  validateAsync(t.canal, { ... });', active: etapa === 'pending' },
+      { line: $localize`f = form(this.modelo, (t) => {`, active: false },
+      { line: $localize`  debounce(t.canal, 350);`, active: etapa === 'debounce' },
+      { line: $localize`  validateAsync(t.canal, { ... });`, active: etapa === 'pending' },
       { line: '});', active: false },
       { line: '', active: false },
       { line: 'submit(this.f, {', active: etapa === 'submitting' },
       { line: '  ignoreValidators: "none",', active: etapa === 'pending' },
-      { line: '  action: () => transmitir(this.modelo()),', active: etapa === 'submitting' },
+      {
+        line: $localize`  action: () => transmitir(this.modelo()),`,
+        active: etapa === 'submitting',
+      },
       { line: '});', active: etapa === 'submitting' },
     ];
   });
@@ -133,7 +145,7 @@ export class SignalSubmitComponent {
         // Destroyed mid-flight: the form is gone, so nothing must be written or reset.
         if (this.corte.signal.aborted) return undefined;
         if (canal === CANAL_QUE_REBOTA) {
-          return { kind: 'rebote', fieldTree: f.canal, message: 'La señal rebotó' };
+          return { kind: 'rebote', fieldTree: f.canal, message: $localize`La señal rebotó` };
         }
         this.enviados.update((lista) => [...lista, mensaje]);
         f().reset({ ...VACIA });

@@ -11,16 +11,16 @@ const knob = (label: string, positions = 2) => [{ id: K, positions, label }];
 
 /** 8/1 · el viewChild no existe todavía cuando se construye el componente. */
 export const VIEW_CHILD_SYSTEM: ManipulableChallenge = {
-  knobs: knob('leer la query al construir o después del render'),
-  gauges: [{ id: 'encontrado', label: 'encontrado' }],
-  action: 'montar',
+  knobs: knob($localize`leer la query al construir o después del render`),
+  gauges: [{ id: 'encontrado', label: $localize`encontrado` }],
+  action: $localize`montar`,
   start: { encontrado: 0 },
   code: (k) => [
-    { text: 'readonly caja = viewChild<ElementRef<HTMLElement>>("caja");' },
+    { text: $localize`readonly caja = viewChild<ElementRef<HTMLElement>>("caja");` },
     { text: '' },
     k[K] === 1
-      ? { text: 'afterRenderEffect({ read: () => medir(this.caja()) });', knob: K }
-      : { text: 'const alto = this.caja()!.nativeElement.offsetHeight;', knob: K },
+      ? { text: $localize`afterRenderEffect({ read: () => medir(this.caja()) });`, knob: K }
+      : { text: $localize`const alto = this.caja()!.nativeElement.offsetHeight;`, knob: K },
   ],
   // En el constructor la vista no se creó: la query devuelve undefined.
   settle: (s: SystemState) => ({ encontrado: s.actions > 0 && s.knobs[K] === 1 ? 1 : 0 }),
@@ -29,16 +29,16 @@ export const VIEW_CHILD_SYSTEM: ManipulableChallenge = {
 
 /** 8/2 · untracked lee sin quedar suscripto. */
 export const RXJS_INTEROP_SYSTEM: ManipulableChallenge = {
-  knobs: knob('leer el signal auxiliar suscribiéndose o no'),
-  gauges: [{ id: 'sobrantes', label: 'corridas sobrantes' }],
-  action: 'cambiar el auxiliar',
+  knobs: knob($localize`leer el signal auxiliar suscribiéndose o no`),
+  gauges: [{ id: 'sobrantes', label: $localize`corridas sobrantes` }],
+  action: $localize`cambiar el auxiliar`,
   start: { sobrantes: 0 },
   code: (k) => [
     { text: 'effect(() => {' },
-    { text: '  const q = consulta();' },
+    { text: $localize`  const q = consulta();` },
     k[K] === 1
-      ? { text: '  enviar(q, untracked(pagina));', knob: K }
-      : { text: '  enviar(q, pagina());', knob: K },
+      ? { text: $localize`  enviar(q, untracked(pagina));`, knob: K }
+      : { text: $localize`  enviar(q, pagina());`, knob: K },
     { text: '});' },
   ],
   settle: (s: SystemState) => ({ sobrantes: s.knobs[K] === 1 ? 0 : s.actions }),
@@ -50,19 +50,19 @@ export const RXJS_INTEROP_SYSTEM: ManipulableChallenge = {
  * the component is built: there are no rows yet, the same empty query as 8/1.
  */
 export const VIEW_CHILDREN_SYSTEM: ManipulableChallenge = {
-  knobs: knob('copiar la lista una vez o leer la query'),
+  knobs: knob($localize`copiar la lista una vez o leer la query`),
   gauges: [
-    { id: 'vistos', label: 'vistos' },
-    { id: 'reales', label: 'reales' },
+    { id: 'vistos', label: $localize`vistos` },
+    { id: 'reales', label: $localize`reales` },
   ],
-  action: 'agregar una fila',
+  action: $localize`agregar una fila`,
   start: { vistos: 0, reales: 3 },
   code: (k) => [
-    { text: 'readonly filas = viewChildren<ElementRef<HTMLElement>>("fila");' },
+    { text: $localize`readonly filas = viewChildren<ElementRef<HTMLElement>>("fila");` },
     { text: '' },
     k[K] === 1
-      ? { text: 'readonly total = computed(() => this.filas().length);', knob: K }
-      : { text: 'readonly total = this.filas().length;', knob: K },
+      ? { text: $localize`readonly total = computed(() => this.filas().length);`, knob: K }
+      : { text: $localize`readonly total = this.filas().length;`, knob: K },
   ],
   settle: (s: SystemState) => ({
     vistos: s.knobs[K] === 1 ? 3 + s.actions : 0,
@@ -73,12 +73,12 @@ export const VIEW_CHILDREN_SYSTEM: ManipulableChallenge = {
 
 /** 8/4 · lo que proyecta el padre no está en la vista del hijo. */
 export const CONTENT_QUERY_SYSTEM: ManipulableChallenge = {
-  knobs: knob('buscar en la vista propia o en lo proyectado'),
-  gauges: [{ id: 'encontrados', label: 'encontrados' }],
-  action: 'proyectar dos items',
+  knobs: knob($localize`buscar en la vista propia o en lo proyectado`),
+  gauges: [{ id: 'encontrados', label: $localize`encontrados` }],
+  action: $localize`proyectar dos items`,
   start: { encontrados: 0 },
   code: (k) => [
-    { text: '// el padre proyecta <app-item> con ng-content' },
+    { text: $localize`// el padre proyecta <app-item> con ng-content` },
     { text: '' },
     k[K] === 1
       ? { text: 'readonly items = contentChildren(ItemComponent);', knob: K }

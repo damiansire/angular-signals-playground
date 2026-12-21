@@ -46,6 +46,13 @@ const TOPE_DE_TOQUES = 16;
   },
 })
 export class PaginaDelManualComponent {
+  protected readonly textos = {
+    ley: (numero: number) => $localize`Ley ${numero}:numero:`,
+    muestrame: $localize`Muéstrame`,
+    leer: $localize`Leer`,
+    paginas: $localize`Páginas`,
+  };
+
   protected readonly datos = inject(PAGINA_DEL_MANUAL, { optional: true });
   /** Lo próximo que hay que tocar en la demo; `null` cuando ya no hace falta guiar. */
   readonly guia = input<string | null>(null);

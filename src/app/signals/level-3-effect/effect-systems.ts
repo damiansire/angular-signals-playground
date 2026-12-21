@@ -17,10 +17,12 @@ const LECTURA = 'lectura';
  * lado a lado lo dicen.
  */
 export const EFFECT_READS_SYSTEM: ManipulableChallenge = {
-  knobs: [{ id: LECTURA, positions: 2, label: 'mover la lectura adentro o afuera del effect' }],
+  knobs: [
+    { id: LECTURA, positions: 2, label: $localize`mover la lectura adentro o afuera del effect` },
+  ],
   gauges: [
     { id: 'count', label: 'count' },
-    { id: 'log', label: 'último log' },
+    { id: 'log', label: $localize`último log` },
   ],
   action: 'count +1',
   start: { count: 0, log: 0 },
@@ -58,9 +60,9 @@ const LIMPIEZA = 'limpieza';
  * ignora lo que devuelvas, así que el clearInterval no llega a correr nunca.
  */
 export const EFFECT_LEAK_SYSTEM: ManipulableChallenge = {
-  knobs: [{ id: LIMPIEZA, positions: 3, label: 'cambiar cómo se registra la limpieza' }],
-  gauges: [{ id: 'vivos', label: 'intervalos vivos' }],
-  action: 'destruir el componente',
+  knobs: [{ id: LIMPIEZA, positions: 3, label: $localize`cambiar cómo se registra la limpieza` }],
+  gauges: [{ id: 'vivos', label: $localize`intervalos vivos` }],
+  action: $localize`destruir el componente`,
   start: { vivos: 1 },
 
   code: (knobs) => {
@@ -84,7 +86,7 @@ export const EFFECT_LEAK_SYSTEM: ManipulableChallenge = {
     return [
       { text: 'effect(() => {' },
       { text: '  const id = setInterval(tick, 1000);' },
-      { text: '  // nadie lo apaga', knob: LIMPIEZA },
+      { text: $localize`  // nadie lo apaga`, knob: LIMPIEZA },
       { text: '});' },
     ];
   },
@@ -104,12 +106,12 @@ export const EFFECT_LEAK_SYSTEM: ManipulableChallenge = {
  * sola vez (al destruir el componente), así que entre re-ejecuciones no pasa nada.
  */
 export const EFFECT_CLEANUP_SYSTEM: ManipulableChallenge = {
-  knobs: [{ id: LIMPIEZA, positions: 3, label: 'cambiar dónde se limpia el intervalo' }],
+  knobs: [{ id: LIMPIEZA, positions: 3, label: $localize`cambiar dónde se limpia el intervalo` }],
   gauges: [
-    { id: 'vivos', label: 'relojes vivos' },
-    { id: 'esperado', label: 'esperado' },
+    { id: 'vivos', label: $localize`relojes vivos` },
+    { id: 'esperado', label: $localize`esperado` },
   ],
-  action: 'prender y apagar',
+  action: $localize`prender y apagar`,
   start: { vivos: 1, esperado: 1 },
 
   code: (knobs) => {

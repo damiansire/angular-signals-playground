@@ -66,8 +66,7 @@ export class EscenaSignalComponent extends EscenaDelManual {
   });
   protected readonly descripcion = computed(
     () =>
-      `Pantalla de la nave: total ${this.valor()}, ` +
-      `${this.revisados()} de ${TOTAL_DE_NODOS} nodos revisados`,
+      $localize`Pantalla de la nave: total ${this.valor()}:valor:, ${this.revisados()}:revisados: de ${TOTAL_DE_NODOS}:total: nodos revisados`,
   );
   private nodos = new Map<string, { circulo: SVGCircleElement; depth: number }>();
   private hilos: SVGPathElement[] = [];
@@ -205,7 +204,7 @@ export class EscenaSignalComponent extends EscenaDelManual {
       'font-weight': 700,
       fill: '#b9aee0',
     });
-    rotulo.textContent = 'revisados';
+    rotulo.textContent = $localize`revisados`;
     const cuenta = el(pantalla, 'text', {
       x: x + ancho - 10,
       y: y + 18,

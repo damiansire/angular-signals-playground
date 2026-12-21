@@ -11,20 +11,20 @@ const knob = (label: string, positions = 2) => [{ id: K, positions, label }];
 
 /** 9/1 · medir en un effect lee el DOM del render anterior. */
 export const AFTER_RENDER_SYSTEM: ManipulableChallenge = {
-  knobs: knob('medir en el effect o después del render'),
+  knobs: knob($localize`medir en el effect o después del render`),
   gauges: [
-    { id: 'medido', label: 'alto medido' },
-    { id: 'real', label: 'alto real' },
+    { id: 'medido', label: $localize`alto medido` },
+    { id: 'real', label: $localize`alto real` },
   ],
-  action: 'sumar una fila',
+  action: $localize`sumar una fila`,
   start: { medido: 200, real: 200 },
   code: (k) => [
     k[K] === 1
       ? { text: 'afterRenderEffect({ read: () => {', knob: K }
       : { text: 'effect(() => {', knob: K },
-    { text: '  filas(); // re-mide al crecer' },
-    { text: '  const alto = panel().nativeElement.offsetHeight;' },
-    { text: '  acomodar(alto);' },
+    { text: $localize`  filas(); // re-mide al crecer` },
+    { text: $localize`  const alto = panel().nativeElement.offsetHeight;` },
+    { text: $localize`  acomodar(alto);` },
     k[K] === 1 ? { text: '} });' } : { text: '});' },
   ],
   // offsetHeight no miente: fuerza el layout y da el alto de lo que HAY en el DOM. El problema
@@ -40,19 +40,19 @@ export const AFTER_RENDER_SYSTEM: ManipulableChallenge = {
 
 /** 9/2 · sin limpieza, cada corrida deja su listener colgado. */
 export const ON_CLEANUP_SYSTEM: ManipulableChallenge = {
-  knobs: knob('registrar la limpieza del listener o no'),
+  knobs: knob($localize`registrar la limpieza del listener o no`),
   gauges: [
-    { id: 'vivos', label: 'listeners vivos' },
-    { id: 'esperado', label: 'esperado' },
+    { id: 'vivos', label: $localize`listeners vivos` },
+    { id: 'esperado', label: $localize`esperado` },
   ],
-  action: 'cambiar de panel',
+  action: $localize`cambiar de panel`,
   start: { vivos: 1, esperado: 1 },
   code: (k) => [
     { text: 'afterRenderEffect({ read: (onCleanup) => {' },
-    { text: '  const off = escuchar(panel());' },
+    { text: $localize`  const off = escuchar(panel());` },
     k[K] === 1
       ? { text: '  onCleanup(off);', knob: K }
-      : { text: '  // el listener queda', knob: K },
+      : { text: $localize`  // el listener queda`, knob: K },
     { text: '} });' },
   ],
   settle: (s: SystemState) => ({

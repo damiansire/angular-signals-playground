@@ -12,6 +12,14 @@ import { CONTENT_QUERY_SYSTEM } from '../../queries-systems';
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, TagListComponent],
 })
 export class ContentQueriesComponent {
+  protected readonly textos = {
+    queriesDeContenidoBuscan: $localize`Las queries de contenido buscan en lo que el PADRE proyecta dentro del hijo (ng-content), como signals.`,
+    agregaYQuitaTags: $localize`Agrega y quita tags.`,
+    elHijoCuentaLosProyectados: $localize`El hijo cuenta los elementos proyectados sin recibir nada por input: los descubre del contenido.`,
+    agregar: $localize`Agregar`,
+    quitar: $localize`Quitar`,
+  };
+
   readonly closingSystem = CONTENT_QUERY_SYSTEM;
   readonly names = signal<string[]>(['Ada', 'Alan', 'Grace']);
   private readonly pool = ['Ada', 'Alan', 'Grace', 'Linus', 'Margaret'];
@@ -25,11 +33,11 @@ export class ContentQueriesComponent {
   }
 
   readonly lines: CodeLine[] = [
-    { line: '// En el hijo (app-tag-list):', active: false },
+    { line: $localize`// En el hijo (app-tag-list):`, active: false },
     { line: 'tags = contentChildren("tag");', active: true },
     { line: 'first = contentChild("tag");', active: true },
     { line: '', active: false },
-    { line: '// En el padre, contenido proyectado:', active: false },
+    { line: $localize`// En el padre, contenido proyectado:`, active: false },
     { line: '<app-tag-list>', active: false },
     { line: '  @for (n of names(); track $index) {', active: false },
     { line: '    <span #tag>{{ n }}</span>', active: false },

@@ -28,11 +28,12 @@ export class ComputedSignalsComponent {
   readonly closingSystem = COMPUTED_BASIC_SYSTEM;
   readonly billeteras: readonly {
     readonly id: string;
+    readonly nombre: string;
     readonly monedas: WritableSignal<number>;
   }[] = [
-    { id: 'capitan', monedas: signal(10) },
-    { id: 'naveA', monedas: signal(10) },
-    { id: 'naveB', monedas: signal(10) },
+    { id: 'capitan', nombre: $localize`capitan`, monedas: signal(10) },
+    { id: 'naveA', nombre: $localize`naveA`, monedas: signal(10) },
+    { id: 'naveB', nombre: $localize`naveB`, monedas: signal(10) },
   ];
   readonly flota = computed(() => this.billeteras.reduce((suma, b) => suma + b.monedas(), 0));
   /** Angie asks to change one wallet (J9): until then the hand points at Nave A's. */
@@ -44,23 +45,23 @@ export class ComputedSignalsComponent {
   readonly nodos = computed<NodoCircuito[]>(() => [
     ...this.billeteras.map((b, i) => ({
       id: b.id,
-      nombre: b.id,
+      nombre: b.nombre,
       valor: String(b.monedas()),
       tono: 'fuente' as const,
       col: 1,
       fila: i + 1,
-      accion: `Darle una moneda a ${b.id}`,
+      accion: $localize`Darle una moneda a ${b.nombre}:billetera:`,
     })),
     {
       id: 'flota',
-      nombre: 'flota',
+      nombre: $localize`flota`,
       valor: String(this.flota()),
       tono: 'derivado',
       col: 2,
       fila: 1,
       alto: 3,
       cerrado: true,
-      accion: 'Intentar escribir el total a mano',
+      accion: $localize`Intentar escribir el total a mano`,
     },
   ]);
 
@@ -72,7 +73,7 @@ export class ComputedSignalsComponent {
     const billetera = this.billeteras.find((b) => b.id === id);
     // Un computed no tiene `set`: la única forma de cambiarlo es cambiar de lo que depende.
     if (!billetera) {
-      this.circuito()?.rebotar('flota', 'es derivado');
+      this.circuito()?.rebotar('flota', $localize`es derivado`);
       return;
     }
     billetera.monedas.update((m) => m + 1);
@@ -80,11 +81,11 @@ export class ComputedSignalsComponent {
   }
 
   readonly lines: CodeLine[] = [
-    { line: 'capitan = signal(10);', active: false },
-    { line: 'naveA = signal(10);', active: false },
-    { line: 'naveB = signal(10);', active: false },
-    { line: 'flota = computed(() => {', active: true },
-    { line: '  return capitan() + naveA() + naveB();', active: true },
+    { line: $localize`capitan = signal(10);`, active: false },
+    { line: $localize`naveA = signal(10);`, active: false },
+    { line: $localize`naveB = signal(10);`, active: false },
+    { line: $localize`flota = computed(() => {`, active: true },
+    { line: $localize`  return capitan() + naveA() + naveB();`, active: true },
     { line: '});', active: true },
   ];
 }

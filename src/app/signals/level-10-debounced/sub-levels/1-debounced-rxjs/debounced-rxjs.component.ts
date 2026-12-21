@@ -6,6 +6,7 @@ import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { DEBOUNCE_RXJS_SYSTEM } from '../../debounce-systems';
+import { HUECO, partes } from '../../../../libs/textos';
 
 @Component({
   selector: 'app-debounced-rxjs',
@@ -14,6 +15,16 @@ import { DEBOUNCE_RXJS_SYSTEM } from '../../debounce-systems';
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })
 export class DebouncedRxjsComponent {
+  protected readonly textos = {
+    toObservableLlevaASignal: $localize`toObservable lleva el signal a RxJS, debounceTime espera, y toSignal lo trae de vuelta.`,
+    escribeRapidoEnElBuscador: $localize`Escribe rápido en el buscador.`,
+    inmediatoCambiaConCadaTecla: $localize`'Inmediato' cambia con cada tecla; 'Debounced' recién se actualiza 400ms después de que paras.`,
+    buscar: $localize`Buscar`,
+    escribeAlgo: $localize`Escribe algo…`,
+    inmediato: partes($localize`Inmediato: ${HUECO}:consulta:`),
+    vacio: $localize`(vacío)`,
+  };
+
   readonly closingSystem = DEBOUNCE_RXJS_SYSTEM;
   readonly query = signal('');
   readonly queryField = form(this.query);

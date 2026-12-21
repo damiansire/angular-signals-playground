@@ -1,7 +1,7 @@
 <app-concept-card
-  concept="Un effect() corre la primera vez y cada vez que cambia un signal que LEE."
-  action="Toca Count2. Count1 late solo con las animaciones activas."
-  observe="Si Count1 late solo, su effect corre igual: reacciona a cualquier cambio del signal, no solo a tus clicks."
+  [concept]="textos.unEffectCorreLaPrimeraVez"
+  [action]="textos.tocaCount2"
+  [observe]="textos.siCount1LateSolo"
 />
 
 <div class="flex justify-around">
@@ -32,9 +32,10 @@
   </div>
   <div class="flex-grow px-10">
     <app-event-history
-      title="Corridas del effect"
+      [title]="textos.corridasDelEffect"
+      [attr.title]="textos.corridasDelEffect"
       [history]="appEventHistory()"
-      stateName="Valor:"
+      [stateName]="textos.valor"
     ></app-event-history>
   </div>
   <div>

@@ -34,9 +34,9 @@
     }
   </svg>
 
-  <p hacer>Toca los tags.</p>
+  <p hacer>{{ textos.tocaLosTags }}</p>
   <p arreglo class="htt-arreglo">
-    Mueve el <code>&lt;/article&gt;</code>.
+    {{ textos.mueveEl[0] }}<code>&lt;/article&gt;</code>{{ textos.mueveEl[1] }}
     <!-- Cómo se mueve, chiquito y en tinta suave; se pliega cuando ya se lo movió a mano. -->
     <span class="htt-pista" [class.htt-pista--a-la-vista]="pista()" [attr.aria-hidden]="!pista()">
       <span>
@@ -65,7 +65,7 @@
        mismo HTML como árbol de nodos, que es como se lee, antes y después de mover el cierre; y lo
        que se dibuja (`escena-arbol`). -->
   <section consola class="htt" [class.htt--arrastrando]="arrastre() !== null">
-    <div class="htt-codigo" role="group" aria-label="El HTML de la pantalla">
+    <div class="htt-codigo" role="group" [attr.aria-label]="textos.elHtmlDeLaPantalla">
       @for (r of renglones(); track $index) {
         <span
           class="htt-linea"
@@ -101,7 +101,7 @@
                   [class.htt-hueco--arrastrando]="arrastre() !== null"
                   [style.--arrastre.px]="arrastre()?.dy"
                   [attr.aria-pressed]="arreglado()"
-                  aria-label="Mover el cierre de article: arrástralo, tócalo o usa las flechas"
+                  [attr.aria-label]="textos.moverElCierreDeArticle"
                   data-guia="cierre"
                   (click)="moverCierre()"
                   (keydown)="teclaDelCierre($event)"

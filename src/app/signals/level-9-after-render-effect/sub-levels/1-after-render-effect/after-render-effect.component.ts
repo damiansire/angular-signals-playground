@@ -11,6 +11,7 @@ import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { AFTER_RENDER_SYSTEM } from '../../after-render-systems';
+import { HUECO, partes } from '../../../../libs/textos';
 
 @Component({
   selector: 'app-after-render-effect',
@@ -19,8 +20,17 @@ import { AFTER_RENDER_SYSTEM } from '../../after-render-systems';
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })
 export class AfterRenderEffectComponent {
+  protected readonly textos = {
+    afterRenderEffectCorreDespues: $localize`afterRenderEffect() corre después del render: es el lugar para leer o medir el DOM real.`,
+    editaElTexto: $localize`Edita el texto del campo.`,
+    elAnchoSeMide: $localize`El ancho en píxeles se mide del elemento ya renderizado y se actualiza tras cada render.`,
+    texto: $localize`Texto`,
+    textoRenderizado: $localize`Texto renderizado (medido):`,
+    anchoReal: partes($localize`Ancho real: ${HUECO}:ancho:`),
+  };
+
   readonly closingSystem = AFTER_RENDER_SYSTEM;
-  readonly text = signal('Escribe algo y miro su ancho');
+  readonly text = signal($localize`Escribe algo y miro su ancho`);
   readonly textField = form(this.text);
   private readonly measured = viewChild.required<ElementRef<HTMLElement>>('measured');
 
@@ -44,7 +54,7 @@ export class AfterRenderEffectComponent {
     { line: 'measured = viewChild.required<ElementRef>("measured");', active: false },
     { line: '', active: false },
     { line: 'afterRenderEffect({', active: true },
-    { line: '  read: () => { // DESPUÉS del render', active: true },
+    { line: $localize`  read: () => { // DESPUÉS del render`, active: true },
     { line: '    const el = this.measured().nativeElement;', active: true },
     { line: '    this.widthPx.set(el.getBoundingClientRect().width);', active: true },
     { line: '  },', active: true },

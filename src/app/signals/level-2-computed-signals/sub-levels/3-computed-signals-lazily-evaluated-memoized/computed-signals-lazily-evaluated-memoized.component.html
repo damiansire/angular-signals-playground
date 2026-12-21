@@ -3,12 +3,19 @@
     <div class="lab__demo">
       <app-circuito #circuito [nodos]="nodos()" [enlaces]="enlaces" />
       <div class="lab__acciones">
-        <button type="button" data-guia="cargar" (click)="cargar()">Cargar mercadería</button>
-        <button type="button" data-guia="mirar" (click)="mirar()"><code>tablero()</code></button>
-        <button type="button" (click)="repetirCarga()"><code>carga.set(igual)</code></button>
+        <button type="button" data-guia="cargar" (click)="cargar()">
+          {{ textos.cargarMercaderia }}
+        </button>
+        <button type="button" data-guia="mirar" (click)="mirar()">
+          <code>{{ textos.tablero }}</code>
+        </button>
+        <button type="button" (click)="repetirCarga()">
+          <code>{{ textos.cargaSetIgual }}</code>
+        </button>
       </div>
+      <!-- prettier-ignore -->
       <code class="lab__lectura" role="status"
-        >miradas = {{ miradas() }} · recuentos = {{ recuentos() }}</code
+        >{{ textos.miradasYRecuentos(miradas(), recuentos()) }}</code
       >
     </div>
   </div>

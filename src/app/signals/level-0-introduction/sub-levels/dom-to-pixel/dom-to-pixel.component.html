@@ -20,7 +20,7 @@
         stroke-width="1.4"
         stroke-dasharray="4 4"
       />
-      <text x="180" y="120" text-anchor="middle" fill="#ffb3b3">capas caras</text>
+      <text x="180" y="120" text-anchor="middle" fill="#ffb3b3">{{ textos.capasCaras }}</text>
     </g>
     <path
       class="pmp-trazo"
@@ -61,8 +61,8 @@
     }
   </svg>
 
-  <p hacer>Corre.</p>
-  <p arreglo>Cambia la propiedad.</p>
+  <p hacer>{{ textos.corre }}</p>
+  <p arreglo>{{ textos.cambiaLaPropiedad }}</p>
 
   <app-escena-costo
     escena
@@ -76,13 +76,13 @@
        que corre una y otra vez, con la propiedad como hueco, y la corrida. -->
   <section consola class="dtp">
     <div class="dtp-izq">
-      <div class="dtp-codigo" role="group" aria-label="El código de cada cuadro">
+      <div class="dtp-codigo" role="group" [attr.aria-label]="textos.elCodigoDeCadaCuadro">
         <span class="dtp-linea" [innerHTML]="arranque"></span>
         <button
           type="button"
           class="dtp-hueco"
           [class.dtp-hueco--barato]="barato()"
-          [attr.aria-label]="'Cambiar la propiedad: ' + cambio().propiedad"
+          [attr.aria-label]="textos.cambiarLaPropiedadA(cambio().propiedad)"
           data-guia="propiedad"
           (click)="cambiarPropiedad()"
         >
@@ -101,7 +101,7 @@
           [attr.data-cuenta]="corrida()?.n ?? 0"
           (click)="correr()"
         >
-          &#9654; correr
+          &#9654; {{ textos.correr }}
         </button>
       </div>
     </div>

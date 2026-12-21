@@ -34,11 +34,17 @@ const renglon = (texto: string) => conCortes(SANGRIA + texto);
   styleUrls: ['./manual-sync-pain.component.css', '../../manual/portada.css'],
 })
 export class ManualSyncPainComponent {
+  protected readonly textos = {
+    sumaYMiraElPanel: $localize`Suma y mira el panel.`,
+    completaElHandlerYSuma: $localize`Completa el handler y suma.`,
+    elHandlerDeIncrement: $localize`El handler de increment`,
+  };
+
   /** El panel de la portada: el lápiz escribió los dos primeros, y el tercero quedó viejo. */
   protected readonly filasDePortada = [
     { rotulo: '#count', valor: '3', vieja: false },
-    { rotulo: '#mult2', valor: 'No', vieja: false },
-    { rotulo: '#mult3', valor: 'No', vieja: true },
+    { rotulo: '#mult2', valor: $localize`No`, vieja: false },
+    { rotulo: '#mult3', valor: $localize`No`, vieja: true },
   ];
 
   protected readonly panel = signal<PanelAMano>(PANEL_INICIAL);
@@ -54,10 +60,10 @@ export class ManualSyncPainComponent {
     renglon("querySelector('#count').textContent = count"),
   ];
   // Las del hueco van sin sangría de texto: la pone el botón, así el subrayado no la toma.
-  protected readonly faltan = conCortes('// falta #mult2 y #mult3');
+  protected readonly faltan = conCortes($localize`// falta #mult2 y #mult3`);
   protected readonly agregadas = [
-    conCortes("querySelector('#mult2').textContent = count % 2 ? 'No' : 'Sí'"),
-    conCortes("querySelector('#mult3').textContent = count % 3 ? 'No' : 'Sí'"),
+    conCortes($localize`querySelector('#mult2').textContent = count % 2 ? 'No' : 'Sí'`),
+    conCortes($localize`querySelector('#mult3').textContent = count % 3 ? 'No' : 'Sí'`),
   ];
 
   private readonly viejos = computed(() => new Set(staleSpots(this.panel())));

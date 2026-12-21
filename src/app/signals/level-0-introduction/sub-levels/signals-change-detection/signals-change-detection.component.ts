@@ -26,6 +26,15 @@ import { conCortes, masLargo } from '../../../../libs/cortes-de-codigo';
   styleUrls: ['./signals-change-detection.component.css', '../../manual/portada.css'],
 })
 export class SignalsChangeDetectionComponent {
+  protected readonly textos = {
+    corre: $localize`Corre.`,
+    hazloSignal: $localize`Hazlo signal.`,
+    elCodigoQueCambiaElValor: $localize`El código que cambia el valor`,
+    cambiarLaDeclaracionA: (declaracion: string) =>
+      $localize`Cambiar la declaración: ${declaracion}:declaracion:`,
+    correr: $localize`correr`,
+  };
+
   /** El árbol de la portada: los dos `<p>` (verdes) son los que leen el valor de la caja. */
   protected readonly nodosDePortada = [
     { x: 150, y: 22, i: 1, lee: false },

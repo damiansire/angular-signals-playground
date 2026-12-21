@@ -33,6 +33,17 @@ import { RelojesDelHijo } from '../../relojes-del-hijo';
   ],
 })
 export class DestroyEffectComponent {
+  protected readonly textos = {
+    concepto: $localize`Un effect() se destruye con el componente, pero un setInterval que arrancó adentro NO se limpia solo.`,
+    queHacer: $localize`Prende el intervalo y después destruye al hijo.`,
+    queObservar: $localize`El reloj desaparece, pero los latidos SIGUEN subiendo: el intervalo quedó vivo (leak, a propósito).`,
+    destruirHijo: $localize`Destruir hijo`,
+    latidos: $localize`Latidos:`,
+    notaDeLosLatidos: $localize`(sigue subiendo tras destruirlo: leak a propósito)`,
+    ultimosLatidos: $localize`Últimos latidos`,
+    latido: $localize`Latido:`,
+  };
+
   readonly closingSystem = EFFECT_LEAK_SYSTEM;
   /**
    * Los latidos del hijo se cuentan en el padre porque lo que se quiere ver es justo lo que
@@ -44,17 +55,17 @@ export class DestroyEffectComponent {
   readonly autoRefresh = signal(false);
   readonly showComponent = signal(true);
   readonly lines = computed<CodeLine[]>(() => [
-    { line: '// en el hijo', active: false },
+    { line: $localize`// en el hijo`, active: false },
     { line: 'effect(() => {', active: false },
     { line: '  if (this.autoRefresh()) {', active: this.autoRefresh() },
     { line: '    this.intervalSave = setInterval(tick, 1000);', active: this.autoRefresh() },
     { line: '  } else {', active: !this.autoRefresh() },
-    { line: '    // al destruir el hijo nunca llega aquí (leak)', active: true },
+    { line: $localize`    // al destruir el hijo nunca llega aquí (leak)`, active: true },
     { line: '    clearInterval(this.intervalSave);', active: !this.autoRefresh() },
     { line: '  }', active: false },
     { line: '});', active: false },
     { line: '', active: false },
-    { line: '// en el padre', active: false },
+    { line: $localize`// en el padre`, active: false },
     { line: 'destroy() {', active: false },
     { line: '  this.showComponent.set(false);', active: false },
     { line: '}', active: false },

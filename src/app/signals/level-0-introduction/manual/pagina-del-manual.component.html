@@ -5,7 +5,7 @@
   @if (!enPortada()) {
     <header class="pm-cabeza">
       @if (datos; as d) {
-        <p class="pm-ley">Ley {{ d.numero }}</p>
+        <p class="pm-ley">{{ textos.ley(d.numero) }}</p>
         <h2 class="pm-titulo" id="manual-ley">{{ d.ley }}</h2>
         @if (enPantalla()) {
           <p class="pm-cabeza-nave">{{ d.enLaNave }}</p>
@@ -41,7 +41,7 @@
   <ng-template #mostrame>
     @if (guia() !== null || mostrando()) {
       <button type="button" class="pm-mostrar" [disabled]="mostrando()" (click)="mostrar()">
-        <span aria-hidden="true">&#9654;</span> Muéstrame
+        <span aria-hidden="true">&#9654;</span> {{ textos.muestrame }}
       </button>
     }
   </ng-template>
@@ -107,7 +107,7 @@
               <div class="pm-portada">
                 <ng-content select="[portada]" />
                 @if (datos; as d) {
-                  <p class="pm-ley">Ley {{ d.numero }}</p>
+                  <p class="pm-ley">{{ textos.ley(d.numero) }}</p>
                   <h2 class="pm-portada-titulo" id="manual-ley">{{ d.ley }}</h2>
                   <p class="pm-portada-nave">{{ d.enLaNave }}</p>
                   @if (d.marcas) {
@@ -117,14 +117,14 @@
                 <div class="pm-portada-botones">
                   <ng-container [ngTemplateOutlet]="volver" />
                   <button type="button" class="pm-leer" (click)="leer()">
-                    Leer <span aria-hidden="true">&rarr;</span>
+                    {{ textos.leer }} <span aria-hidden="true">&rarr;</span>
                   </button>
                 </div>
               </div>
             } @else {
               <ng-container [ngTemplateOutlet]="consola" />
               <!-- Volver, como pestaña sobre el borde de abajo de la pantalla. -->
-              <nav class="pm-paginas" aria-label="Páginas">
+              <nav class="pm-paginas" [attr.aria-label]="textos.paginas">
                 <ng-container [ngTemplateOutlet]="volver" />
               </nav>
             }

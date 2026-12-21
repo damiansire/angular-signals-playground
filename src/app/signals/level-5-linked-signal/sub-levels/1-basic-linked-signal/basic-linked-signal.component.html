@@ -1,17 +1,17 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="linkedSignal() es estado editable que se reinicia cuando cambia su fuente."
-  action="Elige una opción y después cambia la lista."
-  observe="Tu selección se reinicia a la primera opción de la nueva lista."
+  [concept]="textos.linkedSignalEsEstadoEditable"
+  [action]="textos.eligeUnaOpcion"
+  [observe]="textos.tuSeleccionSeReinicia"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white">
     <p class="text-sm text-gray-500 mb-4">
-      Elige un método de envío y luego cambia la lista: la selección se
-      <strong>reinicia</strong> a la primera opción.
+      {{ textos.eligeYCambia[0] }}<strong>{{ textos.eligeYCambia[1] }}</strong
+      >{{ textos.eligeYCambia[2] }}
     </p>
 
     <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">
-      Métodos disponibles
+      {{ textos.metodosDisponibles }}
     </p>
     <div class="flex flex-wrap gap-2 mb-5">
       @for (option of shippingOptions(); track option) {
@@ -32,19 +32,19 @@
     </div>
 
     <p class="text-lg mb-5">
-      Seleccionado:
-      <strong class="text-purple-700">{{ selectedOption() }}</strong>
+      {{ textos.seleccionado[0] }}<strong class="text-purple-700">{{ selectedOption() }}</strong
+      >{{ textos.seleccionado[1] }}
     </p>
 
     <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">
-      Cambiar la fuente
+      {{ textos.cambiarLaFuente }}
     </p>
     <div class="flex flex-wrap gap-2">
       <button type="button" class="flex-1 boton-tinta" (click)="useDomestic()">
-        Lista nacional
+        {{ textos.listaNacional }}
       </button>
       <button type="button" class="flex-1 boton-tinta" (click)="useInternational()">
-        Lista internacional
+        {{ textos.listaInternacional }}
       </button>
     </div>
   </section>

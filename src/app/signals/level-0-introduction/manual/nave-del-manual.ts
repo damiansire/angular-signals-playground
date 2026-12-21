@@ -24,7 +24,7 @@ const CARAS: Record<Animo, { cejas: number; ojos: number; alto: number }> = {
   contenta: { cejas: -4, ojos: 0.86, alto: -1 },
 };
 
-const QUEJAS = ['¡ey!', '¡piloto a bordo!', '¡la pintura!'];
+const QUEJAS = [$localize`¡ey!`, $localize`¡piloto a bordo!`, $localize`¡la pintura!`];
 
 /** Un muelle: un toque no fija una pose, le suma velocidad. Por eso los toques se acumulan. */
 interface Muelle {
@@ -406,7 +406,7 @@ export class NaveDelManual {
     this.empujar(-lado * 160 - (p.y < -10 ? 40 : 0), p.y < -10 ? 6 : 4);
     const harta = this.paciencia > 4;
     this.queja(
-      harta ? '¡basta!' : QUEJAS[Math.floor(azar(this.paciencia * 7.3) * QUEJAS.length)],
+      harta ? $localize`¡basta!` : QUEJAS[Math.floor(azar(this.paciencia * 7.3) * QUEJAS.length)],
       p.x,
       p.y,
     );

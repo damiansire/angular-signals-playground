@@ -11,6 +11,15 @@ import { ON_CLEANUP_SYSTEM } from '../../after-render-systems';
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent],
 })
 export class OnCleanupComponent {
+  protected readonly textos = {
+    onCleanupLimpiaUnEffect: $localize`onCleanup() limpia un effect antes de que vuelva a correr o cuando el componente se destruye: así no quedan leaks.`,
+    prendeYApagaElCronometro: $localize`Prende y apaga el cronómetro varias veces.`,
+    alApagarHaceClearInterval: $localize`Al apagar, onCleanup hace clearInterval: el tick se detiene y se cuenta una limpieza.`,
+    ticksYLimpiezas: (limpiezas: number) => $localize`ticks · limpiezas: ${limpiezas}:limpiezas:`,
+    apagar: $localize`Apagar (dispara onCleanup)`,
+    encender: $localize`Encender`,
+  };
+
   readonly closingSystem = ON_CLEANUP_SYSTEM;
   readonly running = signal(false);
   readonly ticks = signal(0);

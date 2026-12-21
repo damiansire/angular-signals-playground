@@ -42,10 +42,13 @@ const ANTES: readonly Renglon[] = [
   { sangria: 0, piezas: [abre('main')] },
   { sangria: 1, piezas: [abre('section')] },
   hoja(2, 'h2', 'Intro'),
-  hoja(2, 'p1', 'Un ejemplo'),
+  hoja(2, 'p1', $localize`Un ejemplo`),
   { sangria: 1, piezas: [cierra('section')] },
 ];
-const HIJOS_DE_ARTICLE: readonly Renglon[] = [hoja(2, 'h3', 'Título'), hoja(2, 'p2', 'Texto')];
+const HIJOS_DE_ARTICLE: readonly Renglon[] = [
+  hoja(2, 'h3', $localize`Título`),
+  hoja(2, 'p2', $localize`Texto`),
+];
 const FIN: Renglon = { sangria: 0, piezas: [cierra('main')] };
 
 /**

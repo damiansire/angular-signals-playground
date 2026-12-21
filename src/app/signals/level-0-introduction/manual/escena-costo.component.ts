@@ -55,7 +55,13 @@ interface Veredicto {
   readonly texto: SVGTextElement;
 }
 /** Hasta que se corre, lo que cuesta la propiedad del código no se sabe. */
-const SIN_CORRER = '¿?';
+const SIN_CORRER = $localize`¿?`;
+/** How each cost reads on screen; the `Costo` key stays for the logic. */
+const NOMBRE_DEL_COSTO: Record<Costo, string> = {
+  barato: $localize`barato`,
+  medio: $localize`medio`,
+  caro: $localize`caro`,
+};
 const GRIS = '#8a7fb5';
 /** Lo que hay entre el final de "DOM" y el borde, en unidades del dibujo. */
 const LUGAR_DE_LA_PROPIEDAD = 72;
@@ -97,13 +103,10 @@ export class EscenaCostoComponent extends EscenaDelManual {
     const c = this.corrida();
     const enElCodigo = this.enElCodigo();
     if (enElCodigo !== null && c?.propiedad !== enElCodigo) {
-      return `Pantalla de la nave: el pipeline de render, quieto; ${enElCodigo} todavía no corrió`;
+      return $localize`Pantalla de la nave: el pipeline de render, quieto; ${enElCodigo}:propiedad: todavía no corrió`;
     }
-    if (!c) return 'Pantalla de la nave: el pipeline de render, quieto';
-    return (
-      `Pantalla de la nave: ${c.propiedad} pasa por ${stagesTriggered(c.kind).join(', ')}; ` +
-      `cuesta ${renderCost(c.kind)}`
-    );
+    if (!c) return $localize`Pantalla de la nave: el pipeline de render, quieto`;
+    return $localize`Pantalla de la nave: ${c.propiedad}:propiedad: pasa por ${stagesTriggered(c.kind).join(', ')}:etapas:; cuesta ${NOMBRE_DEL_COSTO[renderCost(c.kind)]}:costo:`;
   });
 
   private estaciones: Estacion[] = [];
@@ -192,7 +195,7 @@ export class EscenaCostoComponent extends EscenaDelManual {
       'font-weight': 700,
       fill: '#ffb3b3',
     });
-    caras.textContent = 'capas caras';
+    caras.textContent = $localize`capas caras`;
 
     // El riel: todo el recorrido posible, punteado.
     for (let i = 0; i < ESTACIONES.length - 1; i++) {
@@ -327,7 +330,7 @@ export class EscenaCostoComponent extends EscenaDelManual {
     dibujo.add(() => {
       pulso?.remove();
       if (this.lectura) {
-        this.veredicto(costo, color);
+        this.veredicto(NOMBRE_DEL_COSTO[costo], color);
         if (t) {
           gsap.fromTo(
             this.lectura.costo.grupo,

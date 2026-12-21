@@ -30,6 +30,14 @@ const SANGRIA = '  ';
   styleUrls: ['./old-change-detection.component.css', '../../manual/portada.css'],
 })
 export class OldChangeDetectionComponent {
+  protected readonly textos = {
+    corre: $localize`Corre.`,
+    cambiaLaApi: $localize`Cambia la API.`,
+    elCodigoQueCambiaElValor: $localize`El código que cambia el valor`,
+    cambiarLaApiA: (api: string) => $localize`Cambiar la API: ${api}:api:`,
+    correr: $localize`correr`,
+  };
+
   /** El dibujo de la portada: el árbol, revisado entero, nodo por nodo desde la raíz. */
   protected readonly nodosDePortada = [
     { x: 170, y: 38, i: 2 },

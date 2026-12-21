@@ -2,13 +2,13 @@
   <div class="lab lab__demo">
     <app-circuito #circuito [nodos]="nodos()" />
     <div class="lab__acciones">
-      <label class="sr-only" for="signalSetInput">Cuántas monedas da set</label>
+      <label class="sr-only" for="signalSetInput">{{ textos.cuantasMonedasDaSet }}</label>
       <div class="lab__campo">
         <input
           id="signalSetInput"
           [formField]="draftField"
           type="number"
-          placeholder="¿Cuánto?"
+          [placeholder]="textos.cuanto"
           [attr.aria-invalid]="rejected() ? 'true' : null"
           (click)="escribirPorMi($event)"
           (input)="clearRejected()"
@@ -17,12 +17,12 @@
       </div>
       @for (b of billeteras; track b.id) {
         <button type="button" [attr.data-guia]="'set-' + b.id" (click)="setValue(b.id)">
-          <code>{{ b.id }}.set()</code>
+          <code>{{ b.nombre }}.set()</code>
         </button>
       }
     </div>
     @if (rejected()) {
-      <p class="lab__error" role="alert">Escribe un número: la billetera quedó como estaba.</p>
+      <p class="lab__error" role="alert">{{ textos.escribeUnNumero }}</p>
     }
   </div>
 </app-column-and-code-layout>

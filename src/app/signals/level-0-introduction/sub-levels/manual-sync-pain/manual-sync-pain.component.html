@@ -68,8 +68,8 @@
     </g>
   </svg>
 
-  <p hacer>Suma y mira el panel.</p>
-  <p arreglo>Completa el handler y suma.</p>
+  <p hacer>{{ textos.sumaYMiraElPanel }}</p>
+  <p arreglo>{{ textos.completaElHandlerYSuma }}</p>
 
   <app-escena-a-mano
     escena
@@ -83,7 +83,7 @@
        con su hueco, y la corrida. -->
   <section consola class="msp">
     <div class="msp-izq">
-      <div class="msp-codigo" role="group" aria-label="El handler de increment">
+      <div class="msp-codigo" role="group" [attr.aria-label]="textos.elHandlerDeIncrement">
         @for (r of antes; track $index) {
           <span class="msp-linea" [innerHTML]="r"></span>
         }

@@ -15,6 +15,7 @@ import { CircuitoComponent } from '../../../../components-draw/circuito/circuito
 import { EnlaceCircuito, NodoCircuito } from '../../../../components-draw/circuito/circuito.modelo';
 import { guiarConLaMano } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { SIGNAL_TYPES_SYSTEM } from '../../signals-systems';
+import { HUECO, partes } from '../../../../libs/textos';
 
 /** What the other two ships hold: the society's total adds them to this wallet. */
 const LAS_OTRAS = 20;
@@ -34,6 +35,12 @@ interface SignalKind {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TypesOfSignalsComponent {
+  protected readonly textos = {
+    probar: partes($localize`Probar ${HUECO}:set:`),
+    escribible: $localize`escribible`,
+    soloLectura: $localize`solo lectura`,
+  };
+
   readonly closingSystem = SIGNAL_TYPES_SYSTEM;
   /** 1/3 · The three boxes of the society: a ship's wallet, what the neighbor sees, the total. */
   readonly kinds: SignalKind[] = [
@@ -41,29 +48,29 @@ export class TypesOfSignalsComponent {
       id: 'writable',
       label: 'WritableSignal',
       writable: true,
-      description: 'La billetera: nace con signal(). Se lee y se escribe.',
+      description: $localize`La billetera: nace con signal(). Se lee y se escribe.`,
       code: [
-        { line: 'billetera = signal(10);', active: true },
-        { line: 'billetera.set(5);', active: false },
-        { line: 'billetera.update((m) => m + 1);', active: false },
+        { line: $localize`billetera = signal(10);`, active: true },
+        { line: $localize`billetera.set(5);`, active: false },
+        { line: $localize`billetera.update((m) => m + 1);`, active: false },
       ],
     },
     {
       id: 'readonly',
-      label: 'Signal (solo lectura)',
+      label: $localize`Signal (solo lectura)`,
       writable: false,
-      description: 'Lo que ve el vecino: nace con asReadonly(). Solo se lee.',
+      description: $localize`Lo que ve el vecino: nace con asReadonly(). Solo se lee.`,
       code: [
-        { line: 'private _billetera = signal(10);', active: false },
-        { line: 'vecino = this._billetera.asReadonly();', active: true },
+        { line: $localize`private _billetera = signal(10);`, active: false },
+        { line: $localize`vecino = this._billetera.asReadonly();`, active: true },
       ],
     },
     {
       id: 'computed',
       label: 'Computed',
       writable: false,
-      description: 'El total de la sociedad: nace con computed(). Solo se lee.',
-      code: [{ line: 'total = computed(() => billetera() + otras());', active: true }],
+      description: $localize`El total de la sociedad: nace con computed(). Solo se lee.`,
+      code: [{ line: $localize`total = computed(() => billetera() + otras());`, active: true }],
     },
   ];
 
@@ -102,8 +109,8 @@ export class TypesOfSignalsComponent {
   ];
 
   readonly nodos = computed<NodoCircuito[]>(() => [
-    { ...this.nodoDe('writable', 'billetera', 'fuente'), col: 1, fila: 1, alto: 2 },
-    { ...this.nodoDe('readonly', 'vecino', 'fuente'), col: 2, fila: 1, cerrado: true },
+    { ...this.nodoDe('writable', $localize`billetera`, 'fuente'), col: 1, fila: 1, alto: 2 },
+    { ...this.nodoDe('readonly', $localize`vecino`, 'fuente'), col: 2, fila: 1, cerrado: true },
     { ...this.nodoDe('computed', 'total', 'derivado'), col: 2, fila: 2, cerrado: true },
   ]);
 
@@ -113,7 +120,7 @@ export class TypesOfSignalsComponent {
       nombre,
       tono,
       valor: String(this.samples[id]()),
-      accion: `Ver cómo se crea ${nombre}`,
+      accion: $localize`Ver cómo se crea ${nombre}:nombre:`,
       elegido: id === this.selectedId(),
     };
   }
@@ -134,6 +141,6 @@ export class TypesOfSignalsComponent {
   probarSet() {
     const id = this.selectedId();
     if (isWritableSignal(this.samples[id])) this.writableSample.update((n) => n + 1);
-    else this.circuito()?.rebotar(id, 'no tiene .set()');
+    else this.circuito()?.rebotar(id, $localize`no tiene .set()`);
   }
 }

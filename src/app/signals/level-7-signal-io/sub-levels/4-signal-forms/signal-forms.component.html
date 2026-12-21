@@ -1,9 +1,11 @@
-<app-column-and-code-layout [codeLines]="lines" concept="El modelo manda; el form deriva.">
+<app-column-and-code-layout [codeLines]="lines" [concept]="textos.elModeloManda">
   <!-- Sin bajada a propósito: tipear y ver prenderse valid, touched y dirty campo por campo, el
        error que aparece al salir y el modelo que cambia letra por letra ES la explicación. -->
   <section class="sgf w-80 p-5 rounded-lg shadow-md bg-white flex flex-col gap-4">
     <div class="sgf-campo">
-      <label for="sgf-nombre" class="sgf-ruta"><code>tripulante.nombre</code></label>
+      <label for="sgf-nombre" class="sgf-ruta"
+        ><code>{{ textos.tripulanteNombre }}</code></label
+      >
       <input
         id="sgf-nombre"
         type="text"
@@ -32,12 +34,14 @@
     </div>
 
     <div class="sgf-campo">
-      <label for="sgf-correo" class="sgf-ruta"><code>tripulante.correo</code></label>
+      <label for="sgf-correo" class="sgf-ruta"
+        ><code>{{ textos.tripulanteCorreo }}</code></label
+      >
       <input
         id="sgf-correo"
         type="email"
         autocomplete="off"
-        placeholder="ana@nave.io"
+        [placeholder]="textos.correoDeEjemplo"
         class="sgf-input"
         [class.sgf-input--mal]="tripulante.correo().touched() && tripulante.correo().invalid()"
         [formField]="tripulante.correo"
@@ -62,7 +66,7 @@
 
     <!-- El signal de la fuente de verdad, en crudo: el input no guarda nada propio. -->
     <div class="sgf-modelo">
-      <code class="sgf-modelo-expr">modelo()</code>
+      <code class="sgf-modelo-expr">{{ textos.modelo }}</code>
       <code class="sgf-modelo-val">{{ modeloEnVivo() }}</code>
     </div>
 
@@ -73,11 +77,11 @@
         [disabled]="tripulante().invalid()"
         (click)="sumar()"
       >
-        Sumar a bordo
+        {{ textos.sumarABordo }}
       </button>
 
       @if (tripulacion().length) {
-        <ul class="sgf-tripulacion" aria-label="Tripulación">
+        <ul class="sgf-tripulacion" [attr.aria-label]="textos.tripulacion">
           @for (nombre of tripulacion(); track $index) {
             <li class="sgf-tripulante">{{ nombre }}</li>
           }

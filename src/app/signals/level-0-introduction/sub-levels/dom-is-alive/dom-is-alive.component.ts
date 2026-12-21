@@ -24,6 +24,7 @@ import {
 } from './dom-is-alive.data';
 import { PaginaDelManualComponent } from '../../manual/pagina-del-manual.component';
 import { EscenaVivoComponent, PANTALLA_VIVO } from '../../manual/escena-vivo.component';
+import { HUECO, partes } from '../../../../libs/textos';
 
 /**
  * Law 2 in one piece: the ship's screen has the line that changes a node, the tree with the nodes,
@@ -39,6 +40,17 @@ import { EscenaVivoComponent, PANTALLA_VIVO } from '../../manual/escena-vivo.com
   styleUrls: ['./dom-is-alive.component.css', '../../manual/portada.css'],
 })
 export class DomIsAliveComponent {
+  protected readonly textos = {
+    elSelectorEligeQueNodoCambia: $localize`El selector elige qué nodo cambia.`,
+    contador: $localize`Contador`,
+    corre: $localize`Corre.`,
+    apuntaA: partes($localize`Apunta a ${HUECO}:selector:.`),
+    laLineaQueCambiaUnNodo: $localize`La línea que cambia un nodo`,
+    cambiarElSelector: (selector: string) => $localize`Cambiar el selector: ${selector}:selector:`,
+    correr: $localize`correr`,
+    losNodosTocaUnoParaApuntarle: $localize`Los nodos: toca uno para apuntarle`,
+  };
+
   protected readonly pantallaVivo = PANTALLA_VIVO;
   protected readonly valor = VALOR;
   protected readonly selectorSano = SELECTOR_SANO;

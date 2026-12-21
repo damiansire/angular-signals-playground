@@ -33,6 +33,13 @@ type Ruta = 'A' | 'B';
   ],
 })
 export class ComputedSignalDynamicDependenciesComponent {
+  protected readonly textos = {
+    envio: $localize`envio`,
+    recalculosDeEnvio: $localize`Recálculos de envio`,
+    peajesQueSubieron: $localize`Peajes que subieron`,
+    peaje: $localize`peaje`,
+  };
+
   readonly closingSystem = COMPUTED_DYNAMIC_DEPS_SYSTEM;
   readonly ruta = signal<Ruta>('A');
   readonly peajeA = signal(2);
@@ -45,8 +52,11 @@ export class ComputedSignalDynamicDependenciesComponent {
   private readonly cambioRuta = signal(false);
   private readonly subioElOtro = signal(false);
 
-  readonly dependencies = computed<string[]>(() => ['ruta', `peaje${this.ruta()}`]);
-  readonly signalsInside = ['ruta', 'peajeA', 'peajeB'];
+  readonly dependencies = computed<string[]>(() => [
+    $localize`ruta`,
+    $localize`peaje${this.ruta()}:ruta:`,
+  ]);
+  readonly signalsInside = [$localize`ruta`, $localize`peajeA`, $localize`peajeB`];
 
   /** The cable of a toll exists only while this run reads it: if not, it hangs and carries nothing. */
   readonly enlaces = computed<EnlaceCircuito[]>(() => [
@@ -57,25 +67,25 @@ export class ComputedSignalDynamicDependenciesComponent {
   readonly nodos = computed<NodoCircuito[]>(() => [
     {
       id: 'ruta',
-      nombre: 'ruta',
+      nombre: $localize`ruta`,
       valor: this.ruta(),
       tono: 'fuente',
       col: 1,
       fila: 1,
-      accion: 'Cambiar de ruta',
+      accion: $localize`Cambiar de ruta`,
     },
     ...(['A', 'B'] as const).map((r, i) => ({
       id: `peaje${r}`,
-      nombre: `peaje${r}`,
+      nombre: $localize`peaje${r}:ruta:`,
       valor: String(r === 'A' ? this.peajeA() : this.peajeB()),
       tono: 'fuente' as const,
       col: 1,
       fila: i + 2,
-      accion: `Subir el peaje ${r}`,
+      accion: $localize`Subir el peaje ${r}:ruta:`,
     })),
     {
       id: 'envio',
-      nombre: 'envio',
+      nombre: $localize`envio`,
       valor: String(this.envio()),
       tono: 'derivado',
       col: 2,
@@ -102,14 +112,14 @@ export class ComputedSignalDynamicDependenciesComponent {
   }
 
   readonly lines = computed<CodeLine[]>(() => [
-    { line: "const ruta = signal('A');", active: false },
-    { line: 'const peajeA = signal(2);', active: false },
-    { line: 'const peajeB = signal(3);', active: false },
-    { line: 'const envio = computed(() => {', active: false },
-    { line: "  if (ruta() === 'A') {", active: true },
-    { line: '    return peajeA();', active: this.ruta() === 'A' },
+    { line: $localize`const ruta = signal('A');`, active: false },
+    { line: $localize`const peajeA = signal(2);`, active: false },
+    { line: $localize`const peajeB = signal(3);`, active: false },
+    { line: $localize`const envio = computed(() => {`, active: false },
+    { line: $localize`  if (ruta() === 'A') {`, active: true },
+    { line: $localize`    return peajeA();`, active: this.ruta() === 'A' },
     { line: '  } else {', active: false },
-    { line: '    return peajeB();', active: this.ruta() === 'B' },
+    { line: $localize`    return peajeB();`, active: this.ruta() === 'B' },
     { line: '  }', active: false },
     { line: '});', active: false },
   ]);
@@ -118,15 +128,15 @@ export class ComputedSignalDynamicDependenciesComponent {
     const peaje = r === 'A' ? this.peajeA : this.peajeB;
     peaje.update((p) => p + 1);
     // Only the toll of the route taken makes the price run again.
-    if (this.ruta() === r) this.registrarRecomputo(`peaje${r}`, this.envio());
+    if (this.ruta() === r) this.registrarRecomputo($localize`peaje${r}:ruta:`, this.envio());
     else if (this.cambioRuta()) this.subioElOtro.set(true);
-    this.registrarPeaje(`peaje${r}`, peaje());
+    this.registrarPeaje($localize`peaje${r}:ruta:`, peaje());
   }
 
   cambiarRuta() {
     this.ruta.update((r) => (r === 'A' ? 'B' : 'A'));
     this.cambioRuta.set(true);
-    this.registrarRecomputo('ruta', this.envio());
+    this.registrarRecomputo($localize`ruta`, this.envio());
   }
 
   private registrarRecomputo(trigger: string, newState: number) {

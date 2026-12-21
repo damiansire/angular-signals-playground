@@ -18,6 +18,11 @@ import { READONLY_SIGNAL_SYSTEM } from '../../signals-systems';
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, CircuitoComponent],
 })
 export class ReadOnlySignalsComponent {
+  protected readonly textos = {
+    sumarUnoTesoreria: $localize`Sumar uno (tesorería)`,
+    monedasSetMil: $localize`monedas.set(1000)`,
+  };
+
   readonly closingSystem = READONLY_SIGNAL_SYSTEM;
   // Solo la tesorería puede escribir este signal (es privado).
   private readonly _monedas = signal(10);
@@ -38,9 +43,17 @@ export class ReadOnlySignalsComponent {
   readonly nodos = computed<NodoCircuito[]>(() => {
     const valor = String(this.monedas());
     return [
-      { id: '_monedas', nombre: 'tesorería', valor, tono: 'fuente', col: 1, fila: 1 },
-      { id: 'monedas', nombre: 'monedas', valor, tono: 'fuente', col: 2, fila: 1, cerrado: true },
-      { id: 'tablero', nombre: 'tablero', valor, tono: 'consumidor', col: 3, fila: 1 },
+      { id: '_monedas', nombre: $localize`tesorería`, valor, tono: 'fuente', col: 1, fila: 1 },
+      {
+        id: 'monedas',
+        nombre: $localize`monedas`,
+        valor,
+        tono: 'fuente',
+        col: 2,
+        fila: 1,
+        cerrado: true,
+      },
+      { id: 'tablero', nombre: $localize`tablero`, valor, tono: 'consumidor', col: 3, fila: 1 },
     ];
   });
 
@@ -56,7 +69,7 @@ export class ReadOnlySignalsComponent {
 
   /** No hay escritura que intentar: `Signal<T>` no tiene `set`. Lo único que puede pasar es rebotar. */
   escribirDesdeAfuera() {
-    this.circuito()?.rebotar('monedas', 'no compila');
+    this.circuito()?.rebotar('monedas', $localize`no compila`);
     if (this.sumoAdentro()) this.probaronAfuera.set(true);
   }
 
@@ -66,12 +79,12 @@ export class ReadOnlySignalsComponent {
   }
 
   readonly lines: CodeLine[] = [
-    { line: 'private _monedas = signal(10);', active: false },
+    { line: $localize`private _monedas = signal(10);`, active: false },
     { line: '', active: false },
-    { line: '// asReadonly(): solo lectura hacia afuera', active: true },
-    { line: 'monedas = this._monedas.asReadonly();', active: true },
+    { line: $localize`// asReadonly(): solo lectura hacia afuera`, active: true },
+    { line: $localize`monedas = this._monedas.asReadonly();`, active: true },
     { line: '', active: false },
-    { line: 'this._monedas.update((m) => m + 1); // ✅', active: false },
-    { line: 'this.monedas.set(1000); // ❌ no compila', active: false },
+    { line: $localize`this._monedas.update((m) => m + 1); // ✅`, active: false },
+    { line: $localize`this.monedas.set(1000); // ❌ no compila`, active: false },
   ];
 }

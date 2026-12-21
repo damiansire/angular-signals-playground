@@ -30,6 +30,16 @@ const SANGRIA = '  ';
   styleUrls: ['./dom-to-pixel.component.css', '../../manual/portada.css'],
 })
 export class DomToPixelComponent {
+  protected readonly textos = {
+    capasCaras: $localize`capas caras`,
+    corre: $localize`Corre.`,
+    cambiaLaPropiedad: $localize`Cambia la propiedad.`,
+    elCodigoDeCadaCuadro: $localize`El código de cada cuadro`,
+    cambiarLaPropiedadA: (propiedad: string) =>
+      $localize`Cambiar la propiedad: ${propiedad}:propiedad:`,
+    correr: $localize`correr`,
+  };
+
   /**
    * El dibujo de la portada: el pipeline en fila, con el cambio barato (`transform`) encendido. Las
    * capas caras quedan salteadas, punteadas, como en la pantalla.
@@ -52,9 +62,9 @@ export class DomToPixelComponent {
   private readonly vioElCosto = signal(false);
   protected readonly corrida = signal<CorridaDelCuadro | null>(null);
 
-  protected readonly arranque = conCortes('function cuadro(t) {');
+  protected readonly arranque = conCortes($localize`function cuadro(t) {`);
   protected readonly cierre = [
-    conCortes(SANGRIA + 'requestAnimationFrame(cuadro);'),
+    conCortes(SANGRIA + $localize`requestAnimationFrame(cuadro);`),
     conCortes('}'),
   ];
   protected readonly renglonDelCambio = computed(() => conCortes(this.cambio().renglon));

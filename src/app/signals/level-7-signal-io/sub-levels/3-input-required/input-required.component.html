@@ -1,11 +1,11 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="input.required() obliga a pasar el valor (error en build con strictTemplates si falta, y NG0950 en runtime si se lee antes de setearse); transform convierte el atributo (string) al tipo correcto."
-  action="Suma al contador y alterna el resaltado."
-  observe="count llega como número (numberAttribute) y highlight como booleano (booleanAttribute)."
+  [concept]="textos.inputRequiredObligaAPasar"
+  [action]="textos.sumaAlContador"
+  [observe]="textos.countLlegaComoNumero"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white flex flex-col items-center gap-5">
-    <app-badge label="Mensajes" [count]="count()" [highlight]="highlight()" />
+    <app-badge [label]="textos.mensajes" [count]="count()" [highlight]="highlight()" />
 
     <div class="flex gap-2">
       <button
@@ -15,12 +15,12 @@
       >
         + 1
       </button>
-      <button type="button" class="boton-tinta" (click)="toggle()">Resaltar</button>
+      <button type="button" class="boton-tinta" (click)="toggle()">{{ textos.resaltar }}</button>
     </div>
 
     <p class="text-xs text-gray-400 text-center">
-      Si omites <code class="font-mono">label</code>, el proyecto no compila: eso es
-      <code class="font-mono">input.required()</code>.
+      {{ textos.siOmitesLabel[0] }}<code class="font-mono">label</code>{{ textos.siOmitesLabel[1]
+      }}<code class="font-mono">input.required()</code>{{ textos.siOmitesLabel[2] }}
     </p>
   </section>
 </app-column-and-code-layout>

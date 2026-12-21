@@ -1,23 +1,23 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="Con signals + OnPush, Angular se entera de los cambios sin Zone.js: desde v21 arranca así."
-  action="Incrementa el contador."
-  observe="La vista se actualiza porque el signal avisa a Angular, no porque Zone.js parchee setInterval/eventos."
+  [concept]="textos.angularSeEnteraSinZone"
+  [action]="textos.incrementaElContador"
+  [observe]="textos.laVistaSeActualiza"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white text-center">
     <p class="text-5xl font-bold tabular-nums text-indigo-700">{{ count() }}</p>
-    <p class="text-sm text-gray-500 mb-5">doble (computed): {{ double() }}</p>
+    <p class="text-sm text-gray-500 mb-5">{{ textos.doble(double()) }}</p>
 
     <button
       type="button"
       class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded"
       (click)="increment()"
     >
-      Incrementar
+      {{ textos.incrementar }}
     </button>
 
     <p class="text-xs text-gray-400 mt-5">
-      Esta app ya corre zoneless: OnPush + signals en todos sus componentes.
+      {{ textos.estaAppYaCorreZoneless }}
     </p>
   </section>
 </app-column-and-code-layout>

@@ -17,7 +17,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'Variables (repaso pre-signals)',
+        title: $localize`Variables (repaso pre-signals)`,
         loadComponent: () =>
           import('./level-1-interaction-with-signals/sub-levels/variables/variables.component').then(
             (m) => ({ component: m.VariablesComponent }),
@@ -25,7 +25,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '2',
-        title: 'Qué es un signal',
+        title: $localize`Qué es un signal`,
         loadComponent: () =>
           import('./level-1-interaction-with-signals/sub-levels/what-is-signals/what-is-signals.component').then(
             (m) => ({ component: m.WhatIsSignalsComponent }),
@@ -33,7 +33,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '3',
-        title: 'Tipos de signal',
+        title: $localize`Tipos de signal`,
         loadComponent: () =>
           import('./level-1-interaction-with-signals/sub-levels/types-of-signals/types-of-signals.component').then(
             (m) => ({ component: m.TypesOfSignalsComponent }),
@@ -41,7 +41,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '4',
-        title: 'Leer un signal: el getter ()',
+        title: $localize`Leer un signal: el getter ()`,
         loadComponent: () =>
           import('./level-1-interaction-with-signals/sub-levels/create-new-signals/create-new-signals.component').then(
             (m) => ({ component: m.CreateNewSignalsComponent }),
@@ -86,7 +86,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '2',
-        title: 'Dependencias dinámicas',
+        title: $localize`Dependencias dinámicas`,
         loadComponent: () =>
           import('./level-2-computed-signals/sub-levels/2-computed-signal-dynamic-dependencies/computed-signal-dynamic-dependencies.component').then(
             (m) => ({ component: m.ComputedSignalDynamicDependenciesComponent }),
@@ -94,7 +94,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '3',
-        title: 'Perezoso y memoizado',
+        title: $localize`Perezoso y memoizado`,
         loadComponent: () =>
           import('./level-2-computed-signals/sub-levels/3-computed-signals-lazily-evaluated-memoized/computed-signals-lazily-evaluated-memoized.component').then(
             (m) => ({ component: m.ComputedSignalsLazilyEvaluatedMemoizedComponent }),
@@ -107,7 +107,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'Dependencias del effect',
+        title: $localize`Dependencias del effect`,
         loadComponent: () =>
           import('./level-3-effect/sub-levels/1-effect/effect.component').then((m) => ({
             component: m.EffectComponent,
@@ -115,7 +115,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '2',
-        title: 'Intervalo filtrado',
+        title: $localize`Intervalo filtrado`,
         loadComponent: () =>
           import('./level-3-effect/sub-levels/2-interval-when-is-destroy/destroy-effect.component').then(
             (m) => ({ component: m.DestroyEffectComponent }),
@@ -123,7 +123,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '3',
-        title: 'Limpieza con onCleanup',
+        title: $localize`Limpieza con onCleanup`,
         loadComponent: () =>
           import('./level-3-effect/sub-levels/5-effect-destroy/effect-destroy.component').then(
             (m) => ({ component: m.EffectDestroyComponent }),
@@ -136,7 +136,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'Igualdad por defecto (Object.is)',
+        title: $localize`Igualdad por defecto (Object.is)`,
         loadComponent: () =>
           import('./level-4-signal-equality-functions/sub-levels/1-reference-equality/reference-equality.component').then(
             (m) => ({ component: m.ReferenceEqualityComponent }),
@@ -144,7 +144,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '2',
-        title: 'Función equal custom',
+        title: $localize`Función equal custom`,
         loadComponent: () =>
           import('./level-4-signal-equality-functions/sub-levels/2-custom-equal/custom-equal.component').then(
             (m) => ({ component: m.CustomEqualComponent }),
@@ -157,7 +157,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'linkedSignal: reinicio con la fuente',
+        title: $localize`linkedSignal: reinicio con la fuente`,
         loadComponent: () =>
           import('./level-5-linked-signal/sub-levels/1-basic-linked-signal/basic-linked-signal.component').then(
             (m) => ({ component: m.BasicLinkedSignalComponent }),
@@ -165,7 +165,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '2',
-        title: 'linkedSignal: preservar si sigue válida',
+        title: $localize`linkedSignal: preservar si sigue válida`,
         loadComponent: () =>
           import('./level-5-linked-signal/sub-levels/2-linked-signal-with-source/linked-signal-with-source.component').then(
             (m) => ({ component: m.LinkedSignalWithSourceComponent }),
@@ -178,7 +178,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'resource(): loader con Promise',
+        title: $localize`resource(): loader con Promise`,
         loadComponent: () =>
           import('./level-6-resource/sub-levels/1-resource-basic/resource-basic.component').then(
             (m) => ({ component: m.ResourceBasicComponent }),
@@ -186,7 +186,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '2',
-        title: 'rxResource(): stream de RxJS',
+        title: $localize`rxResource(): stream de RxJS`,
         loadComponent: () =>
           import('./level-6-resource/sub-levels/2-rx-resource/rx-resource.component').then((m) => ({
             component: m.RxResourceComponent,
@@ -194,7 +194,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '3',
-        title: 'httpResource(): pedir por URL',
+        title: $localize`httpResource(): pedir por URL`,
         // Diferido con sus proveedores: HttpClient solo lo paga quien llega a este sub-nivel.
         loadComponent: () =>
           import('./level-6-resource/sub-levels/3-http-resource/http-resource.component').then(
@@ -208,7 +208,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'input() y output() basados en signals',
+        title: $localize`input() y output() basados en signals`,
         loadComponent: () =>
           import('./level-7-signal-io/sub-levels/1-input-output/input-output.component').then(
             (m) => ({ component: m.InputOutputComponent }),
@@ -216,7 +216,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '2',
-        title: 'model(): binding two-way con [(value)]',
+        title: $localize`model(): binding two-way con [(value)]`,
         loadComponent: () =>
           import('./level-7-signal-io/sub-levels/2-model/model-two-way.component').then((m) => ({
             component: m.ModelTwoWayComponent,
@@ -224,7 +224,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '3',
-        title: 'input.required() y transform',
+        title: $localize`input.required() y transform`,
         loadComponent: () =>
           import('./level-7-signal-io/sub-levels/3-input-required/input-required.component').then(
             (m) => ({ component: m.InputRequiredComponent }),
@@ -232,7 +232,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '4',
-        title: 'Formularios con signals',
+        title: $localize`Formularios con signals`,
         loadComponent: () =>
           import('./level-7-signal-io/sub-levels/4-signal-forms/signal-forms.component').then(
             (m) => ({ component: m.SignalFormsComponent }),
@@ -240,7 +240,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '5',
-        title: 'Reglas que reaccionan',
+        title: $localize`Reglas que reaccionan`,
         loadComponent: () =>
           import('./level-7-signal-io/sub-levels/5-signal-rules/signal-rules.component').then(
             (m) => ({ component: m.SignalRulesComponent }),
@@ -248,7 +248,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '6',
-        title: 'Transmitir con submit()',
+        title: $localize`Transmitir con submit()`,
         loadComponent: () =>
           import('./level-7-signal-io/sub-levels/6-signal-submit/signal-submit.component').then(
             (m) => ({ component: m.SignalSubmitComponent }),
@@ -261,7 +261,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'viewChild() como signal',
+        title: $localize`viewChild() como signal`,
         loadComponent: () =>
           import('./level-8-queries-interop/sub-levels/1-view-child/view-child.component').then(
             (m) => ({ component: m.ViewChildComponent }),
@@ -277,7 +277,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '3',
-        title: 'viewChildren() como signal',
+        title: $localize`viewChildren() como signal`,
         loadComponent: () =>
           import('./level-8-queries-interop/sub-levels/3-view-children/view-children.component').then(
             (m) => ({ component: m.ViewChildrenComponent }),
@@ -285,7 +285,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '4',
-        title: 'contentChild() y contentChildren()',
+        title: $localize`contentChild() y contentChildren()`,
         loadComponent: () =>
           import('./level-8-queries-interop/sub-levels/4-content-queries/content-queries.component').then(
             (m) => ({ component: m.ContentQueriesComponent }),
@@ -298,7 +298,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'afterRenderEffect(): medir el DOM',
+        title: $localize`afterRenderEffect(): medir el DOM`,
         loadComponent: () =>
           import('./level-9-after-render-effect/sub-levels/1-after-render-effect/after-render-effect.component').then(
             (m) => ({ component: m.AfterRenderEffectComponent }),
@@ -319,7 +319,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'Debounce con RxJS',
+        title: $localize`Debounce con RxJS`,
         loadComponent: () =>
           import('./level-10-debounced/sub-levels/1-debounced-rxjs/debounced-rxjs.component').then(
             (m) => ({ component: m.DebouncedRxjsComponent }),
@@ -327,7 +327,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '2',
-        title: 'Debounce a mano (effect + onCleanup)',
+        title: $localize`Debounce a mano (effect + onCleanup)`,
         loadComponent: () =>
           import('./level-10-debounced/sub-levels/2-debounced-manual/debounced-manual.component').then(
             (m) => ({ component: m.DebouncedManualComponent }),
@@ -335,7 +335,7 @@ export const signalsRoutesTree: RouteItem[] = [
       },
       {
         path: '3',
-        title: 'debounced() nativo',
+        title: $localize`debounced() nativo`,
         loadComponent: () =>
           import('./level-10-debounced/sub-levels/3-debounced-nativo/debounced-nativo.component').then(
             (m) => ({ component: m.DebouncedNativoComponent }),
@@ -348,7 +348,7 @@ export const signalsRoutesTree: RouteItem[] = [
     subLevels: [
       {
         path: '1',
-        title: 'Change detection sin Zone.js',
+        title: $localize`Change detection sin Zone.js`,
         loadComponent: () =>
           import('./level-11-zoneless/sub-levels/1-zoneless/zoneless.component').then((m) => ({
             component: m.ZonelessComponent,

@@ -11,16 +11,16 @@ const knob = (label: string, positions = 2) => [{ id: K, positions, label }];
 
 /** 5/1 · un signal suelto no se entera de que su fuente cambió. */
 export const LINKED_BASIC_SYSTEM: ManipulableChallenge = {
-  knobs: knob('atar el estado a la fuente o dejarlo suelto'),
-  gauges: [{ id: 'invalidas', label: 'selecciones inválidas' }],
-  action: 'cambiar de categoría',
+  knobs: knob($localize`atar el estado a la fuente o dejarlo suelto`),
+  gauges: [{ id: 'invalidas', label: $localize`selecciones inválidas` }],
+  action: $localize`cambiar de categoría`,
   start: { invalidas: 0 },
   code: (k) => [
-    { text: 'const categoria = signal("bebidas");' },
+    { text: $localize`const categoria = signal("bebidas");` },
     { text: '' },
     k[K] === 1
-      ? { text: 'const elegido = linkedSignal(() => primero(categoria()));', knob: K }
-      : { text: 'const elegido = signal(primero(categoria()));', knob: K },
+      ? { text: $localize`const elegido = linkedSignal(() => primero(categoria()));`, knob: K }
+      : { text: $localize`const elegido = signal(primero(categoria()));`, knob: K },
   ],
   // El signal suelto se inicializa una vez y queda apuntando a un item de la categoría vieja.
   settle: (s: SystemState) => ({ invalidas: s.actions > 0 && s.knobs[K] !== 1 ? s.actions : 0 }),
@@ -29,12 +29,12 @@ export const LINKED_BASIC_SYSTEM: ManipulableChallenge = {
 
 /** 5/2 · con source y computation, lo que sigue siendo válido se conserva. */
 export const LINKED_SOURCE_SYSTEM: ManipulableChallenge = {
-  knobs: knob('descartar siempre o conservar lo que sigue valiendo'),
-  gauges: [{ id: 'perdidas', label: 'selecciones perdidas' }],
-  action: 'recargar la lista',
+  knobs: knob($localize`descartar siempre o conservar lo que sigue valiendo`),
+  gauges: [{ id: 'perdidas', label: $localize`selecciones perdidas` }],
+  action: $localize`recargar la lista`,
   start: { perdidas: 0 },
   code: (k) => [
-    { text: 'const elegido = linkedSignal({' },
+    { text: $localize`const elegido = linkedSignal({` },
     { text: '  source: items,' },
     k[K] === 1
       ? { text: '  computation: (l, p) => l.includes(p?.value) ? p.value : l[0],', knob: K }

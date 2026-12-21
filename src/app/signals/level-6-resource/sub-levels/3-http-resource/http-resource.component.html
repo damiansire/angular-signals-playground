@@ -1,8 +1,8 @@
-<app-column-and-code-layout [codeLines]="lines" concept="Sin loader ni abortSignal: solo la URL.">
+<app-column-and-code-layout [codeLines]="lines" [concept]="textos.soloLaUrl">
   <!-- Sin bajada: el 404 del #4 y los pedidos que quedan cancelados al cambiar rápido son la
        explicación. Las lecturas son las signals mismas del resource. -->
   <section class="htr w-80 p-5 rounded-lg shadow-md bg-white">
-    <div class="flex flex-wrap gap-2 mb-5" role="group" aria-label="Tripulante">
+    <div class="flex flex-wrap gap-2 mb-5" role="group" [attr.aria-label]="textos.tripulante">
       @for (candidato of candidateIds; track candidato) {
         <button
           type="button"
@@ -49,11 +49,11 @@
       </div>
     </dl>
 
-    <ol class="htr-red" aria-label="Pedidos por la red">
+    <ol class="htr-red" [attr.aria-label]="textos.pedidosPorLaRed">
       @for (pedido of pedidos(); track pedido.n) {
         <li class="htr-pedido" [attr.data-destino]="pedido.destino">
           <code class="htr-url">GET {{ pedido.url }}</code>
-          <span class="htr-destino">{{ pedido.destino }}</span>
+          <span class="htr-destino">{{ textos.destino(pedido.destino) }}</span>
         </li>
       }
     </ol>

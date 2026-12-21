@@ -11,17 +11,19 @@
       <app-dependencies-status
         [dependencies]="dependencies()"
         [signalsInside]="signalsInside"
-        computedName="envio"
+        [computedName]="textos.envio"
       ></app-dependencies-status>
       <div class="lab__fila">
         <app-event-history
-          title="Recálculos de envio"
-          stateName="envio"
+          [title]="textos.recalculosDeEnvio"
+          [attr.title]="textos.recalculosDeEnvio"
+          [stateName]="textos.envio"
           [history]="envioHistory()"
         ></app-event-history>
         <app-event-history
-          title="Peajes que subieron"
-          stateName="peaje"
+          [title]="textos.peajesQueSubieron"
+          [attr.title]="textos.peajesQueSubieron"
+          [stateName]="textos.peaje"
           [history]="peajesHistory()"
         ></app-event-history>
       </div>

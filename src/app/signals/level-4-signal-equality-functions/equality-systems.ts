@@ -17,12 +17,12 @@ const COMPARACION = 'comparacion';
  * cero mientras los cambios suben es todo el argumento.
  */
 export const REFERENCE_EQUALITY_SYSTEM: ManipulableChallenge = {
-  knobs: [{ id: ESCRITURA, positions: 2, label: 'mutar el objeto o crear uno nuevo' }],
+  knobs: [{ id: ESCRITURA, positions: 2, label: $localize`mutar el objeto o crear uno nuevo` }],
   gauges: [
-    { id: 'cambios', label: 'cambios' },
-    { id: 'avisos', label: 'avisos' },
+    { id: 'cambios', label: $localize`cambios` },
+    { id: 'avisos', label: $localize`avisos` },
   ],
-  action: 'renombrar',
+  action: $localize`renombrar`,
   start: { cambios: 0, avisos: 0 },
 
   code: (knobs) => {
@@ -57,22 +57,24 @@ export const REFERENCE_EQUALITY_SYSTEM: ManipulableChallenge = {
  * recalcula al pedo. Darle un criterio de igualdad propio lo corta.
  */
 export const CUSTOM_EQUAL_SYSTEM: ManipulableChallenge = {
-  knobs: [{ id: COMPARACION, positions: 2, label: 'cambiar con qué criterio compara el signal' }],
-  gauges: [
-    { id: 'cargas', label: 'cargas' },
-    { id: 'recalculos', label: 'recálculos' },
+  knobs: [
+    { id: COMPARACION, positions: 2, label: $localize`cambiar con qué criterio compara el signal` },
   ],
-  action: 'recargar lo mismo',
+  gauges: [
+    { id: 'cargas', label: $localize`cargas` },
+    { id: 'recalculos', label: $localize`recálculos` },
+  ],
+  action: $localize`recargar lo mismo`,
   start: { cargas: 0, recalculos: 0 },
 
   code: (knobs) => {
     const propio = knobs[COMPARACION] === 1;
     return [
       propio
-        ? { text: 'const items = signal(cargar(), {', knob: COMPARACION }
-        : { text: 'const items = signal(cargar());', knob: COMPARACION },
+        ? { text: $localize`const items = signal(cargar(), {`, knob: COMPARACION }
+        : { text: $localize`const items = signal(cargar());`, knob: COMPARACION },
       // Sin criterio propio esos dos renglones no existen, no es que estén apagados.
-      ...(propio ? [{ text: '  equal: mismoContenido,' }, { text: '});' }] : []),
+      ...(propio ? [{ text: $localize`  equal: mismoContenido,` }, { text: '});' }] : []),
       { text: '' },
       { text: 'const total = computed(() => items().length);' },
     ];

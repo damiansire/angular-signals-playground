@@ -1,9 +1,11 @@
-<app-column-and-code-layout [codeLines]="lines()" concept="submit() retiene lo no verificado.">
+<app-column-and-code-layout [codeLines]="lines()" [concept]="textos.submitRetieneLoNoVerificado">
   <!-- No intro on purpose: the three stations light up in order while the signal crosses. -->
   <section class="trs">
     <form class="trs-campos" novalidate (submit)="enviar($event)">
       <div class="trs-campo">
-        <label class="trs-rotulo" for="trs-canal"><code>canal</code></label>
+        <label class="trs-rotulo" for="trs-canal"
+          ><code>{{ textos.canal }}</code></label
+        >
         <input
           id="trs-canal"
           class="trs-texto"
@@ -36,7 +38,9 @@
       </div>
 
       <div class="trs-campo">
-        <label class="trs-rotulo" for="trs-mensaje"><code>mensaje</code></label>
+        <label class="trs-rotulo" for="trs-mensaje"
+          ><code>{{ textos.mensaje }}</code></label
+        >
         <input
           id="trs-mensaje"
           class="trs-texto"
@@ -92,11 +96,11 @@
         <span class="trs-destino"></span>
         <!-- Keyed by the attempt: a new element is what lets the notice play again. -->
         @for (intento of retenciones(); track intento) {
-          <code class="trs-retenida">retenida</code>
+          <code class="trs-retenida">{{ textos.retenida }}</code>
         }
       </div>
 
-      <ul class="trs-enviados" aria-label="Transmisiones enviadas">
+      <ul class="trs-enviados" [attr.aria-label]="textos.transmisionesEnviadas">
         @for (mensaje of enviados(); track $index) {
           <li class="trs-enviado">{{ mensaje }}</li>
         }

@@ -10,17 +10,17 @@ const knob = (label: string, positions = 2) => [{ id: K, positions, label }];
 
 /** 10/1 · sin debounceTime sale una búsqueda por tecla. */
 export const DEBOUNCE_RXJS_SYSTEM: ManipulableChallenge = {
-  knobs: knob('esperar a que frene o disparar por tecla'),
-  gauges: [{ id: 'busquedas', label: 'búsquedas' }],
-  action: 'tipear una letra',
+  knobs: knob($localize`esperar a que frene o disparar por tecla`),
+  gauges: [{ id: 'busquedas', label: $localize`búsquedas` }],
+  action: $localize`tipear una letra`,
   start: { busquedas: 0 },
   code: (k) => [
-    { text: 'const resultados = toSignal(' },
-    { text: '  toObservable(consulta).pipe(' },
+    { text: $localize`const resultados = toSignal(` },
+    { text: $localize`  toObservable(consulta).pipe(` },
     k[K] === 1
       ? { text: '    debounceTime(400),', knob: K }
-      : { text: '    // sin espera', knob: K },
-    { text: '    switchMap(buscar),' },
+      : { text: $localize`    // sin espera`, knob: K },
+    { text: $localize`    switchMap(buscar),` },
     { text: '  ),' },
     { text: ');' },
   ],
@@ -33,17 +33,17 @@ export const DEBOUNCE_RXJS_SYSTEM: ManipulableChallenge = {
 
 /** 10/2 · a mano es lo mismo: hay que cancelar el timer anterior. */
 export const DEBOUNCE_MANUAL_SYSTEM: ManipulableChallenge = {
-  knobs: knob('cancelar el timer anterior o dejarlo'),
-  gauges: [{ id: 'timers', label: 'timers vivos' }],
-  action: 'tipear una letra',
+  knobs: knob($localize`cancelar el timer anterior o dejarlo`),
+  gauges: [{ id: 'timers', label: $localize`timers vivos` }],
+  action: $localize`tipear una letra`,
   start: { timers: 0 },
   code: (k) => [
     { text: 'effect((onCleanup) => {' },
-    { text: '  const q = consulta();' },
-    { text: '  const id = setTimeout(() => buscar(q), 400);' },
+    { text: $localize`  const q = consulta();` },
+    { text: $localize`  const id = setTimeout(() => buscar(q), 400);` },
     k[K] === 1
       ? { text: '  onCleanup(() => clearTimeout(id));', knob: K }
-      : { text: '  // el timer anterior sigue', knob: K },
+      : { text: $localize`  // el timer anterior sigue`, knob: K },
     { text: '});' },
   ],
   settle: (s: SystemState) => ({
@@ -57,17 +57,17 @@ export const DEBOUNCE_MANUAL_SYSTEM: ManipulableChallenge = {
  * debounced y seguir leyendo la fuente cruda busca en cada tecla igual que antes.
  */
 export const DEBOUNCED_NATIVE_SYSTEM: ManipulableChallenge = {
-  knobs: knob('leer la consulta cruda o la debounced'),
-  gauges: [{ id: 'busquedas', label: 'búsquedas' }],
-  action: 'tipear una letra',
+  knobs: knob($localize`leer la consulta cruda o la debounced`),
+  gauges: [{ id: 'busquedas', label: $localize`búsquedas` }],
+  action: $localize`tipear una letra`,
   start: { busquedas: 0 },
   code: (k) => [
-    { text: 'const q = debounced(consulta, 400);' },
-    { text: 'const resultados = resource({' },
+    { text: $localize`const q = debounced(consulta, 400);` },
+    { text: $localize`const resultados = resource({` },
     k[K] === 1
       ? { text: '  params: () => q.value(),', knob: K }
-      : { text: '  params: () => consulta(),', knob: K },
-    { text: '  loader: ({ params }) => buscar(params),' },
+      : { text: $localize`  params: () => consulta(),`, knob: K },
+    { text: $localize`  loader: ({ params }) => buscar(params),` },
     { text: '});' },
   ],
   // Mientras espera, `q.value()` sostiene el último valor estable: los params no cambian hasta que

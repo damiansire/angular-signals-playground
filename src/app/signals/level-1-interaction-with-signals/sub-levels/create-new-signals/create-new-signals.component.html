@@ -3,9 +3,15 @@
     <div class="lab__demo">
       <app-circuito #circuito [nodos]="nodos()" [enlaces]="enlaces" />
       <div class="lab__acciones">
-        <button type="button" (click)="leerSinLlamar()"><code>monedas</code></button>
-        <button type="button" data-guia="llamar" (click)="leer()"><code>monedas()</code></button>
-        <button type="button" (click)="cobrar()"><code>monedas.update()</code></button>
+        <button type="button" (click)="leerSinLlamar()">
+          <code>{{ textos.monedas }}</code>
+        </button>
+        <button type="button" data-guia="llamar" (click)="leer()">
+          <code>{{ textos.monedasLlamado }}</code>
+        </button>
+        <button type="button" (click)="cobrar()">
+          <code>{{ textos.monedasUpdate }}</code>
+        </button>
       </div>
       <div role="status">
         <code class="lab__lectura">{{ lectura().expresion }} → {{ lectura().resultado }}</code>

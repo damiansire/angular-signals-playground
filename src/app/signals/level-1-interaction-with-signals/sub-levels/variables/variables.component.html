@@ -2,7 +2,7 @@
 <div class="lab">
   <div class="lab__fila">
     <div class="lab__demo">
-      <div class="lab__chips" role="group" aria-label="Qué guardar">
+      <div class="lab__chips" role="group" [attr.aria-label]="textos.queGuardar">
         @for (cosa of loQueSeGuarda; track cosa.tipo) {
           <button
             type="button"
@@ -15,7 +15,7 @@
           </button>
         }
       </div>
-      <div class="lab__chips" role="group" aria-label="Valor">
+      <div class="lab__chips" role="group" [attr.aria-label]="textos.valor">
         @for (item of elegido().ejemplos; track $index) {
           <button
             type="button"

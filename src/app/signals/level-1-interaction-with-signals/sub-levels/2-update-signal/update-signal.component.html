@@ -3,7 +3,7 @@
     <app-circuito [nodos]="nodos()" [enlaces]="enlaces" />
     <div class="lab__acciones">
       <button type="button" [attr.data-guia]="'cobrar-' + cobros()" (click)="cobrar()">
-        Cobrar 3
+        {{ textos.cobrar3 }}
       </button>
     </div>
     <!-- La cadena es la lección: cada eslabón salió del anterior. -->

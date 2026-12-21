@@ -14,13 +14,13 @@ export interface Cambio {
 
 /** Del más caro al más barato: arranca moviendo la nave con `left`, que pasa por layout. */
 export const CAMBIOS: readonly Cambio[] = [
-  { kind: 'geometry', propiedad: 'left', renglon: "nave.style.left = t + 'px';" },
-  { kind: 'textContent', propiedad: 'textContent', renglon: 'nave.textContent = t;' },
-  { kind: 'color', propiedad: 'color', renglon: 'nave.style.color = tono(t);' },
+  { kind: 'geometry', propiedad: 'left', renglon: $localize`nave.style.left = t + 'px';` },
+  { kind: 'textContent', propiedad: 'textContent', renglon: $localize`nave.textContent = t;` },
+  { kind: 'color', propiedad: 'color', renglon: $localize`nave.style.color = tono(t);` },
   {
     kind: 'transform',
     propiedad: 'transform',
-    renglon: "nave.style.transform = 'translateX(' + t + 'px)';",
+    renglon: $localize`nave.style.transform = 'translateX(' + t + 'px)';`,
   },
 ];
 

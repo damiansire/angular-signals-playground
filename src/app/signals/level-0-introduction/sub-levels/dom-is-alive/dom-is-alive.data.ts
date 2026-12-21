@@ -10,13 +10,13 @@ export interface DomNodeState {
 }
 
 export const INITIAL_DOM: readonly DomNodeState[] = [
-  { id: 'title', selector: 'h1', text: 'Contador' },
+  { id: 'title', selector: 'h1', text: $localize`Contador` },
   { id: 'count', selector: '#count', text: '0' },
-  { id: 'status', selector: '#status', text: 'inactivo' },
+  { id: 'status', selector: '#status', text: $localize`inactivo` },
 ];
 
 /** What the line writes: it only makes sense in the node of the lamp. */
-export const VALOR = 'activo';
+export const VALOR = $localize`activo`;
 /** The line starts pointing at the wrong node. */
 export const SELECTOR_INICIAL = 'h1';
 export const SELECTOR_SANO = '#status';

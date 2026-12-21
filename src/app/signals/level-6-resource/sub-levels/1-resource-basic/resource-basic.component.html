@@ -1,12 +1,12 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="resource() conecta una petición reactiva con una carga async basada en Promise."
-  action="Elige un usuario (el #4 no existe)."
-  observe="El estado pasa por loading → resolved, o error con el #4."
+  [concept]="textos.resourceConectaUnaPeticion"
+  [action]="textos.eligeUnUsuario"
+  [observe]="textos.estadoPasaPorLoading"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white">
     <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
-      Elige un usuario (el #4 no existe)
+      {{ textos.eligeUnUsuarioRotulo }}
     </p>
     <div class="flex flex-wrap gap-2 mb-5">
       @for (id of candidateIds; track id) {
@@ -29,7 +29,7 @@
     <div class="min-h-[6rem] rounded-md border border-gray-100 bg-gray-50 p-4 mb-4">
       @if (userResource.isLoading()) {
         <p class="text-[#0f6b54] font-medium animate-pulse motion-reduce:animate-none">
-          ⏳ Cargando…
+          {{ textos.cargando }}
         </p>
       } @else if (userResource.error()) {
         <p class="text-red-600 font-medium">⚠️ {{ userResource.error()?.message }}</p>
@@ -43,7 +43,7 @@
       <span class="text-xs text-gray-500">
         status: <strong class="text-gray-600">{{ userResource.status() }}</strong>
       </span>
-      <button type="button" class="boton-tinta" (click)="reload()">Recargar</button>
+      <button type="button" class="boton-tinta" (click)="reload()">{{ textos.recargar }}</button>
     </div>
   </section>
 </app-column-and-code-layout>

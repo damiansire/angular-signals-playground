@@ -26,6 +26,13 @@ function searchesWhenReading<T>(source: () => T) {
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })
 export class DebouncedNativoComponent {
+  protected readonly textos = {
+    experimentalEnV22: $localize`Experimental en v22. Sin RxJS ni timers.`,
+    consulta: $localize`Consulta`,
+    escribeRapido: $localize`Escribe rápido…`,
+    busquedas: (cuantas: number) => $localize`${cuantas}:cuantas: búsquedas`,
+  };
+
   readonly closingSystem = DEBOUNCED_NATIVE_SYSTEM;
   readonly waitMs = 400;
   readonly query = signal('');
@@ -45,7 +52,7 @@ export class DebouncedNativoComponent {
     { line: 'query = signal("");', active: false },
     { line: 'debouncedQuery = debounced(this.query, 400);', active: true },
     { line: '', active: false },
-    { line: 'debouncedQuery.value();  // el último estable', active: false },
-    { line: 'debouncedQuery.status(); // "loading" al esperar', active: false },
+    { line: $localize`debouncedQuery.value();  // el último estable`, active: false },
+    { line: $localize`debouncedQuery.status(); // "loading" al esperar`, active: false },
   ];
 }

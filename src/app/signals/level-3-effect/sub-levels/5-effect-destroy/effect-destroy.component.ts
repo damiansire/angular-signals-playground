@@ -32,6 +32,17 @@ import { RelojesDelHijo } from '../../relojes-del-hijo';
   ],
 })
 export class EffectDestroyComponent {
+  protected readonly textos = {
+    concepto: $localize`Con onCleanup, la limpieza corre al apagar el intervalo y también al destruirse el hijo.`,
+    queHacer: $localize`Prende el intervalo y después destruye al hijo.`,
+    queObservar: $localize`Los latidos se frenan: onCleanup apagó el intervalo del hijo.`,
+    destruirHijo: $localize`Destruir hijo`,
+    latidos: $localize`Latidos:`,
+    notaDeLosLatidos: $localize`(se frena al destruirlo: onCleanup)`,
+    ultimosLatidos: $localize`Últimos latidos`,
+    latido: $localize`Latido:`,
+  };
+
   readonly closingSystem = EFFECT_CLEANUP_SYSTEM;
   /** Igual que en 3/2: los latidos del hijo se cuentan en el padre, que vive lo que dura la lección. */
   readonly relojes = new RelojesDelHijo(inject(DestroyRef));
@@ -39,16 +50,16 @@ export class EffectDestroyComponent {
   readonly autoRefresh = signal(false);
   readonly showComponent = signal(true);
   readonly lines = computed<CodeLine[]>(() => [
-    { line: '// en el hijo', active: false },
+    { line: $localize`// en el hijo`, active: false },
     { line: 'effect((onCleanup) => {', active: false },
     { line: '  if (this.autoRefresh()) {', active: this.autoRefresh() },
     { line: '    const id = setInterval(tick, 1000);', active: this.autoRefresh() },
-    { line: '    // corre al apagar Y al destruir el hijo', active: true },
+    { line: $localize`    // corre al apagar Y al destruir el hijo`, active: true },
     { line: '    onCleanup(() => clearInterval(id));', active: this.autoRefresh() },
     { line: '  }', active: false },
     { line: '});', active: false },
     { line: '', active: false },
-    { line: '// en el padre', active: false },
+    { line: $localize`// en el padre`, active: false },
     { line: 'destroy() {', active: false },
     { line: '  this.showComponent.set(false);', active: false },
     { line: '}', active: false },

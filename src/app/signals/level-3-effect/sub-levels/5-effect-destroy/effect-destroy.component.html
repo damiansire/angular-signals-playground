@@ -1,26 +1,27 @@
 <app-concept-card
-  concept="Con onCleanup, la limpieza corre al apagar el intervalo y también al destruirse el hijo."
-  action="Prende el intervalo y después destruye al hijo."
-  observe="Los latidos se frenan: onCleanup apagó el intervalo del hijo."
+  [concept]="textos.concepto"
+  [action]="textos.queHacer"
+  [observe]="textos.queObservar"
 />
 
 <div class="flex">
   <div>
-    <button type="button" (click)="destroy()">Destruir hijo</button>
+    <button type="button" (click)="destroy()">{{ textos.destruirHijo }}</button>
     @if (showComponent()) {
       <div>
         <app-component-destroy [relojes]="relojes" (autoRefreshEvent)="setAutoRefresh($event)" />
       </div>
     }
     <p class="my-3 text-sm">
-      Latidos:
+      {{ textos.latidos }}
       <b class="font-mono text-base">{{ relojes.latidos() }}</b>
-      <span class="text-gray-500"> (se frena al destruirlo: onCleanup)</span>
+      <span class="text-gray-500"> {{ textos.notaDeLosLatidos }}</span>
     </p>
     <app-event-history
-      title="Últimos latidos"
+      [title]="textos.ultimosLatidos"
+      [attr.title]="textos.ultimosLatidos"
       [history]="relojes.historial()"
-      stateName="Latido:"
+      [stateName]="textos.latido"
     ></app-event-history>
   </div>
 

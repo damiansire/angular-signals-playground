@@ -9,6 +9,13 @@ import { RelojesDelHijo } from '../../../relojes-del-hijo';
   imports: [DatePipe],
 })
 export class DestroyBoxComponent {
+  protected readonly textos = {
+    relojDelHijo: $localize`Reloj del hijo`,
+    actualizarHora: $localize`Actualizar hora`,
+    apagarIntervalo: $localize`Apagar intervalo`,
+    prenderIntervalo: $localize`Prender intervalo`,
+  };
+
   /** Del padre: el intervalo late ahí y no por un output, que muere con este componente. */
   readonly relojes = input.required<RelojesDelHijo>();
   readonly autoRefreshEvent = output<boolean>();

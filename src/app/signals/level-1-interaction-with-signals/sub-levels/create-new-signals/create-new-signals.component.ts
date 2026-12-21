@@ -18,12 +18,18 @@ import { READ_SIGNAL_SYSTEM } from '../../signals-systems';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreateNewSignalsComponent {
+  protected readonly textos = {
+    monedas: $localize`monedas`,
+    monedasLlamado: $localize`monedas()`,
+    monedasUpdate: $localize`monedas.update()`,
+  };
+
   readonly closingSystem = READ_SIGNAL_SYSTEM;
   private readonly circuito = viewChild<CircuitoComponent>('circuito');
 
   readonly monedas = signal(7);
   /** Qué devolvió la última lectura. Sale del signal real: sin paréntesis, `typeof` da `function`. */
-  readonly lectura = signal({ expresion: 'monedas()', resultado: '7' });
+  readonly lectura = signal({ expresion: $localize`monedas()`, resultado: '7' });
   /** Angie asks to call the box once (J9): until then the hand points at `monedas()`. */
   private readonly llamo = signal(false);
 
@@ -31,7 +37,7 @@ export class CreateNewSignalsComponent {
   readonly nodos = computed<NodoCircuito[]>(() => [
     {
       id: 'monedas',
-      nombre: 'monedas',
+      nombre: $localize`monedas`,
       valor: String(this.monedas()),
       tono: 'fuente',
       col: 1,
@@ -39,7 +45,7 @@ export class CreateNewSignalsComponent {
     },
     {
       id: 'tablero',
-      nombre: 'tablero',
+      nombre: $localize`tablero`,
       valor: String(this.monedas()),
       tono: 'consumidor',
       col: 2,
@@ -52,27 +58,27 @@ export class CreateNewSignalsComponent {
   }
 
   leerSinLlamar() {
-    this.lectura.set({ expresion: 'monedas', resultado: typeof this.monedas });
+    this.lectura.set({ expresion: $localize`monedas`, resultado: typeof this.monedas });
     this.circuito()?.rebotar('monedas', 'ƒ');
   }
 
   /** Leer no avisa a nadie: el nodo se entera de que lo miraron, pero no sale ningún pulso. */
   leer() {
-    this.lectura.set({ expresion: 'monedas()', resultado: String(this.monedas()) });
+    this.lectura.set({ expresion: $localize`monedas()`, resultado: String(this.monedas()) });
     this.circuito()?.reaccionar('monedas');
     this.llamo.set(true);
   }
 
   cobrar() {
     this.monedas.update((m) => m + 1);
-    this.lectura.set({ expresion: 'monedas()', resultado: String(this.monedas()) });
+    this.lectura.set({ expresion: $localize`monedas()`, resultado: String(this.monedas()) });
   }
 
-  readonly lines: CodeLine[] = [{ line: 'monedas = signal(7);', active: true }];
+  readonly lines: CodeLine[] = [{ line: $localize`monedas = signal(7);`, active: true }];
   readonly htmlLines: CodeLine[] = [
     { line: '<div>', active: false },
     { line: '     <span>', active: false },
-    { line: '            monedas()', active: true },
+    { line: $localize`            monedas()`, active: true },
     { line: '     </span>', active: false },
     { line: '</div>', active: false },
   ];

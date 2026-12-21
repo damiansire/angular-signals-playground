@@ -11,21 +11,21 @@ const knob = (label: string, positions = 2) => [{ id: K, positions, label }];
 
 /** 6/1 · resource cancela el pedido viejo; un fetch suelto en un effect no. */
 export const RESOURCE_BASIC_SYSTEM: ManipulableChallenge = {
-  knobs: knob('pedir con un fetch suelto o con resource'),
-  gauges: [{ id: 'viejas', label: 'respuestas viejas' }],
-  action: 'buscar otra cosa',
+  knobs: knob($localize`pedir con un fetch suelto o con resource`),
+  gauges: [{ id: 'viejas', label: $localize`respuestas viejas` }],
+  action: $localize`buscar otra cosa`,
   start: { viejas: 0 },
   code: (k) =>
     k[K] === 1
       ? [
           { text: 'const user = resource({', knob: K },
           { text: '  params: () => ({ id: id() }),' },
-          { text: '  loader: ({ params }) => traer(params.id),' },
+          { text: $localize`  loader: ({ params }) => traer(params.id),` },
           { text: '});' },
         ]
       : [
           { text: 'effect(() => {', knob: K },
-          { text: '  traer(id()).then((u) => user.set(u));' },
+          { text: $localize`  traer(id()).then((u) => user.set(u));` },
           { text: '});' },
         ],
   // Sin cancelación, la respuesta de la búsqueda anterior pisa a la nueva cuando llega tarde.
@@ -35,21 +35,21 @@ export const RESOURCE_BASIC_SYSTEM: ManipulableChallenge = {
 
 /** 6/2 · rxResource es lo mismo cuando el loader ya es un Observable. */
 export const RX_RESOURCE_SYSTEM: ManipulableChallenge = {
-  knobs: knob('suscribirse a mano o dejar que rxResource lo maneje'),
-  gauges: [{ id: 'vivas', label: 'suscripciones vivas' }],
-  action: 'cambiar el filtro',
+  knobs: knob($localize`suscribirse a mano o dejar que rxResource lo maneje`),
+  gauges: [{ id: 'vivas', label: $localize`suscripciones vivas` }],
+  action: $localize`cambiar el filtro`,
   start: { vivas: 0 },
   code: (k) =>
     k[K] === 1
       ? [
-          { text: 'const lista = rxResource({', knob: K },
-          { text: '  params: () => ({ q: filtro() }),' },
+          { text: $localize`const lista = rxResource({`, knob: K },
+          { text: $localize`  params: () => ({ q: filtro() }),` },
           { text: '  stream: ({ params }) => http.get(params.q),' },
           { text: '});' },
         ]
       : [
           { text: 'effect(() => {', knob: K },
-          { text: '  http.get(filtro()).subscribe(set);' },
+          { text: $localize`  http.get(filtro()).subscribe(set);` },
           { text: '});' },
         ],
   settle: (s: SystemState) => ({ vivas: s.knobs[K] === 1 ? Math.min(s.actions, 1) : s.actions }),
@@ -74,25 +74,25 @@ const pedidoTras = (acciones: number): number => ((DESDE - 1 + acciones) % TRIPU
  * que además angosta el tipo y deja leer `value()` sin `?.`.
  */
 export const HTTP_RESOURCE_SYSTEM: ManipulableChallenge = {
-  knobs: [{ id: LECTURA, positions: 3, label: 'cambiar cómo se lee el valor' }],
+  knobs: [{ id: LECTURA, positions: 3, label: $localize`cambiar cómo se lee el valor` }],
   gauges: [
     { id: 'codigo', label: 'statusCode' },
-    { id: 'excepciones', label: 'excepciones' },
+    { id: 'excepciones', label: $localize`excepciones` },
   ],
-  action: 'pedir el siguiente',
+  action: $localize`pedir el siguiente`,
   start: { codigo: 200, excepciones: 0 },
 
   code: (k) => {
     const pedido = [
-      { text: 'const t = httpResource<Tripulante>(' },
-      { text: '  () => `datos/tripulacion/${id()}.json`,' },
+      { text: $localize`const t = httpResource<Tripulante>(` },
+      { text: $localize`  () => \`datos/tripulacion/\${id()}.json\`,` },
     ];
     if (k[LECTURA] === 1) {
       return [
         ...pedido,
-        { text: '  { defaultValue: NADIE },' },
+        { text: $localize`  { defaultValue: NADIE },` },
         { text: ');' },
-        { text: 'const nombre = computed(() => t.value().nombre);', knob: LECTURA },
+        { text: $localize`const nombre = computed(() => t.value().nombre);`, knob: LECTURA },
       ];
     }
     if (k[LECTURA] === 2) {
@@ -100,7 +100,7 @@ export const HTTP_RESOURCE_SYSTEM: ManipulableChallenge = {
         ...pedido,
         { text: ');' },
         {
-          text: "const nombre = computed(() => t.hasValue() ? t.value().nombre : '');",
+          text: $localize`const nombre = computed(() => t.hasValue() ? t.value().nombre : '');`,
           knob: LECTURA,
         },
       ];
@@ -108,7 +108,7 @@ export const HTTP_RESOURCE_SYSTEM: ManipulableChallenge = {
     return [
       ...pedido,
       { text: ');' },
-      { text: 'const nombre = computed(() => t.value()?.nombre);', knob: LECTURA },
+      { text: $localize`const nombre = computed(() => t.value()?.nombre);`, knob: LECTURA },
     ];
   },
 

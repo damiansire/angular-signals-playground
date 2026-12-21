@@ -1,5 +1,5 @@
 <div class="weather-widget p-4 rounded-lg shadow-md bg-white">
-  <h2 class="text-xl font-semibold mb-2">Reloj del hijo</h2>
+  <h2 class="text-xl font-semibold mb-2">{{ textos.relojDelHijo }}</h2>
 
   <div class="mb-5">
     <h2 class="text-3xl font-bold tabular-nums">{{ currentTime() | date: 'HH:mm:ss' }}</h2>
@@ -10,7 +10,7 @@
       class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
       (click)="refreshTime()"
     >
-      Actualizar hora
+      {{ textos.actualizarHora }}
     </button>
 
     <button
@@ -18,7 +18,7 @@
       class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
       (click)="toggleAutoRefresh()"
     >
-      {{ autoRefresh() ? 'Apagar' : 'Prender' }} intervalo
+      {{ autoRefresh() ? textos.apagarIntervalo : textos.prenderIntervalo }}
     </button>
   </div>
 </div>

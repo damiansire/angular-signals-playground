@@ -1,12 +1,12 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="afterRenderEffect() corre después del render: es el lugar para leer o medir el DOM real."
-  action="Edita el texto del campo."
-  observe="El ancho en píxeles se mide del elemento ya renderizado y se actualiza tras cada render."
+  [concept]="textos.afterRenderEffectCorreDespues"
+  [action]="textos.editaElTexto"
+  [observe]="textos.elAnchoSeMide"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white">
     <label for="txt" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">
-      Texto
+      {{ textos.texto }}
     </label>
     <input
       id="txt"
@@ -15,7 +15,7 @@
       [formField]="textField"
     />
 
-    <p class="text-xs text-gray-400 mb-1">Texto renderizado (medido):</p>
+    <p class="text-xs text-gray-400 mb-1">{{ textos.textoRenderizado }}</p>
     <span
       #measured
       class="inline-block text-xl font-bold text-cyan-700 border-b-2 border-cyan-200"
@@ -23,8 +23,8 @@
     >
 
     <p class="mt-5 text-lg">
-      Ancho real:
-      <strong class="text-cyan-700 tabular-nums">{{ widthPx() }}px</strong>
+      {{ textos.anchoReal[0] }}<strong class="text-cyan-700 tabular-nums">{{ widthPx() }}px</strong
+      >{{ textos.anchoReal[1] }}
     </p>
   </section>
 </app-column-and-code-layout>

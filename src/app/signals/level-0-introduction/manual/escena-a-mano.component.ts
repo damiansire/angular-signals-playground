@@ -58,13 +58,12 @@ export class EscenaAManoComponent extends EscenaDelManual {
 
   protected readonly semilla = 41;
   protected readonly cielo = CIELO_DEL_ESCENARIO;
-  protected readonly descripcion = computed(
-    () =>
-      'Panel de la nave: ' +
-      this.lugares()
-        .map((l) => `${l.rotulo} ${l.valor}${l.viejo ? ' (viejo)' : ''}`)
-        .join(', '),
-  );
+  protected readonly descripcion = computed(() => {
+    const lugares = this.lugares()
+      .map((l) => `${l.rotulo} ${l.valor}${l.viejo ? $localize` (viejo)` : ''}`)
+      .join(', ');
+    return $localize`Panel de la nave: ${lugares}:lugares:`;
+  });
 
   private filas = new Map<
     string,

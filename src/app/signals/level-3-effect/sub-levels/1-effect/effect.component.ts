@@ -36,6 +36,14 @@ const MAX_HISTORY = 4;
   ],
 })
 export class EffectComponent {
+  protected readonly textos = {
+    unEffectCorreLaPrimeraVez: $localize`Un effect() corre la primera vez y cada vez que cambia un signal que LEE.`,
+    tocaCount2: $localize`Toca Count2. Count1 late solo con las animaciones activas.`,
+    siCount1LateSolo: $localize`Si Count1 late solo, su effect corre igual: reacciona a cualquier cambio del signal, no solo a tus clicks.`,
+    corridasDelEffect: $localize`Corridas del effect`,
+    valor: $localize`Valor:`,
+  };
+
   readonly closingSystem = EFFECT_READS_SYSTEM;
   readonly count = signal(0);
   readonly count2 = signal(0);
@@ -44,13 +52,15 @@ export class EffectComponent {
   readonly appEventHistory = signal<HistoryElement[]>([]);
   constructor() {
     effect(() => {
-      const trigger = this.count() === 0 ? 'effect(1) inicial' : 'effect(1) corrió';
+      const trigger =
+        this.count() === 0 ? $localize`effect(1) inicial` : $localize`effect(1) corrió`;
       this.registrarCorrida(trigger, this.count());
       // eslint-disable-next-line no-console -- demo didactica: refleja el console.log mostrado en pantalla
       console.log(`The current count is: ${this.count()}`);
     });
     effect(() => {
-      const trigger = this.count2() === 0 ? 'effect(2) inicial' : 'effect(2) corrió';
+      const trigger =
+        this.count2() === 0 ? $localize`effect(2) inicial` : $localize`effect(2) corrió`;
       this.registrarCorrida(trigger, this.count2());
       // eslint-disable-next-line no-console -- demo didactica: refleja el console.log mostrado en pantalla
       console.log(`The current count is: ${this.count2()}`);

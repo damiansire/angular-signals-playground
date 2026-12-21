@@ -69,8 +69,7 @@ export class EscenaZonaComponent extends EscenaDelManual {
   protected readonly cielo = CIELO_DEL_ESCENARIO;
   protected readonly descripcion = computed(
     () =>
-      `Pantalla de la nave: total ${this.enPantalla()}${this.vieja() ? ' (viejo)' : ''}, ` +
-      `${this.revisados()} de ${TOTAL_DE_NODOS} nodos revisados`,
+      $localize`Pantalla de la nave: total ${this.enPantalla()}:valor:${this.vieja() ? $localize` (viejo)` : ''}:viejo:, ${this.revisados()}:revisados: de ${TOTAL_DE_NODOS}:total: nodos revisados`,
   );
   private nodos = new Map<string, { circulo: SVGCircleElement; depth: number }>();
   private capa: SVGGElement | null = null;

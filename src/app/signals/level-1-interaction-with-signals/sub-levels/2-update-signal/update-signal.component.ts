@@ -23,6 +23,10 @@ const COBROS_QUE_PIDE = 3;
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, CircuitoComponent],
 })
 export class UpdateSignalComponent {
+  protected readonly textos = {
+    cobrar3: $localize`Cobrar 3`,
+  };
+
   readonly closingSystem = UPDATE_SIGNAL_SYSTEM;
   readonly monedas = signal(AHORROS);
   readonly cobros = signal(0);
@@ -39,7 +43,7 @@ export class UpdateSignalComponent {
     },
     {
       id: 'tablero',
-      nombre: 'tablero',
+      nombre: $localize`tablero`,
       valor: String(this.monedas()),
       tono: 'consumidor',
       col: 2,
@@ -71,10 +75,10 @@ export class UpdateSignalComponent {
   }
 
   readonly lines: CodeLine[] = [
-    { line: `monedas = signal(${AHORROS});`, active: false },
-    { line: 'cobrar() {', active: false },
-    { line: `  this.monedas.update((m) => m + ${COBRO});`, active: true },
-    { line: '  console.log(this.monedas());', active: false },
+    { line: $localize`monedas = signal(${AHORROS}:ahorros:);`, active: false },
+    { line: $localize`cobrar() {`, active: false },
+    { line: $localize`  this.monedas.update((m) => m + ${COBRO}:cobro:);`, active: true },
+    { line: $localize`  console.log(this.monedas());`, active: false },
     { line: '}', active: false },
   ];
 }

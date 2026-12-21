@@ -4,6 +4,7 @@ import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { DEBOUNCE_MANUAL_SYSTEM } from '../../debounce-systems';
+import { HUECO, partes } from '../../../../libs/textos';
 
 @Component({
   selector: 'app-debounced-manual',
@@ -12,6 +13,16 @@ import { DEBOUNCE_MANUAL_SYSTEM } from '../../debounce-systems';
   imports: [ManipulableSystemComponent, ColumnAndCodeLayoutComponent, FormField],
 })
 export class DebouncedManualComponent {
+  protected readonly textos = {
+    sinRxjsUnEffectArmaUnTimeout: $localize`Sin RxJS: un effect arma un setTimeout y onCleanup cancela el anterior en cada tecla.`,
+    escribeRapidoYFrena: $localize`Escribe rápido y después frena.`,
+    elValorDebouncedAparece: $localize`El valor debounced solo aparece 400ms después de la última tecla (igual que con RxJS).`,
+    buscar: $localize`Buscar`,
+    escribeAlgo: $localize`Escribe algo…`,
+    inmediato: partes($localize`Inmediato: ${HUECO}:consulta:`),
+    vacio: $localize`(vacío)`,
+  };
+
   readonly closingSystem = DEBOUNCE_MANUAL_SYSTEM;
   readonly query = signal('');
   readonly queryField = form(this.query);

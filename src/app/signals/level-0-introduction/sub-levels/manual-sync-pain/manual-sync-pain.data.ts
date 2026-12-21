@@ -18,18 +18,22 @@ export const SPOTS: readonly Spot[] = [
   { id: 'mult3', selector: '#mult3' },
 ];
 
+/** What a multiple spot says; every comparison goes through these, so it holds in any language. */
+const SI = $localize`Sí`;
+const NO = $localize`No`;
+
 /** La verdad: lo que cada spot DEBERÍA mostrar para un `count` dado. */
 export function deriveOutputs(count: number): Record<SpotId, string> {
   return {
     value: String(count),
-    mult2: count % 2 === 0 ? 'Sí' : 'No',
-    mult3: count % 3 === 0 ? 'Sí' : 'No',
+    mult2: count % 2 === 0 ? SI : NO,
+    mult3: count % 3 === 0 ? SI : NO,
   };
 }
 
 /** El lugar dice que el número es múltiplo: en el panel se pinta de verde, si no quedó viejo. */
 export function diceQueSi(mostrado: string): boolean {
-  return mostrado === 'Sí';
+  return mostrado === SI;
 }
 
 /** El panel como lo deja el DOM: la cuenta y lo que cada lugar muestra de verdad en pantalla. */

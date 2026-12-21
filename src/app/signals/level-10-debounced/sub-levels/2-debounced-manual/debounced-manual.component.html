@@ -1,26 +1,27 @@
 <app-column-and-code-layout
   [codeLines]="lines"
-  concept="Sin RxJS: un effect arma un setTimeout y onCleanup cancela el anterior en cada tecla."
-  action="Escribe rápido y después frena."
-  observe="El valor debounced solo aparece 400ms después de la última tecla (igual que con RxJS)."
+  [concept]="textos.sinRxjsUnEffectArmaUnTimeout"
+  [action]="textos.escribeRapidoYFrena"
+  [observe]="textos.elValorDebouncedAparece"
 >
   <section class="w-80 p-5 rounded-lg shadow-md bg-white">
     <label for="q2" class="block text-xs font-semibold uppercase tracking-wide text-gray-400 mb-1">
-      Buscar
+      {{ textos.buscar }}
     </label>
     <input
       id="q2"
       type="text"
       class="w-full border border-gray-300 rounded px-3 py-2 mb-5 focus:outline-none focus:ring-2 focus:ring-orange-400"
       [formField]="queryField"
-      placeholder="Escribe algo…"
+      [placeholder]="textos.escribeAlgo"
     />
 
     <p class="text-sm text-gray-600 mb-1">
-      Inmediato: <strong class="text-gray-800">{{ query() || '(vacío)' }}</strong>
+      {{ textos.inmediato[0] }}<strong class="text-gray-800">{{ query() || textos.vacio }}</strong
+      >{{ textos.inmediato[1] }}
     </p>
     <p class="text-sm text-gray-600">
-      Debounced (400ms): <strong class="text-orange-700">{{ debounced() || '(vacío)' }}</strong>
+      Debounced (400ms): <strong class="text-orange-700">{{ debounced() || textos.vacio }}</strong>
     </p>
   </section>
 </app-column-and-code-layout>

@@ -10,14 +10,16 @@
     />
 
     <div class="lab__acciones">
-      <button type="button" (click)="probarSet()">Probar <code>.set()</code></button>
+      <button type="button" (click)="probarSet()">
+        {{ textos.probar[0] }}<code>.set()</code>{{ textos.probar[1] }}
+      </button>
       <span
         class="inline-block text-xs font-bold px-2 py-0.5 rounded-full"
         [class]="
           selected().writable ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
         "
       >
-        {{ selected().writable ? 'escribible' : 'solo lectura' }}
+        {{ selected().writable ? textos.escribible : textos.soloLectura }}
       </span>
     </div>
     <p class="lab__nota">{{ selected().description }}</p>
