@@ -77,5 +77,46 @@
     "leccion-pregunta",
     "casa-apuren",
     "orden-malinterpretado"
-  ]
+  ],
+  "idiomas": {
+    "en": {
+      "nota": "The English voices (docs/version-en-ingles.md). Voices picked on 2026-12-21 by their description in the API's voice list, to match each character and its Spanish voice: Damian listens and may change them.",
+      "carpeta": "public-en/voces",
+      "indice": "src/app/integrada-vista/voces-grabadas.en.ts",
+      "acento": "en",
+      "acentos": {
+        "en": {
+          "estilo": "General American English, like a dubbed animated film, natural and clear",
+          "voces": {
+            "cap": "en-us-techagent-4",
+            "naveA": "en-us-concierge-13",
+            "naveB": "en-us-commercial-12",
+            "nave4": "sulafat",
+            "angie": "sulafat",
+            "narrador": "en-us-storyteller-9",
+            "nino": "achernar",
+            "remache": "en-us-storyteller-1"
+          }
+        }
+      },
+      "grupos": {
+        "cine": {
+          "estilo": ""
+        },
+        "viaje": {
+          "estilo": ""
+        },
+        "manual": {
+          "estilo": ""
+        },
+        "colina": {
+          "estilo": "this is an inner thought she says to herself, soft and slow, almost a whisper, with a long pause after 'So'"
+        },
+        "lore": {
+          "estilo": "a narrator telling the opening of an animated film, warm and unhurried, in the third person"
+        }
+      },
+      "pronunciar": {}
+    }
+  }
 }
