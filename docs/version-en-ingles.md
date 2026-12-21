@@ -5,7 +5,9 @@ rendimiento que la de hoy, compilada aparte, para que la app no elija el idioma 
 
 **Estado (2026-12-21):** hechos los pasos 1 a 3 del orden de abajo. Los 1.280 textos están
 traducidos en `src/locale/messages.en.json` y la pantalla de inicio en español ofrece «English». Las
-voces en inglés están grabadas hasta el capítulo 2 (149 de 179): el prólogo, y las cinemáticas y el viaje de los capítulos 1 y 2. Faltan el lore, la colina y 17 líneas del manual, que siguen con los blips hasta que haya cupo. Cómo quedó, en
+voces en inglés están grabadas hasta el capítulo 2: las 179 líneas de la colina, el lore, el
+prólogo, el manual, y las cinemáticas y el viaje de los capítulos 1 y 2. Del capítulo 3 en adelante
+siguen con los blips. Cómo quedó, en
 [Implementación](#implementación) y [Traducción](#traducción); lo que sigue, en
 [Próximos pasos](#próximos-pasos).
 
@@ -237,12 +239,11 @@ lado antes de grabar.
 2. **Detectar traducciones viejas.** Un texto con id propio (los guiones) puede cambiar en español sin
    que el build lo note. Conviene que `traducciones.mjs` guarde de qué español salió cada traducción
    y avise cuando cambió.
-3. **Terminar las voces en inglés hasta el capítulo 2** (Damian dio el OK el 2026-12-21; ese día
-   salieron 149 de 179 antes de que las 4 claves se quedaran sin cupo):
-   `FFMPEG=<ffmpeg> node scripts/voces.mjs --idioma en --hasta-capitulo 2 --go` genera las 30 que
-   faltan en `public-en/voces/` y reescribe `voces-grabadas.en.ts`. Sin `--go` dice cuántas faltan.
-   Las voces de cada personaje se eligieron por su descripción (`idiomas.en` en
-   `scripts/voces.json`): falta escucharlas. Del capítulo 3 en adelante, otro OK de Damian.
+3. **Voces en inglés del capítulo 3 en adelante**, con otro OK de Damian:
+   `FFMPEG=<ffmpeg> node scripts/voces.mjs --idioma en --go` (o con `--hasta-capitulo <n>`) las deja
+   en `public-en/voces/` y reescribe `voces-grabadas.en.ts`. Sin `--go` dice cuántas faltan. Las
+   voces de cada personaje se eligieron por su descripción (`idiomas.en` en `scripts/voces.json`):
+   falta escucharlas.
 4. Si se quiere, sumar la detección por `navigator.language` como script en línea mínimo, solo en
    la primera visita.
 5. Los textos de `<noscript>` en inglés y la pasada de `DESIGN-CHECKLIST.md` con `npm run escenas`
