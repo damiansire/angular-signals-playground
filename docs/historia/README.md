@@ -8,8 +8,8 @@ un guion, una escena o un comentario lo contradice, se corrige el otro, o se dis
 - [La cinemática del lore](./lore-inicial.md): por qué la tripulación vive en el espacio, con las
   líneas del narrador y su puesta.
 - [Pendientes](./pendientes.md): lo que falta cerrar, cada punto con su propuesta.
-- [La sociedad de los varados](./propuesta-la-sociedad.md): los capítulos 1 y 2 (2026-12-21). El 1
-  está aprobado y en el juego; el 2 sigue siendo **propuesta**.
+- [La sociedad de los varados](./propuesta-la-sociedad.md): los capítulos 1 y 2 (2026-12-21),
+  aprobados y en el juego.
 - [Lecciones de anime-what-if](./lecciones-de-anime-what-if.md): qué aprendió El Borrador sobre
   retener, contar y dibujar, aplicado al arranque, y [cómo probar el arranque](./probar-el-arranque.md)
   con alguien que no conoce el juego.

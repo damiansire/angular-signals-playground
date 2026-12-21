@@ -1912,7 +1912,7 @@ Del minijuego de operadores (2026-11-08):
 - [ ] (2026-12-21, J9, ADR 0043) Donde guía Angie, la página habla sola: la llegada, Angie dice qué
       tocar y la mano lo señala, al tocarlo todo dice qué mirar, después alguien trae el desafío y
       al resolverlo la tripulación dice lo que entendió. Se prueba entera con "Muéstrame" en las
-      siete páginas del capítulo 1, a lo ancho y en un celular: cada línea en la barra, en orden, y
+      diez páginas de los capítulos 1 y 2, a lo ancho y en un celular: cada línea en la barra, en orden, y
       sin tarjeta de pista. Tocar a Angie repite su última línea (las palabras entran de nuevo).
       La mano se mide adentro del cuerpo de la hoja, así baja con lo que señala al scrollear.
 - [ ] En un celular "Muéstrame" flota sobre la consola, a la derecha y arriba de "más abajo": a

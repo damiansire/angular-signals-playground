@@ -153,9 +153,16 @@ pista de la lamparita no va en este capítulo: abre la cinemática 2.
 | Desafío  | Capitán | ♻ Que la lean todos. Que la escriba uno.        |
 | Resuelta | Nave B  | ♻ asReadonly: se mira, no se toca.              |
 
-## Capítulo 2 · La red de mercado (hoy "La molécula punteada")
+## Capítulo 2 · La red de mercado
 
-La molécula punteada pasa a ser la red: planetas unidos por líneas punteadas.
+**En el juego desde el 2026-12-21**, con el texto aprobado y sin voz nueva todavía, como el
+capítulo 1. Las seis líneas ♻ conservan su voz grabada.
+
+La molécula punteada pasa a ser la red: planetas unidos por líneas punteadas. En la cinemática,
+Remache le pregunta a Angie por una lucecita que titila a lo lejos y el cielo se llena de luces; en
+el planeta vecino se prenden los varados, cada planeta muestra lo suyo (combustible allá, repuestos
+acá) con su precio, y el total de la flota es un nodo punteado que se completa solo desde las tres
+billeteras y se apaga cuando nadie lo mira. En el cielo del viaje, la molécula es ahora de planetas.
 
 ### Cinemática
 
@@ -283,5 +290,5 @@ Cuando se retome, se le muestra a Damian el texto exacto de cada línea antes de
 3. ~~Las páginas 1/1 a 1/7~~: aprobadas tal cual el 2026-12-21.
 4. ~~La cinemática 2 y las páginas 2/1 a 2/3~~: aprobadas tal cual el 2026-12-21.
 
-Recién con el texto aprobado se toca el código y se generan las voces. El capítulo 1 ya está en el
-código; sus voces, no.
+Recién con el texto aprobado se toca el código y se generan las voces. Los capítulos 1 y 2 ya están
+en el código; sus voces, no.
