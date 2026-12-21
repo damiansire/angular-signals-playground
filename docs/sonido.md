@@ -188,6 +188,9 @@ la colina. Los golpes siguen siendo los que Damian eligió de oído; cambia cuá
 - [x] El `choque` suena cuando se prende su lamparita y la onda empuja a las naves, no antes.
 - [ ] **A revisar de oído:** que `brillo` se oiga debajo de «¿Quién eres?» y que el golpe, un segundo
       después, no se sienta tarde.
+- [x] (2026-12-21, Damian: «saca el efecto de sonido como a lata cuando agarra la taza») En la ventana
+      de `/music`, Angie toma de la taza sin sonido: el `sorbo` de Lyria sonaba a lata. Sigue sonando
+      en el desayuno del planeta.
 
 ## La voz sobre la música
 
