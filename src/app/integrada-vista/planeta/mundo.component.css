@@ -28,13 +28,14 @@ svg {
     transform: scale(0.1, 0);
   }
 }
-/* The glass goes over the rose in an arch: up, across and down. */
+/* The glass goes over the rose in an arch: up, across and down. Uncovered, it rests on the far side of
+   the rose from the house: between the two it was squeezed against the wall (Damian, 2026-12-21). */
 .pl__campana,
 .pl__campana-alto {
   transition: transform 0.6s cubic-bezier(0.45, 0, 0.3, 1);
 }
 .pl__campana--aparte {
-  transform: translateX(-76px);
+  transform: translateX(84px);
 }
 .pl__campana-alto--arriba {
   transform: translateY(-112px);
