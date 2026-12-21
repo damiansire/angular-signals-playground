@@ -16,7 +16,7 @@
             "outputPath": "dist/angular-examples",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": [],
+            "polyfills": ["@angular/localize/init"],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -25,7 +25,8 @@
               }
             ],
             "styles": ["src/styles.css"],
-            "scripts": []
+            "scripts": [],
+            "i18nMissingTranslation": "error"
           },
           "configurations": {
             "production": {
@@ -41,12 +42,23 @@
                   "maximumError": "22kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "localize": ["es"]
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "en": {
+              "localize": ["en"],
+              "deleteOutputPath": false,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/integrada-vista/voces-grabadas.ts",
+                  "with": "src/app/integrada-vista/voces-grabadas.en.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -59,12 +71,20 @@
             },
             "development": {
               "buildTarget": "angular-examples:build:development"
+            },
+            "en": {
+              "buildTarget": "angular-examples:build:development,en"
             }
           },
           "defaultConfiguration": "development"
         },
         "extract-i18n": {
-          "builder": "@angular/build:extract-i18n"
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "buildTarget": "angular-examples:build:development",
+            "format": "json",
+            "outputPath": "src/locale"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test",
@@ -78,6 +98,18 @@
           "builder": "@angular-eslint/builder:lint",
           "options": {
             "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+          }
+        }
+      },
+      "i18n": {
+        "sourceLocale": {
+          "code": "es",
+          "subPath": ""
+        },
+        "locales": {
+          "en": {
+            "translation": "src/locale/messages.en.json",
+            "subPath": "en"
           }
         }
       }

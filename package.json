@@ -14,7 +14,9 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build && npm run build:en",
+    "build:en": "ng build --configuration production,en",
+    "start:en": "ng serve --configuration en",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "test:watch": "ng test --watch",
@@ -44,6 +46,7 @@
     "@angular/compiler": "^22.2.1",
     "@angular/core": "^22.2.1",
     "@angular/forms": "^22.2.1",
+    "@angular/localize": "^22.3.3",
     "@angular/platform-browser": "^22.2.1",
     "@angular/router": "^22.2.1",
     "gsap": "^3.15.0",
