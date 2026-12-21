@@ -1144,24 +1144,15 @@
     top: calc(50cqh + 6cqh);
     translate: -50% 0;
     width: min(420px, 100cqw - 32px);
-    gap: 0;
+    gap: 0.7em;
   }
-  /* The game in one piece of night and the music in another of its own: in a single box the music
-     read as a third way to play. */
+  /* Each choice on its own piece of night: in a single box they read as one block of text, and
+     the music as a third way to play. */
   .aa__opciones > li {
-    padding: 0.3em 0.8em;
+    padding: 0.5em 0.8em 0.6em;
+    border-radius: 22px;
     background: #1c1a4a;
     box-shadow: 0 8px 22px rgba(10, 30, 40, 0.35);
-  }
-  .aa__opciones > li:first-child {
-    padding-top: 0.6em;
-    border-top-left-radius: 22px;
-    border-top-right-radius: 22px;
-  }
-  .aa__opciones > li:has(+ .aa__item--aparte) {
-    padding-bottom: 0.8em;
-    border-bottom-left-radius: 22px;
-    border-bottom-right-radius: 22px;
   }
   .aa__titulo {
     font-size: clamp(1.25rem, min(3.6cqh, 6.4cqw), 2rem);
@@ -1173,7 +1164,7 @@
     font-size: clamp(0.85rem, 1.9cqh, 1.05rem);
   }
   .aa__opciones > .aa__item--aparte {
-    margin-top: 1.4em;
+    margin-top: 0.9em;
     /* Room above for the notes that rise from its icon: they fade inside the box, not across its edge. */
     padding-block: 1em 0.8em;
     border-radius: 22px;
