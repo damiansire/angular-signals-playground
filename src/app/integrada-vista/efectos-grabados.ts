@@ -1,5 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { sonido, type SalidaDeAudio } from '../libs/sonido';
+import { ESTA_VERSION } from '../libs/esta-version';
 import { EFECTOS_GRABADOS } from './efectos-grabados-indice';
 
 /**
@@ -44,7 +45,7 @@ function pedir(ctx: BaseAudioContext, ruta: string): void {
   if (enCurso.has(ruta)) return;
   if (Date.now() - (fallas.get(ruta) ?? -Infinity) < ESPERA_TRAS_FALLA_MS) return;
   enCurso.add(ruta);
-  fetch(ruta, { signal: AbortSignal.timeout(20_000) })
+  fetch(ESTA_VERSION.recursos + ruta, { signal: AbortSignal.timeout(20_000) })
     .then((r) => {
       if (!r.ok) throw new Error(`${ruta}: ${r.status}`);
       return r.arrayBuffer();

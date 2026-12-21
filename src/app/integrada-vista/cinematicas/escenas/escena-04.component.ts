@@ -130,7 +130,7 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
             />
             <path class="cine-e4__dial-indice" d="M 0 -45 L -5.5 -35 L 5.5 -35 Z" />
           </svg>
-          <span class="cine-e4__dial-txt">¿igual?</span>
+          <span class="cine-e4__dial-txt">{{ textos.igual }}</span>
         </div>
       </div>
 
@@ -781,4 +781,8 @@ import { MascotaVivaComponent } from '../../../components-draw/mascota-viva/masc
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Escena04Component {}
+export class Escena04Component {
+  protected readonly textos = {
+    igual: $localize`¿igual?`,
+  };
+}

@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  LOCALE_ID,
   afterNextRender,
   afterRenderEffect,
   computed,
@@ -19,7 +18,8 @@ import {
 import { TIEMPO_MS } from '../../components-draw/mascota-viva/escuchar';
 import { SILUETA_DE_NAVE, VOZ_DE_NAVE } from '../../components-draw/tripulacion/nave-del-prologo';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
-import { INGLES_A_LA_VISTA, OTRO_IDIOMA, enLaOtraVersion, idiomaDe } from '../../libs/idioma';
+import { ESTA_VERSION } from '../../libs/esta-version';
+import { enLaOtraVersion } from '../../libs/idioma';
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
 import { ALBA_MS, TECLA_MS, type LuzQueLlega } from '../inicio-angie';
@@ -163,6 +163,12 @@ const EL_TITULO_ENTRA_MS = CHOQUE_MS + ALBA_MS + 400;
   },
 })
 export class AvisoAuricularesComponent {
+  protected readonly textos = {
+    menu: $localize`Menú`,
+    izquierda: $localize`Izquierda…`,
+    derecha: $localize`…derecha`,
+    listo: $localize`¡Listo!`,
+  };
   /**
    * The hill is about to be drawn again under the clouds, and it has to be night already, without
    * Angie. Not before: its night multiplies, and that alone gave the hidden hill a full-screen layer
@@ -336,14 +342,11 @@ export class AvisoAuricularesComponent {
    * bars she leans toward them again, in case the first time went unseen.
    */
   private versionEnElOtroIdioma(): { href: string; idioma: string; nombre: string } | null {
-    const idioma = idiomaDe(inject(LOCALE_ID));
     // The dev server builds one language only: there the link leads to its own start again.
-    if (idioma === 'es' && !INGLES_A_LA_VISTA && !isDevMode()) return null;
+    if (!ESTA_VERSION.ofrecerLaOtra && !isDevMode()) return null;
     const { baseURI, location } = inject(DOCUMENT);
-    return {
-      href: enLaOtraVersion(baseURI, location?.href ?? baseURI, idioma),
-      ...OTRO_IDIOMA[idioma],
-    };
+    const { idioma, nombre, carpeta } = ESTA_VERSION.otra;
+    return { href: enLaOtraVersion(baseURI, location?.href ?? baseURI, carpeta), idioma, nombre };
   }
 
   private marcarTiempo(tiempo: number): void {

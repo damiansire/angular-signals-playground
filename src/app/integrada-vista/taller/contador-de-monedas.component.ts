@@ -60,7 +60,7 @@ export class ContadorDeMonedasComponent {
   protected readonly visto = signal(0);
   protected readonly contando = signal(false);
   protected readonly rotulo = computed(() =>
-    this.valor() === 1 ? '1 moneda' : `${this.valor()} monedas`,
+    this.valor() === 1 ? $localize`1 moneda` : $localize`${this.valor()}:cuantas: monedas`,
   );
   private empezo = false;
 

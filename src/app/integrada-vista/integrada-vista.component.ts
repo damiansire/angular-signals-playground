@@ -55,6 +55,7 @@ type ManoDelViaje = ManoGuiaComponent;
 import { puntaDeLaMano, sigueMostrando } from '../signals/level-0-introduction/manual/guia.logica';
 import { guionDelManual, idDeLineaDelManual, type MomentoDelManual } from './guion-del-manual';
 import { palabrasDeLinea } from '../libs/guion';
+import { HUECO, partes } from '../libs/textos';
 import { VOCES_GRABADAS } from './voces-grabadas';
 import { sinMovimiento } from '../libs/muelle';
 import {
@@ -152,12 +153,16 @@ const LUZ_DE_LA_HOJA: Readonly<Record<QuienDeLaHoja, string>> = {
   remache: '#8fd3c4',
 };
 const NOMBRE_EN_LA_HOJA: Readonly<Record<QuienDeLaHoja, string>> = {
-  cap: 'Capitán',
-  naveA: 'Nave A',
-  naveB: 'Nave B',
+  cap: $localize`Capitán`,
+  naveA: $localize`Nave A`,
+  naveB: $localize`Nave B`,
   mascota: 'Angie',
   remache: 'Remache',
 };
+
+/** Button texts the code also sets, besides the template. */
+const SIGUIENTE_PAGINA = $localize`Siguiente página`;
+const SEGUIR_EL_VIAJE = $localize`Seguir el viaje`;
 
 /** Cuánto dura el "¿seguro?" de "Empezar de cero" antes de volver a su estado normal. */
 const CONFIRMACION_DE_BORRADO_MS = 4000;
@@ -187,10 +192,14 @@ interface Libro {
   readonly concepto?: number;
   readonly ayuda?: boolean;
 }
-const MANUAL: Libro = { nombre: 'Manual de a bordo', sigue: 'Seguir la historia', primeraLey: 1 };
+const MANUAL: Libro = {
+  nombre: $localize`Manual de a bordo`,
+  sigue: $localize`Seguir la historia`,
+  primeraLey: 1,
+};
 const SIGNAL_SPACE: Libro = {
   nombre: 'Signal Space',
-  sigue: 'Seguir',
+  sigue: $localize`Seguir`,
   primeraLey: PAGINAS_DEL_MANUAL.length + 1,
 };
 
@@ -276,6 +285,45 @@ function esDelEpilogo(capitulo: number): boolean {
   host: { '(document:keydown)': 'teclaDelManual($event)' },
 })
 export class IntegradaVistaComponent {
+  protected readonly textos = {
+    elRecorridoNoPudoArrancar: $localize`El recorrido no pudo arrancar`,
+    algoFalloAlMontarLaAnimacion: $localize`Algo falló al montar la animación del recorrido. Recargar la página suele alcanzar. Si vuelve a pasar, el detalle del error está en la consola del navegador.`,
+    recargar: $localize`Recargar`,
+    entrar: $localize`Entrar`,
+    lasAventurasDeAngie: $localize`Las aventuras de Angie por el SignalVerso`,
+    unaIntroduccionInteractiva: $localize`Una introducción interactiva a los Signals`,
+    hazClickParaIniciar: $localize`Haz click para iniciar las aventuras`,
+    tocaParaIniciar: $localize`Toca para iniciar las aventuras`,
+    silenciarElSonidoDeLaIntro: $localize`Silenciar el sonido de la intro`,
+    sonidoActivadoTocaParaSilenciar: $localize`Sonido activado · toca para silenciar`,
+    animacionesEnPausa: $localize`Animaciones en pausa · toca para reanudar`,
+    animacionesActivas: $localize`Animaciones activas · toca para pausar`,
+    emisoraTocaParaCambiar: (emisora: string) => $localize`${emisora}:emisora: · toca para cambiar`,
+    borrarTodoOtraVez: $localize`¿Borrar todo? Toca otra vez`,
+    empezarDeCero: $localize`Empezar de cero`,
+    laIaSeQuedaConLaTierra: $localize`Cinemática: la IA se queda con la Tierra y los programadores se van a vivir en una flota`,
+    saltar: $localize`Saltar`,
+    cuatroNavesVuelvenACasa: $localize`Prólogo animado: cuatro naves vuelven a casa, una anomalía se traga a tres, y del otro lado lo que parecía caos es un patrón con orden`,
+    adelantarElDialogo: $localize`Adelantar el diálogo`,
+    pausa: $localize`Pausa`,
+    sonidoSi: $localize`Sonido: sí`,
+    hazClickEnLaRadio: $localize`Haz click en la radio para cambiar la música`,
+    tocaLaRadio: $localize`Toca la radio para cambiar la música`,
+    pantallaCompleta: $localize`Pantalla completa`,
+    irAlInicioPartidaGuardada: $localize`Ir al inicio: tu partida queda guardada`,
+    practica: $localize`Practica`,
+    masAbajo: $localize`más abajo ↓`,
+    angieRepiteLoQueDijo: $localize`Angie: repite lo que dijo`,
+    muestrame: partes($localize`${HUECO}:flecha: Muéstrame`),
+    paginaDeTotal: (pagina: number, total: number) =>
+      $localize`${pagina}:pagina: de ${total}:total:`,
+    paginasDelManual: $localize`Páginas del manual`,
+    anterior: $localize`← Anterior`,
+    siguientePagina: SIGUIENTE_PAGINA,
+    seguroSeBorraTodo: $localize`¿Seguro? Se borra todo`,
+    volver: $localize`Volver`,
+    seguirElViaje: SEGUIR_EL_VIAJE,
+  };
   private readonly host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
   private readonly destroyRef = inject(DestroyRef);
   private readonly env = inject(EnvironmentInjector);
@@ -334,13 +382,19 @@ export class IntegradaVistaComponent {
 
   /** El título, la bajada y el llamado de la colina, en letras: entran y se mueven de a una. */
   protected readonly titulo = letrasDelTitulo(
-    ['Las aventuras de Angie', 'por el SignalVerso'],
+    [$localize`Las aventuras de Angie`, $localize`por el SignalVerso`],
     new Set(['SignalVerso']),
   );
-  protected readonly bajada = letrasDelTitulo(['Una introducción interactiva a los Signals'])[0];
-  protected readonly llamado = letrasDelTitulo(['Haz click para iniciar las aventuras'])[0];
+  protected readonly bajada = letrasDelTitulo([
+    $localize`Una introducción interactiva a los Signals`,
+  ])[0];
+  protected readonly llamado = letrasDelTitulo([
+    $localize`Haz click para iniciar las aventuras`,
+  ])[0];
   /** En una pantalla táctil no hay click: se toca. El CSS muestra la que corresponde. */
-  protected readonly llamadoTactil = letrasDelTitulo(['Toca para iniciar las aventuras'])[0];
+  protected readonly llamadoTactil = letrasDelTitulo([
+    $localize`Toca para iniciar las aventuras`,
+  ])[0];
 
   /** Lo que se dicen el sol y Angie y lo que ella piensa, en letras: los globos se escriben de a una. */
   protected readonly intercambio = {
@@ -988,13 +1042,13 @@ export class IntegradaVistaComponent {
                   pie: this.pieDelLibro(),
                   alCumplir: () => this.cumplidas.update((c) => new Set(c).add(pagina.id)),
                   pasar: (paso: 1 | -1) => this.pasarPagina(paso),
-                  atras: () => (i > 0 ? 'Anterior' : null),
+                  atras: () => (i > 0 ? $localize`Anterior` : null),
                   decir: (momento: MomentoDelManual) => this.decirEnElManual(pagina.id, momento),
                   siguiente: () =>
                     !this.puedeSeguir()
                       ? null
                       : i + 1 < this.paginas().length
-                        ? 'Siguiente página'
+                        ? SIGUIENTE_PAGINA
                         : this.libro().sigue,
                 }
               : {}),
@@ -1548,7 +1602,7 @@ export class IntegradaVistaComponent {
     const capitulo = CAPITULO_DE_CONCEPTO[concepto];
     const libro: Libro = {
       nombre: etapaDe(capitulo)?.nombre ?? '',
-      sigue: 'Seguir el viaje',
+      sigue: SEGUIR_EL_VIAJE,
       primeraLey: 1,
       concepto,
       ayuda: true,

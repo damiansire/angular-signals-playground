@@ -15,17 +15,17 @@ export interface EtapaDelViaje {
 }
 
 export const ETAPAS_DEL_VIAJE: readonly EtapaDelViaje[] = [
-  { capitulo: 1, nombre: 'La moneda que avisa', arco: 'I' },
-  { capitulo: 2, nombre: 'La red de mercado', arco: 'I' },
-  { capitulo: 3, nombre: 'La baliza', arco: 'I' },
-  { capitulo: 4, nombre: 'Las coordenadas gemelas', arco: 'I' },
-  { capitulo: 5, nombre: 'El mapa de rutas', arco: 'II' },
-  { capitulo: 6, nombre: 'La transmisión', arco: 'II' },
-  { capitulo: 7, nombre: 'El repetidor', arco: 'II' },
-  { capitulo: 8, nombre: 'Los pipes se traducen', arco: 'II' },
-  { capitulo: 9, nombre: 'La antena', arco: 'III' },
-  { capitulo: 10, nombre: 'La tormenta', arco: 'III' },
-  { capitulo: 11, nombre: 'Quien lee, avisa', arco: 'III' },
+  { capitulo: 1, nombre: $localize`La moneda que avisa`, arco: 'I' },
+  { capitulo: 2, nombre: $localize`La red de mercado`, arco: 'I' },
+  { capitulo: 3, nombre: $localize`La baliza`, arco: 'I' },
+  { capitulo: 4, nombre: $localize`Las coordenadas gemelas`, arco: 'I' },
+  { capitulo: 5, nombre: $localize`El mapa de rutas`, arco: 'II' },
+  { capitulo: 6, nombre: $localize`La transmisión`, arco: 'II' },
+  { capitulo: 7, nombre: $localize`El repetidor`, arco: 'II' },
+  { capitulo: 8, nombre: $localize`Los pipes se traducen`, arco: 'II' },
+  { capitulo: 9, nombre: $localize`La antena`, arco: 'III' },
+  { capitulo: 10, nombre: $localize`La tormenta`, arco: 'III' },
+  { capitulo: 11, nombre: $localize`Quien lee, avisa`, arco: 'III' },
 ];
 
 /**

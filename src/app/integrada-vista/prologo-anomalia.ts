@@ -209,10 +209,10 @@ const fijar = (n: Element, attrs: Atributos): void => {
 const ANCHO_DE_ANGIE = 300;
 
 const NOMBRES: Record<Hablante, string> = {
-  cap: 'Capitán',
-  naveA: 'Nave A',
-  naveB: 'Nave B',
-  nave4: 'Exploradora',
+  cap: $localize`Capitán`,
+  naveA: $localize`Nave A`,
+  naveB: $localize`Nave B`,
+  nave4: $localize`Exploradora`,
   todos: '',
   voz: '',
   mascota: 'Angie',
@@ -254,8 +254,13 @@ const PISO_ACIERTO_PX = 15;
 const ALREDEDOR_DEL_CENTRO = 200;
 
 /** Lo que dice una nave cuando la tocan. Insistir le gasta la paciencia. */
-const QUEJAS = ['¡ey!', '¡piloto a bordo!', '¡la pintura!', '¡estoy manejando!'];
-const HARTA = ['¡basta!', '¡ya va!', '¡uf!'];
+const QUEJAS = [
+  $localize`¡ey!`,
+  $localize`¡piloto a bordo!`,
+  $localize`¡la pintura!`,
+  $localize`¡estoy manejando!`,
+];
+const HARTA = [$localize`¡basta!`, $localize`¡ya va!`, $localize`¡uf!`];
 
 /** How long the story takes to reach the next line when the current one is skipped. */
 const ADELANTO_MS = 350;
@@ -1331,7 +1336,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
         if (b.pos.x > -500) {
           const p = aPantalla({ x: b.pos.x + 30, y: b.pos.y - 110 });
           chispas(raiz, p.x, p.y, '#fffaf2', 9);
-          palabra(raiz, p.x, p.y, '¡pop!');
+          palabra(raiz, p.x, p.y, $localize`¡pop!`);
         }
       });
     }
@@ -2465,7 +2470,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
 
   function despausar(): void {
     pausado = false;
-    nombrar(btnPausa, 'Pausa');
+    nombrar(btnPausa, $localize`Pausa`);
     btnPausa.setAttribute('aria-pressed', 'false');
   }
 
@@ -2477,7 +2482,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       return;
     }
     pausado = true;
-    nombrar(btnPausa, 'Continuar');
+    nombrar(btnPausa, $localize`Continuar`);
     btnPausa.setAttribute('aria-pressed', 'true');
     cancelAnimationFrame(raf);
     // En pausa Angie tampoco se mueve sola: la escena entera se congela.
@@ -2557,7 +2562,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   const alSaltar = (): void => terminar();
   const alPausar = (): void => alternarPausa();
   const pintarVelocidad = (): void => {
-    if (btnVelocidad) btnVelocidad.textContent = `Velocidad ×${velocidad}`;
+    if (btnVelocidad) btnVelocidad.textContent = $localize`Velocidad ×${velocidad}`;
   };
   const alCambiarVelocidad = (): void => {
     velocidad = VELOCIDADES[(VELOCIDADES.indexOf(velocidad) + 1) % VELOCIDADES.length];
@@ -2568,7 +2573,10 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
 
   const pintarPantalla = (): void => {
     const activa = document.fullscreenElement === raiz;
-    nombrar(btnPantalla, activa ? 'Salir de pantalla completa' : 'Pantalla completa');
+    nombrar(
+      btnPantalla,
+      activa ? $localize`Salir de pantalla completa` : $localize`Pantalla completa`,
+    );
     btnPantalla.setAttribute('aria-pressed', String(activa));
   };
   /** Rechazar la pantalla completa (iframe, política) no es motivo para romper la reproducción. */
@@ -2583,7 +2591,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
    */
   const pintarSonido = (): void => {
     const activo = sonido().activo();
-    nombrar(btnSonido, activo ? 'Sonido: sí' : 'Sonido: no');
+    nombrar(btnSonido, activo ? $localize`Sonido: sí` : $localize`Sonido: no`);
     btnSonido.setAttribute('aria-pressed', String(activo));
   };
   const alCambiarSonido = (): void => {

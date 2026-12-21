@@ -2,7 +2,7 @@
   class="cine {{ clasesDeBeats() }}"
   role="dialog"
   aria-modal="true"
-  [attr.aria-label]="'Cinemática. ' + etiqueta() + ': ' + cinematica().titulo"
+  [attr.aria-label]="textos.cinematica(etiqueta(), cinematica().titulo)"
   [class.cine--quieta]="quieta()"
   [class.cine--congelada]="congelada()"
 >
@@ -44,13 +44,15 @@
         <span class="sr-only" aria-live="polite">{{ radio.anuncio() }}</span>
       }
       @if (conTaller()) {
-        <button class="cine__saltar" type="button" (click)="taller.emit()">El taller</button>
+        <button class="cine__saltar" type="button" (click)="taller.emit()">
+          {{ textos.elTaller }}
+        </button>
       }
       @if (accionFinal(); as texto) {
         <button class="cine__saltar" type="button" (click)="accion.emit()">{{ texto }}</button>
       } @else {
         <button class="cine__saltar" type="button" (click)="saltar()">
-          Saltar <kbd aria-hidden="true">Esc</kbd>
+          {{ textos.saltar[0] }}<kbd aria-hidden="true">Esc</kbd>{{ textos.saltar[1] }}
         </button>
       }
     </span>
@@ -111,7 +113,12 @@
       }
     </div>
     @if (!fotograma()) {
-      <button class="cine__seguir" type="button" (click)="avanzar()" aria-label="Siguiente línea">
+      <button
+        class="cine__seguir"
+        type="button"
+        (click)="avanzar()"
+        [attr.aria-label]="textos.siguienteLinea"
+      >
         <span aria-hidden="true">▸</span>
       </button>
     }

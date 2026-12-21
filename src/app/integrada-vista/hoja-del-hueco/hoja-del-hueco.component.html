@@ -2,7 +2,7 @@
 <!-- What the dial says, for whoever listens to the page. -->
 <div class="sr-only">
   <h2 id="prologo-hueco">{{ hueco().nombre }}: {{ hueco().titulo }}</h2>
-  <p>{{ paso() }} de {{ total() }}. {{ encargo() }}</p>
+  <p>{{ textos.pasoDe(paso(), total(), encargo()) }}</p>
 </div>
 <svg #escena class="na-escena" role="group" aria-labelledby="prologo-hueco"></svg>
 <!-- The help is another ship talking, so it talks where they all do: its box takes the place of the
@@ -27,8 +27,8 @@
 <button
   type="button"
   class="na-saltar"
-  aria-label="Saltar este arreglo"
-  title="Saltar este arreglo"
+  [attr.aria-label]="textos.saltarEsteArreglo"
+  [title]="textos.saltarEsteArreglo"
   (click)="irse()"
 >
   <svg viewBox="0 0 24 24" aria-hidden="true">

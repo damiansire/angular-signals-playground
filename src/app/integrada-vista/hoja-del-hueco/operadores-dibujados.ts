@@ -147,9 +147,13 @@ interface OperadorDibujado {
 export const OPERADORES: readonly Operador[] = ['map', 'tap', 'filter'];
 
 export const DIBUJO: Readonly<Record<Operador, OperadorDibujado>> = {
-  map: { dibujar: dibujarMap, hace: ['cambia', 'cada valor'], pie: 50 },
-  tap: { dibujar: dibujarTap, hace: ['mira y deja', 'pasar igual'], pie: 28 },
-  filter: { dibujar: dibujarFilter, hace: ['frena lo que', 'no cumple'], pie: 82 },
+  map: { dibujar: dibujarMap, hace: [$localize`cambia`, $localize`cada valor`], pie: 50 },
+  tap: { dibujar: dibujarTap, hace: [$localize`mira y deja`, $localize`pasar igual`], pie: 28 },
+  filter: {
+    dibujar: dibujarFilter,
+    hace: [$localize`frena lo que`, $localize`no cumple`],
+    pie: 82,
+  },
 };
 
 /** What travels along the pipe: a drop, a speed with its number, or whatever the code returned. */

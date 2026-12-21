@@ -29,6 +29,7 @@ import {
 } from '../../libs/piezas';
 import { chispas } from '../../libs/rastros';
 import { tokensDeCodigo } from '../../libs/resaltado-de-codigo';
+import { HUECO, partes } from '../../libs/textos';
 import { sonido } from '../../libs/sonido';
 import { tocarEfecto } from '../efectos-grabados';
 import { ContadorDeMonedasComponent } from './contador-de-monedas.component';
@@ -36,25 +37,25 @@ import { DibujoDePiezaComponent } from './dibujo-de-pieza.component';
 import { MonedaComponent } from './moneda.component';
 
 const NOMBRE_DE_PARTE: Readonly<Record<Parte, string>> = {
-  estela: 'Estela',
-  calco: 'Calcomanía',
-  antena: 'Antena',
+  estela: $localize`Estela`,
+  calco: $localize`Calcomanía`,
+  antena: $localize`Antena`,
 };
 
 const NOMBRE_DE_PIEZA: Readonly<Record<IdDePieza, string>> = {
-  'estela-burbujas': 'Burbujas',
+  'estela-burbujas': $localize`Burbujas`,
   'estela-aurora': 'Aurora',
-  'estela-arcoiris': 'Arcoíris',
-  'calco-rayo': 'Rayo',
-  'calco-luna': 'Luna',
-  'calco-papas': 'Papas fritas',
-  'antena-estrella': 'Estrella',
-  'antena-plato': 'Parabólica',
-  'antena-molinete': 'Molinete',
+  'estela-arcoiris': $localize`Arcoíris`,
+  'calco-rayo': $localize`Rayo`,
+  'calco-luna': $localize`Luna`,
+  'calco-papas': $localize`Papas fritas`,
+  'antena-estrella': $localize`Estrella`,
+  'antena-plato': $localize`Parabólica`,
+  'antena-molinete': $localize`Molinete`,
 };
 
 /** The crew's ships, in the order the saved game keeps what they wear. */
-const NAVES = ['Capitán', 'Nave A', 'Nave B'] as const;
+const NAVES = [$localize`Capitán`, $localize`Nave A`, $localize`Nave B`] as const;
 
 /**
  * The ships' workshop (ADR 0039): between two arcs, the player spends on the crew what the solved
@@ -77,10 +78,25 @@ const NAVES = ['Capitán', 'Nave A', 'Nave B'] as const;
   host: { '(document:keydown.escape)': 'dejarDeProbar()' },
 })
 export class TallerComponent {
+  protected readonly textos = {
+    elTaller: $localize`El taller`,
+    laNave: $localize`La nave`,
+    puesta: $localize`Puesta`,
+    tuya: $localize`Tuya`,
+    monedas: $localize`monedas`,
+    teFalta: (cuantas: number) =>
+      $localize`Te falta ${cuantas}:cuantas:. Cada desafío resuelto da una.`,
+    teFaltan: (cuantas: number) =>
+      $localize`Te faltan ${cuantas}:cuantas:. Cada desafío resuelto da una.`,
+    comprar: (pieza: string, precio: number) =>
+      partes($localize`Comprar ${pieza}:pieza: ${HUECO}:moneda: ${precio}:precio:`),
+    eligeUnaNave: $localize`Elige una nave y pruébale una pieza.`,
+    comoSeCalculaElSaldo: $localize`Cómo se calcula el saldo`,
+  };
   readonly partida = input.required<Partida>();
   /** The balance last seen on screen: the new coins are counted from there. */
   readonly vistas = input(0);
-  readonly salida = input('Seguir el viaje');
+  readonly salida = input($localize`Seguir el viaje`);
 
   readonly cambio = output<Partida>();
   readonly cerrar = output<void>();
@@ -91,9 +107,9 @@ export class TallerComponent {
 
   /** The three computeds above, as they are shown. */
   protected readonly renglones = [
-    { codigo: 'ganadas = computed(() => resueltos().length)', valor: this.ganadas },
-    { codigo: 'gastadas = computed(() => costo(compradas()))', valor: this.gastadas },
-    { codigo: 'saldo = computed(() => ganadas() - gastadas())', valor: this.saldo },
+    { codigo: $localize`ganadas = computed(() => resueltos().length)`, valor: this.ganadas },
+    { codigo: $localize`gastadas = computed(() => costo(compradas()))`, valor: this.gastadas },
+    { codigo: $localize`saldo = computed(() => ganadas() - gastadas())`, valor: this.saldo },
   ].map((r) => ({ ...r, tokens: tokensDeCodigo(r.codigo) }));
 
   protected readonly naves = NAVES;

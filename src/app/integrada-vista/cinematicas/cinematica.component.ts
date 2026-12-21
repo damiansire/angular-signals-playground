@@ -21,6 +21,7 @@ import { caraDeAngie } from '../caras-de-angie';
 import { NgComponentOutlet } from '@angular/common';
 
 import { palabrasDeLinea, type PalabraDeLinea } from '../../libs/guion';
+import { HUECO, partes } from '../../libs/textos';
 import { sonido } from '../../libs/sonido';
 import { VOCES_GRABADAS } from '../voces-grabadas';
 import { el } from '../../libs/svg';
@@ -48,14 +49,14 @@ export type FinDeCinematica = 'fin' | 'salteada';
 
 /** Names on screen: the same ones the prologue's dialogue box uses. */
 const NOMBRES: Readonly<Record<Hablante, string>> = {
-  cap: 'Capitán',
-  naveA: 'Nave A',
-  naveB: 'Nave B',
-  nave4: 'Exploradora',
+  cap: $localize`Capitán`,
+  naveA: $localize`Nave A`,
+  naveB: $localize`Nave B`,
+  nave4: $localize`Exploradora`,
   mascota: 'Angie',
-  todos: 'Todos',
-  nino: 'Niño de la flota',
-  remache: 'Remache',
+  todos: $localize`Todos`,
+  nino: $localize`Niño de la flota`,
+  remache: $localize`Remache`,
 };
 
 /** La tarjeta del capítulo se lee en el centro y después se corre a un rincón, sin irse. */
@@ -113,6 +114,13 @@ interface Evento {
   },
 })
 export class CinematicaComponent {
+  protected readonly textos = {
+    cinematica: (capitulo: string, titulo: string) =>
+      $localize`Cinemática. ${capitulo}:capitulo:: ${titulo}:titulo:`,
+    elTaller: $localize`El taller`,
+    saltar: partes($localize`Saltar ${HUECO}:tecla:`),
+    siguienteLinea: $localize`Siguiente línea`,
+  };
   readonly cinematica = input.required<Cinematica>();
   /** Angie's radio, in the top bar: only the escape and the last frame play on music (ADR 0032). */
   protected readonly radio = crearRadio();
@@ -150,11 +158,11 @@ export class CinematicaComponent {
   protected readonly reloj = computed(() => relojDe(this.cinematica(), this.completo()));
   protected readonly etiqueta = computed(() => {
     const c = this.cinematica().capitulo;
-    if (c === CAPITULO_REVELACION) return 'La revelación';
-    if (c === CAPITULO_FINAL) return 'Final';
-    if ((EPILOGO as readonly number[]).includes(c)) return 'Epílogo';
+    if (c === CAPITULO_REVELACION) return $localize`La revelación`;
+    if (c === CAPITULO_FINAL) return $localize`Final`;
+    if ((EPILOGO as readonly number[]).includes(c)) return $localize`Epílogo`;
     // El nombre de la etapa y no "Capítulo N": la historia no numera sus lugares (viaje.ts).
-    return etapaDe(c)?.nombre ?? `Capítulo ${c}`;
+    return etapaDe(c)?.nombre ?? $localize`Capítulo ${c}:capitulo:`;
   });
 
   protected readonly linea = signal<LineaEnPantalla | null>(null);

@@ -186,23 +186,29 @@ export function itemsDelMenu(retoma: boolean, confirmando = false): readonly Ite
     id: 'nueva',
     lado: 'aventura',
     ...(!retoma
-      ? { titulo: 'Nueva partida', bajada: 'Aprende Signals por el SignalVerso' }
+      ? { titulo: $localize`Nueva partida`, bajada: $localize`Aprende Signals por el SignalVerso` }
       : confirmando
-        ? { titulo: '¿Borrar tu partida?', bajada: 'Elige otra vez para empezar de cero' }
-        : { titulo: 'Nueva partida', bajada: 'Borra tu partida y empieza de cero' }),
+        ? {
+            titulo: $localize`¿Borrar tu partida?`,
+            bajada: $localize`Elige otra vez para empezar de cero`,
+          }
+        : {
+            titulo: $localize`Nueva partida`,
+            bajada: $localize`Borra tu partida y empieza de cero`,
+          }),
   };
   const musica: Item = {
     id: 'musica',
     lado: 'musica',
-    titulo: 'Escuchar música',
-    bajada: 'Yo paseo mientras tú trabajas',
+    titulo: $localize`Escuchar música`,
+    bajada: $localize`Yo paseo mientras tú trabajas`,
   };
   if (!retoma) return [nueva, musica];
   const continuar: Item = {
     id: 'continuar',
     lado: 'aventura',
-    titulo: 'Continuar',
-    bajada: 'Sigue donde quedaste',
+    titulo: $localize`Continuar`,
+    bajada: $localize`Sigue donde quedaste`,
   };
   return [continuar, nueva, musica];
 }
@@ -213,4 +219,7 @@ export function moverElCursor(actual: number, paso: 1 | -1, cuantos: number): nu
 }
 
 /** The speaker in the corner, by what touching it does. */
-export const PARLANTE = { apagar: 'Jugar sin sonido', prender: 'Jugar con sonido' } as const;
+export const PARLANTE = {
+  apagar: $localize`Jugar sin sonido`,
+  prender: $localize`Jugar con sonido`,
+} as const;

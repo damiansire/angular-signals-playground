@@ -1,4 +1,5 @@
 import type { SalidaDeAudio } from '../libs/sonido';
+import { ESTA_VERSION } from '../libs/esta-version';
 import type { Musica } from './musica-del-presentimiento';
 
 /**
@@ -28,7 +29,7 @@ function decodificar(ctx: BaseAudioContext, ruta: string): Promise<AudioBuffer> 
   if (!porRuta) decodificadas.set(ctx, (porRuta = new Map()));
   let buffer = porRuta.get(ruta);
   if (!buffer) {
-    buffer = fetch(ruta, { signal: AbortSignal.timeout(20_000) })
+    buffer = fetch(ESTA_VERSION.recursos + ruta, { signal: AbortSignal.timeout(20_000) })
       .then((r) => {
         if (!r.ok) throw new Error(`${ruta}: ${r.status}`);
         return r.arrayBuffer();

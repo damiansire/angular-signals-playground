@@ -19,8 +19,8 @@ export interface PaginaDelManual {
 export const PAGINAS_DEL_MANUAL: readonly PaginaDelManual[] = [
   {
     id: 'html-to-tree',
-    ley: 'El HTML es un árbol de nodos.',
-    enLaNave: 'La pantalla de la nave es un árbol.',
+    ley: $localize`El HTML es un árbol de nodos.`,
+    enLaNave: $localize`La pantalla de la nave es un árbol.`,
     cargar: () =>
       import('../signals/level-0-introduction/sub-levels/html-to-tree/html-to-tree.component').then(
         (m) => ({ component: m.HtmlToTreeComponent }),
@@ -28,8 +28,8 @@ export const PAGINAS_DEL_MANUAL: readonly PaginaDelManual[] = [
   },
   {
     id: 'dom-is-alive',
-    ley: 'El DOM está vivo.',
-    enLaNave: 'Cambiar un nodo cambia la pantalla.',
+    ley: $localize`El DOM está vivo.`,
+    enLaNave: $localize`Cambiar un nodo cambia la pantalla.`,
     cargar: () =>
       import('../signals/level-0-introduction/sub-levels/dom-is-alive/dom-is-alive.component').then(
         (m) => ({ component: m.DomIsAliveComponent }),
@@ -37,8 +37,8 @@ export const PAGINAS_DEL_MANUAL: readonly PaginaDelManual[] = [
   },
   {
     id: 'dom-to-pixel',
-    ley: 'No todo cambio cuesta lo mismo.',
-    enLaNave: 'Algunos cambios frenan la pantalla.',
+    ley: $localize`No todo cambio cuesta lo mismo.`,
+    enLaNave: $localize`Algunos cambios frenan la pantalla.`,
     cargar: () =>
       import('../signals/level-0-introduction/sub-levels/dom-to-pixel/dom-to-pixel.component').then(
         (m) => ({ component: m.DomToPixelComponent }),
@@ -46,8 +46,8 @@ export const PAGINAS_DEL_MANUAL: readonly PaginaDelManual[] = [
   },
   {
     id: 'manual-sync-pain',
-    ley: 'A mano, te olvidas un lugar.',
-    enLaNave: 'Por eso el panel marca la velocidad vieja.',
+    ley: $localize`A mano, te olvidas un lugar.`,
+    enLaNave: $localize`Por eso el panel marca la velocidad vieja.`,
     cargar: () =>
       import('../signals/level-0-introduction/sub-levels/manual-sync-pain/manual-sync-pain.component').then(
         (m) => ({ component: m.ManualSyncPainComponent }),
@@ -56,8 +56,8 @@ export const PAGINAS_DEL_MANUAL: readonly PaginaDelManual[] = [
   {
     // Desemboca en "Debería ser imposible…": la anomalía es justo lo que Zone.js no parchea.
     id: 'old-change-detection',
-    ley: 'Zone.js revisa todo el árbol.',
-    enLaNave: 'Zone.js solo ve lo que parchea.',
+    ley: $localize`Zone.js revisa todo el árbol.`,
+    enLaNave: $localize`Zone.js solo ve lo que parchea.`,
     cargar: () =>
       import('../signals/level-0-introduction/sub-levels/old-change-detection/old-change-detection.component').then(
         (m) => ({ component: m.OldChangeDetectionComponent }),

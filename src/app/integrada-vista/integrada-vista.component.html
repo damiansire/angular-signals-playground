@@ -3,12 +3,11 @@
      que hay, y por eso va primero. -->
 @if (bootFallo()) {
   <div class="boot-fallo" role="alert">
-    <h1 class="boot-fallo__titulo">El recorrido no pudo arrancar</h1>
-    <p class="boot-fallo__texto">
-      Algo falló al montar la animación del recorrido. Recargar la página suele alcanzar. Si vuelve
-      a pasar, el detalle del error está en la consola del navegador.
-    </p>
-    <button class="boot-fallo__accion" type="button" (click)="recargar()">Recargar</button>
+    <h1 class="boot-fallo__titulo">{{ textos.elRecorridoNoPudoArrancar }}</h1>
+    <p class="boot-fallo__texto">{{ textos.algoFalloAlMontarLaAnimacion }}</p>
+    <button class="boot-fallo__accion" type="button" (click)="recargar()">
+      {{ textos.recargar }}
+    </button>
   </div>
 }
 
@@ -291,14 +290,14 @@
             class="ini__foco"
             data-role="entrar"
             type="button"
-            aria-label="Entrar"
+            [attr.aria-label]="textos.entrar"
           ></button>
         </div>
 
         <div class="ini__texto">
           <!-- Letra por letra para que entren de a una; el lector lee la frase entera. -->
           <p class="ini__titulo">
-            <span class="sr-only">Las aventuras de Angie por el SignalVerso</span>
+            <span class="sr-only">{{ textos.lasAventurasDeAngie }}</span>
             @for (renglon of titulo; track $index) {
               <span class="ini__renglon" aria-hidden="true">
                 @for (palabra of renglon; track $index) {
@@ -312,7 +311,7 @@
             }
           </p>
           <p class="ini__bajada">
-            <span class="sr-only">Una introducción interactiva a los Signals</span>
+            <span class="sr-only">{{ textos.unaIntroduccionInteractiva }}</span>
             @for (palabra of bajada; track $index) {
               <span class="ini__palabra-bajada" aria-hidden="true" [style.--p]="$index">{{
                 palabra.texto
@@ -326,8 +325,8 @@
         <div class="tusi__ov-capbar">
           <!-- El cursor hace click y la frase se mueve detrás: el mismo gesto del aviso. -->
           <label class="ini__llamado" for="ini-foco">
-            <span class="sr-only ini__con-mouse">Haz click para iniciar las aventuras</span>
-            <span class="sr-only ini__tactil">Toca para iniciar las aventuras</span>
+            <span class="sr-only ini__con-mouse">{{ textos.hazClickParaIniciar }}</span>
+            <span class="sr-only ini__tactil">{{ textos.tocaParaIniciar }}</span>
             <span class="ini__raton" aria-hidden="true">
               <i></i><i></i>
               <svg viewBox="0 0 24 30">
@@ -364,14 +363,16 @@
             data-role="ov-sound"
             type="button"
             aria-pressed="true"
-            aria-label="Silenciar el sonido de la intro"
+            [attr.aria-label]="textos.silenciarElSonidoDeLaIntro"
           >
             <svg class="ini__ico" viewBox="0 0 24 24" aria-hidden="true">
               <path class="ini__ico-lleno" d="M4 9h3.5L12 5v14l-4.5-4H4z" />
               <path class="ini__ico-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
               <path class="ini__ico-off" d="m16 9.5 5 5m0-5-5 5" />
             </svg>
-            <span class="ini__globo tusi__ov-sound-txt">Sonido activado · toca para silenciar</span>
+            <span class="ini__globo tusi__ov-sound-txt">{{
+              textos.sonidoActivadoTocaParaSilenciar
+            }}</span>
           </button>
           <!-- La pausa de la vida de fondo (WCAG 2.2.2): la etiqueta dice lo que hace el botón, así
                    que cambia con el estado y no lleva aria-pressed. -->
@@ -386,9 +387,7 @@
               <path class="ini__ico-lleno ini__ico-off" d="M8.5 5.5v13l10-6.5z" />
             </svg>
             <span class="ini__globo tusi__ov-pausa-txt">{{
-              pausaFondo()
-                ? 'Animaciones en pausa · toca para reanudar'
-                : 'Animaciones activas · toca para pausar'
+              pausaFondo() ? textos.animacionesEnPausa : textos.animacionesActivas
             }}</span>
           </button>
           <!-- Angie's radio (ADR 0032): the hill's station, next to the sound and the pause. -->
@@ -406,7 +405,7 @@
                   <circle cx="9" cy="14" r="2.6" />
                   <path d="M14.5 12.5h3.5M14.5 15.5h3.5" />
                 </svg>
-                <span class="ini__globo">{{ r.nombre }} · toca para cambiar</span>
+                <span class="ini__globo">{{ textos.emisoraTocaParaCambiar(r.nombre) }}</span>
               </button>
             }
           }
@@ -423,7 +422,7 @@
                 <path class="ini__ico-lleno" d="M4 4.5v5h5z" />
               </svg>
               <span class="ini__globo">{{
-                confirmandoBorrado() ? '¿Borrar todo? Toca otra vez' : 'Empezar de cero'
+                confirmandoBorrado() ? textos.borrarTodoOtraVez : textos.empezarDeCero
               }}</span>
             </button>
           }
@@ -452,13 +451,9 @@
     <!-- The opening lore, between the hill and the prologue: why the crew lives in space (see
          lore-inicial/lore-inicial.ts). It ends on the prologue's first frame. -->
     <div class="lore" hidden>
-      <svg
-        class="lore__escena"
-        role="img"
-        aria-label="Cinemática: la IA se queda con la Tierra y los programadores se van a vivir en una flota"
-      ></svg>
+      <svg class="lore__escena" role="img" [attr.aria-label]="textos.laIaSeQuedaConLaTierra"></svg>
       <p class="lore__frase" aria-live="polite"></p>
-      <button class="lore__saltar" type="button">Saltar</button>
+      <button class="lore__saltar" type="button">{{ textos.saltar }}</button>
     </div>
     <!-- Prólogo "la anomalía": la cinemática que enmarca el recorrido (ver prologo-anomalia.ts).
            Se destapa al tocar Entrar, porque ese click es el gesto que el navegador exige para
@@ -473,7 +468,7 @@
       <svg
         class="prologo__escena"
         role="img"
-        aria-label="Prólogo animado: cuatro naves vuelven a casa, una anomalía se traga a tres, y del otro lado lo que parecía caos es un patrón con orden"
+        [attr.aria-label]="textos.cuatroNavesVuelvenACasa"
       ></svg>
       <!-- Angie es la misma de la colina, con sus muelles: vuelve de su luz en el choque de las dos moléculas. -->
       <div class="prologo__mascot" aria-hidden="true">
@@ -526,8 +521,8 @@
         <button
           class="prologo__adelanta prologo__icono"
           type="button"
-          aria-label="Adelantar el diálogo"
-          title="Adelantar el diálogo"
+          [attr.aria-label]="textos.adelantarElDialogo"
+          [title]="textos.adelantarElDialogo"
         >
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5.5 5.5 12 12l-6.5 6.5M12.5 5.5 19 12l-6.5 6.5" />
@@ -537,8 +532,8 @@
           class="prologo__pause prologo__icono"
           type="button"
           aria-pressed="false"
-          aria-label="Pausa"
-          title="Pausa"
+          [attr.aria-label]="textos.pausa"
+          [title]="textos.pausa"
         >
           <svg class="ico ico--suelto" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M8 5v14M16 5v14" />
@@ -551,8 +546,8 @@
           class="prologo__sound prologo__icono"
           type="button"
           aria-pressed="true"
-          aria-label="Sonido: sí"
-          title="Sonido: sí"
+          [attr.aria-label]="textos.sonidoSi"
+          [title]="textos.sonidoSi"
         >
           <svg class="ico ico--apretado" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
@@ -588,10 +583,8 @@
                 [class.prologo__radio-aviso--visible]="avisoDeRadio()"
                 aria-hidden="true"
               >
-                <span class="prologo__radio-mouse"
-                  >Haz click en la radio para cambiar la música</span
-                >
-                <span class="prologo__radio-toque">Toca la radio para cambiar la música</span>
+                <span class="prologo__radio-mouse">{{ textos.hazClickEnLaRadio }}</span>
+                <span class="prologo__radio-toque">{{ textos.tocaLaRadio }}</span>
               </span>
             </span>
           }
@@ -600,8 +593,8 @@
           class="prologo__full prologo__icono"
           type="button"
           aria-pressed="false"
-          aria-label="Pantalla completa"
-          title="Pantalla completa"
+          [attr.aria-label]="textos.pantallaCompleta"
+          [title]="textos.pantallaCompleta"
         >
           <svg class="ico ico--suelto" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
@@ -615,8 +608,8 @@
         <button
           class="prologo__inicio prologo__icono"
           type="button"
-          aria-label="Ir al inicio: tu partida queda guardada"
-          title="Ir al inicio: tu partida queda guardada"
+          [attr.aria-label]="textos.irAlInicioPartidaGuardada"
+          [title]="textos.irAlInicioPartidaGuardada"
           (click)="irAlInicio()"
         >
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -684,7 +677,7 @@
               </button>
             }
           }
-          <a class="etapa__practica" routerLink="/practica/carrito">Practica</a>
+          <a class="etapa__practica" routerLink="/practica/carrito">{{ textos.practica }}</a>
           <ng-container [ngTemplateOutlet]="marcasDelLibro" />
         </span>
       </header>
@@ -752,7 +745,7 @@
         </div>
         <ng-container [ngTemplateOutlet]="pieDelLibro" />
         <!-- Sigue al scroll de la hoja: con todo a la vista no aparece. -->
-        <span class="prologo__manual-abajo" aria-hidden="true">más abajo &darr;</span>
+        <span class="prologo__manual-abajo" aria-hidden="true">{{ textos.masAbajo }}</span>
       </div>
       <!-- Angie guides the page from the corner where her card used to be (J9, ADR 0043): she talks
            on her own, a tap repeats her last line, and "Muéstrame" lets the hand do it. -->
@@ -761,7 +754,7 @@
           <button
             type="button"
             class="etapa__angie-boton"
-            aria-label="Angie: repite lo que dijo"
+            [attr.aria-label]="textos.angieRepiteLoQueDijo"
             (click)="tocarAngie()"
           >
             <app-mascota-viva class="etapa__angie-viva" />
@@ -773,7 +766,8 @@
               [disabled]="mostrandoEnLaHoja()"
               (click)="mostrarEnLaHoja()"
             >
-              <span aria-hidden="true">&#9654;</span> Muéstrame
+              {{ textos.muestrame[0] }}<span aria-hidden="true">&#9654;</span
+              >{{ textos.muestrame[1] }}
             </button>
           }
         </div>
@@ -806,7 +800,7 @@
       </div>
       <!-- Solo en un celular, donde la página del libro no entra (ver `manual-de-a-bordo.css`). -->
       <span class="prologo__manual-abajo prologo__manual-abajo--libro" aria-hidden="true">
-        más abajo &darr;
+        {{ textos.masAbajo }}
       </span>
     }
   </section>
@@ -831,7 +825,9 @@
             ></span>
           }
         </span>
-        <span class="prologo__manual-paso">{{ pagina()! + 1 }} de {{ paginas().length }}</span>
+        <span class="prologo__manual-paso">{{
+          textos.paginaDeTotal(pagina()! + 1, paginas().length)
+        }}</span>
       }
     </span>
   }
@@ -839,14 +835,14 @@
 
 <!-- Ir y volver. No hay "cerrar": la última página sigue la historia. -->
 <ng-template #pieDelLibro>
-  <nav class="prologo__manual-paginas" aria-label="Páginas del manual">
+  <nav class="prologo__manual-paginas" [attr.aria-label]="textos.paginasDelManual">
     @if (pagina()! > 0) {
       <button
         type="button"
         class="prologo__manual-boton prologo__manual-atras"
         (click)="pasarPagina(-1)"
       >
-        &larr; Anterior
+        {{ textos.anterior }}
       </button>
     }
     @if (puedeSeguir()) {
@@ -856,7 +852,7 @@
         [class.prologo__manual-boton--listo]="libro().concepto === undefined"
         (click)="pasarPagina(1)"
       >
-        {{ pagina()! + 1 < paginas().length ? 'Siguiente página' : libro().sigue }}
+        {{ pagina()! + 1 < paginas().length ? textos.siguientePagina : libro().sigue }}
         &rarr;
       </button>
     }
@@ -882,7 +878,7 @@
       [establecidos]="capitulosHechos()"
       [fotograma]="enElFin() ? 'fin' : null"
       [accionFinal]="
-        enElFin() ? (confirmandoBorrado() ? '¿Seguro? Se borra todo' : 'Empezar de cero') : null
+        enElFin() ? (confirmandoBorrado() ? textos.seguroSeBorraTodo : textos.empezarDeCero) : null
       "
       [conTaller]="enElFin()"
       (accion)="pedirEmpezarDeCero()"
@@ -897,7 +893,7 @@
     <app-taller
       [partida]="partida()"
       [vistas]="monedas().antes"
-      [salida]="enElFin() ? 'Volver' : 'Seguir el viaje'"
+      [salida]="enElFin() ? textos.volver : textos.seguirElViaje"
       (cambio)="guardar($event)"
       (cerrar)="cerrarElTaller()"
     />

@@ -1,11 +1,11 @@
 <section class="taller" role="dialog" aria-modal="true" aria-labelledby="taller-titulo">
   <header class="taller__barra">
-    <h2 #titulo class="taller__titulo" id="taller-titulo" tabindex="-1">El taller</h2>
+    <h2 #titulo class="taller__titulo" id="taller-titulo" tabindex="-1">{{ textos.elTaller }}</h2>
     <app-contador-de-monedas class="taller__saldo" [valor]="saldo()" [desde]="vistas()" />
   </header>
 
   <div class="taller__cuerpo">
-    <div class="taller__escena" role="group" aria-label="La nave">
+    <div class="taller__escena" role="group" [attr.aria-label]="textos.laNave">
       <div class="taller__cielo" aria-hidden="true">
         @for (e of estrellas; track $index) {
           <i
@@ -55,14 +55,14 @@
                 <span class="taller__estado">
                   @switch (estado) {
                     @case ('puesta') {
-                      Puesta
+                      {{ textos.puesta }}
                     }
                     @case ('tuya') {
-                      Tuya
+                      {{ textos.tuya }}
                     }
                     @default {
                       <app-moneda /> {{ pieza.precio }}
-                      <span class="sr-only">monedas</span>
+                      <span class="sr-only">{{ textos.monedas }}</span>
                     }
                   }
                 </span>
@@ -74,23 +74,23 @@
 
       <div class="taller__accion" aria-live="polite">
         @if (enPrueba(); as pieza) {
-          @if (faltan() > 0) {
-            <p>
-              Te {{ faltan() === 1 ? 'falta' : 'faltan' }} {{ faltan() }}. Cada desafío resuelto da
-              una.
-            </p>
+          @if (faltan() === 1) {
+            <p>{{ textos.teFalta(faltan()) }}</p>
+          } @else if (faltan() > 0) {
+            <p>{{ textos.teFaltan(faltan()) }}</p>
           } @else {
+            @let comprar = textos.comprar(nombreDe[pieza.id], pieza.precio);
             <button type="button" class="taller__comprar" (click)="comprarLaProbada()">
-              Comprar {{ nombreDe[pieza.id] }} <app-moneda /> {{ pieza.precio }}
+              {{ comprar[0] }}<app-moneda />{{ comprar[1] }}
             </button>
           }
         } @else {
-          <p>Elige una nave y pruébale una pieza.</p>
+          <p>{{ textos.eligeUnaNave }}</p>
         }
       </div>
 
       <!-- The balance is a computed: buying changes two of the three values, and only those blink. -->
-      <div class="taller__codigo" role="group" aria-label="Cómo se calcula el saldo">
+      <div class="taller__codigo" role="group" [attr.aria-label]="textos.comoSeCalculaElSaldo">
         @for (r of renglones; track r.codigo) {
           <div class="taller__renglon">
             <code>

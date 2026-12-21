@@ -54,12 +54,14 @@ export function initIntroTusi(host: HTMLElement, options: IntroTusiOptions = {})
     ovSoundBtn.setAttribute('aria-pressed', String(soundOn));
     ovSoundBtn.setAttribute(
       'aria-label',
-      soundOn ? 'Silenciar el sonido de la intro' : 'Activar el sonido de la intro',
+      soundOn
+        ? $localize`Silenciar el sonido de la intro`
+        : $localize`Activar el sonido de la intro`,
     );
     if (ovSoundTxt) {
       ovSoundTxt.textContent = soundOn
-        ? 'Sonido activado · toca para silenciar'
-        : 'Sonido silenciado · toca para activar';
+        ? $localize`Sonido activado · toca para silenciar`
+        : $localize`Sonido silenciado · toca para activar`;
     }
   }
   /**

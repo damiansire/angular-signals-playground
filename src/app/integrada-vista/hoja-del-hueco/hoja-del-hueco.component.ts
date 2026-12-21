@@ -53,6 +53,11 @@ const SALIDA_MS = SALIDA_VUELO_MS;
   },
 })
 export class HojaDelHuecoComponent {
+  protected readonly textos = {
+    pasoDe: (paso: number, total: number, encargo: string) =>
+      $localize`${paso}:paso: de ${total}:total:. ${encargo}:encargo:`,
+    saltarEsteArreglo: $localize`Saltar este arreglo`,
+  };
   readonly hueco = input.required<HuecoDelPrologo>();
   readonly paso = input.required<number>();
   readonly total = input.required<number>();

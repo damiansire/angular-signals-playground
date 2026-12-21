@@ -31,12 +31,14 @@ import { CINEMATICAS, cinematicaDe } from './cinematicas-datos';
     }
     <main class="sala">
       <h1 class="sala__titulo">
-        {{ cine() ? 'Capítulo ' + cine()!.capitulo + ' · ' + cine()!.titulo : 'No hay cinemática' }}
+        {{
+          cine() ? textos.capituloYTitulo(cine()!.capitulo, cine()!.titulo) : textos.noHayCinematica
+        }}
       </h1>
       <button class="sala__repetir" type="button" (click)="jugando.set(true)" [disabled]="!cine()">
-        ▶ Reproducir
+        {{ textos.reproducir }}
       </button>
-      <nav class="sala__capitulos" aria-label="Capítulos">
+      <nav class="sala__capitulos" [attr.aria-label]="textos.capitulos">
         @for (c of capitulos; track c) {
           <a [routerLink]="['/cine', c]" [class.actual]="c === numero()">{{ rotuloDe(c) }}</a>
         }
@@ -84,6 +86,16 @@ import { CINEMATICAS, cinematicaDe } from './cinematicas-datos';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CinePreviewComponent {
+  protected readonly textos = {
+    capituloYTitulo: (capitulo: number, titulo: string) =>
+      $localize`Capítulo ${capitulo}:capitulo: · ${titulo}:titulo:`,
+    noHayCinematica: $localize`No hay cinemática`,
+    reproducir: $localize`▶ Reproducir`,
+    capitulos: $localize`Capítulos`,
+    final: $localize`Final`,
+    revelacion: $localize`Revelación`,
+    epilogo: (numero: number) => $localize`Epílogo ${numero}:numero:`,
+  };
   private readonly ruta = inject(ActivatedRoute);
 
   /** In play order, as the list has them: the revelation before the ending, the epilogue after. */
@@ -118,10 +130,10 @@ export class CinePreviewComponent {
   protected readonly cine = computed(() => cinematicaDe(this.numero()));
 
   protected rotuloDe(capitulo: number): string {
-    if (capitulo === CAPITULO_FINAL) return 'Final';
-    if (capitulo === CAPITULO_REVELACION) return 'Revelación';
+    if (capitulo === CAPITULO_FINAL) return this.textos.final;
+    if (capitulo === CAPITULO_REVELACION) return this.textos.revelacion;
     const epilogo = (EPILOGO as readonly number[]).indexOf(capitulo);
-    return epilogo >= 0 ? `Epílogo ${epilogo + 1}` : String(capitulo);
+    return epilogo >= 0 ? this.textos.epilogo(epilogo + 1) : String(capitulo);
   }
   protected readonly jugando = signal(true);
 }

@@ -17,7 +17,7 @@ export interface Radio {
 
 /** The radio's name for screen readers and its tooltip: says what plays, not only which number. */
 export function etiquetaDeRadio(r: EnLaRadio): string {
-  return `Cambiar la emisora. Suena ${r.indice + 1} de ${r.total}: ${r.nombre}`;
+  return $localize`Cambiar la emisora. Suena ${r.indice + 1}:numero: de ${r.total}:total:: ${r.nombre}:nombre:`;
 }
 
 /** Call from an injection context: it follows the sound switch until the scene goes away. */
@@ -33,7 +33,7 @@ export function crearRadio(): Radio {
       sonido().desbloquear();
       musica.cambiarEmisora();
       const r = musica.enLaRadio();
-      if (r) anuncio.set(`Suena: ${r.nombre}`);
+      if (r) anuncio.set($localize`Suena: ${r.nombre}:nombre:`);
     },
   };
 }

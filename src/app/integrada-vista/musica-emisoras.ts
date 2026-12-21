@@ -7,21 +7,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'colina-a',
-        nombre: 'La cajita de Angie',
+        nombre: $localize`La cajita de Angie`,
         ruta: 'musica/colina-a.a56a85dd.mp3',
         desde: 1,
         hasta: 66.7346,
       },
       {
         id: 'colina-c',
-        nombre: 'Orquesta del atardecer',
+        nombre: $localize`Orquesta del atardecer`,
         ruta: 'musica/colina-c.27aff8c8.mp3',
         desde: 1,
         hasta: 54.3333,
       },
       {
         id: 'colina-b',
-        nombre: 'Lo-fi en los auriculares',
+        nombre: $localize`Lo-fi en los auriculares`,
         ruta: 'musica/colina-b.03e31f18.mp3',
         desde: 1,
         hasta: 60.0361,
@@ -33,21 +33,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'manual-b',
-        nombre: 'Lo-fi para estudiar',
+        nombre: $localize`Lo-fi para estudiar`,
         ruta: 'musica/manual-b.05f3cd2e.mp3',
         desde: 1,
         hasta: 78.8378,
       },
       {
         id: 'manual-a',
-        nombre: 'Piano para estudiar',
+        nombre: $localize`Piano para estudiar`,
         ruta: 'musica/manual-a.02f028ab.mp3',
         desde: 1,
         hasta: 59.218,
       },
       {
         id: 'manual-c',
-        nombre: 'Arpa y cuerdas',
+        nombre: $localize`Arpa y cuerdas`,
         ruta: 'musica/manual-c.2b244606.mp3',
         desde: 1,
         hasta: 60.0666,
@@ -59,21 +59,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'arco1-c',
-        nombre: 'Guitarra y kalimba',
+        nombre: $localize`Guitarra y kalimba`,
         ruta: 'musica/arco1-c.bc935d52.mp3',
         desde: 1,
         hasta: 54.3331,
       },
       {
         id: 'arco1-a',
-        nombre: 'Taller de juguetes',
+        nombre: $localize`Taller de juguetes`,
         ruta: 'musica/arco1-a.65aa9379.mp3',
         desde: 1,
         hasta: 83.5803,
       },
       {
         id: 'arco1-b',
-        nombre: 'Señales cósmicas',
+        nombre: $localize`Señales cósmicas`,
         ruta: 'musica/arco1-b.8ab81cb5.mp3',
         desde: 1,
         hasta: 57.8262,
@@ -85,21 +85,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'arco2-c',
-        nombre: 'Pulso de radio',
+        nombre: $localize`Pulso de radio`,
         ruta: 'musica/arco2-c.1586513a.mp3',
         desde: 1,
         hasta: 46.1765,
       },
       {
         id: 'arco2-a',
-        nombre: 'Camino a la banda vieja',
+        nombre: $localize`Camino a la banda vieja`,
         ruta: 'musica/arco2-a.01c1e02d.mp3',
         desde: 1,
         hasta: 46.5478,
       },
       {
         id: 'arco2-b',
-        nombre: 'Estación de radio',
+        nombre: $localize`Estación de radio`,
         ruta: 'musica/arco2-b.3da01dae.mp3',
         desde: 1,
         hasta: 54.3394,
@@ -111,21 +111,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'arco3-a',
-        nombre: 'Cuerdas del misterio',
+        nombre: $localize`Cuerdas del misterio`,
         ruta: 'musica/arco3-a.6f9db837.mp3',
         desde: 1,
         hasta: 52.1771,
       },
       {
         id: 'arco3-b',
-        nombre: 'Latido en la tormenta',
+        nombre: $localize`Latido en la tormenta`,
         ruta: 'musica/arco3-b.f9fb48f2.mp3',
         desde: 1,
         hasta: 52.8918,
       },
       {
         id: 'arco3-c',
-        nombre: 'Tormenta y celesta',
+        nombre: $localize`Tormenta y celesta`,
         ruta: 'musica/arco3-c.4c7bb74a.mp3',
         desde: 1,
         hasta: 49,
@@ -137,21 +137,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'salida-a',
-        nombre: 'Huida en orquesta',
+        nombre: $localize`Huida en orquesta`,
         ruta: 'musica/salida-a.87e17b15.mp3',
         desde: 1,
         hasta: 48.9999,
       },
       {
         id: 'salida-b',
-        nombre: 'Huida synthwave',
+        nombre: $localize`Huida synthwave`,
         ruta: 'musica/salida-b.d43ae445.mp3',
         desde: 1,
         hasta: 47.0819,
       },
       {
         id: 'salida-c',
-        nombre: 'Huida de aventura',
+        nombre: $localize`Huida de aventura`,
         ruta: 'musica/salida-c.5722330a.mp3',
         desde: 1,
         hasta: 48.6766,
@@ -163,21 +163,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'casa-c',
-        nombre: 'Cielo de regreso',
+        nombre: $localize`Cielo de regreso`,
         ruta: 'musica/casa-c.dcf77ebf.mp3',
         desde: 1,
         hasta: 55.8673,
       },
       {
         id: 'casa-a',
-        nombre: 'Rumbo a casa',
+        nombre: $localize`Rumbo a casa`,
         ruta: 'musica/casa-a.86271078.mp3',
         desde: 1,
         hasta: 53.364,
       },
       {
         id: 'casa-b',
-        nombre: 'Vuelo tranquilo',
+        nombre: $localize`Vuelo tranquilo`,
         ruta: 'musica/casa-b.a18b8b1d.mp3',
         desde: 1,
         hasta: 66.8825,
@@ -189,21 +189,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'anomalia-c',
-        nombre: 'Sin control',
+        nombre: $localize`Sin control`,
         ruta: 'musica/anomalia-c.71e1bd86.mp3',
         desde: 1,
         hasta: 49,
       },
       {
         id: 'anomalia-a',
-        nombre: 'Tirón de la anomalía',
+        nombre: $localize`Tirón de la anomalía`,
         ruta: 'musica/anomalia-a.a304d59d.mp3',
         desde: 1,
         hasta: 92.4093,
       },
       {
         id: 'anomalia-b',
-        nombre: 'Atracción',
+        nombre: $localize`Atracción`,
         ruta: 'musica/anomalia-b.297fad76.mp3',
         desde: 1,
         hasta: 53.3636,
@@ -215,14 +215,14 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'caos-b',
-        nombre: 'Tormenta de partículas',
+        nombre: $localize`Tormenta de partículas`,
         ruta: 'musica/caos-b.a9da2ae4.mp3',
         desde: 1,
         hasta: 48.9996,
       },
       {
         id: 'caos-a',
-        nombre: 'Esquivar el caos',
+        nombre: $localize`Esquivar el caos`,
         ruta: 'musica/caos-a.11121e3f.mp3',
         desde: 1,
         hasta: 54.3334,
@@ -234,21 +234,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'voz-c',
-        nombre: 'Quién eres',
+        nombre: $localize`Quién eres`,
         ruta: 'musica/voz-c.071ab312.mp3',
         desde: 1,
         hasta: 78.8111,
       },
       {
         id: 'voz-a',
-        nombre: 'Una voz en el caos',
+        nombre: $localize`Una voz en el caos`,
         ruta: 'musica/voz-a.6d507f0e.mp3',
         desde: 1,
         hasta: 80.9844,
       },
       {
         id: 'voz-b',
-        nombre: 'Eco del sol',
+        nombre: $localize`Eco del sol`,
         ruta: 'musica/voz-b.7ecbbaeb.mp3',
         desde: 1,
         hasta: 59.1818,
@@ -260,21 +260,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'armonia-a',
-        nombre: 'El caos es orden',
+        nombre: $localize`El caos es orden`,
         ruta: 'musica/armonia-a.216d1f48.mp3',
         desde: 1,
         hasta: 46.1765,
       },
       {
         id: 'armonia-b',
-        nombre: 'Las reglas del mundo',
+        nombre: $localize`Las reglas del mundo`,
         ruta: 'musica/armonia-b.2673a51a.mp3',
         desde: 1,
         hasta: 55.5459,
       },
       {
         id: 'armonia-c',
-        nombre: 'Dos círculos',
+        nombre: $localize`Dos círculos`,
         ruta: 'musica/armonia-c.601d77de.mp3',
         desde: 1,
         hasta: 73.0247,
@@ -286,21 +286,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'revelacion-c',
-        nombre: 'La espera',
+        nombre: $localize`La espera`,
         ruta: 'musica/revelacion-c.ef417711.mp3',
         desde: 1,
         hasta: 60.0877,
       },
       {
         id: 'revelacion-a',
-        nombre: 'Porque entré',
+        nombre: $localize`Porque entré`,
         ruta: 'musica/revelacion-a.e140e2ee.mp3',
         desde: 1,
         hasta: 59.1817,
       },
       {
         id: 'revelacion-b',
-        nombre: 'Siempre fuiste tú',
+        nombre: $localize`Siempre fuiste tú`,
         ruta: 'musica/revelacion-b.3b6eb9ee.mp3',
         desde: 1,
         hasta: 80.9998,
@@ -312,21 +312,21 @@ export const MUSICA_EMISORAS: Readonly<Record<MomentoMusical, EmisorasDeMomento>
     emisoras: [
       {
         id: 'despedida-c',
-        nombre: 'Presentimiento',
+        nombre: $localize`Presentimiento`,
         ruta: 'musica/despedida-c.81435d14.mp3',
         desde: 1,
         hasta: 57.4597,
       },
       {
         id: 'despedida-a',
-        nombre: 'Despedida en la colina',
+        nombre: $localize`Despedida en la colina`,
         ruta: 'musica/despedida-a.4a376dee.mp3',
         desde: 1,
         hasta: 49,
       },
       {
         id: 'despedida-b',
-        nombre: 'La hora ha llegado',
+        nombre: $localize`La hora ha llegado`,
         ruta: 'musica/despedida-b.3de01ad3.mp3',
         desde: 1,
         hasta: 60.0769,

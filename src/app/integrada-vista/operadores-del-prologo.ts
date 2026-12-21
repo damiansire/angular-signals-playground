@@ -75,18 +75,18 @@ const DOBLE = ['tap', 'filter', 'map'] as const;
  * llega lo mismo que entra.
  */
 export const DOBLE_SYSTEM: ManipulableChallenge = {
-  knobs: hueco('el operador que duplica la velocidad'),
+  knobs: hueco($localize`el operador que duplica la velocidad`),
   gauges: [
-    { id: 'entra', label: 'entra' },
-    { id: 'motor', label: 'al motor' },
+    { id: 'entra', label: $localize`entra` },
+    { id: 'motor', label: $localize`al motor` },
   ],
-  action: 'leer la velocidad',
+  action: $localize`leer la velocidad`,
   start: { entra: 0, motor: 0 },
   code: (k) => [
-    { text: 'const turbo$ = velocidad$.pipe(' },
+    { text: $localize`const turbo$ = velocidad$.pipe(` },
     opcion(DOBLE, k[K], '((v) => v * 2),'),
     { text: ');' },
-    { text: 'motor.acelerar(turbo$);' },
+    { text: $localize`motor.acelerar(turbo$);` },
   ],
   settle: (s: SystemState) => {
     const entra = PASO * s.actions;
@@ -103,18 +103,18 @@ const MIRAR = ['map', 'filter', 'tap'] as const;
  * falso y no pasa ninguna: el panel la muestra, pero el motor se queda sin velocidad.
  */
 export const MIRAR_SYSTEM: ManipulableChallenge = {
-  knobs: hueco('el operador que muestra la velocidad'),
+  knobs: hueco($localize`el operador que muestra la velocidad`),
   gauges: [
     { id: 'panel', label: 'panel' },
-    { id: 'motor', label: 'al motor' },
+    { id: 'motor', label: $localize`al motor` },
   ],
-  action: 'leer la velocidad',
+  action: $localize`leer la velocidad`,
   start: { panel: 0, motor: 0 },
   code: (k) => [
-    { text: 'const vista$ = velocidad$.pipe(' },
-    opcion(MIRAR, k[K], '((v) => panel.mostrar(v)),'),
+    { text: $localize`const vista$ = velocidad$.pipe(` },
+    opcion(MIRAR, k[K], $localize`((v) => panel.mostrar(v)),`),
     { text: ');' },
-    { text: 'motor.acelerar(vista$);' },
+    { text: $localize`motor.acelerar(vista$);` },
   ],
   settle: (s: SystemState) => {
     const v = s.actions > 0 ? DUPLICADA : 0;
@@ -135,18 +135,18 @@ const LIMPIAR = ['tap', 'map', 'filter'] as const;
  * llegan `true` y `false`, que no son combustible.
  */
 export const AGUA_SYSTEM: ManipulableChallenge = {
-  knobs: hueco('el operador que saca el agua'),
+  knobs: hueco($localize`el operador que saca el agua`),
   gauges: [
-    { id: 'combustible', label: 'combustible' },
-    { id: 'agua', label: 'agua' },
+    { id: 'combustible', label: $localize`combustible` },
+    { id: 'agua', label: $localize`agua` },
   ],
-  action: 'cargar el tanque',
+  action: $localize`cargar el tanque`,
   start: { combustible: 0, agua: 0 },
   code: (k) => [
-    { text: 'const limpio$ = carga$.pipe(' },
-    opcion(LIMPIAR, k[K], "((c) => c === 'combustible'),"),
+    { text: $localize`const limpio$ = carga$.pipe(` },
+    opcion(LIMPIAR, k[K], $localize`((c) => c === 'combustible'),`),
     { text: ');' },
-    { text: 'motor.cargar(limpio$);' },
+    { text: $localize`motor.cargar(limpio$);` },
   ],
   settle: (s: SystemState) => {
     const operador = LIMPIAR[s.knobs[K]];
@@ -167,50 +167,50 @@ export const HUECOS_DEL_PROLOGO: readonly HuecoDelPrologo[] = [
   {
     nave: 0,
     abre: 'anom-dupliquen',
-    nombre: 'Capitán',
-    titulo: 'Duplicar la velocidad',
+    nombre: $localize`Capitán`,
+    titulo: $localize`Duplicar la velocidad`,
     operador: 'map',
     sistema: DOBLE_SYSTEM,
     entradas: [PASO],
     cuenta: (v) => Number(v) * 2,
-    encargo: 'Al motor tiene que llegar `v * 2`.',
-    ayuda: { nave: 1, nombre: 'Nave A' },
+    encargo: $localize`Al motor tiene que llegar \`v * 2\`.`,
+    ayuda: { nave: 1, nombre: $localize`Nave A` },
     pistas: {
-      tap: '`tap` hace la cuenta y la tira. Al motor llega la misma velocidad.',
-      filter: '`filter` usa la cuenta para decidir si pasa. Pasa, pero igual que entró.',
+      tap: $localize`\`tap\` hace la cuenta y la tira. Al motor llega la misma velocidad.`,
+      filter: $localize`\`filter\` usa la cuenta para decidir si pasa. Pasa, pero igual que entró.`,
     },
   },
   {
     nave: 1,
     abre: 'anom-midela',
-    nombre: 'Nave A',
-    titulo: 'Ver la velocidad',
+    nombre: $localize`Nave A`,
+    titulo: $localize`Ver la velocidad`,
     operador: 'tap',
     sistema: MIRAR_SYSTEM,
     entradas: [DUPLICADA],
     // `panel.mostrar(v)` puts it on the panel and returns nothing.
     cuenta: () => undefined,
-    encargo: 'El panel la muestra y el motor la recibe igual.',
-    ayuda: { nave: 2, nombre: 'Nave B' },
+    encargo: $localize`El panel la muestra y el motor la recibe igual.`,
+    ayuda: { nave: 2, nombre: $localize`Nave B` },
     pistas: {
-      map: '`map` manda al motor lo que devuelve `mostrar`, y no devuelve nada.',
-      filter: '`filter` deja pasar si `mostrar` da verdadero, y no da nada: no pasa ninguna.',
+      map: $localize`\`map\` manda al motor lo que devuelve \`mostrar\`, y no devuelve nada.`,
+      filter: $localize`\`filter\` deja pasar si \`mostrar\` da verdadero, y no da nada: no pasa ninguna.`,
     },
   },
   {
     nave: 2,
     abre: 'anom-filtra',
-    nombre: 'Nave B',
-    titulo: 'Sacar el agua',
+    nombre: $localize`Nave B`,
+    titulo: $localize`Sacar el agua`,
     operador: 'filter',
     sistema: AGUA_SYSTEM,
     entradas: ['combustible', 'agua', 'combustible'],
     cuenta: (c) => c === 'combustible',
-    encargo: 'Al motor tiene que llegar solo combustible.',
-    ayuda: { nave: 0, nombre: 'Capitán' },
+    encargo: $localize`Al motor tiene que llegar solo combustible.`,
+    ayuda: { nave: 0, nombre: $localize`Capitán` },
     pistas: {
-      tap: '`tap` mira la carga y la deja pasar entera, con agua y todo.',
-      map: '`map` cambia cada carga por la respuesta: al motor llegan `true` y `false`.',
+      tap: $localize`\`tap\` mira la carga y la deja pasar entera, con agua y todo.`,
+      map: $localize`\`map\` cambia cada carga por la respuesta: al motor llegan \`true\` y \`false\`.`,
     },
   },
 ];

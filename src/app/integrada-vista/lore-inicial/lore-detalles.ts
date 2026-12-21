@@ -255,8 +255,8 @@ export function dibujarAyudaDelTab(padre: SVGGElement, tactil: boolean): AyudaDe
     letra.textContent = 'Tab';
   }
   const renglones = tactil
-    ? ['Toca la pantalla', 'para completar el código']
-    : ['Presiona Tab para', 'completar el código'];
+    ? [$localize`Toca la pantalla`, $localize`para completar el código`]
+    : [$localize`Presiona Tab para`, $localize`completar el código`];
   renglones.forEach((r, k) => {
     const t = el(g, 'text', {
       x: -34,

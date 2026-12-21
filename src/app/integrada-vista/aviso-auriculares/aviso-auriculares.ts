@@ -398,7 +398,7 @@ export function destellosDelTiempo(tiempo: number, cantidad: number): number[] {
  * What Angie says in her bubble while she waits for a choice (Damian, 2026-12-21). No voice: before the
  * touch nothing may sound.
  */
-export const DICHO = ['Este es mi planeta.', '¿Qué hacemos hoy?'] as const;
+export const DICHO = [$localize`Este es mi planeta.`, $localize`¿Qué hacemos hoy?`] as const;
 
 /**
  * What the player said they knew about signals, when the notice asked it (ADR 0033, until 2026-12-18;
