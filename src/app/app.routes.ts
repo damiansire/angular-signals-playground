@@ -22,7 +22,7 @@ export const routes: Routes = [
     path: 'music',
     loadComponent: () =>
       import('./integrada-vista/planeta/planeta.component').then((m) => m.PlanetaComponent),
-    title: 'El planeta de Angie · Angular Signals',
+    title: "Angie's Planet · Angular Signals",
   },
   // Its first address: bookmarks and the `?desde=` / `?llueve` links keep working (the query stays).
   { path: 'planeta', redirectTo: 'music' },
