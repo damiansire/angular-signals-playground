@@ -56,13 +56,15 @@ Queda como idea el brote de baobab: un yuyo que aparece en el huerto y arranca a
 Pedido de Damian (2026-12-20): un botón para hacer llover; cuando empieza, Angie entra a su casa y mira
 caer la lluvia por la ventana con una taza de café, con «Tokyo Rain Lofi» de fondo.
 
-- El botón de la nube, arriba de todo a la derecha (Damian, 2026-12-21), la prende y la apaga. Angie deja lo que
-  hacía, se tapa con una hoja y corre a su casa por el camino más corto; la cámara se mete por su ventana
-  (`ventana-con-lluvia.component.ts`).
+- El botón de la nube, abajo a la izquierda (Damian, 2026-12-21), la prende y la apaga. Angie deja lo que
+  hacía, se tapa con una hoja y corre a su casa por el camino más corto; la cámara hace zoom hacia su
+  ventana (`ventana-con-lluvia.component.ts`): se acerca todo el mundo, la ventana no viene hacia vos.
 - El día espera: la hora no avanza mientras llueve. Al parar sale, hay arcoíris (si es de día), el
   huerto creció una etapa y ella vuelve a lo que estaba haciendo. De noche, de la ventana va a la cama.
-- **El crédito:** mientras suena ese tema, un cuadradito debajo de ese botón dice de quién es y lleva al
-  video original. No se va con los controles.
+- **El crédito:** mientras suena ese tema, un cuadradito debajo del reproductor, que está en la barra de
+  arriba en el medio (con una lista para elegir canción), dice de quién es y lleva al video original. No se
+  va con los controles.
+- **El sol** está quieto, chico, arriba a la derecha: no cruza el cielo. Se apaga con la noche y las nubes.
 - **El tema está afuera del repositorio.** Es «Tokyo Rain Lofi», de RainZen Lofi
   ([el video](https://www.youtube.com/watch?v=DvfSPb8VWC4)), 3 horas en un bucket de Cloudflare R2 de
   Damian (`angular-signals-playground-audio/rain.webm`); la dirección está en `LLUVIA`
@@ -90,9 +92,10 @@ Pedido de Damian (2026-12-21): «es Navidad, así que esto tiene que tener su ve
   en las ventanas. En su ventana, el marco es la corona, con moño y luces, y su idea corona el
   arbolito. Hay luces bajo el techo, flores de Pascua en el cantero y chocolate con malvaviscos y un
   bastón de caramelo en la taza.
-- **La nieve:** en Navidad hay un copo al lado de la nube. Angie corre a casa sin la hoja y contenta,
-  la nieve se queda en el techo y en el planeta, y en su ventana, en el marco, las persianas y el
-  cantero, con escarcha en el vidrio. Suena el lo-fi del manual, porque el tema de la lluvia trae
+- **La nieve:** en Navidad hay un copo al lado de la nube. Angie corre a la cafetera, la levanta entera
+  de su volcán y se la lleva a casa contenta; cuando sale el sol la vuelve a dejar en su lugar. La
+  nieve nunca aparece de golpe: se acumula de a poco (`--cuaje`, unos 80 s, con arranque suave) en el techo
+  y en el planeta, y en su ventana, en el marco, las persianas y el cantero, con escarcha en el vidrio. Suena el lo-fi del manual, porque el tema de la lluvia trae
   lluvia, y al parar no hay arcoíris. Se puede pasar de la lluvia a la nieve sin que pare.
 - **La lluvia no cambia:** su tema, su crédito y su arcoíris son los de siempre.
 - Las capturas del README salen con `?navidad=no`: duran todo el año.
