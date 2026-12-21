@@ -203,3 +203,7 @@ corto: nada de reescrituras masivas ni cambios de stack.
   la colina con el título del juego y Angie con capa (`capa.svg`), capturada con
   `docs/tarjeta-social/capturar.mjs`:
   si cambia la colina o el título, hay que regenerarla.
+- `/music` tiene su propia tarjeta: `public/tarjeta-musica.jpg` (el planeta sin controles, capturado
+  con `docs/tarjeta-social/capturar-musica.mjs`) y sus textos en `scripts/paginas-compartibles.mjs`,
+  que el deploy usa para escribir `music.html` con un 200: con el 404 del fallback, las vistas
+  previas no se arman. Una dirección nueva que se comparta se suma a `PAGINAS` ahí.
