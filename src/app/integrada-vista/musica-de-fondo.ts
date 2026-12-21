@@ -24,7 +24,9 @@ export type MomentoMusical =
   | 'arco2'
   | 'arco3'
   | 'revelacion'
-  | 'salida';
+  | 'salida'
+  // Not a moment of the story: the snow on Angie's planet (`/music`) plays it.
+  | 'nieve';
 
 export interface Emisora {
   readonly id: string;

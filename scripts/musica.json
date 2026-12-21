@@ -56,6 +56,10 @@
       "volumen": 0.3,
       "emisoras": ["despedida-c", "despedida-a", "despedida-b"]
     },
+    "nieve": {
+      "volumen": 0.3,
+      "emisoras": ["nieve-b", "nieve-a", "nieve-c"]
+    },
     "sting-titulo": {
       "volumen": 0.5,
       "emisoras": ["sting-titulo-a", "sting-titulo-b"]

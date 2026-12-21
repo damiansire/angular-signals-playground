@@ -131,12 +131,19 @@ const NOMBRES_EN: Readonly<Record<string, string>> = {
 };
 /** The themes of this first version: none of their names tells how the story ends. */
 export const TEMAS: readonly Emisora[] = (['colina', 'manual', 'arco1', 'casa'] as const).flatMap(
-  (m) => MUSICA_EMISORAS[m].emisoras.map((e) => ({ ...e, nombre: NOMBRES_EN[e.id] ?? e.nombre })),
+  enIngles,
+  'nieve-a': 'Music Box in the Snow',
+  'nieve-b': 'Christmas Lo-fi',
+  'nieve-c': 'Fireside Jazz',
 );
+const enIngles = (m: 'colina' | 'manual' | 'arco1' | 'casa' | 'nieve'): Emisora[] =>
+  MUSICA_EMISORAS[m].emisoras.map((e) => ({ ...e, nombre: NOMBRES_EN[e.id] ?? e.nombre }));
 /**
  * The rain's own theme: three hours hosted outside the repository (docs/planeta.md), from its second
  * song on. If it cannot be heard, it rains with the lo-fi of the manual.
  */
+/** Made for the snow, which falls only at Christmas: the first one comes with it. */
+export const NAVIDENAS: readonly Emisora[] = enIngles('nieve');
 const LLUVIA = {
   nombre: 'Tokyo Rain Lofi',
   direccion: 'https://pub-d59025ac274a4d7396fc8113d5f7facb.r2.dev/rain.webm',
@@ -146,7 +153,7 @@ const LLUVIA = {
     enlace: 'https://www.youtube.com/watch?v=DvfSPb8VWC4&t=180s',
   },
 } as const;
-/** The rain's when it cannot be heard, and the snow's: the rain's own theme has rain in it. */
+/** The rain's when it cannot be heard: the rain's own theme has rain in it. */
 const LO_FI: Emisora = TEMAS.find((t) => t.id === MUSICA_EMISORAS.manual.emisoras[0].id)!;
 const VOLUMEN = 0.34;
 /** Times each theme goes round before the next one comes in by itself. */
@@ -325,14 +332,16 @@ export class PlanetaComponent {
   private readonly suenaElClima = signal(false);
   private sonabaAntes = false;
   protected readonly tema = computed(() =>
-    this.suenaElClima() ? this.temaDelClima() : TEMAS[this.indice()],
+    this.suenaElClima() ? this.temaDelClima() : this.temas[this.indice()],
   );
   protected readonly sonando = signal(false);
   /** Every song of the radio, to choose one. */
-  protected readonly temas = TEMAS;
+  protected readonly temas = this.navidad ? [...TEMAS, ...NAVIDENAS] : TEMAS;
   protected readonly lista = signal(false);
-  /** Which one is on, or -1 while the weather's theme plays. */
-  protected readonly indiceElegido = computed(() => (this.suenaElClima() ? -1 : this.indice()));
+  /** Which one is on; while the weather's theme plays, that one, or -1 if it is not in the list. */
+  protected readonly indiceElegido = computed(() =>
+    this.suenaElClima() ? this.temas.indexOf(this.temaDelClima() as Emisora) : this.indice(),
+  );
   /** Only while the theme of somebody else is what plays. */
   protected readonly credito = computed(() => {
     const tema = this.tema();
@@ -1068,7 +1077,7 @@ export class PlanetaComponent {
     if (ahora) {
       if (!antes) this.sonabaAntes = this.sonando();
       // Each rain tries again: the connection may be back.
-      this.temaDelClima.set(ahora === 'nieve' ? LO_FI : LLUVIA);
+      this.temaDelClima.set(ahora === 'nieve' ? NAVIDENAS[0] : LLUVIA);
       this.suenaElClima.set(true);
       sonido().desbloquear();
       this.tocar();
@@ -1167,7 +1176,7 @@ export class PlanetaComponent {
   protected cambiarTema(hacia: 1 | -1): void {
     // From the weather's theme the next one is the one that was on before it.
     if (this.suenaElClima()) this.suenaElClima.set(false);
-    else this.indice.update((i) => (i + hacia + TEMAS.length) % TEMAS.length);
+    else this.indice.update((i) => (i + hacia + this.temas.length) % this.temas.length);
     if (this.sonando()) this.tocar();
     else this.alternarMusica();
   }

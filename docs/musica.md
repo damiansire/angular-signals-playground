@@ -38,6 +38,7 @@ pasa por las otras.
 | `arco3`      | Capítulos 9 a 11                                            | `arco3-a`: cuerdas del misterio  |
 | `revelacion` | La revelación («Porque entré»)                              | `revelacion-c`: la espera        |
 | `salida`     | La cinemática final, la huida                               | `salida-a`: huida en orquesta    |
+| `nieve`      | `/music` cuando nieva (y en su radio, en Navidad)           | `nieve-b`: lo-fi navideño        |
 
 Los golpes (momentos `sting-*` en `scripts/musica.json`, una sola toma, sin radio): `titulo` y
 `cierre` de cada cinemática, `luz` cuando Angie se vuelve luz y `final` cuando el caos se vuelve
