@@ -1192,16 +1192,15 @@
   }
 }
 
-/* Going on without sound: a speaker in the corner, quiet until it is looked at. */
-.aa__parlante {
+/* The speaker and, beside it, the other language: quiet until looked at. */
+.aa__parlante,
+.aa__idioma {
   position: absolute;
   top: max(14px, 24 * var(--u));
   right: max(14px, 24 * var(--u));
-  width: 46px;
   height: 46px;
-  padding: 10px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 23px;
   background: rgba(20, 18, 60, 0.55);
   color: #d9cff7;
   cursor: pointer;
@@ -1209,7 +1208,19 @@
     color 0.2s ease-out,
     opacity 0.25s ease-in;
 }
-.aa__parlante:hover {
+.aa__parlante {
+  width: 46px;
+  padding: 10px;
+}
+.aa__idioma {
+  right: calc(max(14px, 24 * var(--u)) + 56px);
+  padding: 0 16px;
+  font:
+    600 15px/46px Archivo,
+    sans-serif;
+  text-decoration: none;
+}
+:is(.aa__parlante, .aa__idioma):hover {
   color: #ffd46a;
 }
 .aa__parlante svg {
@@ -1223,33 +1234,7 @@
 .aa__parlante-cuerpo {
   fill: currentColor;
 }
-.aa__parlante:focus-visible {
-  outline: 3px solid #fffaf0;
-  outline-offset: 2px;
-}
-
-/* The other language, beside the speaker and as quiet: a word in its own language. */
-.aa__idioma {
-  position: absolute;
-  top: max(14px, 24 * var(--u));
-  right: calc(max(14px, 24 * var(--u)) + 56px);
-  height: 46px;
-  padding: 0 16px;
-  border-radius: 23px;
-  background: rgba(20, 18, 60, 0.55);
-  color: #d9cff7;
-  font:
-    600 15px/46px Archivo,
-    sans-serif;
-  text-decoration: none;
-  transition:
-    color 0.2s ease-out,
-    opacity 0.25s ease-in;
-}
-.aa__idioma:hover {
-  color: #ffd46a;
-}
-.aa__idioma:focus-visible {
+:is(.aa__parlante, .aa__idioma):focus-visible {
   outline: 3px solid #fffaf0;
   outline-offset: 2px;
 }
