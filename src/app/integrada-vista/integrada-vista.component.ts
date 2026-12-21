@@ -383,7 +383,8 @@ export class IntegradaVistaComponent {
   /** El título, la bajada y el llamado de la colina, en letras: entran y se mueven de a una. */
   protected readonly titulo = letrasDelTitulo(
     [$localize`Las aventuras de Angie`, $localize`por el SignalVerso`],
-    new Set(['SignalVerso']),
+    // The word in Angie's colour, translated with the title so it is found in either language.
+    new Set([$localize`:name of the world in the title:SignalVerso`]),
   );
   protected readonly bajada = letrasDelTitulo([
     $localize`Una introducción interactiva a los Signals`,
