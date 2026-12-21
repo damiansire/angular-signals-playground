@@ -21,6 +21,7 @@ import { MUSICA_EMISORAS } from '../musica-emisoras';
 import { tocarEnLinea, tocarGrabada } from '../musica-grabada';
 import type { Musica } from '../musica-del-presentimiento';
 import { BanquitoComponent } from './banquito.component';
+import { CafeteraComponent } from './cafetera.component';
 import { CosechaComponent } from './cosecha.component';
 import { GorroComponent } from './gorro.component';
 import { LLEGA_DE_LA_ELECCION } from './llegada';
@@ -89,6 +90,9 @@ const QUIETO_MS = 4000;
 const CANASTA_LLENA = 6;
 /** How long the sky takes to close, and to open again, in seconds. */
 const SE_NUBLA_S = 1.4;
+/** How long it takes the snow to cover everything, and to melt when it stops, in seconds. */
+const CUAJA_S = 80;
+const SE_DERRITE_S = 5;
 const ARCOIRIS_MS = 16_000;
 
 /**
@@ -100,6 +104,7 @@ const ARCOIRIS_MS = 16_000;
   selector: 'app-planeta',
   imports: [
     BanquitoComponent,
+    CafeteraComponent,
     CosechaComponent,
     GorroComponent,
     MascotaVivaComponent,
@@ -111,6 +116,7 @@ const ARCOIRIS_MS = 16_000;
     VentanaConLluviaComponent,
   ],
   templateUrl: './planeta.component.html',
+  host: { '(document:keydown.escape)': 'lista.set(false)' },
   styleUrl: './planeta.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -146,10 +152,10 @@ export class PlanetaComponent {
   });
   protected readonly comida = signal<{ cultivo: Cultivo; quedan: number } | null>(null);
   protected readonly taza = signal<'mira' | 'sorbo' | null>(null);
-  /** Her idea is in her hand unless she holds something else. */
-  protected readonly conLamparita = computed(
-    () => this.enMano() === null && this.comida() === null && this.taza() === null,
-  );
+  /** The pot is in her hands, from the volcano and in out of the snow, until she puts it back. */
+  protected readonly llevaCafetera = signal(false);
+  /** Her idea only lights up when she uses it, calling the stars at night: not all day long. */
+  protected readonly conLamparita = computed(() => this.senal() && this.enMano() === null);
   protected readonly profundidad = signal<Profundidad>('afuera');
   protected readonly puerta = signal(false);
   protected readonly ventanas = signal(false);
@@ -194,6 +200,9 @@ export class PlanetaComponent {
   private finDelArcoiris: ReturnType<typeof setTimeout> | undefined;
   /** How closed the sky is, 0 to 1: it follows the rain a little behind. */
   private nublado = 0;
+  /** How much snow has piled up, 0 to 1: it grows while it snows, on the ground, the roof and the window. */
+  private cuaje = 0;
+  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Splashes along the edge of the planet, by their angle from the top. */
   protected readonly salpicones = Array.from({ length: 17 }, (_, i) => {
     const a = ((-56 + i * 7 + ((i * 5) % 4)) * Math.PI) / 180;
@@ -218,6 +227,11 @@ export class PlanetaComponent {
     this.suenaElClima() ? this.temaDelClima() : TEMAS[this.indice()],
   );
   protected readonly sonando = signal(false);
+  /** Every song of the radio, to choose one. */
+  protected readonly temas = TEMAS;
+  protected readonly lista = signal(false);
+  /** Which one is on, or -1 while the weather's theme plays. */
+  protected readonly indiceElegido = computed(() => (this.suenaElClima() ? -1 : this.indice()));
   /** Only while the theme of somebody else is what plays. */
   protected readonly credito = computed(() => {
     const tema = this.tema();
@@ -262,7 +276,10 @@ export class PlanetaComponent {
         ultimo = ahora;
         const paso = dt / SE_NUBLA_S;
         this.nublado += Math.min(paso, Math.max(-paso, +(this.clima() !== null) - this.nublado));
-        this.pintar(rutina.avanzar(dt, this.clima() !== null));
+        this.ponerElCuaje(
+          this.cuaje + (this.clima() === 'nieve' ? dt / CUAJA_S : -dt / SE_DERRITE_S),
+        );
+        this.pintar(rutina.avanzar(dt, this.clima() !== null, this.clima() === 'nieve'));
         cuadro = requestAnimationFrame(correr);
       };
       cuadro = requestAnimationFrame(correr);
@@ -322,7 +339,8 @@ export class PlanetaComponent {
     opaco(this.gris(), nublado * (0.5 + 0.5 * c.noche));
     opaco(this.lluvia(), nublado);
     this.lluvia().nativeElement.style.display = nublado > 0 ? 'block' : 'none';
-    opaco(this.sol(), 1 - nublado);
+    // The sun stays where it is, small, in the corner: it only goes out with the night and the clouds.
+    opaco(this.sol(), (1 - nublado) * (1 - c.noche));
     // Under a closed sky the lamps of the house are lit too.
     const encendidas = Math.max(c.noche, nublado * 0.85);
     opaco(this.luces(), encendidas);
@@ -337,7 +355,6 @@ export class PlanetaComponent {
         `translate(calc(${Math.sin(r).toFixed(4)} * var(--orbita-x)), ` +
         `calc(${(1 - Math.cos(r)).toFixed(4)} * var(--orbita-y)))`;
     };
-    astro(this.sol(), c.sol);
     astro(this.luna(), c.luna);
     // The clouds are nearer than the sky: they pass slower than the ground, each at its own height.
     this.nubes().forEach((nube, i) => {
@@ -447,10 +464,10 @@ export class PlanetaComponent {
       case 'desayunar':
         return [
           [0, () => this.hierve.set(true)],
-          [1.3, () => this.agachada.set(true)],
+          // The cup waits on the volcano beside the pot: she reaches up and takes it.
+          [1.35, () => a.saltar(0.5)],
+          [1.7, () => this.taza.set('mira')],
           [1.9, () => this.hierve.set(false)],
-          [2, () => this.agachada.set(false)],
-          [2.1, () => this.taza.set('mira')],
           ...[3.2, 6].flatMap((s): Hito[] => [
             [s, () => this.taza.set('sorbo')],
             [s, () => a.expresar('silencio')],
@@ -626,6 +643,33 @@ export class PlanetaComponent {
           [0.3, () => a.saltar(0.6)],
           [0.7, () => this.enMano.set(this.nieva() ? null : 'hoja')],
         ];
+      case 'cafetera':
+        // She does not go in empty-handed: she takes the whole pot off her volcano.
+        return [
+          [0, () => this.hierve.set(true)],
+          // The pot is above the ground, on the mouth of the volcano: she goes up to it.
+          [0.15, () => a.saltar(0.5)],
+          [
+            0.5,
+            () => {
+              this.hierve.set(false);
+              this.llevaCafetera.set(true);
+              a.expresar('guia');
+            },
+          ],
+        ];
+      case 'devolver':
+        // The sun is out: the pot goes back to where it lives.
+        return [
+          [0.2, () => a.saltar(0.5)],
+          [
+            0.55,
+            () => {
+              this.llevaCafetera.set(false);
+              a.expresarUnRato('guia', 1000);
+            },
+          ],
+        ];
       case 'refugiarse': {
         this.ronca.set(false);
         const entra: Hito[] = [
@@ -700,11 +744,20 @@ export class PlanetaComponent {
         else this.callar();
       }
     }
-    // Without movement nobody runs: she is already at her window.
+    // Without movement nobody runs: she is already at her window, and the snow is already there.
     if (sinMovimiento()) {
+      this.ponerElCuaje(+(ahora === 'nieve'));
       this.asomada.set(ahora !== null);
       this.ventanaPuesta.set(ahora !== null);
     }
+  }
+
+  private ponerElCuaje(valor: number): void {
+    const v = Math.min(1, Math.max(0, valor));
+    if (v === this.cuaje && this.anfitrion.style.getPropertyValue('--cuaje')) return;
+    this.cuaje = v;
+    // Smoothstep: hardly anything at the start and at the end, so there is no moment to point at.
+    this.anfitrion.style.setProperty('--cuaje', (v * v * (3 - 2 * v)).toFixed(4));
   }
 
   // ─── The radio ───────────────────────────────────────────────────────────────────────────────
@@ -726,6 +779,17 @@ export class PlanetaComponent {
     else this.indice.update((i) => (i + hacia + TEMAS.length) % TEMAS.length);
     if (this.sonando()) this.tocar();
     else this.alternarMusica();
+  }
+
+  protected elegir(i: number): void {
+    this.suenaElClima.set(false);
+    this.indice.set(i);
+    if (this.sonando()) this.tocar();
+    else this.alternarMusica();
+  }
+
+  protected cerrarListaSiEsAfuera(e: Event): void {
+    if (this.lista() && !(e.target as Element).closest('.pl__radio')) this.lista.set(false);
   }
 
   private tocar(): void {
@@ -760,6 +824,10 @@ export class PlanetaComponent {
   protected mostrarControles(): void {
     this.escondido.set(false);
     clearTimeout(this.esconder);
-    this.esconder = setTimeout(() => this.escondido.set(this.sonando()), QUIETO_MS);
+    // With the list open somebody is choosing: nothing leaves.
+    this.esconder = setTimeout(
+      () => this.escondido.set(this.sonando() && !this.lista()),
+      QUIETO_MS,
+    );
   }
 }

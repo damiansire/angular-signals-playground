@@ -25,6 +25,9 @@
 :host(.vl--se-va) .vl {
   animation: vl-aleja 1.1s cubic-bezier(0.6, 0, 0.4, 1) both;
 }
+:host(.vl--se-va) .vl__pared {
+  animation: vl-pared-sale 1.1s ease-in-out both;
+}
 /* The circle is a round box and not an animated clip-path: the browser drew that clip as a mask as big
    as its widest circle, 110 MB in an ultrawide, and the planet ran out of video memory while it closed.
    A round box clips without a mask; what is inside stays where it was while the box changes size. */
@@ -44,10 +47,6 @@
   height: calc(2 * var(--vl-radio));
   border-radius: 50%;
   overflow: hidden;
-  animation: vl-abre 1.5s linear both;
-}
-:host(.vl--se-va) .vl__circulo {
-  animation: vl-cierra 1.1s linear both;
 }
 .vl__todo {
   /* Half the box is its radius: this undoes where the box is, without the radius reaching every
@@ -61,22 +60,26 @@
      circle, and it was drawn again at each frame while the circle closed. */
   will-change: transform;
 }
-@keyframes vl-abre {
+/* The wall is not opened like an iris around the window, which is what read as something coming at you:
+   the camera zooms and the wall of her room melts in over the one of the house, as it gets near. */
+@keyframes vl-pared-entra {
   0%,
-  38% {
-    --vl-radio: calc(376 * var(--v));
+  25% {
+    opacity: 0;
   }
+  92%,
   100% {
-    --vl-radio: var(--vl-lleno);
+    opacity: 1;
   }
 }
-@keyframes vl-cierra {
-  0% {
-    --vl-radio: var(--vl-lleno);
+@keyframes vl-pared-sale {
+  0%,
+  8% {
+    opacity: 1;
   }
-  45%,
+  70%,
   100% {
-    --vl-radio: calc(376 * var(--v));
+    opacity: 0;
   }
 }
 @keyframes vl-acerca {
@@ -98,6 +101,7 @@
   top: 47%;
 }
 .vl__pared {
+  animation: vl-pared-entra 1.5s ease-in-out both;
   width: calc(3000 * var(--v));
   height: calc(2000 * var(--v));
   max-width: none;
@@ -161,14 +165,17 @@
   }
 }
 
-/* From the rain to the snow, it whitens little by little. */
+/* It whitens little by little, as much as it has snowed (--cuaje, from the planet): it is never there
+   all at once. */
 .vl__nieve {
-  animation: vl-cuaja 1.8s ease-out backwards;
+  opacity: var(--cuaje, 0);
 }
-@keyframes vl-cuaja {
-  from {
-    opacity: 0;
-  }
+/* What piles up on the sills does not fade in, it gets thicker from its base. */
+.vl__monton {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(calc(0.06 + 0.94 * var(--cuaje, 0)));
+  opacity: min(1, calc(var(--cuaje, 0) * 8));
 }
 
 /* A drop on the glass does not fall, it runs: it holds, gives way, holds again. */

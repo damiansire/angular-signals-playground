@@ -79,18 +79,9 @@ import { BAYAS, RAMAS } from './navidad-dibujo';
     </svg:g>
   `,
   styles: `
+    /* It piles up as long as it snows: the planet says how much (--cuaje, 0 to 1). */
     .corona__nieve {
-      animation: corona-cuaja 1.8s ease-out backwards;
-    }
-    @keyframes corona-cuaja {
-      from {
-        opacity: 0;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .corona__nieve {
-        animation: none;
-      }
+      opacity: var(--cuaje, 0);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -2,7 +2,7 @@
   class="pl"
   [class.pl--quieto]="escondido()"
   (pointermove)="mostrarControles()"
-  (pointerdown)="mostrarControles()"
+  (pointerdown)="mostrarControles(); cerrarListaSiEsAfuera($event)"
 >
   <h1 class="pl__oculto">El planeta de Angie</h1>
   <p class="pl__oculto">
@@ -10,364 +10,388 @@
   </p>
 
   <div class="pl__escena" aria-hidden="true">
-    <div class="pl__cielo pl__cielo--dia"></div>
-    <div #alba class="pl__cielo pl__cielo--alba"></div>
-    <div #tarde class="pl__cielo pl__cielo--tarde"></div>
-    <div class="pl__arcoiris" [class.pl__arcoiris--sale]="arcoiris()">
-      <svg viewBox="-1000 -1000 2000 1000">
-        @for (c of ['#ff7f9e', '#ffb56b', '#ffe07a', '#8fd08a', '#7cc4e8', '#b79bea']; track c) {
-          <circle [attr.r]="985 - $index * 19" fill="none" [attr.stroke]="c" stroke-width="20" />
-        }
-      </svg>
-    </div>
-    <div #sol class="pl__sol">
-      <app-sol />
-    </div>
-    <div #noche class="pl__cielo pl__cielo--noche">
-      @for (e of estrellas; track $index) {
-        <i
-          class="pl__estrella"
-          [class.pl__estrella--titila]="e.titila"
-          [style.left.%]="e.x"
-          [style.top.%]="e.y"
-          [style.width.px]="e.r"
-          [style.height.px]="e.r"
-        ></i>
-      }
-      @if (estrellaFugaz()) {
-        <i class="pl__fugaz"></i>
-      }
-    </div>
-    <div #cieloGris class="pl__cielo pl__cielo--gris"></div>
-    <div #luna class="pl__luna">
-      <svg viewBox="-60 -60 120 120">
-        <circle r="46" fill="#fdf3d7" />
-        <circle cx="-14" cy="-12" r="8" fill="#e6d8ba" />
-        <circle cx="10" cy="14" r="6" fill="#e6d8ba" />
-        <circle cx="-20" cy="16" r="4" fill="#e6d8ba" />
-        <circle cx="18" cy="-18" r="4" fill="#e6d8ba" />
-      </svg>
-    </div>
-
-    @for (n of [0, 1, 2, 3]; track n) {
-      <div #nube class="pl__nube">
-        <app-nube />
-      </div>
-    }
-
-    @for (n of [0, 1, 2, 3, 4]; track n) {
-      <div
-        class="pl__nubarron"
-        [class.pl__nubarron--llega]="clima()"
-        [class.pl__nubarron--de-nieve]="nieva()"
-        [style.--n]="n"
-      >
-        <svg viewBox="0 0 480 250" preserveAspectRatio="none">
-          <path
-            d="M0 0H480V120C484 196 420 214 392 184C372 232 292 236 268 196C240 240 160 236 142 190C112 220 40 212 40 168C10 172 -6 150 0 120Z"
-            fill="var(--lejos)"
-          />
-          <path
-            d="M0 0H480V80C470 146 412 152 390 126C366 168 296 168 272 136C244 176 168 170 150 132C120 158 54 150 46 116C20 122 -4 104 0 80Z"
-            fill="var(--medio)"
-          />
-          <path
-            d="M0 0H480V40C462 84 410 88 388 66C360 98 300 96 276 74C246 104 176 100 156 70C124 90 66 84 50 56C30 64 6 54 0 40Z"
-            fill="var(--cerca)"
-          />
+    <!-- The camera: when her window opens it is the whole world that zooms towards it, so the window
+      is not a picture that comes at you but the place you are getting to. -->
+    <div
+      class="pl__camara"
+      [class.pl__camara--acerca]="ventanaPuesta() && ventana()"
+      [class.pl__camara--aleja]="ventanaPuesta() && !ventana()"
+    >
+      <div class="pl__cielo pl__cielo--dia"></div>
+      <div #alba class="pl__cielo pl__cielo--alba"></div>
+      <div #tarde class="pl__cielo pl__cielo--tarde"></div>
+      <div class="pl__arcoiris" [class.pl__arcoiris--sale]="arcoiris()">
+        <svg viewBox="-1000 -1000 2000 1000">
+          @for (c of ['#ff7f9e', '#ffb56b', '#ffe07a', '#8fd08a', '#7cc4e8', '#b79bea']; track c) {
+            <circle [attr.r]="985 - $index * 19" fill="none" [attr.stroke]="c" stroke-width="20" />
+          }
         </svg>
       </div>
-    }
+      <div #sol class="pl__sol">
+        <app-sol />
+      </div>
+      <div #noche class="pl__cielo pl__cielo--noche">
+        @for (e of estrellas; track $index) {
+          <i
+            class="pl__estrella"
+            [class.pl__estrella--titila]="e.titila"
+            [style.left.%]="e.x"
+            [style.top.%]="e.y"
+            [style.width.px]="e.r"
+            [style.height.px]="e.r"
+          ></i>
+        }
+        @if (estrellaFugaz()) {
+          <i class="pl__fugaz"></i>
+        }
+      </div>
+      <div #cieloGris class="pl__cielo pl__cielo--gris"></div>
+      <div #luna class="pl__luna">
+        <svg viewBox="-60 -60 120 120">
+          <circle r="46" fill="#fdf3d7" />
+          <circle cx="-14" cy="-12" r="8" fill="#e6d8ba" />
+          <circle cx="10" cy="14" r="6" fill="#e6d8ba" />
+          <circle cx="-20" cy="16" r="4" fill="#e6d8ba" />
+          <circle cx="18" cy="-18" r="4" fill="#e6d8ba" />
+        </svg>
+      </div>
 
-    <!-- Everything that stands on the planet turns with it. -->
-    <div #mundo class="pl__mundo">
-      <app-mundo
-        [canteros]="canteros()"
-        [canasta]="canasta()"
-        [banquito]="banquito()"
-        [puertaAbierta]="puerta()"
-        [tiznado]="tiznado()"
-        [hierve]="hierve()"
-        [rosaTapada]="rosaTapada()"
-        [campanaEnElAire]="campanaEnElAire()"
-        [navidad]="navidad"
-        [nevado]="clima() === 'nieve'"
-      />
-    </div>
-
-    <!-- The smoke turns with the planet in layers of its own: in the planet's, each puff would draw
-         the whole planet again. -->
-    <div #humo class="pl__humo">
-      @for (v of volcanes.slice(0, 2); track v) {
-        <div [style.transform]="'rotate(' + -v + 'deg)'">
-          @for (b of [0, 1, 2]; track b) {
-            <i
-              class="pl__bocanada"
-              [class.pl__bocanada--negra]="v === volcanes[0] && tiznado()"
-              [class.pl__bocanada--cafe]="v === volcanes[1]"
-              [style.--g]="b"
-            ></i>
-          }
+      @for (n of [0, 1, 2, 3]; track n) {
+        <div #nube class="pl__nube">
+          <app-nube />
         </div>
       }
-    </div>
 
-    <!-- The light does not turn with the planet: it falls from above. -->
-    <div class="pl__volumen"></div>
-    @if (navidad) {
-      <!-- The snow that settles. The planet is round: turning under it, it is the same snow. -->
-      <div class="pl__nevada" [class.pl__nevada--cuaja]="clima() === 'nieve'"></div>
-    }
-    <div #tinte class="pl__tinte"></div>
+      @for (n of [0, 1, 2, 3, 4]; track n) {
+        <div
+          class="pl__nubarron"
+          [class.pl__nubarron--llega]="clima()"
+          [class.pl__nubarron--de-nieve]="nieva()"
+          [style.--n]="n"
+        >
+          <svg viewBox="0 0 480 250" preserveAspectRatio="none">
+            <path
+              d="M0 0H480V120C484 196 420 214 392 184C372 232 292 236 268 196C240 240 160 236 142 190C112 220 40 212 40 168C10 172 -6 150 0 120Z"
+              fill="var(--lejos)"
+            />
+            <path
+              d="M0 0H480V80C470 146 412 152 390 126C366 168 296 168 272 136C244 176 168 170 150 132C120 158 54 150 46 116C20 122 -4 104 0 80Z"
+              fill="var(--medio)"
+            />
+            <path
+              d="M0 0H480V40C462 84 410 88 388 66C360 98 300 96 276 74C246 104 176 100 156 70C124 90 66 84 50 56C30 64 6 54 0 40Z"
+              fill="var(--cerca)"
+            />
+          </svg>
+        </div>
+      }
 
-    <!-- What shines at night turns with the planet, over the dark. -->
-    <div #luces class="pl__luces">
-      <svg viewBox="-840 -840 1680 1680">
-        <defs>
-          <radialGradient id="pl-halo">
-            <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95" />
-            <stop offset=".3" stop-color="#ffd46a" stop-opacity=".45" />
-            <stop offset="1" stop-color="#ffc65c" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="90" cy="-752" r="78" fill="url(#pl-halo)" />
-        <g class="pl__ventanas" [class.pl__ventanas--prendidas]="ventanas()">
-          @for (x of [-104, 104]; track x) {
-            <g [attr.transform]="'translate(' + x + ' -732)'">
-              <circle r="84" fill="url(#pl-halo)" />
-              <circle r="25" fill="#ffdf8a" />
-              <path d="M0 -25V25M-25 0H25" stroke="#b87a4a" stroke-width="5" />
+      <!-- Everything that stands on the planet turns with it. -->
+      <div #mundo class="pl__mundo">
+        <app-mundo
+          [canteros]="canteros()"
+          [canasta]="canasta()"
+          [banquito]="banquito()"
+          [puertaAbierta]="puerta()"
+          [tiznado]="tiznado()"
+          [hierve]="hierve()"
+          [cafeteraEnMano]="llevaCafetera()"
+          [tazaEnMano]="taza() !== null"
+          [rosaTapada]="rosaTapada()"
+          [campanaEnElAire]="campanaEnElAire()"
+          [navidad]="navidad"
+        />
+      </div>
+
+      <!-- The smoke turns with the planet in layers of its own: in the planet's, each puff would draw
+         the whole planet again. -->
+      <div #humo class="pl__humo">
+        @for (v of volcanes.slice(0, 2); track v) {
+          <div [style.transform]="'rotate(' + -v + 'deg)'">
+            @for (b of [0, 1, 2]; track b) {
+              <i
+                class="pl__bocanada"
+                [class.pl__bocanada--negra]="v === volcanes[0] && tiznado()"
+                [class.pl__bocanada--cafe]="v === volcanes[1]"
+                [style.--g]="b"
+              ></i>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- The light does not turn with the planet: it falls from above. -->
+      <div class="pl__volumen"></div>
+      @if (navidad) {
+        <!-- The snow that settles. The planet is round: turning under it, it is the same snow. -->
+        <div class="pl__nevada"></div>
+      }
+      <div #tinte class="pl__tinte"></div>
+
+      <!-- What shines at night turns with the planet, over the dark. -->
+      <div #luces class="pl__luces">
+        <svg viewBox="-840 -840 1680 1680">
+          <defs>
+            <radialGradient id="pl-halo">
+              <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95" />
+              <stop offset=".3" stop-color="#ffd46a" stop-opacity=".45" />
+              <stop offset="1" stop-color="#ffc65c" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="90" cy="-752" r="78" fill="url(#pl-halo)" />
+          <g class="pl__ventanas" [class.pl__ventanas--prendidas]="ventanas()">
+            @for (x of [-104, 104]; track x) {
+              <g [attr.transform]="'translate(' + x + ' -732)'">
+                <circle r="84" fill="url(#pl-halo)" />
+                <circle r="25" fill="#ffdf8a" />
+                <path d="M0 -25V25M-25 0H25" stroke="#b87a4a" stroke-width="5" />
+              </g>
+            }
+          </g>
+          @for (v of volcanes.slice(0, 2); track v) {
+            <circle
+              [attr.transform]="'rotate(' + -v + ')'"
+              cy="-694"
+              r="52"
+              fill="url(#pl-halo)"
+              opacity=".8"
+            />
+          }
+          <circle transform="rotate(-336)" cy="-716" r="80" fill="url(#pl-halo)" opacity=".55" />
+          @for (b of bichos; track b) {
+            <g [attr.transform]="'rotate(' + -b + ') translate(0 ' + (-690 - (b % 7) * 12) + ')'">
+              <circle
+                class="pl__bicho"
+                [style.animation-delay.s]="-(b % 5)"
+                r="15"
+                fill="url(#pl-halo)"
+              />
             </g>
           }
-        </g>
-        @for (v of volcanes.slice(0, 2); track v) {
-          <circle
-            [attr.transform]="'rotate(' + -v + ')'"
-            cy="-694"
-            r="52"
-            fill="url(#pl-halo)"
-            opacity=".8"
-          />
-        }
-        <circle transform="rotate(-336)" cy="-716" r="80" fill="url(#pl-halo)" opacity=".55" />
-        @for (b of bichos; track b) {
-          <g [attr.transform]="'rotate(' + -b + ') translate(0 ' + (-690 - (b % 7) * 12) + ')'">
-            <circle
-              class="pl__bicho"
-              [style.animation-delay.s]="-(b % 5)"
-              r="15"
-              fill="url(#pl-halo)"
-            />
-          </g>
-        }
-      </svg>
-    </div>
+        </svg>
+      </div>
 
-    <div
-      class="pl__angie"
-      [class]="'pl__angie--' + profundidad()"
-      [class.pl__angie--con-taza]="taza() !== null"
-    >
-      <div class="pl__angie-cuerpo" [class.pl__angie-cuerpo--agachada]="agachada()">
-        <app-mascota-viva [vidaPropia]="vida()" [conLamparita]="conLamparita()">
-          <svg:g mvEnLaMano>
-            @if (verduraEnMano(); as v) {
-              <svg:g [appCosecha]="v" transform="translate(184 396) scale(1.05)" />
-            } @else if (enMano() === 'regadera') {
-              <svg:g class="pl__regadera" [class.pl__regadera--echa]="regando()">
+      <div
+        class="pl__angie"
+        [class]="'pl__angie--' + profundidad()"
+        [class.pl__angie--con-taza]="taza() !== null"
+      >
+        <div class="pl__angie-cuerpo" [class.pl__angie-cuerpo--agachada]="agachada()">
+          <app-mascota-viva [vidaPropia]="vida()" [conLamparita]="conLamparita()">
+            <svg:g mvEnLaMano>
+              @if (llevaCafetera()) {
+                <!-- The whole pot, from over the volcano: she takes it in out of the snow. -->
+                <svg:g appCafetera transform="translate(160 828) scale(-3.4 3.4)" />
+              } @else if (verduraEnMano(); as v) {
+                <svg:g [appCosecha]="v" transform="translate(184 396) scale(1.05)" />
+              } @else if (enMano() === 'regadera') {
+                <svg:g class="pl__regadera" [class.pl__regadera--echa]="regando()">
+                  <svg:path
+                    d="M196 660C268 620 262 480 190 478C150 478 128 504 124 540"
+                    fill="none"
+                    stroke="#3f9c86"
+                    stroke-width="20"
+                  />
+                  <svg:path d="M66 652L-2 566L18 552L92 600Z" fill="#4fb39b" />
+                  <svg:path
+                    d="M-22 580L26 540"
+                    stroke="#3f9c86"
+                    stroke-width="24"
+                    stroke-linecap="round"
+                  />
+                  <svg:path d="M56 542H198L212 694Q130 714 42 694Z" fill="#62c4ad" />
+                  <svg:path d="M72 556H104L96 690Q74 688 60 684Z" fill="#9be3d2" />
+                  <svg:path
+                    d="M50 542H204"
+                    stroke="#3f9c86"
+                    stroke-width="16"
+                    stroke-linecap="round"
+                  />
+                </svg:g>
+              } @else if (enMano() === 'hoja') {
+                <!-- A big leaf from the garden, over her head. -->
                 <svg:path
-                  d="M196 660C268 620 262 480 190 478C150 478 128 504 124 540"
+                  d="M190 500C196 330 300 190 520 130"
                   fill="none"
-                  stroke="#3f9c86"
-                  stroke-width="20"
-                />
-                <svg:path d="M66 652L-2 566L18 552L92 600Z" fill="#4fb39b" />
-                <svg:path
-                  d="M-22 580L26 540"
-                  stroke="#3f9c86"
+                  stroke="#3f8a55"
                   stroke-width="24"
                   stroke-linecap="round"
                 />
-                <svg:path d="M56 542H198L212 694Q130 714 42 694Z" fill="#62c4ad" />
-                <svg:path d="M72 556H104L96 690Q74 688 60 684Z" fill="#9be3d2" />
                 <svg:path
-                  d="M50 542H204"
-                  stroke="#3f9c86"
+                  d="M60 250C130 60 330 -50 560 -40C800 -30 960 70 1040 240C960 190 890 180 830 214C760 150 690 146 620 190C550 130 470 136 400 190C330 146 270 160 220 222C170 190 110 200 60 250Z"
+                  fill="#62b06c"
+                />
+                <svg:path
+                  d="M60 250C130 60 330 -50 560 -40C400 0 260 90 220 222C170 190 110 200 60 250Z"
+                  fill="#8fd08a"
+                />
+                <svg:path
+                  d="M560 -40Q480 60 400 190M560 -40Q600 70 620 190M560 -40Q720 60 830 214"
+                  fill="none"
+                  stroke="#3f8a55"
+                  stroke-width="11"
+                  stroke-linecap="round"
+                />
+              } @else if (enMano() === 'banquito') {
+                <svg:g appBanquito transform="translate(190 690) scale(3.7)" />
+              } @else if (enMano() === 'escobilla') {
+                <!-- A chimney sweep's brush: the rod bends to go in from above. -->
+                <!-- Going down the chimney, the head of the brush goes in: below the mouth of the volcano
+                  it is not drawn. -->
+                <svg:clipPath id="pl-boca-del-volcan">
+                  <svg:rect x="-600" y="-200" width="1400" height="906" />
+                </svg:clipPath>
+                <svg:g clip-path="url(#pl-boca-del-volcan)">
+                  <svg:g class="pl__escobilla" [class.pl__escobilla--barre]="barriendo()">
+                    <svg:path
+                      d="M232 640C214 500 150 440 40 440C-70 440 -118 520 -118 650"
+                      fill="none"
+                      stroke="#b98056"
+                      stroke-width="18"
+                      stroke-linecap="round"
+                    />
+                    <svg:g transform="translate(-118 690)" stroke="#3a2f3d" stroke-linecap="round">
+                      <svg:path
+                        d="M0 -44V44M-44 0H44M-32 -32L32 32M32 -32L-32 32M-18 -42L18 42M18 -42L-18 42M-42 -18L42 18M42 -18L-42 18"
+                        stroke-width="12"
+                      />
+                      <svg:circle r="16" fill="#85553a" stroke="none" />
+                    </svg:g>
+                  </svg:g>
+                </svg:g>
+              } @else if (enMano() === 'semillas') {
+                <svg:path
+                  d="M120 520C96 600 92 690 190 694C288 690 282 600 258 520Z"
+                  fill="#e6c592"
+                />
+                <svg:path
+                  d="M134 540C118 606 116 664 160 682C138 630 146 580 160 540Z"
+                  fill="#f6dfb6"
+                />
+                <svg:path
+                  d="M112 520Q190 548 266 520"
+                  stroke="#b98056"
                   stroke-width="16"
                   stroke-linecap="round"
+                  fill="none"
                 />
-              </svg:g>
-            } @else if (enMano() === 'hoja') {
-              <!-- A big leaf from the garden, over her head. -->
-              <svg:path
-                d="M190 500C196 330 300 190 520 130"
-                fill="none"
-                stroke="#3f8a55"
-                stroke-width="24"
-                stroke-linecap="round"
-              />
-              <svg:path
-                d="M60 250C130 60 330 -50 560 -40C800 -30 960 70 1040 240C960 190 890 180 830 214C760 150 690 146 620 190C550 130 470 136 400 190C330 146 270 160 220 222C170 190 110 200 60 250Z"
-                fill="#62b06c"
-              />
-              <svg:path
-                d="M60 250C130 60 330 -50 560 -40C400 0 260 90 220 222C170 190 110 200 60 250Z"
-                fill="#8fd08a"
-              />
-              <svg:path
-                d="M560 -40Q480 60 400 190M560 -40Q600 70 620 190M560 -40Q720 60 830 214"
-                fill="none"
-                stroke="#3f8a55"
-                stroke-width="11"
-                stroke-linecap="round"
-              />
-            } @else if (enMano() === 'banquito') {
-              <svg:g appBanquito transform="translate(190 690) scale(3.7)" />
-            } @else if (enMano() === 'escobilla') {
-              <!-- A chimney sweep's brush: the rod bends to go in from above. -->
-              <svg:g class="pl__escobilla" [class.pl__escobilla--barre]="barriendo()">
                 <svg:path
-                  d="M232 640C214 500 150 440 40 440C-70 440 -118 520 -118 650"
-                  fill="none"
-                  stroke="#b98056"
-                  stroke-width="18"
-                  stroke-linecap="round"
+                  d="M190 640V600M190 612C166 612 160 596 162 586C180 586 190 596 190 612ZM190 606C212 606 220 590 218 580C200 580 190 590 190 606Z"
+                  fill="#4f9d5d"
+                  stroke="#4f9d5d"
+                  stroke-width="5"
                 />
-                <svg:g transform="translate(-118 690)" stroke="#3a2f3d" stroke-linecap="round">
-                  <svg:path
-                    d="M0 -44V44M-44 0H44M-32 -32L32 32M32 -32L-32 32M-18 -42L18 42M18 -42L-18 42M-42 -18L42 18M42 -18L-42 18"
-                    stroke-width="12"
-                  />
-                  <svg:circle r="16" fill="#85553a" stroke="none" />
+              }
+            </svg:g>
+            <svg:g mvDelante>
+              @if (navidad) {
+                <svg:g appGorro />
+              }
+              @if (taza(); as t) {
+                <svg:g appTaza [sorbo]="t === 'sorbo'" [navidad]="navidad" />
+              }
+              @if (comida(); as c) {
+                <!-- Bite by bite, from the top, in front of the hands that hold it. -->
+                <svg:clipPath id="pl-mordida">
+                  <svg:path [attr.d]="mordida(c.quedan)" />
+                </svg:clipPath>
+                <svg:g transform="translate(550 752)">
+                  <svg:g clip-path="url(#pl-mordida)">
+                    <svg:g [appCosecha]="c.cultivo" transform="scale(1.1)" />
+                  </svg:g>
                 </svg:g>
-              </svg:g>
-            } @else if (enMano() === 'semillas') {
-              <svg:path
-                d="M120 520C96 600 92 690 190 694C288 690 282 600 258 520Z"
-                fill="#e6c592"
+                <svg:g fill="#e90464" stroke="#b8004f" stroke-width="5">
+                  <svg:ellipse cx="490" cy="818" rx="31" ry="37" transform="rotate(-18 490 818)" />
+                  <svg:ellipse cx="612" cy="822" rx="31" ry="37" transform="rotate(16 612 822)" />
+                </svg:g>
+              }
+            </svg:g>
+          </app-mascota-viva>
+        </div>
+        @if (regando()) {
+          <svg class="pl__encima" viewBox="0 0 1080 1080">
+            @for (g of [0, 1, 2, 3, 4, 5, 6, 7]; track g) {
+              <path
+                class="pl__gota"
+                [style.--g]="g"
+                [style.--x]="g % 3"
+                d="M0 -18C14 2 14 16 0 18C-14 16 -14 2 0 -18Z"
+                fill="#3fa9d6"
               />
-              <svg:path
-                d="M134 540C118 606 116 664 160 682C138 630 146 580 160 540Z"
-                fill="#f6dfb6"
+            }
+          </svg>
+        }
+        @if (barriendo()) {
+          <svg class="pl__encima" viewBox="0 0 1080 1080">
+            @for (g of [0, 1, 2, 3, 4, 5]; track g) {
+              <circle
+                class="pl__hollin"
+                [style.--g]="g"
+                [attr.r]="9 + (g % 3) * 5"
+                fill="#3a2f3d"
               />
-              <svg:path
-                d="M112 520Q190 548 266 520"
-                stroke="#b98056"
-                stroke-width="16"
+            }
+          </svg>
+        }
+        @if (sembrando()) {
+          <svg class="pl__encima" viewBox="0 0 1080 1080">
+            @for (g of [0, 1, 2]; track g) {
+              <ellipse class="pl__semilla" [style.--g]="g" rx="13" ry="18" fill="#7a4d2e" />
+            }
+          </svg>
+        }
+        @if (manzana()) {
+          <svg class="pl__encima" viewBox="0 0 1080 1080">
+            <g class="pl__manzana">
+              <circle r="46" fill="#e2373f" />
+              <circle cx="-16" cy="-16" r="13" fill="#ffb3a6" />
+              <path
+                d="M0 -42Q4 -64 18 -70"
+                stroke="#6b4632"
+                stroke-width="10"
                 stroke-linecap="round"
                 fill="none"
               />
-              <svg:path
-                d="M190 640V600M190 612C166 612 160 596 162 586C180 586 190 596 190 612ZM190 606C212 606 220 590 218 580C200 580 190 590 190 606Z"
-                fill="#4f9d5d"
-                stroke="#4f9d5d"
-                stroke-width="5"
-              />
-            }
-          </svg:g>
-          <svg:g mvDelante>
-            @if (navidad) {
-              <svg:g appGorro />
-            }
-            @if (taza(); as t) {
-              <svg:g appTaza [sorbo]="t === 'sorbo'" [navidad]="navidad" />
-            }
-            @if (comida(); as c) {
-              <!-- Bite by bite, from the top, in front of the hands that hold it. -->
-              <svg:clipPath id="pl-mordida">
-                <svg:path [attr.d]="mordida(c.quedan)" />
-              </svg:clipPath>
-              <svg:g transform="translate(550 752)">
-                <svg:g clip-path="url(#pl-mordida)">
-                  <svg:g [appCosecha]="c.cultivo" transform="scale(1.1)" />
-                </svg:g>
-              </svg:g>
-              <svg:g fill="#e90464" stroke="#b8004f" stroke-width="5">
-                <svg:ellipse cx="490" cy="818" rx="31" ry="37" transform="rotate(-18 490 818)" />
-                <svg:ellipse cx="612" cy="822" rx="31" ry="37" transform="rotate(16 612 822)" />
-              </svg:g>
-            }
-          </svg:g>
-        </app-mascota-viva>
-      </div>
-      @if (regando()) {
-        <svg class="pl__encima" viewBox="0 0 1080 1080">
-          @for (g of [0, 1, 2, 3, 4, 5, 6, 7]; track g) {
-            <path
-              class="pl__gota"
-              [style.--g]="g"
-              [style.--x]="g % 3"
-              d="M0 -18C14 2 14 16 0 18C-14 16 -14 2 0 -18Z"
-              fill="#3fa9d6"
-            />
-          }
-        </svg>
-      }
-      @if (barriendo()) {
-        <svg class="pl__encima" viewBox="0 0 1080 1080">
-          @for (g of [0, 1, 2, 3, 4, 5]; track g) {
-            <circle class="pl__hollin" [style.--g]="g" [attr.r]="9 + (g % 3) * 5" fill="#3a2f3d" />
-          }
-        </svg>
-      }
-      @if (sembrando()) {
-        <svg class="pl__encima" viewBox="0 0 1080 1080">
-          @for (g of [0, 1, 2]; track g) {
-            <ellipse class="pl__semilla" [style.--g]="g" rx="13" ry="18" fill="#7a4d2e" />
-          }
-        </svg>
-      }
-      @if (manzana()) {
-        <svg class="pl__encima" viewBox="0 0 1080 1080">
-          <g class="pl__manzana">
-            <circle r="46" fill="#e2373f" />
-            <circle cx="-16" cy="-16" r="13" fill="#ffb3a6" />
-            <path
-              d="M0 -42Q4 -64 18 -70"
-              stroke="#6b4632"
-              stroke-width="10"
-              stroke-linecap="round"
-              fill="none"
-            />
-          </g>
-        </svg>
-      }
-      @if (senal()) {
-        <div class="pl__senal"></div>
-      }
-      @if (flota(); as que) {
-        @for (s of [0, 1, 2]; track s) {
-          <span class="pl__flota" [class.pl__flota--radio]="que === 'notas'" [style.--g]="s">
-            @if (que === 'notas') {
-              <svg viewBox="0 0 40 44">
-                <path
-                  [attr.d]="s === 1 ? 'M13 35V9L35 4V30M13 16L35 11' : 'M21 35V6Q23 15 33 18'"
-                  fill="none"
-                  stroke="#4c2a5c"
-                  stroke-width="5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <ellipse [attr.cx]="s === 1 ? 8 : 15" cy="36" rx="8" ry="6" fill="#4c2a5c" />
-                @if (s === 1) {
-                  <ellipse cx="30" cy="31" rx="8" ry="6" fill="#4c2a5c" />
-                }
-              </svg>
-            } @else {
-              z
-            }
-          </span>
+            </g>
+          </svg>
         }
+        @if (senal()) {
+          <div class="pl__senal"></div>
+        }
+        @if (flota(); as que) {
+          @for (s of [0, 1, 2]; track s) {
+            <span class="pl__flota" [class.pl__flota--radio]="que === 'notas'" [style.--g]="s">
+              @if (que === 'notas') {
+                <svg viewBox="0 0 40 44">
+                  <path
+                    [attr.d]="s === 1 ? 'M13 35V9L35 4V30M13 16L35 11' : 'M21 35V6Q23 15 33 18'"
+                    fill="none"
+                    stroke="#4c2a5c"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <ellipse [attr.cx]="s === 1 ? 8 : 15" cy="36" rx="8" ry="6" fill="#4c2a5c" />
+                  @if (s === 1) {
+                    <ellipse cx="30" cy="31" rx="8" ry="6" fill="#4c2a5c" />
+                  }
+                </svg>
+              } @else {
+                z
+              }
+            </span>
+          }
+        }
+      </div>
+      @if (ronca()) {
+        <div class="pl__chimenea">
+          @for (s of [0, 1, 2]; track s) {
+            <span class="pl__flota" [style.--g]="s">z</span>
+          }
+        </div>
       }
+      <div #gris class="pl__gris"></div>
     </div>
-    @if (ronca()) {
-      <div class="pl__chimenea">
-        @for (s of [0, 1, 2]; track s) {
-          <span class="pl__flota" [style.--g]="s">z</span>
-        }
-      </div>
-    }
-    <div #gris class="pl__gris"></div>
     @if (ventanaPuesta()) {
       <app-ventana-con-lluvia
         [deNoche]="deNoche()"
@@ -401,7 +425,101 @@
     </div>
   </div>
 
-  <a class="pl__volver" routerLink="/">← Volver</a>
+  <a class="pl__volver" routerLink="/">
+    <span class="pl__volver-flecha" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M19 12H6M11 6.5 5.5 12l5.5 5.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+    Volver
+  </a>
+  <!-- The bar at the top: the music, in the middle. The weather is down on the left. -->
+  <div class="pl__barra">
+    <div class="pl__radio" [class.pl__radio--abierto]="lista()" role="group" aria-label="Música">
+      <div class="pl__radio-barra">
+        <button type="button" aria-label="Tema anterior" (click)="cambiarTema(-1)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 5.5v13l-9-6.5zM6 5.5h2.2v13H6z" />
+          </svg>
+        </button>
+        <button
+          class="pl__tocar"
+          type="button"
+          [attr.aria-label]="sonando() ? 'Pausar la música' : 'Escuchar la música'"
+          (click)="alternarMusica()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              [attr.d]="sonando() ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : 'M8 4.5v15l12-7.5z'"
+            />
+          </svg>
+        </button>
+        <button type="button" aria-label="Tema siguiente" (click)="cambiarTema(1)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 5.5v13l9-6.5zM15.8 5.5H18v13h-2.2z" />
+          </svg>
+        </button>
+        <!-- The title is the way to the list: tapping it opens the songs. -->
+        <button
+          class="pl__tema"
+          type="button"
+          aria-controls="pl-temas"
+          [attr.aria-expanded]="lista()"
+          [class.pl__tema--abierto]="lista()"
+          title="Elegir una canción"
+          (click)="lista.set(!lista())"
+        >
+          <span aria-live="polite">{{ tema().nombre }}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6 9.5l6 6 6-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <!-- The list is the same glass as the bar, opening down from it: one piece that unfolds. -->
+      <div class="pl__temas" [attr.inert]="lista() ? null : ''">
+        <div class="pl__temas-corte">
+          <ul class="pl__temas-lista" id="pl-temas" aria-label="Elegir canción">
+            @for (t of temas; track t.id) {
+              <li>
+                <button
+                  type="button"
+                  [class.pl__tema--puesto]="$index === indiceElegido()"
+                  [attr.aria-current]="$index === indiceElegido() ? 'true' : null"
+                  (click)="elegir($index)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 17.5V6l10-2v11.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                    />
+                    <ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="currentColor" />
+                    <ellipse cx="16.5" cy="15.5" rx="3" ry="2.4" fill="currentColor" />
+                  </svg>
+                  <span>{{ t.nombre }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="pl__clima" role="group" aria-label="Clima">
     @if (navidad) {
       <button
@@ -468,27 +586,4 @@
       <span class="pl__oculto">(abre el video original en otra pestaña)</span>
     </a>
   }
-  <div class="pl__radio" role="group" aria-label="Música">
-    <button type="button" aria-label="Tema anterior" (click)="cambiarTema(-1)">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M18 5.5v13l-9-6.5zM6 5.5h2.2v13H6z" />
-      </svg>
-    </button>
-    <button
-      class="pl__tocar"
-      type="button"
-      [attr.aria-label]="sonando() ? 'Pausar la música' : 'Escuchar la música'"
-      (click)="alternarMusica()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path [attr.d]="sonando() ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : 'M8 4.5v15l12-7.5z'" />
-      </svg>
-    </button>
-    <button type="button" aria-label="Tema siguiente" (click)="cambiarTema(1)">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 5.5v13l9-6.5zM15.8 5.5H18v13h-2.2z" />
-      </svg>
-    </button>
-    <span class="pl__tema" aria-live="polite">{{ tema().nombre }}</span>
-  </div>
 </main>

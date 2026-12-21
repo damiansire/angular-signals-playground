@@ -219,7 +219,6 @@
     </g>
     <path
       class="pl__nieve-del-techo"
-      [class.pl__nieve-del-techo--cae]="nevado()"
       d="M54 -344Q56 -364 89 -364Q122 -364 124 -344ZM-160 -220L-112 -302Q-50 -330 10 -344Q66 -318 118 -298L170 -206Q154 -194 142 -214Q128 -236 112 -222Q96 -204 80 -232Q56 -268 30 -244Q8 -222 -14 -250Q-40 -278 -62 -250Q-80 -224 -100 -240Q-122 -252 -132 -226Q-146 -202 -160 -220Z"
       fill="#f7fbff"
     />
@@ -323,27 +322,24 @@
       }
       @if ($index === 1) {
         <!-- Her coffee pot lives on the one that heats best. -->
-        <g class="pl__cafetera" [class.pl__cafetera--hierve]="hierve()">
-          <path d="M-15 -58L-12 -84H12L15 -58Z" fill="#4fb39b" />
-          <path d="M-11 -86L-16 -110H14L11 -86Z" fill="#62c4ad" />
-          <path d="M-16 -110L-24 -114L-14 -100Z" fill="#62c4ad" />
-          <path d="M-13 -87H13" stroke="#2f7d6b" stroke-width="5" stroke-linecap="round" />
-          <path d="M-15 -111Q0 -122 13 -111Z" fill="#4fb39b" />
-          <circle cy="-119" r="3.6" fill="#4c3d52" />
-          <path
-            d="M14 -107Q28 -106 24 -90L21 -84"
-            stroke="#4c3d52"
-            stroke-width="5"
-            stroke-linecap="round"
-            fill="none"
-          />
-          <path
-            d="M-8 -104L-6 -91M-8 -78L-9 -64"
-            stroke="#c4f0e4"
-            stroke-width="3.5"
-            stroke-linecap="round"
-          />
-        </g>
+        @if (!cafeteraEnMano()) {
+          <g class="pl__cafetera" [class.pl__cafetera--hierve]="hierve()" appCafetera></g>
+        }
+        <!-- Her cup waits on the mouth of the volcano, in front of the pot, until she takes it for her breakfast. -->
+        @if (!tazaEnMano()) {
+          <g transform="translate(5 -53) scale(0.8)">
+            <path
+              d="M10 -15Q19 -15 18 -8Q17 -3 8 -4"
+              fill="none"
+              stroke="#f1e4d2"
+              stroke-width="3"
+            />
+            <path d="M-10 -18H10L8 -2Q0 2 -8 -2Z" fill="#fffaf0" />
+            <path d="M-10 -18H-6L-4 -2Q-6 -2 -8 -2Z" fill="#e8d9c4" />
+            <ellipse cy="-18" rx="10" ry="2.6" fill="#efe1cd" />
+            <ellipse cy="-18" rx="8" ry="1.8" fill="#6b3f28" />
+          </g>
+        }
       }
     </g>
   }

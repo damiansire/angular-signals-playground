@@ -179,7 +179,7 @@
             <!-- Frost from the edge of the glass, and what piles up on the sill. -->
             <rect class="vl__nieve" width="660" height="660" fill="url(#vl-escarcha)" />
             <path
-              class="vl__nieve"
+              class="vl__monton"
               d="M60 634Q70 608 130 610T250 606T350 611T460 606T560 611Q596 610 604 634Z"
               fill="#f7fbff"
             />
@@ -264,7 +264,7 @@
           <path d="M-390 0H390L386 18H-386Z" fill="#c98a4b" />
           <path d="M-376 58H376" stroke="#85553a" stroke-width="5" />
           @if (nieva()) {
-            <path class="vl__nieve" [attr.d]="nieveDelCantero" fill="#f7fbff" />
+            <path class="vl__monton" [attr.d]="nieveDelCantero" fill="#f7fbff" />
           }
         </g>
       </svg>

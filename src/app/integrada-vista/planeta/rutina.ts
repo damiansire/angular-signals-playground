@@ -32,6 +32,8 @@ export type Lugar = keyof typeof LUGARES;
 
 /** Her three volcanoes: the one she sweeps, the one that heats her coffee and the one asleep. */
 export const VOLCANES = [23, LUGARES.volcanes, 37] as const;
+/** She takes the pot with her hand, not with the spout of a can: she stands at the foot of the volcano. */
+export const AL_PIE_DE_LA_CAFETERA = 6;
 /** Her stool waits a few steps before the stone, on the side where the sun sets. */
 export const BANQUITO = LUGARES.piedra - 10;
 
@@ -50,6 +52,8 @@ export interface Cantero {
 export const ENTRE_CANTEROS = 8;
 /** The spout of the can, in front of her: she stops before stepping on what she works on. */
 export const ALCANCE = 13;
+/** Her hand is shorter than the can: to pick or to sow she stands closer, so that she touches the plant. */
+export const ALCANCE_DE_LA_MANO = 8;
 
 /** Where a plot is, in degrees walked. */
 export function gradosDelCantero(i: number): number {
@@ -80,6 +84,10 @@ export type Accion =
   | 'dormir'
   // Only when it rains: the first drop, going in to the window, and coming out when it stops.
   | 'sorpresa'
+  // The snow brings the coffee: she runs for the pot before going in.
+  | 'cafetera'
+  // The sun is back: the pot goes back on its volcano.
+  | 'devolver'
   | 'refugiarse'
   | 'escampar';
 
@@ -100,6 +108,8 @@ export const DURA: Readonly<Record<Accion, number>> = {
   arropar: 4.6,
   dormir: 9,
   sorpresa: 1.3,
+  cafetera: 1.6,
+  devolver: 1.4,
   // She gets to the window; then she stays there for as long as it rains.
   refugiarse: 3.4,
   escampar: 3.6,
@@ -119,13 +129,16 @@ export interface Paso {
 export function planDelDia(huerto: readonly Cantero[]): readonly Paso[] {
   const trabajos = huerto.flatMap(({ etapa }, cantero): Omit<Paso, 'desde' | 'hasta'>[] => {
     const aca = { grados: gradosDelCantero(cantero) - ALCANCE, cantero };
+    const alAlcanceDeLaMano = { grados: gradosDelCantero(cantero) - ALCANCE_DE_LA_MANO, cantero };
     // What she picks leaves its plot bare, and she plants it again before moving on.
     if (etapa === 3)
       return [
-        { accion: 'cosechar', ...aca },
-        { accion: 'plantar', ...aca },
+        { accion: 'cosechar', ...alAlcanceDeLaMano },
+        { accion: 'plantar', ...alAlcanceDeLaMano },
       ];
-    return [{ accion: etapa === 0 ? 'plantar' : 'regar', ...aca }];
+    return [
+      etapa === 0 ? { accion: 'plantar', ...alAlcanceDeLaMano } : { accion: 'regar', ...aca },
+    ];
   });
   const [manana, mediodia] = [8.5, 11];
   const porTrabajo = (mediodia - manana) / trabajos.length;
@@ -134,7 +147,7 @@ export function planDelDia(huerto: readonly Cantero[]): readonly Paso[] {
     // The rose first: it is on the other side of the door, so she goes back a little for it.
     { accion: 'destapar', grados: LUGARES.rosa + ALCANCE - 360, desde: 7.3, hasta: 7.5 },
     { accion: 'deshollinar', grados: VOLCANES[0] - ALCANCE, desde: 7.7, hasta: 7.9 },
-    { accion: 'desayunar', grados: VOLCANES[1] - ALCANCE, desde: 8, hasta: 8.4 },
+    { accion: 'desayunar', grados: VOLCANES[1] - AL_PIE_DE_LA_CAFETERA, desde: 8, hasta: 8.4 },
     ...trabajos.map((t, i) => ({
       ...t,
       desde: manana + i * porTrabajo,
@@ -217,8 +230,11 @@ export interface Momento {
 }
 
 export interface Rutina {
-  /** `llueve` sends her home by the shortest way, and the day waits until it stops. */
-  avanzar(dt: number, llueve?: boolean): Momento;
+  /**
+   * `llueve` sends her home by the shortest way, and the day waits until it stops. With `nieva` she
+   * stops for the coffee on the way.
+   */
+  avanzar(dt: number, llueve?: boolean, nieva?: boolean): Momento;
   readonly dia: number;
 }
 
@@ -271,6 +287,10 @@ export function crearRutina(
   let tramo: Tramo = { paso: plan[i], sale: grados, desde: hora };
   /** How far into the night the rain found her, to go back to it. */
   let dormia = YA_ADENTRO;
+  /** It is snowing: she goes for the coffee on her way in. */
+  let conCafe = false;
+  /** She has the pot in her hands, and has to put it back. */
+  let llevaCafe = false;
 
   const ir = (paso: Paso): void => {
     tramo = { paso, sale: grados, desde: hora };
@@ -292,7 +312,16 @@ export function crearRutina(
 
   const seguir = (): void => {
     const { accion } = tramo.paso;
-    if (accion === 'sorpresa') {
+    if (accion === 'sorpresa' && conCafe && !llevaCafe) {
+      // The pot sits on her volcano; the other way round is shorter from the far side of the planet.
+      porLaLluvia(
+        'cafetera',
+        grados > 210
+          ? VOLCANES[1] - AL_PIE_DE_LA_CAFETERA + 360
+          : VOLCANES[1] - AL_PIE_DE_LA_CAFETERA,
+      );
+    } else if (accion === 'sorpresa' || accion === 'cafetera') {
+      if (accion === 'cafetera') llevaCafe = true;
       porLaLluvia('refugiarse', grados <= 180 ? 0 : 360);
     } else if (accion === 'refugiarse' && plan[i].accion === 'dormir') {
       // At night there is nothing to go out for: from the window, to bed.
@@ -301,10 +330,15 @@ export function crearRutina(
       hace = dormia;
     } else if (accion === 'refugiarse') {
       porLaLluvia('escampar', grados);
-    } else if (accion === 'escampar') {
+    } else if (accion === 'escampar' && llevaCafe) {
+      // Out in the sun she does not take up her day before the pot is back on its volcano.
+      llevaCafe = false;
+      porLaLluvia('devolver', VOLCANES[1] - AL_PIE_DE_LA_CAFETERA);
+    } else if (accion === 'escampar' || accion === 'devolver') {
       if (plan[i].accion === 'salir') i++;
       // The other way round is shorter to what is past the middle of the planet.
-      grados = plan[i].grados > 180 ? 360 : 0;
+      if (accion === 'escampar') grados = plan[i].grados > 180 ? 360 : 0;
+      else if (plan[i].grados > 180) grados += 360;
       ir(plan[i]);
     } else {
       i = (i + 1) % plan.length;
@@ -332,13 +366,16 @@ export function crearRutina(
     get dia() {
       return dia;
     },
-    avanzar(dt, llueve = false) {
-      const avisada = tramo.paso.accion === 'sorpresa' || tramo.paso.accion === 'refugiarse';
+    avanzar(dt, llueve = false, nieva = false) {
+      conCafe = nieva;
+      const { accion } = tramo.paso;
+      const avisada = accion === 'sorpresa' || accion === 'cafetera' || accion === 'refugiarse';
       if (llueve && !avisada) llover();
 
       const { paso, sale, desde } = tramo;
       const total = Math.abs(paso.grados - sale) * UNIDADES_POR_GRADO;
-      const corre = paso.accion === 'refugiarse';
+      const alAbrigo = paso.accion === 'refugiarse';
+      const corre = alAbrigo || paso.accion === 'cafetera';
       if (recorrido < total) {
         recorrido = Math.min(total, recorrido + velocidadA(recorrido, total, corre) * dt);
         const k = recorrido / total;
@@ -354,7 +391,7 @@ export function crearRutina(
       hora = paso.desde + (paso.hasta - paso.desde) * (hace / dura);
       const ahora = momento(null);
       // By the window she stays for as long as it rains.
-      if (hace >= dura && !(corre && llueve)) seguir();
+      if (hace >= dura && !(alAbrigo && llueve)) seguir();
       return ahora;
     },
   };

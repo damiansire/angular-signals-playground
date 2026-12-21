@@ -13,13 +13,9 @@ svg {
 .pl__puerta--abierta {
   transform: scaleX(0.14);
 }
-/* It settles and melts: what falls takes its time. */
+/* The roof is whitened a little after the ground, as much as it has snowed (--cuaje, from the planet). */
 .pl__nieve-del-techo {
-  opacity: 0;
-  transition: opacity 2.5s;
-}
-.pl__nieve-del-techo--cae {
-  opacity: 1;
+  opacity: clamp(0, calc((var(--cuaje, 0) - 0.2) * 1.25), 1);
 }
 .pl__brota {
   transform-box: fill-box;

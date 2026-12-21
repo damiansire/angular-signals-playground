@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { PIEDRA_DE_LA_COLINA } from '../piedra-de-la-colina';
 import { BanquitoComponent } from './banquito.component';
+import { CafeteraComponent } from './cafetera.component';
 import { CosechaComponent } from './cosecha.component';
 import { FLORES, FLORES_DE_LEJOS, MANZANAS, MATAS, PRADERAS } from './planeta-dibujo';
 import {
@@ -19,7 +20,7 @@ import {
  */
 @Component({
   selector: 'app-mundo',
-  imports: [BanquitoComponent, CosechaComponent],
+  imports: [BanquitoComponent, CafeteraComponent, CosechaComponent],
   templateUrl: './mundo.component.html',
   styleUrl: './mundo.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,12 +34,14 @@ export class MundoComponent {
   /** The soot of the night, on the volcano she sweeps. */
   readonly tiznado = input(true);
   readonly hierve = input(false);
+  /** She has taken the pot in: the volcano is left without it. */
+  readonly cafeteraEnMano = input(false);
+  /** She has taken her cup from beside the pot. */
+  readonly tazaEnMano = input(false);
   readonly rosaTapada = input(true);
   readonly campanaEnElAire = input(false);
   /** Her house dressed for Christmas. */
   readonly navidad = input(false);
-  /** Snow stays on her roof. */
-  readonly nevado = input(false);
 
   protected readonly matas = MATAS;
   protected readonly flores = FLORES;

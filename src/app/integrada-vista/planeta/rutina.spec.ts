@@ -1,5 +1,6 @@
 import {
   ALCANCE,
+  ALCANCE_DE_LA_MANO,
   BANQUITO,
   DESDE_LA_ELECCION,
   DURA,
@@ -115,7 +116,10 @@ describe('la rutina de Angie en su planeta', () => {
   it('para antes de pisar la planta que trabaja', () => {
     for (const p of planDelDia(HUERTO_INICIAL)) {
       if (p.cantero !== undefined)
-        expect(gradosDelCantero(p.cantero) - p.grados).toBeCloseTo(ALCANCE);
+        // The can reaches far; the hand, which picks and sows, a little less.
+        expect(gradosDelCantero(p.cantero) - p.grados).toBeCloseTo(
+          p.accion === 'regar' ? ALCANCE : ALCANCE_DE_LA_MANO,
+        );
     }
   });
 
@@ -228,6 +232,18 @@ describe('la rutina de Angie en su planeta', () => {
         expect(vuelve.length * CUADRO).toBeLessThan(45);
       },
     );
+
+    it.each(AFUERA)('con nieve, en medio de %s pasa por la cafetera antes de entrar', (accion) => {
+      const rutina = crearRutina(() => HUERTO_INICIAL, accion);
+      const ms = Array.from({ length: Math.round(60 / CUADRO) }, (_, n) =>
+        rutina.avanzar(CUADRO, n * CUADRO >= 1, n * CUADRO >= 1),
+      );
+      expect(acciones(ms).slice(0, 4)).toEqual([accion, 'sorpresa', 'cafetera', 'refugiarse']);
+      const enLaCafetera = ms.find((m) => m.paso.accion === 'cafetera' && !m.caminata);
+      expect(enLaCafetera).toBeDefined();
+      // She is at the window at last, and stays there while it snows.
+      expect(ms.at(-1)!.paso.accion).toBe('refugiarse');
+    });
 
     it('para volver sobre sus pasos camina hacia el otro lado', () => {
       expect(corre(conLluvia('comer', 1))[0].rumbo).toBe(1);
