@@ -104,6 +104,8 @@ export class VentanaConLluviaComponent {
       let vez = 0;
       const mirar = (): void => {
         this.sorbo.set(false);
+        // The cup comes down, and she lets out the warmth of it.
+        this.angie().suspirar();
         // Lost in the rain, and every other time she lifts her eyes to you.
         this.angie().expresar(vez++ % 2 ? null : 'nostalgia');
         timer = setTimeout(beber, MIRA_MS);
