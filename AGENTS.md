@@ -226,3 +226,9 @@ corto: nada de reescrituras masivas ni cambios de stack.
   para escribir `play.html` y `music.html` con un 200: con el 404 del fallback, las vistas previas
   no se arman. Una dirección nueva que se comparta se suma a `PAGINAS` ahí. Si cambia lo que muestra
   una tarjeta, hay que regenerarla.
+
+- **Videos para compartir:** `npm run video -- music` o `npm run video -- play` graba un MP4 de
+  1080p60 con el sonido del juego en `pruebas/videos/` (`--idioma es`, `--hoja` para una hoja de
+  cuadros). Graba el sitio publicado, no el dev server: el bucket de la música solo deja bajarla a
+  `damiansire.github.io`. Necesita Edge y un ffmpeg en `FFMPEG`; lo que pasa en cada video está en
+  `VIDEOS`, en `scripts/video.mjs`.
