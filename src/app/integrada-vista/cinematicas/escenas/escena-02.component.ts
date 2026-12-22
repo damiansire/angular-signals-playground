@@ -136,7 +136,10 @@ import { RemacheComponent } from '../../../components-draw/remache/remache.compo
     </div>
   `,
   styles: `
-    /* ---- The planets rise into the frame ---- */
+    /* ---- The planets rise into the frame, and go on past the canvas (see chapter 1) ---- */
+    .cine-e2 > svg {
+      overflow: visible;
+    }
     .cine-e2__planetas {
       opacity: 0;
       transform: translateY(160px);

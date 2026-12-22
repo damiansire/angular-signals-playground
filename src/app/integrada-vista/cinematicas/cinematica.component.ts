@@ -38,7 +38,9 @@ import {
   type Hablante,
   type LineaEnPantalla,
 } from './cinematica-guion';
+import { encuadrar, esVertical, planoDe, type Visor } from './camara';
 import { cargarEscena } from './escenas';
+import { PLANOS } from './planos';
 import { queHaceElToque } from '../toque-de-dialogo';
 import { etapaDe } from '../viaje';
 import { crearRadio, etiquetaDeRadio } from '../radio/radio';
@@ -183,6 +185,18 @@ export class CinematicaComponent {
   protected readonly quieta = signal(false);
   protected readonly congelada = signal(false);
 
+  private readonly marco = viewChild.required<ElementRef<HTMLElement>>('marco');
+  private readonly visor = signal<Visor>({ ancho: 0, alto: 0 });
+  protected readonly vertical = computed(() => esVertical(this.visor()));
+  /** The camera of an upright screen (`camara.ts`). `null` = the whole canvas, as composed. */
+  protected readonly encuadre = computed(() => {
+    const planos = PLANOS[this.cinematica().capitulo];
+    if (!planos || !this.vertical()) return null;
+    const plano = planoDe(planos, this.reloj(), this.linea());
+    const { escala, x, y } = encuadrar(plano, this.visor());
+    return `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${escala.toFixed(4)})`;
+  });
+
   private eventos: readonly Evento[] = [];
   private timers: ReturnType<typeof setTimeout>[] = [];
   /** Tiempo de la cinemática ya consumido antes del tramo actual (se congela al pausar). */
@@ -221,6 +235,7 @@ export class CinematicaComponent {
     const injector = inject(Injector);
     afterNextRender(() => {
       this.dibujarNaves();
+      this.seguirElMarco();
       // El iris se abre sobre la escena ya dibujada: primero se carga su chunk y se espera un
       // render, recién ahí arranca el reloj.
       void cargarEscena(this.cinematica().capitulo).then(
@@ -235,6 +250,17 @@ export class CinematicaComponent {
         },
       );
     });
+  }
+
+  /** Turning the phone, or resizing the window, reframes the shot. */
+  private seguirElMarco(): void {
+    const marco = this.marco().nativeElement;
+    const medir = (): void =>
+      this.visor.set({ ancho: marco.clientWidth, alto: marco.clientHeight });
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(marco);
+    this.destroyRef.onDestroy(() => observador.disconnect());
   }
 
   private readonly defs = viewChild.required<ElementRef<SVGSVGElement>>('defs');

@@ -82,6 +82,33 @@ describe('CinematicaComponent', () => {
     fixture.destroy();
   });
 
+  it('on an upright screen a camera follows the lines; on a landscape one there is none', async () => {
+    const { fixture, raiz } = await montar(1);
+    const camara = raiz.querySelector<HTMLElement>('.cine__camara')!;
+    const medir = async (ancho: number, alto: number): Promise<void> => {
+      Object.assign(fixture.nativeElement.style, {
+        right: 'auto',
+        bottom: 'auto',
+        width: `${ancho}px`,
+        height: `${alto}px`,
+      });
+      await hasta(() => raiz.classList.contains('cine--vertical') === alto > ancho);
+      await fixture.whenStable();
+    };
+    await medir(390, 844);
+    const deApertura = camara.style.transform;
+    expect(deApertura).toContain('scale(');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await fixture.whenStable();
+    expect(camara.style.transform).toContain('scale(');
+    expect(camara.style.transform).not.toBe(deApertura);
+
+    await medir(1600, 900);
+    expect(camara.style.transform).toBe('');
+    fixture.destroy();
+  });
+
   it('Escape la saltea y avisa que fue salteada', async () => {
     const { fixture, fines } = await montar(1);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

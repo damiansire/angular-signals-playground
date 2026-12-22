@@ -5,6 +5,7 @@
   [attr.aria-label]="textos.cinematica(etiqueta(), cinematica().titulo)"
   [class.cine--quieta]="quieta()"
   [class.cine--congelada]="congelada()"
+  [class.cine--vertical]="vertical()"
 >
   <!-- The pieces every scene shares are drawn once here and each scene uses them with <use>.
        They sit in a sizeless SVG so they take no room. -->
@@ -58,11 +59,14 @@
     </span>
   </div>
 
-  <div class="cine__escena">
+  <div #marco class="cine__escena">
     <div class="cine__lienzo">
-      @if (escena(); as tipo) {
-        <ng-container *ngComponentOutlet="tipo" />
-      }
+      <!-- Only the scene moves with the camera: the title card stays in front of it. -->
+      <div class="cine__camara" [style.transform]="encuadre()">
+        @if (escena(); as tipo) {
+          <ng-container *ngComponentOutlet="tipo" />
+        }
+      </div>
 
       <!-- La tarjeta del capítulo: se lee en el centro y después se va, y el tagline queda en la
            barra de arriba. Es el mismo que el capítulo tiene en el recorrido: se lo reconoce. -->

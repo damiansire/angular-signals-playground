@@ -109,7 +109,11 @@ import { RemacheComponent } from '../../../components-draw/remache/remache.compo
     </div>
   `,
   styles: `
-    /* ---- The planet: it rises into the frame from below ---- */
+    /* ---- The planet: it rises into the frame from below, and goes on past the canvas: cut at its
+       edge, on a screen that is not 16:9 it floated as a dome with a flat bottom ---- */
+    .cine-e1 > svg {
+      overflow: visible;
+    }
     .cine-e1__planeta {
       opacity: 0;
       transform: translateY(160px);
