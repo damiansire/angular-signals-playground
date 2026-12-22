@@ -1,9 +1,22 @@
+import { OBRAS, costoDeLosViajes } from '../libs/la-base';
+import { PARTIDA_VACIA, conEstablecido, conViajePagado, monedasGanadas } from '../libs/partida';
 import { PIEZAS, costoDe } from '../libs/piezas';
 import { signalsRoutesTree } from '../signals/signals-routes-tree';
+import { CAPITULO_DE_CONCEPTO } from './viaje';
 
 describe('las monedas del viaje', () => {
-  it('solving everything pays exactly for every piece of the workshop', () => {
-    const paginas = signalsRoutesTree.reduce((n, c) => n + (c.subLevels?.length ?? 0), 0);
-    expect(costoDe(PIEZAS.map((p) => p.id))).toBe(paginas);
+  it('solving everything pays for every trip and every piece of the workshop', () => {
+    const todo = signalsRoutesTree.reduce(
+      (p, c, concepto) =>
+        (c.subLevels ?? []).reduce((q, _, s) => conEstablecido(q, concepto, s), p),
+      PARTIDA_VACIA,
+    );
+    const viajado = OBRAS.reduce(
+      (p, o) => conViajePagado(p, CAPITULO_DE_CONCEPTO[o.concepto + 1]),
+      todo,
+    );
+    const gastos = costoDe(PIEZAS.map((p) => p.id)) + costoDeLosViajes(viajado.viajes);
+    expect(viajado.viajes.length).toBe(OBRAS.length);
+    expect(monedasGanadas(viajado)).toBeGreaterThanOrEqual(gastos);
   });
 });

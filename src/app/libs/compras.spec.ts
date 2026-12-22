@@ -27,10 +27,10 @@ describe('las monedas y el taller (ADR 0039)', () => {
   });
 
   it('buying lowers the balance and leaves what was earned alone', () => {
-    const p = conCompra(conResueltos(7), 'calco-rayo');
+    const p = conCompra(conResueltos(6), 'calco-rayo');
     expect(p.compradas).toEqual(['calco-rayo']);
-    expect(monedasGanadas(p)).toBe(7);
-    expect(saldoDe(p)).toBe(4);
+    expect(monedasGanadas(p)).toBe(6);
+    expect(saldoDe(p)).toBe(3);
   });
 
   it('does not sell twice nor beyond the balance', () => {

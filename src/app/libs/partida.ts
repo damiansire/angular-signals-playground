@@ -9,6 +9,7 @@
  * no encaja se descarta en silencio. Una partida rota no puede romper el recorrido.
  */
 
+import { costoDeLosViajes, leerViajes, pagoDeLasObras, pasajeA } from './la-base';
 import {
   SIN_PIEZAS,
   costoDe,
@@ -83,6 +84,11 @@ export interface Partida {
   readonly compradas: readonly IdDePieza[];
   /** What each ship of the crew wears. */
   readonly equipo: Equipo;
+  /**
+   * Chapters whose trip was paid from the base (ADR 0045). Kept, and not derived from the cinematics
+   * seen: whoever got there before the base existed, or by a link, owes nothing.
+   */
+  readonly viajes: readonly number[];
 }
 
 /**
@@ -116,6 +122,7 @@ export const PARTIDA_VACIA: Partida = {
   viaje: null,
   compradas: [],
   equipo: SIN_PIEZAS,
+  viajes: [],
 };
 
 /**
@@ -164,7 +171,7 @@ export function leerPartida(crudo: string | null, subPorConcepto: readonly numbe
 
   const prologo = dato['prologo'] === true;
   const sinElManual = prologo && v !== VERSION;
-  const compradas = leerCompradas(dato['compradas'], establecidos.size);
+  const compradas = leerCompradas(dato['compradas'], pagoDe([...establecidos]));
   return {
     establecidos: [...establecidos].sort(compararIds),
     cinematicas: [...cinematicas].sort((a, b) => a - b),
@@ -173,6 +180,7 @@ export function leerPartida(crudo: string | null, subPorConcepto: readonly numbe
     viaje: leerViaje(dato['viaje'], subPorConcepto, migrar),
     compradas,
     equipo: leerEquipo(dato['equipo'], compradas),
+    viajes: leerViajes(dato['viajes']),
   };
 }
 
@@ -268,13 +276,31 @@ export function conPrologo(partida: Partida): Partida {
   return partida.prologo ? partida : { ...partida, prologo: true };
 }
 
-/** A coin per challenge solved, once: solving it again or skipping it pays nothing (ADR 0039). */
-export function monedasGanadas(partida: Partida): number {
-  return partida.establecidos.length;
+/** Leaves the base for a chapter's planet. A trip is paid once: coming back and leaving again is free. */
+export function conViajePagado(partida: Partida, capitulo: number): Partida {
+  if (pasajeA(capitulo) === 0 || partida.viajes.includes(capitulo)) return partida;
+  return { ...partida, viajes: [...partida.viajes, capitulo].sort((a, b) => a - b) };
 }
 
+/**
+ * A coin per challenge solved, once: solving it again or skipping it pays nothing (ADR 0039). A
+ * building with all its parts pays them again (ADR 0045).
+ */
+function pagoDe(establecidos: readonly string[]): number {
+  return establecidos.length + pagoDeLasObras(establecidos);
+}
+
+export function monedasGanadas(partida: Partida): number {
+  return pagoDe(partida.establecidos);
+}
+
+export function monedasGastadas(partida: Partida): number {
+  return costoDe(partida.compradas) + costoDeLosViajes(partida.viajes);
+}
+
+/** Below zero is what is owed: a trip never waits for the coins (ADR 0045). */
 export function saldoDe(partida: Partida): number {
-  return monedasGanadas(partida) - costoDe(partida.compradas);
+  return monedasGanadas(partida) - monedasGastadas(partida);
 }
 
 /**
