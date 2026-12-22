@@ -2465,3 +2465,44 @@ del cursor a la Tierra y eso no se hace cambiando clases.
 - [ ] Mirar en la PC de Damian, con pantalla, el paso de la ventana al planeta cuando sale por un pedido:
       en Chromium sin pantalla, a 1663×875, un cuadro del zoom salió partido (la familia del pendiente de
       la ventana con lluvia de `docs/planeta.md`), y a 3396×1355 todo corre en cámara lenta.
+
+## Revisión general hasta el capítulo 2 (2026-12-23, pedido de Damian)
+
+Mirado a 3396×1355, 1920×1055, 1663×875 y 390×844: el prólogo, el manual, el árbol, las 15 cinemáticas
+y las 36 páginas. Las diez páginas de los capítulos 1 y 2, jugadas enteras con «Muéstrame» y con el
+desafío resuelto.
+
+- [x] La letra crece con la ventana en toda la app: el `rem` va de 16 px (hasta 1663×875) a 24 px
+      (3396×1355), en `src/styles.css`. Con la letra fija, en la pantalla ancha una página del viaje era
+      una isla chica arriba y media pantalla vacía abajo. Un tamaño nuevo va en `rem`, no en `px`: lo que
+      quedó en `px` (barra del juego, barras de cine, retratos, radio) se veía enano al lado del resto.
+- [x] Lo que se esconde corriéndolo fuera de la pantalla se corre en `rem`, no en `px`: con la letra más
+      grande, «Saltar al contenido» asomaba como una tira naranja arriba a la izquierda.
+- [x] Un botón que vive en la barra del juego se dibuja en la barra. «Saltar este arreglo» se ubicaba a
+      mano desde la hoja del hueco y, cuando la barra sumó íconos, quedó encima de «Pantalla completa»:
+      tocarla salteaba el acertijo. Probado con clic real a 1663×875 y 390×844.
+- [x] Angie no da por tocada una página que todavía no cargó. Con la red lenta decía «toca», «terminaste»
+      y el desafío sobre una hoja vacía, y «Muéstrame» no aparecía nunca. Reproducido demorando los
+      archivos 9 segundos.
+- [x] «Muéstrame» no tapa la página: en escritorio va arriba de Angie y en el teléfono dentro de la
+      consola, al lado de lo que ella dice. Antes tapaba el código o la tarjeta del desafío.
+- [x] La demo, el código y el desafío comparten los dos bordes, y entre la demo y el desafío hay siempre
+      el mismo aire (20 px a 1663×875). La página 2/2 se pasaba 52 px de la pantalla a 1663×875; ahora
+      entra.
+- [x] La acción del desafío es una pastilla de tinta, como los demás botones que hacen algo. Era un
+      recuadro fino que se leía como una etiqueta.
+- [x] Un cable sin dueño no se dibuja: en «Qué es un signal» colgaban seis cables sueltos antes de
+      envolver nada. El cable nace con el signal y se engancha desde abajo.
+- [x] El candado va en su etiqueta redonda, afuera de la esquina: encima del valor, no se leía ninguno.
+- [x] «Perezoso y memoizado» muestra su código, y la línea del `computed` se prende solo cuando de verdad
+      contó. Era la única página de los dos capítulos sin código.
+- [x] Una antena de tinta oscura no se ve contra la noche: su luz quedaba flotando arriba de la nave. Va
+      en claro sobre su tinta, en las naves del prólogo, en Remache y en la nave del manual. Falta lo
+      mismo en los objetos de los capítulos 7 y 9 (el repetidor y la antena).
+- [x] «Seguir» del manual se mide desde la aleta de la nave: a 74% fijo, a 3396×1355 la tapaba.
+- [x] El cielo de las cinemáticas no se lee como una grilla: cada mosaico lleva varias estrellas.
+- [x] Lo que recorre un trazo mide el trazo en cada cuadro: en «El DOM está vivo», con la máquina cargada,
+      la corrida empezaba antes de que el hilo estuviera dibujado, tiraba un error y el valor no llegaba.
+- [ ] En el teléfono las cinemáticas dejan bandas grandes arriba y abajo: las escenas son de 16:9.
+      Queda para cuando se rehagan las escenas.
+- [ ] En el teléfono, la mano de «Muéstrame» tapa por un momento la palabra del botón que toca (1/5 y 2/3).
