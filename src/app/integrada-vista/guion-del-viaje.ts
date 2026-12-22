@@ -1,4 +1,4 @@
-import type { QuienDelViaje } from '../components-draw/tripulacion/tripulacion.component';
+import type { QuienDelViaje } from '../components-draw/tripulacion/quien-del-viaje';
 
 /** Who talks over a page: the crew, Angie (`mascota`, as in the cinematics) and Remache (H15). */
 export type QuienDeLaHoja = QuienDelViaje | 'mascota' | 'remache';

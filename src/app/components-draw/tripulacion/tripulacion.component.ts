@@ -16,19 +16,10 @@ import { chispas } from '../../libs/rastros';
 import { azar } from '../../libs/azar';
 import { el } from '../../libs/svg';
 import { equipoDeLaTripulacion } from './hangar';
-import { VOZ_DE_NAVE, gradientesDeNaves } from './nave-del-prologo';
+import { gradientesDeNaves } from './nave-del-prologo';
 import type { EtapaDelMundo, ObjetoDelMundo } from './objetos-del-mundo';
+import { NAVE_DEL_VIAJE, type QuienDelViaje } from './quien-del-viaje';
 import { Tripulante } from './tripulante';
-
-/** Quién habla en el viaje: las tres naves que entraron en la anomalía. */
-export type QuienDelViaje = 'cap' | 'naveA' | 'naveB';
-
-/** Una línea que dice una nave de la tripulación. Sigue las reglas del guion (`libs/guion.ts`). */
-export interface LineaDelViaje {
-  readonly quien: QuienDelViaje;
-  readonly txt: string;
-}
-export const NAVE_DEL_VIAJE: Record<QuienDelViaje, number> = { cap: 0, naveA: 1, naveB: 2 };
 
 /**
  * Dónde va cada cosa, en el `viewBox`. Ancho: la formación a la izquierda y el objeto de la etapa a
@@ -352,10 +343,3 @@ export class TripulacionComponent {
     );
   }
 }
-
-/** El color de cada voz, para el nombre y el borde del retrato en el diálogo. */
-export const LUZ_DE: Record<QuienDelViaje, string> = {
-  cap: VOZ_DE_NAVE[0],
-  naveA: VOZ_DE_NAVE[1],
-  naveB: VOZ_DE_NAVE[2],
-};

@@ -1,4 +1,4 @@
-import type { LineaDelViaje } from '../components-draw/tripulacion/tripulacion.component';
+import type { LineaDelViaje } from '../components-draw/tripulacion/quien-del-viaje';
 
 /** When the crew talks on a page of the manual: as it opens, and when its demo first goes wrong. */
 export type MomentoDelManual = 'abre' | 'falla';

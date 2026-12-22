@@ -26,9 +26,9 @@ import {
 import {
   LUZ_DE,
   NAVE_DEL_VIAJE,
-  TripulacionComponent,
   type QuienDelViaje,
-} from '../../components-draw/tripulacion/tripulacion.component';
+} from '../../components-draw/tripulacion/quien-del-viaje';
+import { TripulacionComponent } from '../../components-draw/tripulacion/tripulacion.component';
 import { RetratoDeNaveComponent } from '../../components-draw/tripulacion/retrato-de-nave.component';
 import { palabrasDeLinea } from '../../libs/guion';
 import { HUECO, partes } from '../../libs/textos';
