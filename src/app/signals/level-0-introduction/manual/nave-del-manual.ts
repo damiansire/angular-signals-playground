@@ -146,12 +146,18 @@ export class NaveDelManual {
 
     // La antena con su luz: se queda atrás cuando la nave se mueve.
     this.antena = el(c, 'g', { transform: 'translate(-8 -30)' });
-    el(this.antena, 'path', {
-      d: 'M0 0-4 -15',
-      stroke: PALETA.tinta,
-      'stroke-width': 2.2,
-      'stroke-linecap': 'round',
-    });
+    // Painted over its ink, as in the prologue: all ink, its light floated loose on the night sky.
+    for (const [stroke, ancho] of [
+      [PALETA.tinta, 4.2],
+      ['#f4ece0', 1.9],
+    ] as const) {
+      el(this.antena, 'path', {
+        d: 'M0 0-4 -15',
+        stroke,
+        'stroke-width': ancho,
+        'stroke-linecap': 'round',
+      });
+    }
     el(this.antena, 'circle', {
       cx: -4,
       cy: -17,

@@ -780,7 +780,9 @@
     --pm-seguir-ancho: min(calc(100% - 2rem), 13em);
     position: absolute;
     left: calc((100% - var(--pm-seguir-ancho)) / 2);
-    top: 74%;
+    /* Below the lower fin, which hangs 0.185 of the ship's width under its middle (same measure as
+       the bubble's, above). At a fixed 74%, on a wide screen the button covered the fin. */
+    top: calc(50% + min(18.5cqw, 34cqh) + 1rem);
     width: var(--pm-seguir-ancho);
   }
   /* Justo arriba de la nave, centrado sobre ella, con la cola casi tocando la antena. La nave se
