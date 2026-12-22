@@ -2515,6 +2515,26 @@ desafío resuelto.
 - [x] El cielo de las cinemáticas no se lee como una grilla: cada mosaico lleva varias estrellas.
 - [x] Lo que recorre un trazo mide el trazo en cada cuadro: en «El DOM está vivo», con la máquina cargada,
       la corrida empezaba antes de que el hilo estuviera dibujado, tiraba un error y el valor no llegaba.
+- [x] Lo que borra la partida no lo confirma un doble clic ni un Enter apretado: la segunda respuesta vale
+      recién 600 ms después de la pregunta, y Escape la cancela. Antes, un doble clic en «Nueva partida»
+      borraba todo sin que se llegara a leer. Probado con clics reales.
+- [x] La mano señala el final de las palabras y no el del botón. Un renglón de código es un botón del ancho
+      de la columna: la mano quedaba apuntando a la nada. Se mide con `cajaDeLoQueDice`.
+- [x] En el teléfono, lo que dice la tripulación ocupa el lugar del título del manual, no se para encima del
+      código. Y al tocar, el dibujo que contesta se trae a la vista: quedaba debajo del borde.
+- [x] «más abajo ↓» se apaga antes de llegar al final: quedaba a medio apagar encima de «Anterior».
+- [x] Lo que dice alguien sobre un error se calla cuando el error ya está arreglado: la frase quedaba en
+      cola y salía con todo resuelto.
+- [x] El foco no se pierde cuando se va la pantalla que lo tenía (el aviso, la colina, la película del
+      lore): pasa a la que sigue. El aro se ve solo si se venía usando el teclado.
+- [x] El título del minijuego se centra entre la aleta y la cabina: centrado en la pantalla, pisaba la
+      aleta. Mirado en los tres huecos a 3396×1355, 1663×875 y 1280×640.
+- [x] La loma del planeta de Angie nace del borde sin escalón, y el pasto y la piedra se paran sobre ella.
+      Antes era un gajo pegado, con una línea del borde cruzándola.
+- [x] El halo de Angie no recibe toques: tocar el cielo a su lado le hacía cosquillas.
+- [x] Los números del manual van en JetBrains Mono: el cero de la otra letra se leía «o».
+- [x] El pensamiento de la despedida entra en el teléfono: con la cámara cerca se cortaba en los dos lados.
+- [ ] La silueta de la colina, mirada de cerca a 3396×1355, se nota hecha de tramos rectos a la derecha.
 - [ ] En el teléfono las cinemáticas dejan bandas grandes arriba y abajo: las escenas son de 16:9.
       Queda para cuando se rehagan las escenas.
 - [ ] En el teléfono, la mano de «Muéstrame» tapa por un momento la palabra del botón que toca (1/5 y 2/3).
