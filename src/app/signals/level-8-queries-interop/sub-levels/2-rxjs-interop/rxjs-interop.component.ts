@@ -38,13 +38,12 @@ export class RxjsInteropComponent {
 
   readonly closingSystem = RXJS_INTEROP_SYSTEM;
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
-  // Observable -> signal: un cronómetro de RxJS leído como signal.
+  // Observable -> signal: an RxJS stopwatch read as a signal.
   //
-  // Solo cuenta con el capítulo activo: la vista integrada pre-monta las 12 cards y marca `inert` la
-  // que no se ve, así que sin el filtro el cronómetro corre desde que carga la página. Se cuentan los
-  // ticks que pasaron el filtro (`scan`) y no el índice de `interval`: al volver al capítulo sigue
-  // desde donde quedó en vez de saltar de golpe. La pausa del recorrido (`.fondo-en-pausa`) NO lo
-  // frena: el conteo es la lección, no vida de fondo.
+  // It counts only while the page can be used: an `inert` ancestor means something is on top of it.
+  // What it counts are the ticks that pass the filter (`scan`), not the index of `interval`, so it
+  // goes on from where it was instead of jumping. The journey's pause (`.fondo-en-pausa`) does NOT
+  // stop it: the count is the lesson, not background life.
   readonly seconds = toSignal(
     interval(1000).pipe(
       filter(() => !this.host.closest('[inert]')),
