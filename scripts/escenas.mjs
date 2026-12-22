@@ -69,12 +69,15 @@ const AVISO_MS = 6500;
 const LLEGA_TARDE_MS = 20000;
 const ASIENTA_MS = 1500;
 
+/** Every page of those chapters solved, as the saved game writes it. */
+function resueltas(paginas) {
+  return paginas.flatMap((cuantas, c) => Array.from({ length: cuantas }, (_, p) => `${c}/${p}`));
+}
+
 /** The story already told: entering opens its last frame, and from there the workshop. */
 const EN_EL_FIN = {
   ...EN_EL_VIAJE,
-  establecidos: PAGINAS.flatMap((cuantas, c) =>
-    Array.from({ length: cuantas }, (_, p) => `${c}/${p}`),
-  ),
+  establecidos: resueltas(PAGINAS),
   viaje: { concepto: PAGINAS.length, pagina: 0 },
   compradas: ['estela-arcoiris', 'calco-papas', 'antena-molinete', 'estela-burbujas'],
   equipo: [
@@ -155,6 +158,20 @@ export const ESCENAS = [
   })),
   { id: 'planeta-lluvia', url: 'planeta?llueve', espera: 6000, ver: '.pl__escena' },
   { id: 'planeta-nieve', url: 'planeta?nieva&navidad', espera: 9000, ver: '.pl__escena' },
+  // The base, when a chapter with a building closes: from its last page, already solved.
+  ...[1, 2].map((capitulo) => ({
+    id: `base-${capitulo}`,
+    url: `?nivel=${capitulo}&sub-nivel=${PAGINAS[capitulo - 1]}`,
+    partida: {
+      ...EN_EL_VIAJE,
+      establecidos: resueltas(PAGINAS.slice(0, capitulo)),
+      viajes: capitulo > 1 ? [2] : [],
+    },
+    aviso: true,
+    espera: 4500,
+    toca: 'button:has-text("Seguir el viaje")',
+    ver: '.base',
+  })),
   { id: 'taller-fin', url: '', partida: EN_EL_FIN, aviso: true, espera: 5000, ver: '.cine' },
   {
     id: 'taller-abierto',

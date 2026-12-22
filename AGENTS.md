@@ -77,7 +77,7 @@ Esto es lo que funciona:
   código mientras un barrido mide contra el dev server: un error de compilación
   a mitad de camino pone su overlay oscuro encima y contamina las capturas.
 - **Todas las escenas de una vez:** con el dev server corriendo, `npm run escenas` captura cada
-  momento del juego (inicio, lore, prólogo, cinemáticas, las 36 páginas, el planeta y la práctica)
+  momento del juego (inicio, lore, prólogo, cinemáticas, las 36 páginas, la base, el planeta y la práctica)
   en escritorio y celular, y deja una hoja por grupo en `pruebas/escenas/`. Mirala después de un
   cambio visual para encontrar lo que se rompió en una pantalla que no abriste. Para un grupo solo,
   `npm run escenas -- cine`; para la pantalla ancha, `--tamano ultra`, y para la mitad de esa
