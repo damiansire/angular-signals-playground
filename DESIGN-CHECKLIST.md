@@ -530,13 +530,6 @@ posición de la perilla. Estos ítems son los defectos que YA aparecieron.
 - [ ] Presupuesto de prosa por pantalla (`npm run gate:prosa`): lo que hoy es
       párrafo tiene que poder verse en la demo. Si el texto explica lo que el
       dibujo ya muestra, sobra el texto.
-- [ ] La rueda cruza de un concepto al siguiente, en los dos sentidos. El tramo de cámara
-      entre conceptos mide 1.8 pantallas, y con snap obligatorio un gesto corto terminaba más
-      cerca de la parada de partida: el navegador lo devolvía y con el mouse no se podía pasar de
-      capítulo. El motor rescata ese caso (`rueda-rescate.ts`) sin secuestrar la rueda. Probar
-      con rueda real por CDP: un golpe de 500 px y muescas de 100 px separadas, del átomo 9 hacia
-      arriba y de 8/4 hacia abajo (una parada por muesca), y una rueda girada a ritmo parejo
-      (avanza siempre, sin temblar).
 
 ## Pantalla de inicio (Angie en la colina)
 
@@ -2326,6 +2319,11 @@ del cursor a la Tierra y eso no se hace cambiando clases.
       2026-11-12): decidir por geometría con una sola condición descartaba esa flecha en cualquier
       ancho. El trazo es una función pura con spec (`trazoDelEnlace`). Medido con el mouse real: las
       cuatro flechas a 1440, 740 y 721 de ancho, ninguna a 720 ni a 700.
+- [x] (2026-12-22) El código que se lee, corrido tal cual, da lo que muestra el carrito: al subtotal le
+      faltaba el `?? 0` y con un producto sin tocar daba `NaN`. Lo cuida un spec que ejecuta ese texto.
+- [x] (2026-12-22) Cada toque se anuncia una vez y no cinco: la cantidad que cambió, lo que falta para el
+      envío y la línea de la tripulación. El resumen se lee, no interrumpe. La barra nunca informa un
+      valor mayor que su máximo, y «Reto» pasa 4,5:1 en sus dos fondos.
 
 ## Sonido (tiene que andar en cualquier PC)
 
@@ -2462,6 +2460,8 @@ del cursor a la Tierra y eso no se hace cambiando clases.
 - [x] (2026-12-21) El sorbo de la taza mueve las manos y no el dibujo entero: los hombros quedan quietos,
       los brazos se doblan (`d` animado), la taza se inclina desde el borde y le tapa la boca. Antes subía
       todo en bloque y se leía como una taza que flota.
+- [x] (2026-12-22) Un botón con `aria-pressed` no cambia de nombre: los del clima decían «Stop the rain,
+      apretado». El nombre es la cosa (Sun, Snow, Rain) y el tooltip, la acción.
 - [ ] Mirar en la PC de Damian, con pantalla, el paso de la ventana al planeta cuando sale por un pedido:
       en Chromium sin pantalla, a 1663×875, un cuadro del zoom salió partido (la familia del pendiente de
       la ventana con lluvia de `docs/planeta.md`), y a 3396×1355 todo corre en cámara lenta.
