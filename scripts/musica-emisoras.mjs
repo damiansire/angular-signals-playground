@@ -124,7 +124,7 @@ writeFileSync(INDICE, ts);
 // The repo checks formatting in CI: the generated index goes out already formatted.
 execFileSync(
   process.execPath,
-  [join(raiz, 'node_modules/prettier/bin/prettier.cjs'), '--write', INDICE],
+  [fileURLToPath(import.meta.resolve('prettier/bin/prettier.cjs')), '--write', INDICE],
   { stdio: 'ignore' },
 );
 console.log(`index: ${Object.keys(momentos).length} moments, ${Object.keys(golpes).length} stings`);

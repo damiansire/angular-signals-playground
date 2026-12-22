@@ -43,7 +43,8 @@ function extraer() {
     execFileSync(
       process.execPath,
       [
-        join(raiz, 'node_modules/@angular/cli/bin/ng.js'),
+        // Resolved and not read from the root: a worktree has no `node_modules` of its own.
+        fileURLToPath(new URL('./bin/ng.js', import.meta.resolve('@angular/cli/package.json'))),
         'extract-i18n',
         '--output-path',
         carpeta,

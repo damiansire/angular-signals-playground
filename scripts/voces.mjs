@@ -359,7 +359,7 @@ ${filas.join('\n')}
   writeFileSync(INDICE, ts);
   execFileSync(
     process.execPath,
-    [join(raiz, 'node_modules/prettier/bin/prettier.cjs'), '--write', INDICE],
+    [fileURLToPath(import.meta.resolve('prettier/bin/prettier.cjs')), '--write', INDICE],
     { stdio: 'ignore' },
   );
   console.log(`índice: ${filas.length} voces en ${INDICE.slice(raiz.length + 1)}`);

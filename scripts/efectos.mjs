@@ -174,7 +174,7 @@ export const EFECTOS_GRABADOS = ${JSON.stringify(indice, null, 2)} as const;
 );
 execFileSync(
   process.execPath,
-  [join(raiz, 'node_modules/prettier/bin/prettier.cjs'), '--write', INDICE],
+  [fileURLToPath(import.meta.resolve('prettier/bin/prettier.cjs')), '--write', INDICE],
   { stdio: 'ignore' },
 );
 console.log(`index: ${Object.keys(indice).length} effects`);
