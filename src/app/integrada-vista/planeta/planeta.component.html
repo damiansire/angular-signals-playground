@@ -661,7 +661,7 @@
       type="button"
       [class.pl__clima--puesto]="clima() === null"
       [attr.aria-pressed]="clima() === null"
-      [attr.aria-label]="clima() === null ? 'Sunny' : 'Bring the sun'"
+      aria-label="Sun"
       [title]="clima() === null ? 'Sunny' : 'Bring the sun'"
       (click)="despejar()"
     >
@@ -685,7 +685,7 @@
         type="button"
         [class.pl__clima--puesto]="clima() === 'nieve'"
         [attr.aria-pressed]="clima() === 'nieve'"
-        [attr.aria-label]="clima() === 'nieve' ? 'Stop the snow' : 'Make it snow'"
+        aria-label="Snow"
         [title]="clima() === 'nieve' ? 'Stop the snow' : 'Make it snow'"
         (click)="alternar('nieve')"
       >
@@ -709,7 +709,7 @@
       type="button"
       [class.pl__clima--puesto]="clima() === 'lluvia'"
       [attr.aria-pressed]="clima() === 'lluvia'"
-      [attr.aria-label]="clima() === 'lluvia' ? 'Stop the rain' : 'Make it rain'"
+      aria-label="Rain"
       [title]="clima() === 'lluvia' ? 'Stop the rain' : 'Make it rain'"
       (click)="alternar('lluvia')"
     >

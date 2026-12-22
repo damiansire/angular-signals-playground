@@ -124,10 +124,12 @@ describe('PlanetaComponent', () => {
   it('el botón hace llover y para: el día se nubla, suena su tema y el arcoíris sale al final', async () => {
     const el = await abrir();
     const boton = el.querySelector<HTMLButtonElement>('.pl__llover')!;
-    expect(boton.getAttribute('aria-label')).toBe('Make it rain');
+    expect(boton.getAttribute('aria-pressed')).toBe('false');
 
     boton.click();
-    await vi.waitFor(() => expect(boton.getAttribute('aria-label')).toBe('Stop the rain'));
+    await vi.waitFor(() => expect(boton.getAttribute('aria-pressed')).toBe('true'));
+    // The state is told by aria-pressed alone: a name that changes with it would say it twice.
+    expect(boton.getAttribute('aria-label')).toBe('Rain');
     expect(el.querySelector('.pl__tema')!.textContent).not.toBe("Angie's Music Box");
     expect(el.querySelector('.pl__arcoiris--sale')).toBeNull();
 
@@ -145,10 +147,10 @@ describe('PlanetaComponent', () => {
 
     llover.click();
     await vi.waitFor(() => expect(sol.classList).not.toContain('pl__clima--puesto'));
-    expect(sol.getAttribute('aria-label')).toBe('Bring the sun');
+    expect(sol.getAttribute('aria-pressed')).toBe('false');
 
     sol.click();
-    await vi.waitFor(() => expect(llover.getAttribute('aria-label')).toBe('Make it rain'));
+    await vi.waitFor(() => expect(llover.getAttribute('aria-pressed')).toBe('false'));
     expect(sol.classList).toContain('pl__clima--puesto');
     expect(el.querySelector('.pl__arcoiris--sale')).not.toBeNull();
   });
@@ -220,10 +222,10 @@ describe('PlanetaComponent', () => {
   it('la nieve trae su lo-fi navideño, marcado en la radio, y no su crédito; al parar no hay arcoíris', async () => {
     const el = await abrir(undefined, undefined, true);
     const nevar = el.querySelector<HTMLButtonElement>('.pl__nevar')!;
-    expect(nevar.getAttribute('aria-label')).toBe('Make it snow');
+    expect(nevar.getAttribute('aria-pressed')).toBe('false');
 
     nevar.click();
-    await vi.waitFor(() => expect(nevar.getAttribute('aria-label')).toBe('Stop the snow'));
+    await vi.waitFor(() => expect(nevar.getAttribute('aria-pressed')).toBe('true'));
     expect(el.querySelector('.pl__tema')!.textContent).toBe('Christmas Lo-fi');
     expect(el.querySelector('[aria-current="true"]')!.textContent).toContain('Christmas Lo-fi');
     expect(el.querySelector('.pl__credito')).toBeNull();
@@ -231,7 +233,7 @@ describe('PlanetaComponent', () => {
     expect(el.querySelector('.pl__cortina')).toBeNull();
 
     nevar.click();
-    await vi.waitFor(() => expect(nevar.getAttribute('aria-label')).toBe('Make it snow'));
+    await vi.waitFor(() => expect(nevar.getAttribute('aria-pressed')).toBe('false'));
     expect(el.querySelector('.pl__arcoiris--sale')).toBeNull();
   });
 
@@ -242,7 +244,7 @@ describe('PlanetaComponent', () => {
     el.querySelector<HTMLButtonElement>('.pl__nevar')!.click();
     await vi.waitFor(() => expect(el.querySelector('.pl__copos')).not.toBeNull());
     expect(el.querySelector('.pl__nubarron--llega.pl__nubarron--de-nieve')).not.toBeNull();
-    expect(el.querySelector('.pl__llover')!.getAttribute('aria-label')).toBe('Make it rain');
+    expect(el.querySelector('.pl__llover')!.getAttribute('aria-pressed')).toBe('false');
     expect(el.querySelector('.pl__tema')!.textContent).toBe('Christmas Lo-fi');
   });
 
