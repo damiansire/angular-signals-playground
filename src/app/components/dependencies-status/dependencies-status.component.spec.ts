@@ -29,16 +29,16 @@ describe('DependenciesStatusComponent', () => {
     expect(text).toContain('fullName');
   });
 
-  it('oculta la seccion Signals Inside cuando no hay signals', () => {
+  it('oculta la seccion Signals adentro cuando no hay signals', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).not.toContain('Signals Inside');
+    expect(text).not.toContain('Signals adentro');
   });
 
-  it('muestra Signals Inside y sus chips cuando hay signals', () => {
+  it('muestra Signals adentro y sus chips cuando hay signals', () => {
     fixture.componentRef.setInput('signalsInside', ['a', 'b']);
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Signals Inside');
+    expect(text).toContain('Signals adentro');
     expect(text).toContain('a');
     expect(text).toContain('b');
   });

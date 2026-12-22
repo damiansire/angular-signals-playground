@@ -3,7 +3,7 @@
 
   @if (signalsInside().length) {
     <div class="baliza__grupo">
-      <h2 class="baliza__rotulo">Signals Inside</h2>
+      <h2 class="baliza__rotulo">{{ textos.signalsAdentro }}</h2>
       <div class="baliza__chips">
         @for (dependency of signalsInside(); track $index) {
           <span class="baliza__chip">{{ dependency }}</span>

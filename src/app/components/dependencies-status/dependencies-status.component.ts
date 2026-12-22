@@ -9,6 +9,7 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 })
 export class DependenciesStatusComponent {
   protected readonly textos = {
+    signalsAdentro: $localize`Signals adentro`,
     dependencias: $localize`Dependencias`,
   };
 
