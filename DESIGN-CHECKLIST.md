@@ -185,6 +185,10 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       En el aviso de auriculares Angie tiene vida propia (un gesto cada 1,6–4,2 s) y vuelve a
       ofrecer los auriculares cada 6,4 s (`ofrecer`): sus muelles casi no llegan a asentarse, y esos
       cuadros son sus gestos, no un loop vacío (antes, con sonido, bailaba sin parar; 2026-12-18).
+- [ ] (2026-12-23) Las naves de la tripulación tampoco laten fuera de vista: con la hoja del viaje o
+      la práctica scrolleadas seguían unas 640 escrituras de atributos por segundo. Medir con un
+      `MutationObserver` de atributos sobre `app-tripulacion`, scrolleando con la rueda: cero afuera, y
+      vuelven a flotar al volver. Con spec.
 - [ ] Toda animación infinita sobre algo en opacidad 0 queda pausada. Verificar
       con `getComputedStyle(el).animationPlayState`, no leyendo la regla: un
       shorthand `animation` más específico resetea el play-state y le gana.
@@ -1729,7 +1733,15 @@ Del minijuego de operadores (2026-11-08):
 - [ ] La página sabe su número, su ley y lo que dice la nave por un token (`PAGINA_DEL_MANUAL`) que
       la vista pasa al montarla: la misma pantalla en la molécula no lo recibe y no muestra la
       cabeza del manual.
-- [ ] GSAP vive solo en los chunks diferidos de las páginas: el bundle inicial no lo trae.
+- [ ] GSAP vive solo en los chunks diferidos de las páginas: el bundle inicial no lo trae. Defecto
+      resuelto (2026-12-23): la vista importaba `TripulacionComponent` de forma estática y lo traía
+      (85 kB). Lo que la vista necesita de la tripulación sin dibujarla (quién es cada una, su color)
+      sale de `quien-del-viaje.ts`.
+- [ ] Lo que llega en su propio chunk no mueve la página: su lugar tiene el alto desde antes. Las naves
+      van adentro de `app-lugar-de-la-tripulacion`, y no en su lugar: recién montadas, su svg mide
+      150 px por un cuadro y empujaba el título y la demo. Verificar demorando el chunk 1,5 s y
+      contando los `layout-shift` (cero de la tripulación, en escritorio y a 390×844). Y lo que se le
+      pidió antes de llegar se repite al llegar: entran volando y titila la antena de quien habla.
 - [ ] Nada que GSAP anime tiene su posición en el atributo `transform`: GSAP lo pisa. Las cejas de
       la nave, envueltas en su propio `<g>`; sin eso quedaban debajo de los ojos y la cara, triste.
 - [ ] La hoja del manual no selecciona texto (`user-select: none`): clickear varias veces un tag

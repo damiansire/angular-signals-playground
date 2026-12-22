@@ -12,34 +12,15 @@ sobre el build de producción con cambios de otra sesión todavía sin commitear
 
 ## Para hacer, en orden
 
-- [ ] **C1. El lint falla con warnings.** Hoy `npm run lint` pasa aunque haya warnings, y AGENTS.md
-      pide que no haya nuevos. Sumar `"maxWarnings": 0` a las opciones de `lint` en `angular.json`.
-      `ng lint --max-warnings=0` ya da verde. Esfuerzo: chico.
-- [ ] **C2. Las naves se pausan fuera de pantalla.** Con la hoja scrolleada y las naves fuera de
-      vista siguen unas 640 escrituras de atributos por segundo, y DESIGN-CHECKLIST pide que ningún
-      loop de dibujo corra fuera de vista. En `tripulacion.component.ts`, un `IntersectionObserver`
-      que alimente `sincronizarVida`, y un spec que compruebe que escondidas no escriben. También lo
-      gana la práctica del carrito. Esfuerzo: chico.
-- [ ] **C3. GSAP sale del bundle inicial.** DESIGN-CHECKLIST dice que no lo trae, pero
-      `integrada-vista.component.ts` importa `TripulacionComponent` de forma estática. Esfuerzo:
-      chico a medio.
-  - Cambio: pasar `LUZ_DE` y `NAVE_DEL_VIAJE` a un archivo sin GSAP, envolver `<app-tripulacion>` en
-    `@defer` y consultarlo por referencia de template, no por clase.
-  - Medido en una copia, sin probarlo en pantalla: de 746 a 660 kB, y de 198 a 170 kB de descarga
-    estimada. No se vio una carga más rápida: se ganan bytes y lugar en el presupuesto.
-  - Cuidado: el primer `hablar()` o `llegar()` se pierde si el chunk no llegó, así que hay que
-    repetirlo al llegar, con un test. El placeholder reserva el alto para que nada salte.
-- [ ] **C4. El presupuesto del bundle inicial frena de verdad.** Depende de C3. CI sólo falla al
-      llegar a 1 MB, y el aviso subió seis veces desde el 2026-11-08. En `angular.json`: aviso en
-      680 kB y error en 720 kB. Si C3 no se hace, error en 775 kB. Esfuerzo: chico.
-- [ ] **C5. Un solo lugar busca el atributo `_ngcontent`.** Es un detalle interno de Angular, y la
-      misma búsqueda está copiada en `inicio-angie.ts`, `integrada-vista.component.ts`,
-      `lore-inicial.ts` y `prologo-anomalia.ts`. Si cambia, los estilos pueden romperse sin aviso.
-      Un helper en `estampado-tardio.ts` que lo diga en su comentario, con un test contra un
-      componente real. Esfuerzo: chico.
-
-C3 y C5 tocan `integrada-vista.component.ts`: antes de empezar, mirar que ninguna otra sesión lo
-tenga con cambios sin commitear.
+- [x] **C1. El lint falla con warnings.** Cerrado el 2026-12-23 (`27d799a2`).
+- [x] **C2. Las naves se pausan fuera de pantalla.** Cerrado el 2026-12-23 (`0d77557c`): de unas 640
+      escrituras por segundo a 0 con las naves fuera de vista, en la hoja y en la práctica.
+- [x] **C3. GSAP sale del bundle inicial.** Cerrado el 2026-12-23 (`3adf83dd`, `ab3b1b57`): de 776,5 a
+      691,3 kB, y de 204 a 176 kB de descarga estimada.
+- [x] **C4. El presupuesto del bundle inicial frena de verdad.** Cerrado el 2026-12-23 (`8519a30b`):
+      aviso en 710 kB y error en 750 kB, con el total medido en 691,3 kB (679,8 en inglés).
+- [x] **C5. Un solo lugar busca el atributo `_ngcontent`.** Cerrado el 2026-12-23 (`94cb4d66`):
+      `atributoDeEncapsulacion`, en `estampado-tardio.ts`.
 
 ## Para investigar antes de decidir
 
@@ -47,8 +28,18 @@ tenga con cambios sin commitear.
       vive el contexto de audio: de 18 a 36 MB cada uno, unos 290 MB sumando los 13 momentos. Esa
       suma es una estimación: medir primero una partida larga real. Si se confirma, soltar cada loop
       después de su fade y conservar el actual y el precargado.
+  - Medido el 2026-12-23 decodificando los mp3 en Chromium, sin jugar una partida entera: la
+    emisora de fábrica de los 13 momentos suma 290 MB a 48 kHz (de 18 a 31 MB cada una), y cada
+    cambio de emisora agrega la suya. No se suelta nada: en `/music`, seis temas seguidos dejaron
+    seis buffers vivos después de forzar el recolector (132 MB a 44,1 kHz), y los 15 sumarían 350 MB.
+  - Tampoco se sueltan las voces (`listas`, en `sonido.ts`): las 351 suman otros 207 MB, y las 102
+    del viaje (64 MB) se decodifican juntas al abrir la primera hoja.
+  - Conviene hacerlo como dice arriba. Falta medir la memoria de una partida larga en un celular.
 - [ ] **C7. El planeta y la pausa del fondo.** `planeta.component.ts` corre su `rAF` sin parar y no
       consulta la pausa (`pausa-del-fondo.ts`). Decidir si tiene que respetarla.
+  - Recomendación (2026-12-23): sí, pero junto con su botón, que ya está pedido en
+    [planeta](./planeta.md). Sin botón ahí, quien pausó la colina encontraría el planeta quieto y sin
+    forma de moverlo. Se frenan las dos cosas: el `rAF` y los loops de CSS (`initPausaDelFondo`).
 
 ## Cuando se toque ese código
 
