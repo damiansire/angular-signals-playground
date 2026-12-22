@@ -128,7 +128,11 @@
 
     <!-- El árbol de antes de mover el cierre arriba y el de después abajo. Hasta la primera
          mudanza hay uno solo, centrado: el de ahora. -->
-    <div class="htt-arboles" [class.htt-arboles--comparando]="comparacion() !== null">
+    <div
+      class="htt-arboles"
+      data-resultado
+      [class.htt-arboles--comparando]="comparacion() !== null"
+    >
       @for (a of arboles(); track a.cual) {
         <figure class="htt-arbol-caja" [class.htt-arbol-caja--despues]="a.cual === 'despues'">
           <figcaption class="htt-rotulo" [attr.aria-hidden]="comparacion() === null">

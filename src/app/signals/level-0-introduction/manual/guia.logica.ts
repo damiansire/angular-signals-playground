@@ -35,6 +35,29 @@ export function puntaDeLaMano(objetivo: Caja, marco: Caja): { x: number; y: numb
 }
 
 /**
+ * The box of what a target says, for the finger to rest at the end of its words: a button as wide as
+ * its column ends far from them, and on that edge the hand pointed at nothing. Never wider than the
+ * target: a long line of code is cut by its button.
+ */
+export function cajaDeLoQueDice(objetivo: Element): Caja {
+  const caja = objetivo.getBoundingClientRect();
+  const textos = document.createTreeWalker(objetivo, NodeFilter.SHOW_TEXT);
+  const rango = document.createRange();
+  let fin = 0;
+  for (let nodo = textos.nextNode(); nodo; nodo = textos.nextNode()) {
+    if (!nodo.textContent?.trim()) continue;
+    if (!nodo.parentElement?.checkVisibility({ visibilityProperty: true })) continue;
+    rango.selectNodeContents(nodo);
+    fin = Math.max(fin, rango.getBoundingClientRect().right);
+  }
+  if (fin === 0) return caja;
+  const width = Math.min(caja.width, fin + AIRE_DESPUES_DEL_TEXTO - caja.left);
+  return { left: caja.left, top: caja.top, width, height: caja.height };
+}
+/** Past the last letter, so the finger does not cover it. */
+const AIRE_DESPUES_DEL_TEXTO = 18;
+
+/**
  * "Mostrame" toca lo que la página señala hasta que no señala nada. Si después de un toque señala lo
  * mismo, la página no avanza sola con ese toque: se para ahí en vez de tocarlo para siempre.
  */

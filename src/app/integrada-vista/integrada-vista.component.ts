@@ -60,7 +60,11 @@ import {
 // Only for the type: the hand is queried by its name, so its code stays in its deferred chunk.
 type ManoDelViaje = ManoGuiaComponent;
 type HojaDelHueco = HojaDelHuecoComponent;
-import { puntaDeLaMano, sigueMostrando } from '../signals/level-0-introduction/manual/guia.logica';
+import {
+  cajaDeLoQueDice,
+  puntaDeLaMano,
+  sigueMostrando,
+} from '../signals/level-0-introduction/manual/guia.logica';
 import { guionDelManual, idDeLineaDelManual, type MomentoDelManual } from './guion-del-manual';
 import { palabrasDeLinea } from '../libs/guion';
 import { HUECO, partes } from '../libs/textos';
@@ -840,7 +844,7 @@ export class IntegradaVistaComponent {
       this.puntaDelViaje.set(null);
       return;
     }
-    const punta = puntaDeLaMano(caja, marco.getBoundingClientRect());
+    const punta = puntaDeLaMano(cajaDeLoQueDice(objetivo), marco.getBoundingClientRect());
     const antes = this.puntaDelViaje();
     if (antes?.x !== punta.x || antes?.y !== punta.y) this.puntaDelViaje.set(punta);
   }
@@ -859,7 +863,7 @@ export class IntegradaVistaComponent {
       const ahora = this.objetivoDeLaPagina() ?? null;
       const objetivo = this.objetivoEnLaHoja();
       if (!sigueMostrando(antes, ahora, pasos, TOQUES_DE_MUESTRAME) || !objetivo) break;
-      const punta = puntaDeLaMano(objetivo.getBoundingClientRect(), marco.getBoundingClientRect());
+      const punta = puntaDeLaMano(cajaDeLoQueDice(objetivo), marco.getBoundingClientRect());
       await mano.tocar(punta, () => objetivo.click());
       antes = ahora;
       await new Promise((listo) => setTimeout(listo, 320));

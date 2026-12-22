@@ -20,7 +20,7 @@ import { sinMovimiento } from '../../../libs/muelle';
 import { VueloDeLaNave } from './vuelo-de-la-nave';
 import { PAGINA_DEL_MANUAL } from './pagina-del-manual';
 import { ManoGuiaComponent, type Punta } from './mano-guia.component';
-import { puntaDeLaMano, sigueMostrando } from './guia.logica';
+import { cajaDeLoQueDice, puntaDeLaMano, sigueMostrando } from './guia.logica';
 
 /** Cuántos toques hace "Mostrame" como mucho: el árbol más largo del manual tiene nueve tags. */
 const TOPE_DE_TOQUES = 16;
@@ -223,6 +223,17 @@ export class PaginaDelManualComponent {
     this.datos?.pasar?.(1);
   }
 
+  /**
+   * On a phone the drawing that answers (`data-resultado`) sits below the fold: whoever touched the
+   * code saw nothing change. The page moves only as much as the drawing needs.
+   */
+  protected traerElResultado(): void {
+    if (!matchMedia('(max-width: 760px)').matches) return;
+    this.marco()
+      .nativeElement.querySelector('[data-resultado]')
+      ?.scrollIntoView({ block: 'nearest', behavior: this.quieta ? 'auto' : 'smooth' });
+  }
+
   private objetivo(selector: string | null): HTMLElement | null {
     return selector ? this.marco().nativeElement.querySelector<HTMLElement>(selector) : null;
   }
@@ -235,7 +246,10 @@ export class PaginaDelManualComponent {
       this.punta.set(null);
       return;
     }
-    const punta = puntaDeLaMano(caja, this.marco().nativeElement.getBoundingClientRect());
+    const punta = puntaDeLaMano(
+      cajaDeLoQueDice(objetivo),
+      this.marco().nativeElement.getBoundingClientRect(),
+    );
     const antes = this.punta();
     if (antes?.x !== punta.x || antes?.y !== punta.y) this.punta.set(punta);
   }
@@ -249,8 +263,10 @@ export class PaginaDelManualComponent {
       const ahora = this.guia();
       const objetivo = this.objetivo(ahora);
       if (!sigueMostrando(antes, ahora, pasos, TOPE_DE_TOQUES) || !objetivo) break;
-      const caja = objetivo.getBoundingClientRect();
-      const punta = puntaDeLaMano(caja, this.marco().nativeElement.getBoundingClientRect());
+      const punta = puntaDeLaMano(
+        cajaDeLoQueDice(objetivo),
+        this.marco().nativeElement.getBoundingClientRect(),
+      );
       await this.mano().tocar(punta, () => objetivo.click());
       antes = ahora;
       await new Promise((listo) => setTimeout(listo, this.respiro()));

@@ -98,6 +98,12 @@
   line-height: 1.24;
   white-space: nowrap;
 }
+/* Each tag is touched, and a finger needs some 24 px per line: 17 landed on the one next to it. */
+@media (max-width: 760px), (pointer: coarse) {
+  .htt-linea {
+    line-height: 1.6;
+  }
+}
 /* Ya está en la pantalla: lila, como un renglón leído. Al marcarse destella en dorado, el color de
    lo que se toca. Si quedó fuera de su panel, en el rojo del aviso. */
 .htt-linea--vista {
