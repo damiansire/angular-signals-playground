@@ -376,13 +376,15 @@ import { RemacheComponent } from '../../../components-draw/remache/remache.compo
         opacity: 0.35;
       }
     }
+    /* With the translate property: transform would replace the attribute that places each stranded
+       ship, and on Remache's "hay más varados" they left the planet for the corner of the canvas. */
     @keyframes cine-e2-salto {
       0%,
       100% {
-        transform: none;
+        translate: 0 0;
       }
       40% {
-        transform: translateY(-14px);
+        translate: 0 -14px;
       }
     }
     @keyframes cine-e2-respira {
