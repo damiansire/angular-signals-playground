@@ -1,7 +1,7 @@
 # Efectos de sonido grabados
 
 Los efectos del juego son grabaciones CC0, elegidas de oído por Damian sobre la escena real
-(2026-12-17). Por qué y qué quedó sintetizado: [ADR 0036](./adr/0036-los-efectos-de-sonido-son-grabados-cc0.md).
+(2026-12-17), salvo los once del planeta de Angie, que se generaron con Lyria. Por qué y qué quedó sintetizado: [ADR 0036](./adr/0036-los-efectos-de-sonido-son-grabados-cc0.md).
 
 ## Qué hay
 
@@ -23,7 +23,7 @@ Los efectos del juego son grabaciones CC0, elegidas de oído por Damian sobre la
 | Las cinemáticas                | `toque`, `beat`, `transmision`                                                                                                              |
 | El planeta de Angie (`/music`) | `puerta`, `sorbo`, `hierve`, `charco`, `lanza`, `plaf`, `amasa`, `patina`, `paraguas`, `asciende`, `desciende`: generados con Lyria (abajo) |
 
-## De dónde salen (todo CC0)
+## De dónde salen los demás (todo CC0)
 
 - **Kenney** (https://kenney.nl, CC0; dar crédito no es obligatorio): los paquetes _Sci-Fi Sounds_,
   _Impact Sounds_, _Interface Sounds_ y _Digital Audio_. En `scripts/efectos.json` empiezan con `k-`

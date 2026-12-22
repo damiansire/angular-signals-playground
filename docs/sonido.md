@@ -15,6 +15,7 @@ La plomería (un solo contexto, nada tira) la decidió el
    pensamientos y el narrador, que quedan callados. La música de fondo está grabada con Lyria ([`musica.md`](./musica.md),
    [ADR 0032](./adr/0032-la-musica-de-fondo-es-grabada.md)); sin ella, la escena queda en silencio. Los efectos son grabaciones CC0 ([`efectos.md`](./efectos.md),
    [ADR 0036](./adr/0036-los-efectos-de-sonido-son-grabados-cc0.md)); si la grabación no está lista, suena el sintetizado de antes.
+   Los del planeta de Angie se generaron con Lyria y no tienen sintetizado: si no llegaron, esa vez no suenan.
 2. **Nada depende de que suene.** Sin Web Audio, con el sonido apagado o si el audio se rompe, todo
    sigue igual y en silencio.
 3. **Un solo interruptor.** Apagar el sonido en cualquier botón lo apaga en todos, y la preferencia

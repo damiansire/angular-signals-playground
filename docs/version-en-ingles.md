@@ -49,7 +49,7 @@ Dónde está la mayor parte: `integrada-vista/cinematicas/cinematicas-datos.ts`,
 `components-draw/mascota-viva`, `practice/cart`. Los `escena-NN.component.ts` de las cinemáticas
 casi no tienen texto: su diálogo está en `cinematicas-datos.ts`.
 
-Hoy no hay nada preparado: ningún `i18n` ni `$localize`, y `<html lang="es">` está fijo.
+Al medirlo no había nada preparado: ningún `i18n` ni `$localize`, y `<html lang="es">` fijo.
 
 ## Lo que ya ayuda
 
@@ -116,8 +116,9 @@ En total, una o dos semanas de trabajo, y desde ahí cada cambio de texto se hac
 y CI los corren a la vez y el deploy copia `en/` adentro del sitio. Se descartó compilar una sola vez
 con `localize: true`, porque `fileReplacements` se aplica por build y no por idioma:
 
-- `src/app/integrada-vista/voces-grabadas.en.ts` reemplaza al índice de voces. Hoy está vacío, así que
-  en inglés cada línea cae en los blips (o queda muda en el viaje) y su reloj la mide por sus palabras.
+- `src/app/integrada-vista/voces-grabadas.en.ts` reemplaza al índice de voces. Tiene las 179 líneas
+  grabadas, hasta el capítulo 2. Del 3 en adelante, en inglés cada línea cae en los blips (o queda muda
+  en el viaje) y su reloj la mide por sus palabras.
 - `src/app/libs/esta-version.en.ts` reemplaza a `esta-version.ts`: de dónde se leen la música, los
   efectos y los datos (`recursos`), el link al otro idioma y si se ofrece.
 
@@ -129,7 +130,7 @@ el par tarda 19 s en esta PC, contra 11 s del build en español solo.
 
 - **`public/` está una sola vez**, en la raíz. El build en inglés solo copia los favicons, y lee
   música, efectos y datos desde `../` (`ESTA_VERSION.recursos`), así no se baja dos veces ni pierde la
-  caché. Sus voces irán en `en/voces/`: el índice en inglés ya las busca relativas a su `<base href>`.
+  caché. Sus voces están en `en/voces/`: el índice en inglés las busca relativas a su `<base href>`.
 - **Cada ruta que el router conoce tiene su `index.html`** en los dos idiomas: `play.html` y
   `music.html` con su tarjeta, y `cine/<n>.html` y `practica/carrito.html` como copia simple
   (`scripts/paginas-compartibles.mjs`; un test exige que cada ruta de `app.routes.ts` esté cubierta).
@@ -137,10 +138,9 @@ el par tarda 19 s en esta PC, contra 11 s del build en español solo.
   `en/`, el script en línea de `src/index.html` las manda al inicio en inglés, donde el router las
   habría mandado igual. Ninguna otra entrada redirige.
 - **El selector de idioma** es un `<a href>` común junto al parlante de la pantalla de inicio. Lleva a
-  la misma dirección en la otra versión. En español queda oculto en producción
-  (`ESTA_VERSION.ofrecerLaOtra`) hasta que el inglés esté traducido; en desarrollo se ve siempre. No se
-  sumó la detección por `navigator.language`: con el inglés sin traducir, mandaría a la gente al
-  español con otra dirección.
+  la misma dirección en la otra versión. Se ve en las dos versiones; `ESTA_VERSION.ofrecerLaOtra` lo apaga
+  en producción (en desarrollo se ve siempre). No se sumó la detección por `navigator.language`: quien
+  llega elige.
 
 ### Cómo están marcados los textos
 
@@ -155,7 +155,7 @@ el par tarda 19 s en esta PC, contra 11 s del build en español solo.
   datos, sistemas y constantes que ya vivían en TypeScript llevan su `$localize` donde estaban.
 - **`gate:prosa`** sigue midiendo lo mismo: escribe los `textos` del componente en su template antes
   de contar (`textosDe`/`conTextos`). Las 46 pantallas dan hoy exactamente lo mismo que en `master`.
-- **`src/locale/messages.en.json`** tiene los 1.244 textos, todos todavía en español.
+- **`src/locale/messages.en.json`** tiene unos 1.280 textos, todos traducidos.
   `npm run traducciones` lo pone al día: agrega lo nuevo como copia del español y saca lo que ya no
   existe. Sin eso, el build en inglés falla.
 - Los scripts que leen los guiones (`voces.mjs`, `guion.mjs`) cargan `@angular/localize/init` y
@@ -196,11 +196,9 @@ con `/* @__PURE__ */`. Por eso los textos van dentro de funciones o de objetos q
   `es` (los usan los pipes de fecha). Antes `LOCALE_ID` era `en-US`; con lo que muestra la app, la
   salida es la misma.
 
-El inglés no tiene ese archivo (`en` viene en el core) ni el índice de voces, así que su `main` pesa
-709.965 bytes. En `/en/` no hay rama por idioma: lo único que depende del idioma son los dos
-archivos que cambia `fileReplacements`. Hasta que se traduzca, el texto en español del bundle
-inglés es la copia de `messages.en.json`.
-
+El inglés no tiene ese archivo (`en` viene en el core) ni, el día de la medida, el índice de voces, así
+que su `main` pesaba 709.965 bytes. En `/en/` no hay rama por idioma: lo único que depende del idioma son los dos
+archivos que cambia `fileReplacements`.
 **Carga en Chromium headless** (servidor local sin gzip, 9 cargas sin caché, mediana, hasta 3 s
 después de `load`):
 
