@@ -294,9 +294,12 @@
    ship can sit in the middle of the screen and the bottom is left for what the other ships answer.
    It comes in while the camera does, because the line was spoken at the bottom, as a box. */
 .prologo:has(.na-titulo) > .prologo__dialogo {
-  top: clamp(4rem, 7vh, 6.5rem);
+  top: clamp(2.4rem, 7vh, 6.5rem);
   bottom: auto;
-  width: min(62%, 1000px);
+  /* Between the ship's fin and its dome, which are drawn by the height of the window: centred, its
+     first words fell on the fin. */
+  left: calc(50% + 14vh);
+  width: min(62%, 86vh);
   animation: na-titulo-entra 0.7s ease 0.35s backwards;
 }
 /* Leaving: the title goes first, so it does not hang on the screen over the story that is back. */
@@ -315,7 +318,7 @@
   margin-bottom: 0.3rem;
 }
 .prologo:has(.na-titulo) .prologo__frase {
-  font-size: clamp(26px, min(3.1vw, 6vh), 52px);
+  font-size: clamp(26px, min(3.1vw, 6vh), 3.25rem);
   text-wrap: balance;
   text-shadow:
     0 2px 0 rgb(25 8 40 / 55%),
