@@ -306,7 +306,7 @@
    corre debajo de la barra (`--pm-arriba`, ver `pagina-del-manual.component.css`). La barra termina a
    1rem + 44 px; a 4.25rem la ley quedaba a 8 px de sus íconos y se leía como parte de ella. */
 .prologo__manual.prologo__manual--libro {
-  --pm-arriba: calc(1rem + 44px + clamp(1.5rem, 5vh, 3.25rem));
+  --pm-arriba: calc(1rem + 2.75rem + clamp(1.5rem, 5vh, 3.25rem));
   inset: 0;
   width: 100%;
   padding: 0;

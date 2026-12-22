@@ -46,17 +46,28 @@
   --c-nino: #ffe08a;
   /* Remache's old teal paint, lightened to read on the dark bar. */
   --c-remache: #8fd3c4;
-  --barra-arriba: clamp(40px, 7vh, 60px);
-  --barra-abajo: clamp(108px, 21vh, 176px);
+  --barra-arriba: clamp(40px, 7vh, 3rem);
+  --barra-abajo: clamp(108px, 21vh, 9rem);
   /* El cielo del prólogo (`prologo-anomalia.ts`), quieto: las escenas pasan en la misma noche
      donde la tripulación se perdió. Las estrellas son mosaicos de puntos de tamaños primos entre
-     sí, así no se ve la repetición; se pintan una vez, sin rAF ni filtros. */
+     sí, y se pintan una vez, sin rAF ni filtros. Las grandes van de a cuatro por mosaico: con una
+     sola, en una pantalla ancha se leía la grilla. */
   --cielo:
-    radial-gradient(1.4px 1.4px at 31px 47px, #ffe2b8 60%, transparent) 0 0 / 173px 151px,
-    radial-gradient(1.1px 1.1px at 113px 19px, #d6dcf4 60%, transparent) 0 0 / 211px 197px,
-    radial-gradient(1px 1px at 67px 131px, rgb(214 220 244 / 70%) 60%, transparent) 0 0 / 127px
-      163px,
-    radial-gradient(1.8px 1.8px at 241px 89px, #fff4dc 60%, transparent) 0 0 / 367px 293px,
+    radial-gradient(1.3px 1.3px at 31px 47px, rgb(255 226 184 / 75%) 60%, transparent) 0 0 / 397px
+      283px,
+    radial-gradient(1.3px 1.3px at 263px 179px, rgb(255 226 184 / 75%) 60%, transparent) 0 0 / 397px
+      283px,
+    radial-gradient(1.1px 1.1px at 113px 19px, #d6dcf4 60%, transparent) 0 0 / 499px 607px,
+    radial-gradient(1.1px 1.1px at 337px 211px, #d6dcf4 60%, transparent) 0 0 / 499px 607px,
+    radial-gradient(1.1px 1.1px at 59px 443px, #d6dcf4 60%, transparent) 0 0 / 499px 607px,
+    radial-gradient(1px 1px at 67px 131px, rgb(214 220 244 / 70%) 60%, transparent) 0 0 / 281px
+      347px,
+    radial-gradient(1px 1px at 199px 293px, rgb(214 220 244 / 70%) 60%, transparent) 0 0 / 281px
+      347px,
+    radial-gradient(1.8px 1.8px at 241px 89px, #fff4dc 60%, transparent) 0 0 / 1013px 761px,
+    radial-gradient(1.5px 1.5px at 617px 331px, #ffe2b8 60%, transparent) 0 0 / 1013px 761px,
+    radial-gradient(2px 2px at 877px 173px, #fff4dc 60%, transparent) 0 0 / 1013px 761px,
+    radial-gradient(1.6px 1.6px at 389px 599px, #d6dcf4 60%, transparent) 0 0 / 1013px 761px,
     radial-gradient(42% 38% at 18% 24%, rgb(138 90 208 / 30%), transparent),
     radial-gradient(36% 32% at 84% 74%, rgb(47 154 128 / 20%), transparent),
     linear-gradient(180deg, #07080c 0%, #0c0f2a 42%, #1a1440 78%, #2a1846 100%);
@@ -108,7 +119,7 @@
 
 .cine__rotulo {
   font:
-    600 12px/1 ui-monospace,
+    600 0.75rem/1 ui-monospace,
     'SFMono-Regular',
     Menlo,
     Consolas,
@@ -147,14 +158,14 @@
 .cine__saltar {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  font-size: 13px;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .cine__saltar kbd {
   font:
-    11px/1 ui-monospace,
+    0.6875rem/1 ui-monospace,
     Menlo,
     Consolas,
     monospace;
@@ -345,7 +356,7 @@
 .cine__retrato {
   display: grid;
   place-items: center;
-  width: clamp(44px, 5.4vw, 60px);
+  width: clamp(44px, 5.4vw, 3.75rem);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   border: 2px solid var(--c);
@@ -388,7 +399,7 @@
 
 .cine__nombre {
   font:
-    600 12px/1 ui-monospace,
+    600 0.75rem/1 ui-monospace,
     Menlo,
     Consolas,
     monospace;
@@ -399,7 +410,7 @@
 
 .cine__frase {
   font:
-    500 clamp(17px, 2.3vw, 27px) / 1.28 system-ui,
+    500 clamp(17px, 2.3vw, 1.6875rem) / 1.28 system-ui,
     -apple-system,
     'Segoe UI',
     sans-serif;
@@ -426,9 +437,9 @@
 .cine__seguir {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  font-size: 18px;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.125rem;
 }
 
 /* ---------- Kit de actores ----------
@@ -807,13 +818,13 @@
 .cine__radio {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  font-size: 13px;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
 }
 .cine__radio svg {
-  width: 16px;
-  height: 16px;
+  width: 1rem;
+  height: 1rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

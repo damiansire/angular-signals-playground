@@ -7,8 +7,8 @@
   --tinta: #201d16;
   --tinta-suave: #6b6252;
   --barra: #1b1813;
-  --barra-arriba: clamp(40px, 6vh, 52px);
-  --barra-abajo: clamp(80px, 10.5vh, 100px);
+  --barra-arriba: clamp(40px, 6vh, 3.25rem);
+  --barra-abajo: clamp(80px, 10.5vh, 6.25rem);
   background: radial-gradient(120% 90% at 50% 38%, #fdfbf4 0%, #f5f0e2 58%, #e9e1cc 100%);
 }
 .manual-suelto--viaje .prologo__tele {
@@ -39,7 +39,7 @@
 .prologo__manual--viaje .prologo__manual-libro,
 .prologo__manual--viaje .prologo__manual-paso {
   font:
-    600 12px/1 ui-monospace,
+    600 0.75rem/1 ui-monospace,
     'SFMono-Regular',
     Menlo,
     Consolas,
@@ -59,12 +59,12 @@
   gap: clamp(0.75rem, 2vw, 1.5rem);
 }
 .etapa__monedas {
-  font: 700 14px/1 var(--font-display, system-ui, sans-serif);
+  font: 700 0.875rem/1 var(--font-display, system-ui, sans-serif);
   color: #ffd873;
 }
 .prologo__manual--viaje .etapa__practica {
   font:
-    600 12px/1 ui-monospace,
+    600 0.75rem/1 ui-monospace,
     'SFMono-Regular',
     Menlo,
     Consolas,
@@ -102,7 +102,6 @@
 .prologo__manual--viaje .prologo__manual-cuerpo {
   width: min(76rem, calc(100% - 2 * clamp(1rem, 3vw, 2.5rem)));
   margin-inline: auto;
-  justify-content: flex-start;
   padding-bottom: 0.25rem;
 }
 /* El título y la tripulación en una franja: con las naves arriba del título, en una franja propia,
@@ -138,7 +137,7 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  width: min(100%, 18rem);
+  width: 100%;
   height: 10px;
   background: var(--acento-etapa, #eb9b3c);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6 Q 60 1 100 5 T 198 4' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E")
@@ -162,6 +161,13 @@
 }
 .prologo__manual--viaje .subhost .mt-6 {
   margin-top: 0.9rem;
+}
+/* The sheet's own pages use its whole width: capped, the code ended before the challenge under it. */
+.prologo__manual--viaje .subhost > * > .lab {
+  max-width: none;
+}
+.prologo__manual--viaje .subhost > *:has(> app-column-and-code-layout) > app-manipulable-system {
+  margin-top: 1.25rem;
 }
 /* El código de las pantallas largas (doce renglones en el capítulo 3) mandaba en el alto de la hoja. */
 .prologo__manual--viaje .subhost app-code div {
@@ -251,7 +257,7 @@
 .etapa__retrato {
   display: grid;
   place-items: center;
-  width: clamp(44px, 4.6vw, 56px);
+  width: clamp(44px, 4.6vw, 3.5rem);
   aspect-ratio: 1;
   padding: 6px;
   border: 2px solid var(--c);
@@ -277,7 +283,7 @@
 }
 .etapa__nombre {
   font:
-    700 11px/1 ui-monospace,
+    700 0.6875rem/1 ui-monospace,
     Menlo,
     Consolas,
     monospace;
@@ -286,7 +292,7 @@
   color: var(--c);
 }
 .etapa__frase {
-  font: 600 clamp(15px, 1.5vw, 19px) / 1.3 var(--font-display, system-ui, sans-serif);
+  font: 600 clamp(15px, 1.5vw, 1.1875rem) / 1.3 var(--font-display, system-ui, sans-serif);
   color: #f6efe2;
 }
 .etapa__palabra {
@@ -311,7 +317,7 @@
   background: transparent;
   box-shadow: none;
   rotate: none;
-  font: 700 14px/1.2 var(--font-display, system-ui, sans-serif);
+  font: 700 0.875rem/1.2 var(--font-display, system-ui, sans-serif);
   color: #efe6d6;
   white-space: nowrap;
 }

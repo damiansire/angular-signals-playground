@@ -3,7 +3,7 @@
 .skip-link {
   position: absolute;
   left: 8px;
-  top: -48px;
+  top: -4rem;
   /* Por encima de la hoja del viaje (70) y de las cinemáticas (80): con 50 tomaba el foco tapado. */
   z-index: 90;
   padding: 0.5rem 0.9rem;

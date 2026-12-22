@@ -26,9 +26,10 @@
   bottom: 5.5rem;
   z-index: 40;
   display: flex;
-  flex-direction: row-reverse;
+  /* Her sign over her head: beside her it lay on the corner of the challenge. */
+  flex-direction: column-reverse;
   align-items: flex-end;
-  gap: 12px;
+  gap: 0.4rem;
   animation: prologo-pista 0.9s both;
 }
 @media (min-width: 760.02px) and (min-height: 500.02px) {
@@ -49,12 +50,11 @@
 }
 .etapa__angie-viva {
   display: block;
-  width: 96px;
+  width: 6rem;
 }
 
 /* "Muéstrame" as in the manual: a paper sign with a dashed seam, a little tilted. */
 .etapa__mostrar {
-  margin-bottom: 1.4rem;
   padding: 0.45rem 1rem 0.5rem;
   border: 2px solid #5d4a5e;
   border-radius: 10px;
@@ -101,7 +101,7 @@
 }
 
 /* On a phone the foot is a console fixed at the bottom: Angie goes small in its middle column, and
-   "Muéstrame" floats over the bottom right of the page, just above the console. */
+   "Muéstrame" goes in the console too, beside what she says: over the page it covered the code. */
 @media (max-width: 760px), (max-height: 500px) {
   .prologo__manual.prologo__manual--viaje .etapa__angie {
     inset: auto 0 0.25rem;
@@ -111,17 +111,25 @@
   .etapa__angie-viva {
     width: 2.6rem;
   }
-  /* Above "más abajo", which sits centered on the console's edge: at 390 px they overlapped. */
   .prologo__manual--viaje .etapa__mostrar {
     position: fixed;
     right: 0.75rem;
-    bottom: calc(var(--consola) + 2.4rem);
+    bottom: calc(var(--consola) - 3.6rem);
     margin: 0;
     padding: 0.35rem 0.8rem 0.4rem;
     font-size: 0.9rem;
   }
 }
+@media (max-width: 760px) and (min-height: 500.02px) {
+  .prologo__manual--viaje:has(.etapa__mostrar) .etapa__dialogo {
+    padding-right: 8.6rem;
+  }
+}
 @media (max-height: 500px) and (min-width: 600px) {
+  /* One row there, and it is full: the sign goes back over the page. */
+  .prologo__manual--viaje .etapa__mostrar {
+    bottom: calc(var(--consola) + 0.6rem);
+  }
   .prologo__manual.prologo__manual--viaje .etapa__angie {
     inset: auto auto 0.5rem 0.75rem;
     margin-inline: 0;

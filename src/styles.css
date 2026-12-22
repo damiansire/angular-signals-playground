@@ -63,6 +63,13 @@ body {
   --propagation-ease: cubic-bezier(0.4, 0.7, 0.3, 1);
 }
 
+/* The unit everything is measured in grows with the window: at 3396×1355 a page of the journey was
+   16px type in the top third of the screen. A laptop, a phone and whoever asked the browser for
+   bigger letters keep their size. */
+html {
+  font-size: clamp(100%, min(1.111vw, 1.778vh), 175%);
+}
+
 body {
   font-family: var(--font-display);
   color: #1d1a14;
@@ -356,7 +363,8 @@ body {
    hoja hacia abajo. */
 .prologo__manual--viaje .subhost .ms {
   display: grid;
-  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  /* The same split as the demo and its code above, so the two rows line up. */
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
   align-items: center;
   gap: 0.6rem clamp(1rem, 3vw, 2.5rem);
 }
@@ -365,6 +373,44 @@ body {
 }
 .prologo__manual--viaje .subhost .ms__bar {
   align-self: center;
+}
+.prologo__manual--viaje .subhost .ms .ms__code {
+  max-width: none;
+}
+/* The challenge is what the page is for: its code reads as big as the ship's screen above it, and
+   what to press is a button like every other one on the sheet, not a faint outline. */
+@media (min-width: 760.02px) {
+  .prologo__manual--viaje .subhost .ms .ms__line,
+  .prologo__manual.prologo__manual.prologo__manual--viaje .subhost .ms .ms__code .ms__knob {
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+  .prologo__manual--viaje .subhost .ms .ms__eyebrow,
+  .prologo__manual--viaje .subhost .ms .ms__gauge-label {
+    font-size: 0.72rem;
+  }
+  .prologo__manual--viaje .subhost .ms .ms__gauge-value {
+    font-size: 2.3rem;
+  }
+}
+.prologo__manual.prologo__manual.prologo__manual--viaje .subhost .ms .ms__bar .ms__act {
+  padding: 0.5rem 1.1rem;
+  border: 2.5px solid #201d16;
+  border-radius: 999px;
+  background: #2a251e;
+  box-shadow: 0 4px 0 rgb(32 29 22 / 22%);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f6efe2;
+}
+.prologo__manual.prologo__manual.prologo__manual--viaje .subhost .ms .ms__bar .ms__act:hover {
+  border-color: #201d16;
+  background: #3a3329;
+  color: #fff;
+}
+.prologo__manual.prologo__manual.prologo__manual--viaje .subhost .ms .ms__bar .ms__act:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgb(32 29 22 / 22%);
 }
 @media (max-width: 900px) {
   .prologo__manual--viaje .subhost .ms {
@@ -438,10 +484,14 @@ body {
   flex-direction: column;
   gap: 0.6rem;
 }
+/* Its name tag rides on its top border: it needs the room above. */
+.lab__codigos app-dependencies-status {
+  margin-top: 0.55rem;
+}
 /* El layout de columna y código no es hijo directo del sub-nivel: el tope de ancho no le llega solo,
    y sin él la misma pantalla arrancaba el código en otra x que sus vecinas. */
 .flex:has(> section > .lab__demo) {
-  max-width: 64rem;
+  max-width: none;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: flex-start;
@@ -596,13 +646,6 @@ body {
   font-size: 0.82rem;
   color: #4a4436;
   border-color: #8a8069;
-}
-.lab app-dependencies-status > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1.2rem;
-  padding: 0;
-  box-shadow: none;
 }
 .prologo__manual.prologo__manual.card--dissolve .subhost .lab.lab app-dependencies-status h2 {
   margin: 0;
