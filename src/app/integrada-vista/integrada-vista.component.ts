@@ -1101,7 +1101,11 @@ export class IntegradaVistaComponent {
               ? {
                   marcas: this.marcasDelLibro(),
                   pie: this.pieDelLibro(),
-                  alCumplir: () => this.cumplidas.update((c) => new Set(c).add(pagina.id)),
+                  alCumplir: () => {
+                    this.cumplidas.update((c) => new Set(c).add(pagina.id));
+                    // What was still to be said is about the mistake, and it is already fixed.
+                    this.callarElManual();
+                  },
                   pasar: (paso: 1 | -1) => this.pasarPagina(paso),
                   atras: () => (i > 0 ? $localize`Anterior` : null),
                   decir: (momento: MomentoDelManual) => this.decirEnElManual(pagina.id, momento),
