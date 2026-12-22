@@ -8,6 +8,7 @@ export const routes: Routes = [
     path: 'practica/carrito',
     loadComponent: () =>
       import('./practice/cart/cart-example.component').then((m) => m.CartExampleComponent),
+    title: $localize`Carrito reactivo · Angular Signals`,
   },
   {
     path: 'cine/:capitulo',
@@ -30,7 +31,13 @@ export const routes: Routes = [
   // and opens the same start, where a tap is still needed to let the page sound.
   { path: 'play', redirectTo: '' },
   // La vista integrada ES la raíz `/`: es la entrada.
-  { path: '', component: IntegradaVistaComponent },
+  {
+    path: '',
+    component: IntegradaVistaComponent,
+    // The router keeps the last title it set: without this one, coming back from the music or the
+    // cart left theirs in the tab. The same as the `<title>` of index.html, which is the first paint.
+    title: $localize`Angular Signals: introducción interactiva`,
+  },
   // Cualquier URL desconocida (incluidos bookmarks viejos como /signals/level/..., /lab o /poc)
   // rebota a la raíz.
   { path: '**', redirectTo: '' },
