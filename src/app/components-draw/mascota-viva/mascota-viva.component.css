@@ -361,6 +361,12 @@
 .mv__chispas-de-luz {
   opacity: 0;
 }
+/* Her glows reach far past her body: a tap on the empty sky around her counted as a tickle. */
+.mv__resplandor,
+.mv__halo,
+.mv__abrazo-halo {
+  pointer-events: none;
+}
 .mv__faceta--0 {
   fill: #ffffff;
   fill-opacity: 0.32;
