@@ -23,7 +23,9 @@
         <stop offset="0.62" stop-color="#0a0e2a" stop-opacity="0.7" />
         <stop offset="1" stop-color="#0a0e2a" stop-opacity="0.88" />
       </linearGradient>
-      <radialGradient id="aa-pl-borde" r="0.5">
+      <!-- Its centre is above the planet's: at the top the edge has no shade, and the hill grows out
+           of the round without the line of the rim crossing it. -->
+      <radialGradient id="aa-pl-borde" gradientUnits="userSpaceOnUse" cx="0" cy="-40" r="340">
         <stop offset="0.8" stop-color="#1d4d3f" stop-opacity="0" />
         <stop offset="1" stop-color="#1d4d3f" stop-opacity="0.55" />
       </radialGradient>
@@ -59,6 +61,7 @@
     <g class="aa__planeta">
       <circle r="372" fill="url(#aa-pl-aire)" />
       <circle [attr.r]="radioDelPlaneta" fill="#5ea883" />
+      <path [attr.d]="lomaDelPlaneta" fill="#5ea883" />
       @for (p of planeta.praderas; track $index) {
         <ellipse
           [attr.cx]="p.cx"
@@ -89,7 +92,6 @@
           opacity="0.9"
         />
       }
-      <path [attr.d]="lomaDelPlaneta" fill="#5ea883" />
       <g class="aa__matas">
         @for (m of planeta.matas; track $index) {
           <path
@@ -480,7 +482,7 @@
       <span class="aa__brillo"></span>
       <span class="aa__fugaz-del-menu">
         <!-- Made again on each flight, so its spin and its tail start again. -->
-        @for (n of [v.vuelo]; track n) {
+        @for (vuelo of [{ n: v.vuelo }]; track vuelo.n) {
           <span class="aa__rastro"></span>
           <svg class="aa__estrella-del-menu" viewBox="-1 -1 2 2">
             <path d="M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z" />

@@ -21,6 +21,7 @@ import {
   PANEO,
   RADIO_DE_LA_LUZ,
   RADIO_DEL_PLANETA,
+  alturaDelSuelo,
   SE_VA_LO_LEJANO_DESDE_MS,
   SE_VA_LO_LEJANO_HASTA_MS,
   SE_VUELVE_LUZ_MS,
@@ -471,5 +472,14 @@ describe('el planetita de Angie', () => {
     expect(matas.length).toBe(120);
     expect(matas.find((m) => m.giro < 5)?.alto).toBeGreaterThan(RADIO_DEL_PLANETA + 30);
     expect(matas.find((m) => m.giro > 170 && m.giro < 190)?.alto).toBeLessThan(RADIO_DEL_PLANETA);
+  });
+
+  it('the hill grows out of the round without a step: it ended in a cut that stuck out', () => {
+    expect(alturaDelSuelo(0)).toBeCloseTo(335, 0);
+    expect(alturaDelSuelo(90)).toBe(RADIO_DEL_PLANETA);
+    expect(alturaDelSuelo(180)).toBe(RADIO_DEL_PLANETA);
+    for (let giro = -60; giro < 60; giro++) {
+      expect(Math.abs(alturaDelSuelo(giro + 1) - alturaDelSuelo(giro))).toBeLessThan(3);
+    }
   });
 });

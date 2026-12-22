@@ -806,9 +806,39 @@ export interface DibujoDelPlaneta {
   readonly nubes: readonly { giro: number; distancia: number; escala: number }[];
 }
 
+/**
+ * The left half of the hill, as a cubic: it leaves the planet's rim along its tangent, 36° from the
+ * top, so it swells out of the round instead of ending in a cut that stuck out of it. Much wider, the
+ * whole planet read as an egg.
+ */
+const LADERA: readonly (readonly [x: number, y: number])[] = [
+  [-176.3, -242.7],
+  [-139.9, -269.2],
+  [-75, -335],
+  [0, -335],
+];
+const alReves = ([x, y]: readonly [number, number]): string => `${-x} ${y}`;
 /** The hill on top of the planet, where the stone sits. Also cuts the planet's light. */
 export const LOMA_DEL_PLANETA =
-  'M-190 -288C-120 -294 -80 -335 0 -335C80 -335 120 -294 190 -288L150 -230L-150 -230Z';
+  `M${LADERA[0].join(' ')}C${LADERA.slice(1)
+    .map((p) => p.join(' '))
+    .join(' ')}` + `C${alReves(LADERA[2])} ${alReves(LADERA[1])} ${alReves(LADERA[0])}Z`;
+
+/** How far from the centre the ground is at `giro` degrees from the top: the hill's, or the rim's. */
+export function alturaDelSuelo(giro: number): number {
+  const delTope = Math.abs(((((giro + 180) % 360) + 360) % 360) - 180);
+  // The hill is a curve with no angle in it: the point of the slope that falls on that angle.
+  let cerca: { readonly giro: number; readonly alto: number } | null = null;
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60;
+    const b = [(1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t ** 2, t ** 3];
+    const x = LADERA.reduce((suma, p, k) => suma + p[0] * b[k], 0);
+    const y = LADERA.reduce((suma, p, k) => suma + p[1] * b[k], 0);
+    const punto = { giro: (Math.atan2(-x, -y) * 180) / Math.PI, alto: Math.hypot(x, y) };
+    if (!cerca || Math.abs(punto.giro - delTope) < Math.abs(cerca.giro - delTope)) cerca = punto;
+  }
+  return cerca && Math.abs(cerca.giro - delTope) < 1.5 ? cerca.alto : RADIO_DEL_PLANETA;
+}
 
 const COLORES_DE_FLOR = ['#ffffff', '#ffd46a', '#ff9fcf'] as const;
 
@@ -839,12 +869,10 @@ export function dibujoDelPlaneta(semilla: number): DibujoDelPlaneta {
   const matas = Array.from({ length: 120 }, (_, i) => {
     const giro = +((i / 120) * 360 + r() * 2).toFixed(1);
     const h = 8 + r() * 9;
-    // On the hill they stand higher: the hill reaches 335 around the top.
-    const sobreLaLoma = Math.abs(((giro + 180) % 360) - 180) < 22;
     const f = (v: number): string => v.toFixed(1);
     return {
       giro,
-      alto: sobreLaLoma ? 333 : RADIO_DEL_PLANETA - 1,
+      alto: +(alturaDelSuelo(giro) - 1).toFixed(1),
       d: `M-4 0Q-5 ${f(-h * 0.6)} -7 ${f(-h)}M0 0Q0 ${f(-h * 0.7)} 1 ${f(-h * 1.25)}M4 0Q5 ${f(-h * 0.6)} 7 ${f(-h * 0.9)}`,
     };
   });
