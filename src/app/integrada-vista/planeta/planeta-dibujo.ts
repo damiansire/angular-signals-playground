@@ -1,4 +1,5 @@
 import { azar } from '../../libs/azar';
+import { COLORES_DE_FLOR as COLORES, mataDePasto } from './pasto';
 import { LUGARES, RADIO, VOLCANES } from './rutina';
 
 /**
@@ -19,10 +20,6 @@ export interface Flor {
   readonly escala: number;
 }
 
-const COLORES = ['#ffffff', '#ffd46a', '#ff9fcf', '#c9b6ff'] as const;
-
-const f = (v: number): string => v.toFixed(1);
-
 /** Where grass and flowers would come out through something she takes care of. */
 function ocupado(grados: number): boolean {
   const cerca = (lugar: number, margen: number): boolean =>
@@ -41,10 +38,7 @@ export const MATAS: readonly Mata[] = Array.from({ length: 170 }, (_, i): Mata =
   return {
     giro: +giro.toFixed(1),
     clara: azar(i + 900) > 0.55,
-    d:
-      `M-7 3Q-9 ${f(-h * 0.5)} -13 ${f(-h * 0.9)}Q-5 ${f(-h * 0.5)} -2 3Z` +
-      `M-3 3Q-2 ${f(-h * 0.7)} 2 ${f(-h * 1.3)}Q4 ${f(-h * 0.6)} 3 3Z` +
-      `M2 3Q6 ${f(-h * 0.5)} 12 ${f(-h)}Q10 ${f(-h * 0.4)} 7 3Z`,
+    d: mataDePasto(h),
   };
 }).filter((m) => !ocupado(-m.giro));
 
