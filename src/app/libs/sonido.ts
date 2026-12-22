@@ -303,7 +303,6 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
   let roto = entorno.crearContexto ? false : !existeWebAudio();
   let encendido = leerPreferencia(almacen);
   let efectos = leerPreferencia(almacen, CLAVE_EFECTOS);
-  let vivas = 0;
   const agendadas = new Set<OscillatorNode>();
   const oyentes = new Set<(activo: boolean) => void>();
 
@@ -415,7 +414,7 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
     onda: OscillatorType,
     volumen: number,
   ): void {
-    if (!ctx || !salidaComun || vivas >= MAX_VIVAS) return;
+    if (!ctx || !salidaComun || agendadas.size >= MAX_VIVAS) return;
     const osc = ctx.createOscillator();
     const env = ctx.createGain();
     osc.type = onda;
@@ -425,12 +424,8 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
     env.gain.linearRampToValueAtTime(volumen, desde + Math.min(0.012, ms / 3000));
     env.gain.exponentialRampToValueAtTime(0.0001, fin);
     osc.connect(env).connect(salidaComun);
-    vivas++;
     agendadas.add(osc);
-    osc.onended = () => {
-      vivas--;
-      agendadas.delete(osc);
-    };
+    osc.onended = () => agendadas.delete(osc);
     osc.start(desde);
     osc.stop(fin + 0.02);
   }
@@ -495,7 +490,6 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
       }
     }
     agendadas.clear();
-    vivas = 0;
     cortarGrabaciones();
   }
 

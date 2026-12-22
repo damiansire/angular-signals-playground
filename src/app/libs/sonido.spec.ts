@@ -239,6 +239,34 @@ describe('sonido', () => {
       expect(ctx.osciladores.length).toBe(3);
     });
 
+    it('callar no agranda el tope de voces a la vez', () => {
+      const ctx = new ContextoFalso();
+      const nodos: OscillatorNode[] = [];
+      const crear = ctx.createOscillator.bind(ctx);
+      ctx.createOscillator = () => {
+        const osc = crear();
+        nodos.push(osc);
+        return osc;
+      };
+      const s = crearSonido({
+        crearContexto: () => ctx as unknown as AudioContext,
+        documento: null,
+      });
+      const cuantasEntran = () => {
+        const antes = nodos.length;
+        for (let i = 0; i < 200; i++) s.efecto('toque');
+        return nodos.length - antes;
+      };
+      s.desbloquear();
+      const tope = cuantasEntran();
+      expect(tope).toBeGreaterThan(0);
+
+      s.callar();
+      // The browser reports the end of a stopped oscillator later, when nobody counts it anymore.
+      for (const osc of nodos) osc.onended?.(new Event('ended'));
+      expect(cuantasEntran()).toBe(tope);
+    });
+
     it('apagarlo guarda la preferencia, corta lo agendado y ya no suena', () => {
       const ctx = new ContextoFalso();
       const almacen = almacenEnMemoria();
