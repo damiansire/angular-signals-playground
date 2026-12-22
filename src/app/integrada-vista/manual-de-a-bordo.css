@@ -360,6 +360,8 @@
     align-self: center;
     /* No suma alto: flota sobre el final de la página y se apaga al llegar. */
     margin-top: -1.6rem;
+    /* Off before the end: there it sat faded behind "Anterior". */
+    animation-range: calc(100% - 6rem) calc(100% - 2.5rem);
   }
 }
 .prologo__manual-donde {
@@ -474,10 +476,30 @@
     translate: 0 14px;
   }
 }
-/* On a phone the page scrolls and "más abajo" sits at the bottom: the box goes above it. */
+/* On a low screen the page scrolls and "más abajo" sits at the bottom: the box goes above it. */
 @media (max-width: 760px), (max-height: 500px) {
   .manual__dialogo {
     bottom: 3.4rem;
+  }
+}
+/* On a phone the demo takes the whole bottom, and there the box covered the button to press and what
+   it changes. It talks from the title's place instead, already read on the cover: the title steps
+   aside meanwhile. */
+@media (max-width: 760px) {
+  .manual__charla {
+    order: -1;
+    top: 0;
+    bottom: auto;
+  }
+  .manual__dialogo {
+    top: 0.75rem;
+    bottom: auto;
+  }
+  .prologo__manual--libro .pm-cabeza {
+    transition: opacity 0.2s;
+  }
+  .prologo__manual--libro:has(.manual__dialogo .etapa__linea) .pm-cabeza {
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
