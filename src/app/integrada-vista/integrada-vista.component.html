@@ -732,11 +732,15 @@
              siguiente. -->
         <div class="etapa__cabeza">
           <h2 class="prologo__manual-titulo" id="manual-ley">{{ p.ley }}</h2>
-          <app-tripulacion
-            class="etapa__cielo"
-            [capitulo]="capituloDeEtapa()"
-            [acento]="acentoDeEtapa()"
-          />
+          <app-lugar-de-la-tripulacion class="etapa__cielo">
+            @defer (on immediate) {
+              <app-tripulacion
+                #tripulacion
+                [capitulo]="capituloDeEtapa()"
+                [acento]="acentoDeEtapa()"
+              />
+            }
+          </app-lugar-de-la-tripulacion>
         </div>
       }
       <div #pantallaDelManual class="subhost" (pointerdown)="tocarLaEtapa($event)"></div>

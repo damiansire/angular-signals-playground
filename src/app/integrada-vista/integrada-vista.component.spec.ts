@@ -1,9 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router, provideRouter } from '@angular/router';
 
 import { IntegradaVistaComponent } from './integrada-vista.component';
+import { TripulacionComponent } from '../components-draw/tripulacion/tripulacion.component';
 import { cuadrosFalsos, hasta } from './testing/cuadros';
 import { LLEGA_DE_LA_ELECCION } from './planeta/llegada';
 import { parseWhereQuery } from './url-sync';
@@ -403,6 +409,36 @@ describe('IntegradaVistaComponent', () => {
         expect(pedidos[0]).toHaveBeenCalled();
         expect(pedidos[1], 'la página 2 se pide con la 1 a la vista').toHaveBeenCalled();
         expect(pedidos[2]).not.toHaveBeenCalled();
+        fixture.destroy();
+      }),
+    );
+
+    it(
+      'the crew that arrives after the first line flies in and learns who is talking',
+      sinElAvisoDelResizeObserver(async () => {
+        TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
+        const llegar = vi.spyOn(TripulacionComponent.prototype, 'llegar');
+        const hablar = vi.spyOn(TripulacionComponent.prototype, 'hablar');
+        const fixture = await montar();
+        await abrirEtapa(fixture, 0);
+        const host: HTMLElement = fixture.nativeElement;
+
+        const quien = host.querySelector<HTMLElement>('.etapa__linea')?.dataset['quien'];
+        expect(quien, 'the first line is already on screen').toBeTruthy();
+        expect(host.querySelector('app-tripulacion'), 'not here yet').toBeNull();
+        const alto = () => host.querySelector('.etapa__cielo')!.getBoundingClientRect().height;
+        const reservado = alto();
+        expect(reservado, 'its place is already there').toBeGreaterThan(0);
+
+        for (const bloque of await fixture.getDeferBlocks()) {
+          await bloque.render(DeferBlockState.Complete);
+        }
+        await fixture.whenStable();
+
+        expect(host.querySelector('.etapa__cielo app-tripulacion')).not.toBeNull();
+        expect(alto(), 'nothing moved').toBe(reservado);
+        expect(llegar).toHaveBeenCalled();
+        expect(hablar).toHaveBeenLastCalledWith(quien);
         fixture.destroy();
       }),
     );

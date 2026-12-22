@@ -106,6 +106,8 @@ export class TripulacionComponent {
   private toques = 0;
   private pedidoObjeto = 0;
   private montado = false;
+  /** What it was asked before its ships were drawn, a frame after it is mounted: done once they are. */
+  private alDibujar: { hablar?: QuienDelViaje; llegar?: boolean } = {};
   private vigiaDeLaPausa: MutationObserver | null = null;
   private vigiaDeLaVista: IntersectionObserver | null = null;
   private aLaVista = true;
@@ -146,7 +148,7 @@ export class TripulacionComponent {
   constructor() {
     afterNextRender(() => {
       const svg = this.lienzo().nativeElement;
-      this.observador = new ResizeObserver(() => {
+      const acomodar = (): void => {
         const ancho = svg.getBoundingClientRect().width;
         const nueva =
           ancho < 400
@@ -158,7 +160,11 @@ export class TripulacionComponent {
           this.disposicion = nueva;
           this.dibujar();
         }
-      });
+      };
+      // Drawn now, not on the observer's first notice: without its `viewBox` the svg is 150 px high,
+      // and for one frame it pushed the page down.
+      acomodar();
+      this.observador = new ResizeObserver(acomodar);
       this.observador.observe(svg);
       this.vigilarLaPausa();
       this.vigilarLaVista();
@@ -246,6 +252,10 @@ export class TripulacionComponent {
     this.naves = naves;
     this.montado = true;
     this.sincronizarVida();
+    const { hablar, llegar } = this.alDibujar;
+    this.alDibujar = {};
+    if (llegar) this.llegar();
+    if (hablar) this.hablar(hablar);
   }
 
   /** The objects come in their own chunk: only a sheet of the journey or the practice shows one. */
@@ -317,6 +327,10 @@ export class TripulacionComponent {
 
   /** La que habla por radio titila la antena; las otras la miran. */
   hablar(quien: QuienDelViaje): void {
+    if (!this.montado) {
+      this.alDibujar.hablar = quien;
+      return;
+    }
     const i = NAVE_DEL_VIAJE[quien];
     this.naves.forEach((n, k) => n.hablar(k === i));
   }
@@ -334,6 +348,10 @@ export class TripulacionComponent {
 
   /** Llegan desde la izquierda a la página nueva, y el objeto vuelve a su lugar. */
   llegar(): void {
+    if (!this.montado) {
+      this.alDibujar.llegar = true;
+      return;
+    }
     const ancho = 700;
     this.naves.forEach((n, k) => n.llegar(ancho, [0.12, 0, 0.06][k]));
     gsap.fromTo(

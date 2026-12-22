@@ -32,7 +32,9 @@ import {
   type LineaDelViaje,
   type QuienDelViaje,
 } from '../components-draw/tripulacion/quien-del-viaje';
+// The crew brings GSAP: it is queried by its name, so all of it stays in its deferred chunk.
 import { TripulacionComponent } from '../components-draw/tripulacion/tripulacion.component';
+import { LugarDeLaTripulacionComponent } from '../components-draw/tripulacion/lugar-de-la-tripulacion.component';
 import { RetratoDeNaveComponent } from '../components-draw/tripulacion/retrato-de-nave.component';
 import { RemacheComponent } from '../components-draw/remache/remache.component';
 import { acentoDe } from './cinematicas/escenas/acentos';
@@ -266,6 +268,7 @@ function esDelEpilogo(capitulo: number): boolean {
     AvisoAuricularesComponent,
     HojaDelHuecoComponent,
     TripulacionComponent,
+    LugarDeLaTripulacionComponent,
     RetratoDeNaveComponent,
     RemacheComponent,
     ManoGuiaComponent,
@@ -669,7 +672,18 @@ export class IntegradaVistaComponent {
    * mundo y la caja de diálogo abajo. Cada página es un momento de la historia: al llegar dicen qué
    * encontraron, al resolver qué entendieron, y para pasar de página se van volando.
    */
-  private readonly tripulacion = viewChild(TripulacionComponent);
+  private readonly tripulacion = viewChild<TripulacionComponent>('tripulacion');
+  /**
+   * The crew's chunk gets here after the page and its first line: the ships fly in instead of popping
+   * up, and whoever has the word says it again, because the first time there was nobody to hear it.
+   */
+  private readonly alAparecerLaTripulacion = effect(() => {
+    const tripulacion = this.tripulacion();
+    if (!tripulacion) return;
+    tripulacion.llegar();
+    const quien = untracked(this.lineaDeEtapa)?.quien;
+    if (quien) tripulacion.hablar(quien as QuienDelViaje);
+  });
   protected readonly capituloDeEtapa = computed(() => {
     const concepto = this.libro().concepto;
     return concepto === undefined ? 0 : (CAPITULO_DE_CONCEPTO[concepto] ?? 0);
