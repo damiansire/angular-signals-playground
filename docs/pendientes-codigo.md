@@ -67,6 +67,47 @@ No ameritan un cambio propio:
       reciben 7 parámetros posicionales; `paso(ms, fn, true)` (`mascota-viva.component.ts`) y
       `leerManual(…, 0, null, alTapar)` no dicen qué es cada valor. Pasar a un objeto con nombres.
 
+## De los capítulos 3 a 11
+
+Salieron de la revisión general del 2026-12-22. Esperan a que Damian retome esos capítulos, porque
+cambian lo que enseña una página o cómo se juega. Rutas desde `src/app/signals/`.
+
+- [ ] **C12. 9/1 muestra un código que mide una sola vez.** En
+      `level-9-after-render-effect/sub-levels/1-after-render-effect/`, la demo lee `this.text()` dentro de la
+      fase `read` y el código que se muestra no. Corrido en Angular: sin esa línea, 1 corrida y el ancho
+      queda en 7,1 px; con ella, 2 corridas y 165,9 px. Tampoco «se actualiza tras cada render».
+      Cambio: sumar `this.text(); // re-mide al cambiar` al código y decir «El ancho en píxeles se mide
+      del elemento ya renderizado cada vez que cambia el texto». Esfuerzo: chico.
+- [ ] **C13. 7/6 borra lo que se escribe mientras transmite.** En `6-signal-submit`, los campos se
+      pueden editar durante el envío. Reproducido en el navegador: enviar «hola» por alfa y, antes de
+      que llegue, pasar a eco y escribir otro mensaje; llega «hola» y `reset()` borra el segundo.
+      Cambio: `[readonly]="transmision().submitting()"` en `#trs-canal` y `#trs-mensaje`. Esfuerzo:
+      chico.
+- [ ] **C14. 7/6 dice que `submit()` retiene lo no verificado.** Por defecto no lo hace:
+      `ignoreValidators` vale `'pending'`, como enseña el desafío de la misma página. Leído en
+      `@angular/forms` 22. Cambio: «`'none'` retiene lo no verificado». Esfuerzo: chico.
+- [ ] **C15. 7/4 muestra un formulario sin su `required`.** En `4-signal-forms`, al código le falta
+      `required(t.correo)`, que la demo tiene. `email()` acepta el vacío, así que con lo que se lee el
+      formulario arrancaría válido, y en pantalla arranca en `false`. Cambio: sumar la línea.
+      Esfuerzo: chico.
+- [ ] **C16. El desafío del 11 cuenta 7 nodos que Angular 22 no revisa.** `zoneless-systems.ts` los
+      da con solo `provideZoneChangeDetection()`, pero desde la 22 los componentes son `OnPush` por
+      defecto. Medido con zone.js 0.16, 7 nodos y uno que lee: con Zone.js y el default, 1; con Zone.js
+      y `Eager`, 7; sin Zone.js, 1 en los dos casos. `desafios-contra-angular.spec.ts` saltea esa
+      posición, y es la única. Cambio: mostrar `changeDetection: ChangeDetectionStrategy.Eager` en el
+      código, comparar también esa posición y sacar la excepción del README. Esfuerzo: medio.
+- [ ] **C17. Tres detalles del código que se muestra.** Leídos contra los tipos de Angular 22.
+      Esfuerzo: chico.
+  - `1-input-output`: `output()` no es un signal, es un `OutputEmitterRef`. Decir «`input()` es un
+    signal; `output()` avisa al padre».
+  - `5-signal-rules`: le pasa un número a `includes`. Envolverlo en `String(…)`, como la demo.
+  - `level-6-resource/sub-levels/3-http-resource`: `withFetch()` está deprecado en la 22. Sacarlo.
+- [ ] **C18. Contraste de dos botones del capítulo 8.** Blanco sobre `bg-teal-600` da 3,74:1 (axe) en
+      `1-view-child` y `3-view-children`. Cambio: `bg-teal-700 hover:bg-teal-800`. Esfuerzo: chico.
+- [ ] **C19. La caja de variable, un `<button>` de verdad.** `components-atom/variable-box` es un
+      `div` con `role="button"` y cuatro manejadores para imitar el teclado. Sólo la usa la página 3/1.
+      Cambio: `<button type="button">` con su CSS, y el spec por click. Esfuerzo: chico.
+
 ## Revisado y descartado
 
 Para no volver a discutirlo sin un motivo nuevo:
