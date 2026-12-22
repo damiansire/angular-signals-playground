@@ -84,7 +84,7 @@ export class ReadOnlySignalsComponent {
     { line: $localize`// asReadonly(): solo lectura hacia afuera`, active: true },
     { line: $localize`monedas = this._monedas.asReadonly();`, active: true },
     { line: '', active: false },
-    { line: $localize`this._monedas.update((m) => m + 1); // ✅`, active: false },
-    { line: $localize`this.monedas.set(1000); // ❌ no compila`, active: false },
+    { line: $localize`this._monedas.update((m) => m + 1); // ✓`, active: false },
+    { line: $localize`this.monedas.set(1000); // ✗ no compila`, active: false },
   ];
 }

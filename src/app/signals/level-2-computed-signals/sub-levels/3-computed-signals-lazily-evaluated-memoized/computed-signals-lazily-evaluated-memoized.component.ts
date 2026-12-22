@@ -1,4 +1,6 @@
 import { Component, ChangeDetectionStrategy, computed, signal, viewChild } from '@angular/core';
+import { CodeLine } from '../../../../components-atom/component-atom.interface';
+import { CodeComponent } from '../../../../components-atom/code/code.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
 import { guiarConLaMano } from '../../../../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import { CircuitoComponent } from '../../../../components-draw/circuito/circuito.component';
@@ -17,7 +19,7 @@ const MERCADERIA = ['repuestos', 'combustible', 'semillas', 'cables'];
   selector: 'app-computed-signals-lazily-evaluated-memoized',
   templateUrl: './computed-signals-lazily-evaluated-memoized.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ManipulableSystemComponent, CircuitoComponent],
+  imports: [ManipulableSystemComponent, CircuitoComponent, CodeComponent],
 })
 export class ComputedSignalsLazilyEvaluatedMemoizedComponent {
   protected readonly textos = {
@@ -43,6 +45,8 @@ export class ComputedSignalsLazilyEvaluatedMemoizedComponent {
   readonly recuentos = signal(0);
   readonly miradas = signal(0);
   private readonly ultimaLectura = signal($localize`sin contar`);
+  /** The last touch made the computed run: its body lights up, and stays dark on a memoized look. */
+  private readonly acabaDeContar = signal(false);
   /** Angie asks for two touches, in order (J9): load something, then look at the board. */
   private readonly cargo = signal(false);
   private readonly miroDespues = signal(false);
@@ -74,8 +78,17 @@ export class ComputedSignalsLazilyEvaluatedMemoizedComponent {
     );
   }
 
+  readonly lines = computed<CodeLine[]>(() => [
+    { line: $localize`carga = signal(['repuestos']);`, active: false },
+    { line: $localize`tablero = computed(() => {`, active: false },
+    { line: $localize`  return contar(carga());`, active: this.acabaDeContar() },
+    { line: '});', active: false },
+  ]);
+
   mirar() {
+    const antes = this.recuentosReales;
     this.ultimaLectura.set(String(this.cuenta()));
+    this.acabaDeContar.set(this.recuentosReales > antes);
     this.miradas.update((n) => n + 1);
     this.recuentos.set(this.recuentosReales);
     this.circuito()?.reaccionar('tablero');
@@ -85,12 +98,14 @@ export class ComputedSignalsLazilyEvaluatedMemoizedComponent {
   cargar() {
     const siguiente = MERCADERIA[this.carga().length % MERCADERIA.length];
     this.carga.update((carga) => [...carga, siguiente]);
+    this.acabaDeContar.set(false);
     this.cargo.set(true);
   }
 
   /** Mismo valor: el signal lo compara, no invalida a nadie y por el cable no sale ningún pulso. */
   repetirCarga() {
     this.carga.set(this.carga());
+    this.acabaDeContar.set(false);
     this.circuito()?.reaccionar('carga');
   }
 }

@@ -8,11 +8,6 @@
         [enlaces]="enlaces()"
         (tocado)="alTocar($event)"
       />
-      <app-dependencies-status
-        [dependencies]="dependencies()"
-        [signalsInside]="signalsInside"
-        [computedName]="textos.envio"
-      ></app-dependencies-status>
       <div class="lab__fila">
         <app-event-history
           [title]="textos.recalculosDeEnvio"
@@ -28,7 +23,15 @@
         ></app-event-history>
       </div>
     </div>
-    <app-code [lines]="lines()"></app-code>
+    <!-- Next to the code it reads: under the circuit it pushed the challenge off the screen. -->
+    <div class="lab__codigos">
+      <app-code [lines]="lines()"></app-code>
+      <app-dependencies-status
+        [dependencies]="dependencies()"
+        [signalsInside]="signalsInside"
+        [computedName]="textos.envio"
+      ></app-dependencies-status>
+    </div>
   </div>
 </div>
 

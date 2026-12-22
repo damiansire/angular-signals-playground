@@ -42,6 +42,19 @@ describe('ComputedSignalsLazilyEvaluatedMemoizedComponent', () => {
     expect(component.recuentos()).toBe(1);
   });
 
+  it('the body of the computed lights up only on the look that made it run', () => {
+    const encendidas = () => component.lines().filter((l) => l.active).length;
+    expect(encendidas()).toBe(0);
+    component.mirar();
+    expect(encendidas()).toBe(1);
+    component.mirar();
+    expect(encendidas()).toBe(0);
+    component.cargar();
+    expect(encendidas()).toBe(0);
+    component.mirar();
+    expect(encendidas()).toBe(1);
+  });
+
   it('the hand asks to load, then to look at the board, then lets go', async () => {
     expect(guia()).toBe('[data-guia="cargar"]');
     host().querySelector<HTMLElement>(guia()!)!.click();

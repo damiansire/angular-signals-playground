@@ -84,7 +84,9 @@ export class WhatIsSignalsComponent {
 
   /** El cable nace con el envoltorio: una caja suelta no tiene a quién avisarle. */
   readonly enlaces = computed<EnlaceCircuito[]>(() =>
-    this.dataTypes().map((type) => ({ de: type.text, a: 'pantalla', vivo: type.isContainer })),
+    this.dataTypes()
+      .filter((type) => type.isContainer)
+      .map((type) => ({ de: type.text, a: 'pantalla' })),
   );
 
   constructor() {

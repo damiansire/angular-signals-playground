@@ -41,15 +41,13 @@ describe('WhatIsSignalsComponent', () => {
 
   it('al clickear una cajita se la convierte en un signal enchufado al consumidor', () => {
     expect(fixture.nativeElement.querySelectorAll('.ci__nodo--fuente').length).toBe(0);
-    expect(component.enlaces().filter((e) => e.vivo).length).toBe(0);
+    expect(component.enlaces()).toEqual([]);
 
     nodo('Number').click();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelectorAll('.ci__nodo--fuente').length).toBe(1);
-    expect(component.enlaces().filter((e) => e.vivo)).toEqual([
-      { de: 'Number', a: 'pantalla', vivo: true },
-    ]);
+    expect(component.enlaces()).toEqual([{ de: 'Number', a: 'pantalla' }]);
   });
 
   it('solo le llega al consumidor lo que está envuelto, y sin envolver el clic no le avisa', () => {
