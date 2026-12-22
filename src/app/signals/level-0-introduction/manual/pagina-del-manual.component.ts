@@ -43,6 +43,7 @@ const TOPE_DE_TOQUES = 16;
     '[class.pm-entera]': '!!datos?.pie',
     '[class.pm-pantalla]': 'enPantalla()',
     '[class.pm-en-portada]': 'enPortada()',
+    '(click)': 'traerElResultado($event)',
   },
 })
 export class PaginaDelManualComponent {
@@ -227,8 +228,9 @@ export class PaginaDelManualComponent {
    * On a phone the drawing that answers (`data-resultado`) sits below the fold: whoever touched the
    * code saw nothing change. The page moves only as much as the drawing needs.
    */
-  protected traerElResultado(): void {
+  protected traerElResultado(e: Event): void {
     if (!matchMedia('(max-width: 760px)').matches) return;
+    if (!this.pantalla()?.nativeElement.contains(e.target as Node)) return;
     this.marco()
       .nativeElement.querySelector('[data-resultado]')
       ?.scrollIntoView({ block: 'nearest', behavior: this.quieta ? 'auto' : 'smooth' });

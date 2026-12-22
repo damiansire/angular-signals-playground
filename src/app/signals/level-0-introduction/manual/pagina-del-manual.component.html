@@ -102,7 +102,7 @@
         <!-- The projection takes the whole free side of the sky and sizes the type; the hologram is
              only what is shown, lit by the beam, which aims at it. -->
         <div class="pm-pantalla">
-          <div #pantalla class="pm-holo" data-pantalla (click)="traerElResultado()">
+          <div #pantalla class="pm-holo" data-pantalla>
             @if (enPortada()) {
               <div class="pm-portada">
                 <ng-content select="[portada]" />
