@@ -225,8 +225,8 @@ export class EscenaZonaComponent extends EscenaDelManual {
       x: x + 82,
       y: y + 20,
       'text-anchor': 'end',
-      'font-family': 'Georgia, serif',
-      'font-size': 18,
+      'font-family': "'JetBrains Mono', Consolas, monospace",
+      'font-size': 17,
       fill: '#f2ecff',
     });
     // La marca de viejo, como en el panel de la ley 4: un signo de alerta al lado del número.

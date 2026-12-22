@@ -209,7 +209,7 @@ export class EscenaSignalComponent extends EscenaDelManual {
       x: x + ancho - 10,
       y: y + 18,
       'text-anchor': 'end',
-      'font-family': 'Georgia, serif',
+      'font-family': "'JetBrains Mono', Consolas, monospace",
       'font-size': 16,
       fill: '#f2ecff',
     });

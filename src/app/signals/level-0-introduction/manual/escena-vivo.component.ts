@@ -124,7 +124,9 @@ export class EscenaVivoComponent extends EscenaDelManual {
         y: w.ty,
         'text-anchor': 'middle',
         'font-family':
-          id === 'count' ? 'Georgia, serif' : 'var(--font-display, system-ui, sans-serif)',
+          id === 'count'
+            ? "'JetBrains Mono', Consolas, monospace"
+            : 'var(--font-display, system-ui, sans-serif)',
         'font-weight': id === 'count' ? 400 : 700,
         'font-size': w.letra,
         fill: id === 'title' ? PALETA.luz : '#f2ecff',

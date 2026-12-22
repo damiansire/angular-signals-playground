@@ -293,7 +293,9 @@ export class EscenaCostoComponent extends EscenaDelManual {
     const dibujo = gsap.timeline();
     this.dibujo = dibujo;
     const pulso =
-      this.flujo && t ? el(this.flujo, 'circle', { r: 4.5, fill: color, opacity: 0 }) : null;
+      this.flujo && t
+        ? el(this.flujo, 'circle', { cx: 0, cy: 0, r: 4.5, fill: color, opacity: 0 })
+        : null;
     for (const pieza of piezas) {
       if (!this.flujo) break;
       const trazo = el(this.flujo, 'path', {

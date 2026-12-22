@@ -117,7 +117,8 @@ export class EscenaAManoComponent extends EscenaDelManual {
         x: FILA.x + FILA.ancho - 46,
         y: y + 31,
         'text-anchor': 'end',
-        'font-family': 'Georgia, serif',
+        // Georgia's figures are old-style: its 0 is a small circle, read as the letter "o".
+        'font-family': "'JetBrains Mono', Consolas, monospace",
         'font-size': 24,
         fill: '#f2ecff',
       });
