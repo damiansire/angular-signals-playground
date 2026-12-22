@@ -233,13 +233,19 @@ export function dibujarNave(
   // Antena: sigue al cuerpo con retraso. Su luz titila cuando esa nave habla por radio.
   const antena = el(rig, 'g', { transform: 'translate(-6 -30)' });
   const alto = exploradora ? -46 : -32;
-  el(antena, 'path', {
-    d: `M0 0Q-3 ${alto / 2} -2 ${alto}`,
-    fill: 'none',
-    stroke: TINTA,
-    'stroke-width': 2.4,
-    'stroke-linecap': 'round',
-  });
+  // Painted over its ink: all ink, against the night sky its light floated loose above the ship.
+  for (const [stroke, ancho] of [
+    [TINTA, 4.4],
+    [p.claro, 2],
+  ] as const) {
+    el(antena, 'path', {
+      d: `M0 0Q-3 ${alto / 2} -2 ${alto}`,
+      fill: 'none',
+      stroke,
+      'stroke-width': ancho,
+      'stroke-linecap': 'round',
+    });
+  }
   let bandera: SVGPathElement | null = null;
   if (i === 0) {
     bandera = el(antena, 'path', {

@@ -111,7 +111,14 @@ let siguiente = 0;
         d="M-4 -38Q2 -52-4 -60Q-10 -66-17 -62"
         fill="none"
         stroke="#2b1b33"
-        stroke-width="2.6"
+        stroke-width="4.4"
+        stroke-linecap="round"
+      />
+      <path
+        d="M-4 -38Q2 -52-4 -60Q-10 -66-17 -62"
+        fill="none"
+        stroke="#d99a45"
+        stroke-width="2"
         stroke-linecap="round"
       />
       <circle class="rem__tinta rem__foco" cx="-18" cy="-61" r="4.8" />
