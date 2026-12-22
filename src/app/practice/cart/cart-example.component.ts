@@ -144,7 +144,7 @@ export class CartExampleComponent {
     codigoDelSubtotal: partes(
       $localize`subtotal = ${HUECO}:computed:(() =>
   catalogo.${HUECO}:reduce:((s, p) =>
-    s + p.${HUECO}:abrePropiedad:precio${HUECO}:cierraPropiedad: * qty()[p.${HUECO}:id:], ${HUECO}:cero:));`,
+    s + p.${HUECO}:abrePropiedad:precio${HUECO}:cierraPropiedad: * (qty()[p.${HUECO}:id:] ?? 0), ${HUECO}:cero:));`,
     ),
     envioGratisEsUnComputed: $localize`envioGratis es un computed: deriva del subtotal y resuelve el reto`,
     codigoDelEnvioGratis: partes(

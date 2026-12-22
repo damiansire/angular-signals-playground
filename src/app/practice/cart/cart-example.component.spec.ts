@@ -90,6 +90,27 @@ describe('CartExampleComponent', () => {
     });
   });
 
+  // The page teaches with this code: read it, run it, and it has to give what the cart shows.
+  it('el código del subtotal que se lee da el mismo número que el carrito', () => {
+    const fixture = create();
+    const c = fixture.componentInstance;
+    const leido = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-code="subtotal"]',
+    )!.textContent;
+    const correr = new Function(
+      'computed',
+      'qty',
+      'catalogo',
+      leido.replace('subtotal =', 'return'),
+    );
+    const catalogo = c.catalog.map((p) => ({ id: p.id, precio: p.price }));
+    const subtotal = correr((fn: () => number) => fn, c.qty, catalogo) as () => number;
+
+    c.qty.set({ cafe: 2 });
+    expect(c.subtotal()).toBeGreaterThan(0);
+    expect(subtotal()).toBe(c.subtotal());
+  });
+
   it('linkTo enciende el fragmento activo y unlink lo apaga', () => {
     const c = create().componentInstance;
     expect(c.linked()).toBeNull();

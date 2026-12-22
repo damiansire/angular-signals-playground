@@ -656,7 +656,7 @@
     "3444053939651065984": "qty = {$signal}({ {$abrePropiedad}coffee{$cierraPropiedad}: {$uno} });",
     "4495923122371871019": "// everything else is derived:",
     "6057005376896681516": "subtotal is a computed: derived from the cart, it feeds the subtotal row",
-    "1049662778466125269": "subtotal = {$computed}(() =>\n  catalog.{$reduce}((s, p) =>\n    s + p.{$abrePropiedad}price{$cierraPropiedad} * qty()[p.{$id}], {$cero}));",
+    "1347982154879261199": "subtotal = {$computed}(() =>\n  catalog.{$reduce}((s, p) =>\n    s + p.{$abrePropiedad}price{$cierraPropiedad} * (qty()[p.{$id}] ?? 0), {$cero}));",
     "7445800992989033252": "freeShipping is a computed: derives from subtotal, solves the challenge",
     "5741745846861421782": "freeShipping = {$computed}(() =>\n  subtotal() >= {$umbral});",
     "189815976717188586": "// saves itself, no ngOnDestroy:",
