@@ -175,6 +175,8 @@ const SEGUIR_EL_VIAJE = $localize`Seguir el viaje`;
 
 /** Cuánto dura el "¿seguro?" de "Empezar de cero" antes de volver a su estado normal. */
 const CONFIRMACION_DE_BORRADO_MS = 4000;
+/** A double click asked and answered in one gesture: the game was gone before the question was read. */
+const PREGUNTA_SIN_LEER_MS = 600;
 /** How long the radio hint waits after the manual's music starts, and how long it stays, in ms. */
 const ESPERA_AVISO_DE_RADIO_MS = 1800;
 const AVISO_DE_RADIO_MS = 7000;
@@ -292,7 +294,10 @@ function esDelEpilogo(capitulo: number): boolean {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // En `document`: un botón de la pantalla que se rehace al tocarlo deja el foco en el `body`.
-  host: { '(document:keydown)': 'teclaDelManual($event)' },
+  host: {
+    '(document:keydown)': 'teclaDelManual($event)',
+    '(document:keydown.escape)': 'dejarLaPartida()',
+  },
 })
 export class IntegradaVistaComponent {
   /**
@@ -1690,10 +1695,13 @@ export class IntegradaVistaComponent {
   /** "Empezar de cero" a la vista pide una segunda confirmación, que caduca sola. */
   protected readonly confirmandoBorrado = signal(false);
   private confirmacionBorrado: ReturnType<typeof setTimeout> | null = null;
+  private borradoPedidoEn = 0;
   protected pedirEmpezarDeCero(): void {
-    if (this.confirmacionBorrado) clearTimeout(this.confirmacionBorrado);
+    // Counted from the last press, not from the question: a held Enter repeats, and never says yes.
+    const desdeElUltimo = performance.now() - this.borradoPedidoEn;
+    this.borradoPedidoEn = performance.now();
     if (this.confirmandoBorrado()) {
-      this.empezarDeCero();
+      if (desdeElUltimo >= PREGUNTA_SIN_LEER_MS) this.empezarDeCero();
       return;
     }
     this.confirmandoBorrado.set(true);
@@ -1701,6 +1709,11 @@ export class IntegradaVistaComponent {
       () => this.confirmandoBorrado.set(false),
       CONFIRMACION_DE_BORRADO_MS,
     );
+  }
+  /** Escape says no: the question goes away at once instead of waiting out its time. */
+  protected dejarLaPartida(): void {
+    if (this.confirmacionBorrado) clearTimeout(this.confirmacionBorrado);
+    this.confirmandoBorrado.set(false);
   }
 
   /** Lo de atrás no recibe foco, clicks ni teclas mientras el viaje ocupa la pantalla. */

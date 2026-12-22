@@ -643,6 +643,34 @@ describe('IntegradaVistaComponent', () => {
       fixture.destroy();
     });
 
+    it('a double click, or a held Enter, asks before erasing the saved game but never says yes', async () => {
+      const fixture = await montar();
+      const vista = fixture.componentInstance as unknown as {
+        pedirEmpezarDeCero(): void;
+        empezarDeCero(): void;
+        confirmandoBorrado(): boolean;
+      };
+      const borrar = vi.spyOn(vista, 'empezarDeCero').mockReturnValue(undefined);
+      const ahora = vi.spyOn(performance, 'now');
+      const pedirEn = (ms: number): void => {
+        ahora.mockReturnValue(ms);
+        vista.pedirEmpezarDeCero();
+      };
+
+      for (const ms of [10_000, 10_120, 10_500, 10_900, 11_300]) pedirEn(ms);
+      expect(vista.confirmandoBorrado()).toBe(true);
+      expect(borrar).not.toHaveBeenCalled();
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(vista.confirmandoBorrado()).toBe(false);
+
+      pedirEn(20_000);
+      pedirEn(21_000);
+      expect(borrar).toHaveBeenCalledOnce();
+      ahora.mockRestore();
+      fixture.destroy();
+    });
+
     it('solving stays silent: the coins are counted when the next chapter opens (ADR 0039)', async () => {
       const fixture = await montar();
       const host: HTMLElement = fixture.nativeElement;
