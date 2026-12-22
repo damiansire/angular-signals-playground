@@ -8,7 +8,7 @@ import {
 
 const [VARIABLE, SIGNAL] = DECLARACIONES;
 
-describe('signals-change-detection (dominio "el signal avisa quién lo lee")', () => {
+describe('signals-change-detection (dominio "el signal avisa a quien lo lee")', () => {
   it('arranca con la variable común, y la otra es el signal', () => {
     expect(VARIABLE.esSignal).toBe(false);
     expect(SIGNAL.esSignal).toBe(true);
