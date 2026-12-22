@@ -503,12 +503,6 @@ body {
 .flex:has(> section > .lab__demo) app-code .font-mono {
   padding-block: 0.12rem;
 }
-.lab app-text-description p {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.4;
-  text-align: left;
-}
 .flex:has(> section > .lab__demo) > section:first-child {
   flex: 1 1 24rem;
   min-width: 0;
@@ -572,13 +566,6 @@ body {
   background: rgba(255, 253, 247, 0.72);
   border: 1.5px solid #8a8069;
   border-radius: 999px;
-}
-.lab .lab__rotulo {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #3d3729;
 }
 .lab .lab__lectura {
   margin: 0;
