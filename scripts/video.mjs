@@ -4,7 +4,7 @@
 //   node scripts/video.mjs <music|play> [--idioma en|es] [--salida file.mp4] [--hoja sheet.jpg]
 //                                       [--base url]
 //
-//   music  /music: the music starts, it rains, snows (Christmas only), clears, and a song is chosen.
+//   music  /music: the music starts, it rains, snows, clears, and a song is chosen.
 //   play   /play: the menu, a new game, the hill and the whole lore, up to the first ships.
 //
 // The default base is the published site and not the dev server: the bucket of the music only lets
@@ -39,7 +39,8 @@ const tocar = (p, sel) => p.locator(sel).first().click({ timeout: 8000 });
  */
 const VIDEOS = {
   music: {
-    ruta: 'music',
+    // It snows only from December to Epiphany; with `?navidad` the video can be made any day.
+    ruta: 'music?navidad',
     desde: 3.2,
     async pasos(p) {
       await esperar(p, 2200);
