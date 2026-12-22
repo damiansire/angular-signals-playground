@@ -11,7 +11,6 @@ import {
   guardarPartida,
   leerPartida,
   PARTIDA_VACIA,
-  subsEstablecidos,
   type Punto,
 } from './partida';
 
@@ -177,8 +176,6 @@ describe('partida', () => {
     p = conEstablecido(p, 1, 0);
     p = conEstablecido(p, 6, 1);
     expect([...conceptosEstablecidos(p)].sort()).toEqual([1, 6]);
-    expect([...subsEstablecidos(p, 1)].sort()).toEqual([0, 4]);
-    expect(subsEstablecidos(p, 5).size).toBe(0);
   });
 
   it('con el almacén bloqueado se juega igual: leer da vacía y guardar avisa que no pudo', () => {

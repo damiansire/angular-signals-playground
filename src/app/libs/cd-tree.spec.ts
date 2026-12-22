@@ -1,18 +1,6 @@
-import {
-  CD_NODES,
-  CD_EDGES,
-  SIGNAL_DEPENDENTS,
-  recheckedByZone,
-  recheckedBySignals,
-} from './cd-tree';
+import { CD_EDGES, CD_NODES, SIGNAL_DEPENDENTS } from './cd-tree';
 
 describe('cd-tree (árbol compartido Zone.js vs signals)', () => {
-  it('Zone.js re-chequea todos los nodos; signals solo los dependientes', () => {
-    expect(recheckedByZone()).toBe(7);
-    expect(recheckedBySignals()).toBe(2);
-    expect(recheckedBySignals()).toBeLessThan(recheckedByZone());
-  });
-
   it('cada arista conecta nodos que existen', () => {
     const ids = new Set(CD_NODES.map((n) => n.id));
     for (const edge of CD_EDGES) {

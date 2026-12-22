@@ -38,13 +38,3 @@ export const CD_EDGES: readonly CdEdge[] = [
 
 /** Los nodos que LEEN el estado que cambió (los dos `<p>` que muestran el valor). */
 export const SIGNAL_DEPENDENTS: readonly string[] = ['p', 'p2'];
-
-/** Zone.js no sabe qué cambió: re-chequea el árbol entero. */
-export function recheckedByZone(): number {
-  return CD_NODES.length;
-}
-
-/** Un signal avisa exactamente quién lo lee: solo esos se re-chequean. */
-export function recheckedBySignals(): number {
-  return SIGNAL_DEPENDENTS.length;
-}

@@ -290,16 +290,6 @@ export function conceptosEstablecidos(partida: Partida): ReadonlySet<number> {
   return conceptos;
 }
 
-/** Sub-niveles establecidos de un concepto, como índices desde 0. */
-export function subsEstablecidos(partida: Partida, concepto: number): ReadonlySet<number> {
-  const subs = new Set<number>();
-  for (const id of partida.establecidos) {
-    const par = parsearId(id);
-    if (par && par.concepto === concepto) subs.add(par.sub);
-  }
-  return subs;
-}
-
 /**
  * Lee y escribe contra un almacén real. En modo privado, con cuota llena o con el almacenamiento
  * bloqueado, `localStorage` tira al leer o al escribir: se juega igual, solo que sin guardar.
