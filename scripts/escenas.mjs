@@ -4,7 +4,7 @@
 //   npm start                                  the dev server, in another terminal
 //   npm run escenas                            every scene, desktop and phone
 //   npm run escenas -- cine planeta            only the scenes whose id starts with one of these
-//   npm run escenas -- --tamano ultra          another size (escritorio, celular, ultra, or several)
+//   npm run escenas -- --tamano ultra          another size (escritorio, ventana, celular, ultra)
 //   npm run escenas -- --base http://localhost:4300/ --salida pruebas/antes
 //   npm run escenas -- --lista                 the ids, without opening anything
 //
@@ -19,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 
 export const TAMANOS = {
   escritorio: { width: 1920, height: 1055 },
+  // The smallest desktop window the journey has to fit without scrolling.
+  ventana: { width: 1663, height: 875 },
   celular: { width: 390, height: 844 },
   ultra: { width: 3396, height: 1355 },
 };

@@ -80,9 +80,9 @@ Esto es lo que funciona:
   momento del juego (inicio, lore, prólogo, cinemáticas, las 36 páginas, el planeta y la práctica)
   en escritorio y celular, y deja una hoja por grupo en `pruebas/escenas/`. Mirala después de un
   cambio visual para encontrar lo que se rompió en una pantalla que no abriste. Para un grupo solo,
-  `npm run escenas -- cine`; para la pantalla ancha, `--tamano ultra`. Falla si una escena no abre o
-  la página tira un error; si se ve bien, lo decide quien mira. Un momento nuevo se suma a
-  `ESCENAS`, en `scripts/escenas.mjs`.
+  `npm run escenas -- cine`; para la pantalla ancha, `--tamano ultra`, y para la mitad de esa
+  pantalla, `--tamano ventana`. Falla si una escena no abre o la página tira un error; si se ve
+  bien, lo decide quien mira. Un momento nuevo se suma a `ESCENAS`, en `scripts/escenas.mjs`.
 - **Al terminar una revisión, actualizá `DESIGN-CHECKLIST.md`** con cada defecto
   detectado Y resuelto: es la regla del propio archivo, y es lo que evita que
   la familia de defectos vuelva.
