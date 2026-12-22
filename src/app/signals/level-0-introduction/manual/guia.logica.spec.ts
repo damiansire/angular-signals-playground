@@ -1,9 +1,4 @@
-import {
-  cajaDeLoQueDice,
-  puntaDeLaMano,
-  siguienteSinTocar,
-  sigueMostrando,
-} from './guia.logica';
+import { cajaDeLoQueDice, puntaDeLaMano, siguienteSinTocar, sigueMostrando } from './guia.logica';
 
 describe('siguienteSinTocar', () => {
   it('señala el primero del documento que falta, aunque se hayan tocado otros salteados', () => {
@@ -45,8 +40,9 @@ describe('cajaDeLoQueDice', () => {
   afterEach(() => document.body.replaceChildren());
 
   it('on a button as wide as its column it ends right after the words, not on the empty edge', () => {
-    const boton = montar('<button style="width:600px;text-align:left">correr</button>')
-      .firstElementChild!;
+    const boton = montar(
+      '<button style="width:600px;text-align:left">correr</button>',
+    ).firstElementChild!;
     const caja = cajaDeLoQueDice(boton);
     expect(boton.getBoundingClientRect().width).toBe(600);
     expect(caja.width).toBeLessThan(120);
