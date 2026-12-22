@@ -3,6 +3,9 @@
  * first lazy `import()` after the deploy asks for a file that is gone. Nothing waits for that error,
  * so the scene that needed the chunk froze on its last frame (the prologue's title, with no film
  * after it). Reloading loads the new version, and the saved game puts the player back where they were.
+ *
+ * Without a connection the same import fails the same way, and there a reload leaves the browser's
+ * error page instead of the game: that one waits for the network to come back.
  */
 
 /** What each engine says when a dynamic import's file does not load. */
@@ -39,9 +42,22 @@ export function puedeRecargar(ahora: number, ultimaRecarga: number | null): bool
 
 const CLAVE = 'version-nueva:recarga';
 
-/** Reloads once if `error` is a chunk of a version that is no longer published. */
+/** A stable reference: however many chunks fail offline, the window keeps a single listener. */
+function recargarConRed(evento: Event): void {
+  (evento.currentTarget as Window).location.reload();
+}
+
+/**
+ * Reloads once if `error` is a chunk of a version that is no longer published; offline, when the
+ * network is back. True when the error is taken care of.
+ */
 export function recargarSiEsOtraVersion(error: unknown, ventana: Window): boolean {
   if (!esArchivoDeOtraVersion(error)) return false;
+  if (!ventana.navigator.onLine) {
+    // No loop guard here: each of these reloads needs the network to have come back.
+    ventana.addEventListener('online', recargarConRed, { once: true });
+    return true;
+  }
   const ahora = Date.now();
   try {
     const guardada = ventana.sessionStorage.getItem(CLAVE);
