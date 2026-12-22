@@ -116,16 +116,19 @@ export class TripulacionComponent {
   private pedidoObjeto = 0;
   private montado = false;
   private vigiaDeLaPausa: MutationObserver | null = null;
+  private vigiaDeLaVista: IntersectionObserver | null = null;
+  private aLaVista = true;
   private movimiento: MediaQueryList | null = null;
 
   /**
-   * La vida de las naves sigue a la preferencia de movimiento y a la pausa de la barra, en vivo. La
-   * pausa la marca el recorrido con `.fondo-en-pausa` en un ancestro: se miran las clases de todos,
-   * porque este componente no sabe en qué pantalla vive.
+   * The ships' life follows the motion preference, the pause of the bar and whether they are on
+   * screen, live. The journey marks the pause with `.fondo-en-pausa` on an ancestor: the classes of
+   * all of them are watched, because this component does not know which screen it lives in. Scrolled
+   * out of view they went on writing some 640 attributes per second for nobody.
    */
   private readonly sincronizarVida = (): void => {
     const svg = this.lienzo().nativeElement;
-    const viva = !sinMovimiento() && !svg.closest('.fondo-en-pausa');
+    const viva = this.aLaVista && !sinMovimiento() && !svg.closest('.fondo-en-pausa');
     for (const n of this.naves) n.vivo(viva);
     this.objeto?.vivo(viva);
   };
@@ -139,6 +142,14 @@ export class TripulacionComponent {
     this.movimiento =
       typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
     this.movimiento?.addEventListener('change', this.sincronizarVida);
+  }
+
+  private vigilarLaVista(): void {
+    this.vigiaDeLaVista = new IntersectionObserver((avisos) => {
+      this.aLaVista = avisos[avisos.length - 1].isIntersecting;
+      this.sincronizarVida();
+    });
+    this.vigiaDeLaVista.observe(this.lienzo().nativeElement);
   }
 
   constructor() {
@@ -159,6 +170,7 @@ export class TripulacionComponent {
       });
       this.observador.observe(svg);
       this.vigilarLaPausa();
+      this.vigilarLaVista();
     });
     // Cambia la etapa sin desmontar la hoja: el objeto es otro, la tripulación es la misma.
     effect(() => {
@@ -174,6 +186,7 @@ export class TripulacionComponent {
     inject(DestroyRef).onDestroy(() => {
       this.observador?.disconnect();
       this.vigiaDeLaPausa?.disconnect();
+      this.vigiaDeLaVista?.disconnect();
       this.movimiento?.removeEventListener('change', this.sincronizarVida);
       this.apagar();
     });
