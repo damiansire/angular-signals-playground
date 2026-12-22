@@ -187,13 +187,18 @@
   font-size: 1.02rem;
   font-weight: 700;
 }
+/* Hung on the corner, on its own tag: inside the node it covered the end of the name. */
 .ci__candado {
   position: absolute;
-  top: -4px;
-  right: 2px;
-  width: 1.1rem;
-  height: 1.25rem;
-  color: #4a4436;
+  top: -0.7rem;
+  right: -0.6rem;
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0.22rem;
+  border: 2px solid #201d16;
+  border-radius: 50%;
+  background: #fffdf7;
+  color: #201d16;
 }
 
 @media (max-width: 600px) {

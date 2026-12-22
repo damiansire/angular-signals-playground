@@ -222,7 +222,10 @@ export class CircuitoComponent {
       const conectado = enlace.vivo !== false;
       const cable = this.cables.get(clave);
       if (!cable) {
-        const union = crearMuelle(conectado ? 1 : 0, 150, 11);
+        // One that appears in a circuit already on screen reaches its node; the first ones are there.
+        const nace = conectado && this.valoresPrevios !== null && !sinMovimiento();
+        const union = crearMuelle(conectado && !nace ? 1 : 0, 150, 11);
+        union.destino = conectado ? 1 : 0;
         this.cables.set(clave, { el, enlace, union, temblor: crearMuelle(0, 140, 7) });
         continue;
       }
