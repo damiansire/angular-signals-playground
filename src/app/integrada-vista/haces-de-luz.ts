@@ -60,16 +60,6 @@ export const FASES_DE_LA_DISOLUCION = {
 /** When the sun has swallowed the ribbons' tails, in the same units as the phases. */
 export const FIN_DE_LA_DISOLUCION = FASES_DE_LA_DISOLUCION.viaje + VIAJE_AL_SOL_MS / DISOLUCION_MS;
 
-export type FaseDeLaDisolucion = keyof typeof FASES_DE_LA_DISOLUCION;
-
-export function faseDeLaDisolucion(t: number): FaseDeLaDisolucion {
-  let fase: FaseDeLaDisolucion = 'inicio';
-  for (const [nombre, desde] of Object.entries(FASES_DE_LA_DISOLUCION)) {
-    if (t >= desde) fase = nombre as FaseDeLaDisolucion;
-  }
-  return fase;
-}
-
 /** `cubic-bezier(x1, y1, x2, y2)` as CSS reads it: progress for a moment of time, both 0 to 1. */
 export function curvaBezier(x1: number, y1: number, x2: number, y2: number): (t: number) => number {
   const eje = (a: number, b: number, s: number): number =>

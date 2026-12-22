@@ -1003,12 +1003,6 @@
 .pl__temas-lista::-webkit-scrollbar {
   display: none;
 }
-@keyframes pl-lista {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.96);
-  }
-}
 .pl__temas-lista button {
   display: flex;
   align-items: center;

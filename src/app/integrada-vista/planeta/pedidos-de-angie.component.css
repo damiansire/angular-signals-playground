@@ -182,14 +182,6 @@ svg {
   outline: 3px solid #3d2ecc;
   outline-offset: 2px;
 }
-.pd__oculto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 @media (prefers-reduced-motion: reduce) {
   .pd__fila li,
   .pd__pedir button {

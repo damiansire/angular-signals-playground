@@ -9,7 +9,6 @@ import {
   ejeRecto,
   FASES_DE_LA_DISOLUCION,
   FIN_DE_LA_DISOLUCION,
-  faseDeLaDisolucion,
   hacesDeLuz,
   type HacesDeLuz,
   VIAJE_AL_SOL_MS,
@@ -21,12 +20,9 @@ describe('la disolución en haces de luz', () => {
 
   it('dura lo pedido y recorre las seis fases en orden', () => {
     expect(DISOLUCION_MS).toBe(1400);
-    expect(faseDeLaDisolucion(0.1)).toBe('inicio');
-    expect(faseDeLaDisolucion(0.2)).toBe('resonancia');
-    expect(faseDeLaDisolucion(0.5)).toBe('disolucion');
-    expect(faseDeLaDisolucion(0.7)).toBe('haces');
-    expect(faseDeLaDisolucion(0.9)).toBe('viaje');
-    expect(faseDeLaDisolucion(FIN_DE_LA_DISOLUCION)).toBe('llegada');
+    const inicios = [F.inicio, F.resonancia, F.disolucion, F.haces, F.viaje, F.llegada];
+    expect(inicios).toHaveLength(Object.keys(F).length);
+    expect(inicios).toEqual([...inicios].sort((a, b) => a - b));
   });
 
   it('el viaje al sol dura lo suyo, después del cuerpo, en el mismo reloj', () => {

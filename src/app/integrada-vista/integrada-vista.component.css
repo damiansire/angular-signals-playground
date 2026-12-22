@@ -4,8 +4,6 @@
   --derived: #62c4ad;
   --effect: #ff5a4a;
   --ink-soft: #6a6355;
-  --capstone: #b8791f;
-  --serif: var(--font-editorial, 'Fraunces', Georgia, serif);
   --sans: var(--font-display, 'Archivo', system-ui, sans-serif);
   --mono: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
 
