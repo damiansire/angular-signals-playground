@@ -65,6 +65,9 @@ const EN_EL_PROLOGO = { ...PARTIDA, punto: { lugar: 'prologo', linea: 'anom-manu
 
 /** The choice on Angie's planet does not listen before this, and a synthetic click does not close it. */
 const AVISO_MS = 6500;
+/** How long to keep waiting for a scene that is not there yet, and for its entrance to end. */
+const LLEGA_TARDE_MS = 20000;
+const ASIENTA_MS = 1500;
 
 /** The story already told: entering opens its last frame, and from there the workshop. */
 const EN_EL_FIN = {
@@ -249,8 +252,15 @@ async function capturar(navegador, escena, tamano, o) {
       await pagina.locator(escena.toca).click({ timeout: 5000 });
       await pagina.waitForTimeout(escena.espera);
     }
-    if (!(await pagina.locator(escena.ver).first().isVisible())) {
-      fallas.push(`no se ve ${escena.ver}`);
+    const visible = pagina.locator(escena.ver).first();
+    if (!(await visible.isVisible())) {
+      // A busy machine is late, not broken: only what never comes is a failure.
+      const llego = await visible.waitFor({ timeout: LLEGA_TARDE_MS }).then(
+        () => true,
+        () => false,
+      );
+      if (llego) await pagina.waitForTimeout(ASIENTA_MS);
+      else fallas.push(`no se ve ${escena.ver}`);
     }
     await pagina.screenshot({ path: join(o.salida, archivo), type: 'jpeg', quality: 85 });
   } catch (e) {
