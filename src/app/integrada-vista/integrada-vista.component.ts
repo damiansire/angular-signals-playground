@@ -44,7 +44,12 @@ import {
   type MomentoDeLaPagina,
   type QuienDeLaHoja,
 } from './guion-del-viaje';
-import { manoALaVista, siguienteDeLaGuia, type EventoDeLaGuia } from './guia-del-viaje';
+import {
+  manoALaVista,
+  siguienteDeLaGuia,
+  type EventoDeLaGuia,
+  type ObjetivoDeLaPagina,
+} from './guia-del-viaje';
 import { GUIA_DE_LA_PAGINA } from '../components-atom/guia-de-la-pagina/guia-de-la-pagina';
 import {
   ManoGuiaComponent,
@@ -700,9 +705,8 @@ export class IntegradaVistaComponent {
   private dichosEnLaHoja = new Set<MomentoDeLaPagina>();
   private ultimaDeAngie: MomentoDeLaPagina | null = null;
   private charlaDeLaHoja: ReturnType<typeof setTimeout> | null = null;
-  /** What the page asks to touch next, as a selector inside it (`guiarConLaMano`). */
-  private readonly objetivoDeLaPagina = signal<string | null>(null);
-  private huboObjetivo = false;
+  /** What the page asks to touch next, told by the page itself (`guiarConLaMano`). */
+  private readonly objetivoDeLaPagina = signal<ObjetivoDeLaPagina>(undefined);
   protected readonly conGuia = computed(() => {
     const id = this.paginaActual()?.id;
     return this.libro().concepto !== undefined && !!id && conGuiaDeAngie(id);
@@ -711,8 +715,7 @@ export class IntegradaVistaComponent {
   protected readonly puntaDelViaje = signal<Punta | null>(null);
   protected readonly mostrandoEnLaHoja = signal(false);
   protected readonly muestraLaMano = computed(
-    () =>
-      this.conGuia() && manoALaVista(this.momentoDeLaHoja(), this.objetivoDeLaPagina() !== null),
+    () => this.conGuia() && manoALaVista(this.momentoDeLaHoja(), this.objetivoDeLaPagina()),
   );
 
   private decirEnLaHoja(momento: MomentoDeLaPagina): void {
@@ -726,7 +729,10 @@ export class IntegradaVistaComponent {
     if (linea.quien === 'mascota') this.ultimaDeAngie = momento;
     if (this.charlaDeLaHoja !== null) clearTimeout(this.charlaDeLaHoja);
     const dura = VOCES_GRABADAS[vozId]?.ms ?? 700 + palabrasDeLinea(linea.txt).length * 330;
-    this.charlaDeLaHoja = setTimeout(() => this.seguirLaGuia('termino'), dura + 450);
+    this.charlaDeLaHoja = setTimeout(() => {
+      this.charlaDeLaHoja = null;
+      this.seguirLaGuia('termino');
+    }, dura + 450);
   }
 
   private seguirLaGuia(evento: EventoDeLaGuia): void {
@@ -738,7 +744,7 @@ export class IntegradaVistaComponent {
       {
         momento: this.momentoDeLaHoja(),
         ultimaDeAngie: this.ultimaDeAngie,
-        faltaTocar: this.objetivoDeLaPagina() !== null,
+        objetivo: this.objetivoDeLaPagina(),
         dichos: this.dichosEnLaHoja,
       },
       evento,
@@ -752,8 +758,7 @@ export class IntegradaVistaComponent {
     this.momentoDeLaHoja.set(null);
     this.dichosEnLaHoja = new Set();
     this.ultimaDeAngie = null;
-    this.huboObjetivo = false;
-    this.objetivoDeLaPagina.set(null);
+    this.objetivoDeLaPagina.set(undefined);
     this.puntaDelViaje.set(null);
     this.decirEnLaHoja('llegada');
   }
@@ -763,11 +768,16 @@ export class IntegradaVistaComponent {
     this.seguirLaGuia('toco-a-angie');
   }
 
-  /** Once the page asked for something and has nothing left to ask, Angie says what to look at. */
-  private readonly alTocarTodo = effect(() => {
+  /** With nothing left to ask, Angie says what to look at; a page that came in late, she catches up. */
+  private readonly alCambiarElObjetivo = effect(() => {
     const objetivo = this.objetivoDeLaPagina();
-    if (objetivo !== null) this.huboObjetivo = true;
-    else if (this.huboObjetivo) untracked(() => this.seguirLaGuia('toco-todo'));
+    if (objetivo === undefined) return;
+    untracked(() => {
+      if (objetivo === null) this.seguirLaGuia('toco-todo');
+      if (this.momentoDeLaHoja() === 'llegada' && this.charlaDeLaHoja === null) {
+        this.seguirLaGuia('termino');
+      }
+    });
   });
 
   /** The hand is measured after the page paints: the target may be something it just drew. */
@@ -808,7 +818,7 @@ export class IntegradaVistaComponent {
     this.mostrandoEnLaHoja.set(true);
     let antes: string | null = null;
     for (let pasos = 0; ; pasos++) {
-      const ahora = this.objetivoDeLaPagina();
+      const ahora = this.objetivoDeLaPagina() ?? null;
       const objetivo = this.objetivoEnLaHoja();
       if (!sigueMostrando(antes, ahora, pasos, TOQUES_DE_MUESTRAME) || !objetivo) break;
       const punta = puntaDeLaMano(objetivo.getBoundingClientRect(), marco.getBoundingClientRect());

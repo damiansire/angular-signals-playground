@@ -1,11 +1,11 @@
-import { effect, inject, InjectionToken, type WritableSignal } from '@angular/core';
+import { effect, inject, InjectionToken } from '@angular/core';
 
 /**
  * Where a page of the journey says what to touch next, as a selector inside the page: the journey
  * sheet points the manual's hand at it (J9, ADR 0043). `null` once there is nothing left to show.
  * Only the sheet provides it; anywhere else (a test, a page mounted alone) nobody listens.
  */
-export const GUIA_DE_LA_PAGINA = new InjectionToken<WritableSignal<string | null>>(
+export const GUIA_DE_LA_PAGINA = new InjectionToken<{ set(objetivo: string | null): void }>(
   'GUIA_DE_LA_PAGINA',
 );
 

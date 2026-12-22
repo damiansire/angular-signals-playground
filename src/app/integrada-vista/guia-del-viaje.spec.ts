@@ -1,6 +1,11 @@
 import type { GuionDeLaPagina, MomentoDeLaPagina } from './guion-del-viaje';
 import { GUION_DEL_VIAJE } from './guion-del-viaje';
-import { manoALaVista, siguienteDeLaGuia, type EstadoDeLaGuia } from './guia-del-viaje';
+import {
+  manoALaVista,
+  siguienteDeLaGuia,
+  type EstadoDeLaGuia,
+  type ObjetivoDeLaPagina,
+} from './guia-del-viaje';
 
 const conGuia = GUION_DEL_VIAJE['1/1'];
 const sinGuia: GuionDeLaPagina = {
@@ -8,39 +13,48 @@ const sinGuia: GuionDeLaPagina = {
   resuelta: { quien: 'naveA', txt: 'Listo.' },
 };
 
+const ALGO = '[data-guia="algo"]';
+
 function estado(
   momento: MomentoDeLaPagina | null,
-  faltaTocar = true,
+  objetivo: ObjetivoDeLaPagina = ALGO,
   dichos: MomentoDeLaPagina[] = momento ? [momento] : [],
   ultimaDeAngie: MomentoDeLaPagina | null = null,
 ): EstadoDeLaGuia {
-  return { momento, faltaTocar, dichos: new Set(dichos), ultimaDeAngie };
+  return { momento, objetivo, dichos: new Set(dichos), ultimaDeAngie };
 }
 
 describe('siguienteDeLaGuia', () => {
   it('arrives, says what to touch, what to look at once touched, then brings up the challenge', () => {
     expect(siguienteDeLaGuia(conGuia, estado('llegada'), 'termino')).toBe('toca');
     expect(siguienteDeLaGuia(conGuia, estado('toca'), 'termino')).toBeNull();
-    expect(siguienteDeLaGuia(conGuia, estado('toca', false), 'toco-todo')).toBe('mira');
-    expect(siguienteDeLaGuia(conGuia, estado('mira', false), 'termino')).toBe('desafio');
-    expect(siguienteDeLaGuia(conGuia, estado('desafio', false), 'termino')).toBeNull();
-    expect(siguienteDeLaGuia(conGuia, estado('desafio', false), 'resolvio')).toBe('resuelta');
+    expect(siguienteDeLaGuia(conGuia, estado('toca', null), 'toco-todo')).toBe('mira');
+    expect(siguienteDeLaGuia(conGuia, estado('mira', null), 'termino')).toBe('desafio');
+    expect(siguienteDeLaGuia(conGuia, estado('desafio', null), 'termino')).toBeNull();
+    expect(siguienteDeLaGuia(conGuia, estado('desafio', null), 'resolvio')).toBe('resuelta');
   });
 
   it('touched before Angie asked: she goes straight to what to look at', () => {
-    expect(siguienteDeLaGuia(conGuia, estado('llegada', false), 'termino')).toBe('mira');
+    expect(siguienteDeLaGuia(conGuia, estado('llegada', null), 'termino')).toBe('mira');
+  });
+
+  it('waits for the page: a slow one is not a page with everything touched', () => {
+    const cargando = { ...estado('llegada'), objetivo: undefined };
+    expect(siguienteDeLaGuia(conGuia, cargando, 'termino')).toBeNull();
+    expect(siguienteDeLaGuia(conGuia, cargando, 'toco-a-angie')).toBeNull();
+    expect(manoALaVista('toca', undefined)).toBe(false);
   });
 
   it('going to the challenge first brings it up, only once', () => {
     expect(siguienteDeLaGuia(conGuia, estado('toca'), 'toco-el-desafio')).toBe('desafio');
-    const yaDicho = estado('mira', false, ['toca', 'desafio', 'mira'], 'mira');
+    const yaDicho = estado('mira', null, ['toca', 'desafio', 'mira'], 'mira');
     expect(siguienteDeLaGuia(conGuia, yaDicho, 'termino')).toBeNull();
     expect(siguienteDeLaGuia(conGuia, yaDicho, 'toco-el-desafio')).toBeNull();
   });
 
   it('a tap on Angie repeats her last line, or moves on if she has not spoken yet', () => {
     expect(siguienteDeLaGuia(conGuia, estado('llegada'), 'toco-a-angie')).toBe('toca');
-    const despues = estado('desafio', false, ['toca', 'mira', 'desafio'], 'mira');
+    const despues = estado('desafio', null, ['toca', 'mira', 'desafio'], 'mira');
     expect(siguienteDeLaGuia(conGuia, despues, 'toco-a-angie')).toBe('mira');
   });
 
@@ -58,9 +72,9 @@ describe('siguienteDeLaGuia', () => {
 
 describe('manoALaVista', () => {
   it('points only while Angie asks and something is left to touch', () => {
-    expect(manoALaVista('llegada', true)).toBe(false);
-    expect(manoALaVista('toca', true)).toBe(true);
-    expect(manoALaVista('toca', false)).toBe(false);
-    expect(manoALaVista('mira', true)).toBe(false);
+    expect(manoALaVista('llegada', ALGO)).toBe(false);
+    expect(manoALaVista('toca', ALGO)).toBe(true);
+    expect(manoALaVista('toca', null)).toBe(false);
+    expect(manoALaVista('mira', ALGO)).toBe(false);
   });
 });
