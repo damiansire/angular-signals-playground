@@ -812,6 +812,11 @@
   transform-origin: 60% 100%;
   rotate: calc(var(--inclina, 0deg) * -1);
 }
+/* In the farewell the camera comes 1.28 closer (`ini--de-cerca`) and the cloud grows with it: on a
+   phone it was cut by both edges. */
+.ini--saliendo .ini__burbuja {
+  font-size: max(0.8rem, min(calc(var(--w) * 0.068), 4.05cqw));
+}
 /* Al irse, los puntos esperan a que la nube se encoja: si se apagaban antes, quedaba la frase
    pelada un instante. */
 .ini__puntos i {
