@@ -23,6 +23,8 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
   hasta el capítulo 2. Lo que hay que resolver para armar la propuesta:
   - Cómo se junta con lo aprobado: la moneda del capítulo 1, la red de mercado del capítulo 2 y el
     hogar (H14) ya existen, y hoy la tripulación llega al planeta de Remache.
+  - La propuesta, capítulo por capítulo y con las cuentas de la moneda, está en
+    [el planeta base](./propuesta-el-planeta-base.md). Nada entra al juego sin el sí de Damian.
   - Si los conceptos se desbloquean construyendo, cambia la regla de no bloquear el avance
     ([ADR 0002](../adr/0002-capa-de-juego-cinematicas-partida-y-sonido.md)) y la de una moneda por
     desafío ([ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)).
