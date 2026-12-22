@@ -1,0 +1,130 @@
+import { Component, signal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { conEstablecido, conViajePagado, PARTIDA_VACIA, type Partida } from '../../libs/partida';
+import { signalsRoutesTree } from '../../signals/signals-routes-tree';
+import { OBRAS } from '../../libs/la-base';
+import { armarEscena, enElSuelo, ANGULOS } from './base-escena';
+import { BaseComponent } from './base.component';
+
+@Component({
+  imports: [BaseComponent],
+  template: `<app-base
+    [partida]="partida()"
+    [concepto]="concepto()"
+    [destino]="concepto() + 2"
+    [vistas]="vistas()"
+    (viajar)="viajes.set(viajes() + 1)"
+  />`,
+})
+class DuenoComponent {
+  readonly partida = signal<Partida>(PARTIDA_VACIA);
+  readonly concepto = signal(0);
+  readonly vistas = signal(0);
+  readonly viajes = signal(0);
+}
+
+const conPaginas = (concepto: number, paginas: readonly number[], p = PARTIDA_VACIA): Partida =>
+  paginas.reduce((q, s) => conEstablecido(q, concepto, s), p);
+const TESORERIA_ENTERA = conPaginas(0, [0, 1, 2, 3, 4, 5, 6]);
+
+describe('BaseComponent', () => {
+  let fixture: ComponentFixture<DuenoComponent>;
+  const raiz = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const cuantas = (selector: string): number => raiz().querySelectorAll(selector).length;
+  const placa = (i: number): string =>
+    (raiz().querySelectorAll('.base__placa')[i]?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const boton = (): HTMLButtonElement => raiz().querySelector<HTMLButtonElement>('.base__viajar')!;
+  const abrir = async (partida: Partida, concepto = 0, vistas = 0): Promise<void> => {
+    fixture = TestBed.createComponent(DuenoComponent);
+    fixture.componentInstance.partida.set(partida);
+    fixture.componentInstance.concepto.set(concepto);
+    fixture.componentInstance.vistas.set(vistas);
+    await fixture.whenStable();
+  };
+
+  describe('without movement', () => {
+    beforeEach(() => {
+      const real = window.matchMedia.bind(window);
+      vi.spyOn(window, 'matchMedia').mockImplementation((q) =>
+        q.includes('prefers-reduced-motion') ? { ...real(q), matches: true } : real(q),
+      );
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('a chapter solved raises the whole building, and the treasury holds what it paid', async () => {
+      await abrir(TESORERIA_ENTERA);
+      expect(cuantas('.obra__parte--falta')).toBe(0);
+      expect(placa(0)).toContain('monedas = signal(14)');
+      expect(boton().textContent).toContain('3');
+      expect(boton().textContent).not.toContain('fiado');
+    });
+
+    it('what was skipped stays dotted, and says how many parts there are', async () => {
+      await abrir(conPaginas(0, [0, 3]));
+      expect(cuantas('.base__tesoreria > .obra__parte--falta')).toBe(5);
+      expect(placa(0)).toContain('2 de 7');
+    });
+
+    it('with nothing solved the trip is on credit, and the button still leaves', async () => {
+      await abrir(PARTIDA_VACIA);
+      expect(boton().textContent).toContain('Viajar fiado');
+      boton().click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.viajes()).toBe(1);
+    });
+
+    it('the market reads the treasury: the same coins say whether the trip is covered', async () => {
+      const debe = conViajePagado(PARTIDA_VACIA, 2);
+      await abrir(conPaginas(1, [0, 1, 2], debe), 1);
+      expect(placa(0)).toContain('monedas = signal(3)');
+      expect(placa(1)).toContain('false');
+      await abrir(conPaginas(1, [0, 1, 2], conViajePagado(TESORERIA_ENTERA, 2)), 1);
+      expect(placa(0)).toContain('monedas = signal(17)');
+      expect(placa(1)).toContain('true');
+    });
+
+    it('a debt is told as a debt', async () => {
+      await abrir(conViajePagado(PARTIDA_VACIA, 2), 1);
+      expect(placa(0)).toContain('Debes 3');
+    });
+
+    it('a trip already paid is not charged again', async () => {
+      await abrir(conViajePagado(TESORERIA_ENTERA, 2));
+      expect(raiz().querySelector('.base__precio')).toBeNull();
+    });
+  });
+
+  it('leaving before the building is up shows it finished and leaves once', async () => {
+    await abrir(TESORERIA_ENTERA);
+    expect(placa(0)).toContain('0 de 7');
+    boton().click();
+    boton().click();
+    await fixture.whenStable();
+    expect(cuantas('.obra__parte--por-llegar')).toBe(0);
+    expect(placa(0)).toContain('monedas = signal(11)');
+    await vi.waitFor(() => expect(fixture.componentInstance.viajes()).toBe(1), 4000);
+  });
+});
+
+describe('the ground of the base', () => {
+  it('every building has a part per challenge of its chapter', () => {
+    for (const o of OBRAS)
+      expect(o.partes, o.id).toBe(signalsRoutesTree[o.concepto].subLevels?.length);
+  });
+
+  it('the buildings in sight fit the window, on a desktop and on a phone', () => {
+    for (const visor of [
+      { ancho: 1663, alto: 753 },
+      { ancho: 3396, alto: 1223 },
+      { ancho: 390, alto: 731 },
+    ])
+      for (const obras of [1, 2]) {
+        const { vista, giro } = armarEscena(visor, obras);
+        const deLaVista = obras === 1 ? ['tesoreria'] : ['tesoreria', 'mercado'];
+        for (const obra of deLaVista as (keyof typeof ANGULOS)[]) {
+          const { x } = enElSuelo(ANGULOS[obra], giro);
+          expect(Math.abs(x) + 116).toBeLessThan(vista.ancho / 2);
+        }
+      }
+  });
+});

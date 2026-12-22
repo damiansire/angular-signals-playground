@@ -687,7 +687,7 @@
           ><b>{{ libro().nombre }}</b></span
         >
         <span class="etapa__derecha">
-          @if (monedas().ahora > 0) {
+          @if (monedas().ahora !== 0) {
             @defer (on immediate) {
               <app-contador-de-monedas
                 class="etapa__monedas"
@@ -928,6 +928,21 @@
       (accion)="pedirEmpezarDeCero()"
       (taller)="irAlTallerDesdeElFin()"
       (termino)="alTerminarCinematica()"
+    />
+  }
+}
+<!-- The crew's base, outside the stage like the cinematic (ADR 0045). -->
+@if (telon()) {
+  <div class="telon" aria-hidden="true"></div>
+}
+@if (enLaBase(); as b) {
+  @defer (on immediate) {
+    <app-base
+      [partida]="partida()"
+      [concepto]="b.concepto"
+      [destino]="b.destino"
+      [vistas]="monedas().antes"
+      (viajar)="salirDeLaBase()"
     />
   }
 }

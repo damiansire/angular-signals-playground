@@ -120,6 +120,7 @@ import {
   conPrologo,
   conPunto,
   conViaje,
+  conViajePagado,
   conceptosEstablecidos,
   guardarPartida,
   PARTIDA_VACIA,
@@ -127,7 +128,9 @@ import {
   type LugarDelViaje,
   type Partida,
 } from '../libs/partida';
+import { obraDe } from '../libs/la-base';
 import { vestirLasNaves } from '../components-draw/tripulacion/hangar';
+import { BaseComponent } from './base/base.component';
 import { ContadorDeMonedasComponent } from './taller/contador-de-monedas.component';
 import { TallerComponent } from './taller/taller.component';
 import { CinematicaComponent } from './cinematicas/cinematica.component';
@@ -278,6 +281,7 @@ function esDelEpilogo(capitulo: number): boolean {
     RetratoDeNaveComponent,
     RemacheComponent,
     ManoGuiaComponent,
+    BaseComponent,
     ContadorDeMonedasComponent,
     TallerComponent,
   ],
@@ -517,13 +521,18 @@ export class IntegradaVistaComponent {
   }
 
   /**
-   * La colina está tapada mientras el viaje ocupa la pantalla entera: una cinemática o la hoja de una
-   * etapa, o el taller. Tapada, deja de dibujar, de sonar y de animar: debajo de una capa opaca seguía
-   * redibujándose, y con poca memoria de GPU a lo de arriba le faltaban tiles. El prólogo no la tapa:
-   * vive adentro de ella.
+   * The hill is covered while the journey takes the whole screen: a cinematic, the sheet of a stage,
+   * the base or the workshop. Covered, it stops drawing, sounding and animating: under an opaque layer
+   * it kept repainting, and with little GPU memory what was above it lost tiles. The prologue does not
+   * cover it: it lives inside.
    */
   protected readonly colinaTapada = computed(
-    () => this.cinematica() !== null || this.paginaSuelta() !== null || this.tallerAbierto(),
+    () =>
+      this.cinematica() !== null ||
+      this.paginaSuelta() !== null ||
+      this.enLaBase() !== null ||
+      this.telon() ||
+      this.tallerAbierto(),
   );
   /** Angie's radio: each bar draws its button and they all change the same music (ADR 0032). */
   protected readonly radio = crearRadio();
@@ -1522,6 +1531,7 @@ export class IntegradaVistaComponent {
     const cine = this.cinematica();
     if (cine) this.guardar(conCinematica(this.partida(), cine.capitulo));
     this.cinematica.set(null);
+    this.telon.set(false);
     this.escenarioInerte(false);
     const listo = this.alCerrarCinematica;
     this.alCerrarCinematica = null;
@@ -1550,7 +1560,10 @@ export class IntegradaVistaComponent {
             : momentoDelArco(etapaDe(capitulo)?.arco ?? 'I'),
     );
     await this.abrirCinematica(capitulo);
-    if (this.cinematica()?.capitulo !== capitulo) return;
+    if (this.cinematica()?.capitulo !== capitulo) {
+      this.telon.set(false);
+      return;
+    }
     await new Promise<void>((listo) => (this.alCerrarCinematica = listo));
   }
 
@@ -1577,8 +1590,10 @@ export class IntegradaVistaComponent {
           continue;
         }
         await this.leerEtapa(lugar.concepto, lugar.pagina);
+        const sigue = siguienteEtapa(lugar.concepto, subs);
+        await this.pasarPorLaBase(lugar.concepto, CAPITULO_DE_CONCEPTO[sigue.concepto]);
         if (cierraUnArco(lugar.concepto, subs)) await this.abrirElTaller();
-        lugar = siguienteEtapa(lugar.concepto, subs);
+        lugar = sigue;
       }
       if (!esElFin(lugar, subs)) {
         // El cierre: recargar acá vuelve a la revelación, no al principio del viaje.
@@ -1636,6 +1651,34 @@ export class IntegradaVistaComponent {
   private contarMonedas(): void {
     const ahora = saldoDe(this.partida());
     this.monedas.update((m) => ({ antes: m.ahora, ahora }));
+  }
+
+  /**
+   * The crew's base, when a chapter with a building closes (ADR 0045). Leaving it pays the trip to the
+   * next chapter, on credit if the coins are not enough: nothing here holds the journey back.
+   */
+  protected readonly enLaBase = signal<{
+    readonly concepto: number;
+    readonly destino: number;
+  } | null>(null);
+  private alSalirDeLaBase: (() => void) | null = null;
+  /** The night stays behind until the next cinematic is over: without it, a cream screen flashed. */
+  protected readonly telon = signal(false);
+  private async pasarPorLaBase(concepto: number, destino: number | undefined): Promise<void> {
+    if (!obraDe(concepto) || destino === undefined) return;
+    this.contarMonedas();
+    this.escenarioInerte(true);
+    this.enLaBase.set({ concepto, destino });
+    await new Promise<void>((listo) => (this.alSalirDeLaBase = listo));
+    this.alSalirDeLaBase = null;
+    this.guardar(conViajePagado(this.partida(), destino));
+    this.contarMonedas();
+    this.telon.set(true);
+    this.enLaBase.set(null);
+    this.escenarioInerte(false);
+  }
+  protected salirDeLaBase(): void {
+    this.alSalirDeLaBase?.();
   }
 
   /** The ships' workshop, at the end of an arc and from the story's last frame. */

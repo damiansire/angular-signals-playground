@@ -26,7 +26,10 @@ const ENTRE_MONEDAS_MS = 110;
       @for (golpe of [visto()]; track golpe) {
         <app-moneda class="contador__moneda" [class.contador__moneda--entra]="contando()" />
       }
-      <span aria-hidden="true">{{ visto() }}</span>
+      <span aria-hidden="true" [class.contador__saldo--debe]="visto() < 0">{{ visto() }}</span>
+      @if (visto() < 0) {
+        <span class="contador__debe" aria-hidden="true">{{ debes(-visto()) }}</span>
+      }
       <span class="sr-only">{{ rotulo() }}</span>
     </span>
   `,
@@ -37,6 +40,17 @@ const ENTRE_MONEDAS_MS = 110;
       gap: 0.4em;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+    /* With room, a debt is said; on a phone the bar only fits the number. */
+    @media (min-width: 40rem) {
+      .contador__saldo--debe {
+        display: none;
+      }
+    }
+    @media not (min-width: 40rem) {
+      .contador__debe {
+        display: none;
+      }
     }
     @media (prefers-reduced-motion: no-preference) {
       .contador__moneda--entra {
@@ -59,9 +73,13 @@ export class ContadorDeMonedasComponent {
 
   protected readonly visto = signal(0);
   protected readonly contando = signal(false);
-  protected readonly rotulo = computed(() =>
-    this.valor() === 1 ? $localize`1 moneda` : $localize`${this.valor()}:cuantas: monedas`,
-  );
+  /** Below zero there is a trip taken on credit (ADR 0045). */
+  protected readonly debes = (cuantas: number): string => $localize`Debes ${cuantas}:cuantas:`;
+  protected readonly rotulo = computed(() => {
+    const valor = this.valor();
+    if (valor < 0) return this.debes(-valor);
+    return valor === 1 ? $localize`1 moneda` : $localize`${valor}:cuantas: monedas`;
+  });
   private empezo = false;
 
   constructor() {

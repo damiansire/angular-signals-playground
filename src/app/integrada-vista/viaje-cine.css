@@ -22,6 +22,16 @@
   scroll-padding-block: calc(var(--barra-arriba) + 1rem) calc(var(--barra-abajo) + 1rem);
 }
 
+/* What is left of the base when the crew has flown away, with its bars, until the cinematic opens. */
+.telon {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  border-block: solid #1b1813;
+  border-block-width: clamp(40px, 6vh, 52px) clamp(60px, 8vh, 80px);
+  background: linear-gradient(#10123a, #2a2560 55%, #5a3f86);
+}
+
 /* ── La barra del capítulo ─────────────────────────────────────────────────────────────────── */
 .prologo__manual--viaje .prologo__manual-cabeza {
   position: sticky;

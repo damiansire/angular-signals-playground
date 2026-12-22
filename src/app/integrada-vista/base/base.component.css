@@ -1,0 +1,420 @@
+/* The base between two chapters (ADR 0045), between the bars of the cinematics and the workshop. The
+   drawing fills the screen and the code of each building lies on the ground, at its feet. */
+app-base {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: block;
+}
+.base {
+  --tinta: #2b1b33;
+  --barra: #1b1813;
+  --dorado: #f2c27a;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  background: #10123a;
+  font-family: var(--font-display, system-ui, sans-serif);
+  /* The display face sets its words almost touching at these sizes. */
+  word-spacing: 0.12em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ── Bars ── */
+.base__barra {
+  display: flex;
+  align-items: center;
+  min-height: clamp(40px, 6vh, 52px);
+  padding: 0 clamp(12px, 3vw, 36px);
+  background: var(--barra);
+  color: #efe6d6;
+}
+.base__barra--pie {
+  justify-content: flex-end;
+  min-height: clamp(60px, 8vh, 80px);
+}
+.base__titulo {
+  margin: 0;
+  font:
+    600 0.75rem/1 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  outline: none;
+}
+.base .base__viajar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.4rem 1.2rem;
+  border: 1px solid var(--dorado);
+  border-radius: 999px;
+  background: var(--dorado);
+  color: var(--barra);
+  font: 700 1rem/1.2 var(--font-display, system-ui, sans-serif);
+  word-spacing: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.base__viajar:hover {
+  background: #f7d39b;
+}
+.base__viajar:focus-visible {
+  outline: 2px solid #efe6d6;
+  outline-offset: 3px;
+}
+.base__precio {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── The planet ── */
+.base__escena {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(#10123a, #2a2560 55%, #5a3f86);
+}
+.base__cielo {
+  position: absolute;
+  inset: 0;
+}
+.base__cielo i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff8e4;
+}
+.base__mundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.base__suelo {
+  fill: #e9d8b4;
+  stroke: #3a342a;
+  stroke-width: 4;
+}
+.base__verde {
+  fill: #5fb08a;
+  transition: opacity 600ms ease-out;
+}
+.base__crateres {
+  fill: #7a5a2c;
+  opacity: 0.16;
+}
+.base__pasto {
+  scale: 1 0;
+}
+.base__pasto--crece {
+  scale: 1 1;
+}
+.base__hilo {
+  fill: none;
+  stroke: #6e4f24;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 15;
+}
+.base__aviso {
+  fill: #ffd873;
+  stroke: var(--tinta);
+  stroke-width: 3;
+}
+.base__bandera {
+  transform-origin: 3px -97px;
+}
+
+/* ── The buildings ── */
+.obra__parte > :is(path, rect, circle),
+.obra__campana path {
+  stroke: var(--tinta);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.obra__parte path:not([fill]) {
+  fill: none;
+}
+.obra__parte .obra__brillo {
+  stroke: #fff;
+  stroke-opacity: 0.65;
+  stroke-width: 5;
+}
+.obra__clavos {
+  fill: #f7dfa6;
+}
+.obra__parte .obra__manivela {
+  stroke: #cbbcf2;
+  stroke-width: 7;
+}
+.obra__parte .obra__llamada {
+  stroke: #8a4f1d;
+  stroke-width: 2.6;
+}
+.obra__campana {
+  transform-origin: -36px -168px;
+}
+.obra__valor {
+  fill: var(--tinta);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.obra__valor--claro {
+  fill: #fff8e6;
+}
+/* The balance lands with the box; with no box and no window, the night is behind it. */
+.obra__valor--por-llegar {
+  opacity: 0;
+}
+.obra__parte > .obra__luz {
+  fill: #6d6378;
+  transition: fill 200ms ease-out;
+}
+.obra__parte > .obra__luz--si {
+  fill: #6fe0b4;
+}
+/* Skipped: what is missing stays dotted, as every open debt in the journey (ADR 0002). */
+.obra__parte.obra__parte--falta > :is(path, rect, circle),
+.obra__parte.obra__parte--falta .obra__campana path {
+  fill: #efe3c8;
+  fill-opacity: 0.08;
+  stroke: #efe3c8;
+  stroke-width: 2.6;
+  stroke-dasharray: 4 8;
+}
+.obra__parte--falta :is(text, .obra__clavos, .obra__brillo) {
+  opacity: 0;
+}
+.obra__parte--por-llegar {
+  opacity: 0;
+}
+
+/* ── Who is there ── */
+.base__posado {
+  position: absolute;
+  inset: 0;
+}
+.base__remache {
+  position: absolute;
+  translate: -50% -89%;
+  rotate: calc(var(--giro) + 5deg);
+  transform-origin: 50% 90%;
+}
+.base__angie {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+/* ── The code at the feet of each building ── */
+.base__placa {
+  position: absolute;
+  translate: -50% 0;
+  display: grid;
+  gap: 0.35em;
+  justify-items: center;
+  /* As big as the drawing it names, and never smaller than what can be read on a phone. */
+  font-size: max(11.5px, 13.5 * var(--u));
+  color: var(--tinta);
+}
+.base__placa h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 0;
+  font-size: 1.35em;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.base__partes,
+.base__debe {
+  font-size: 0.72em;
+  font-weight: 700;
+}
+.base__partes {
+  opacity: 0.75;
+}
+.base__debe {
+  padding: 0.1em 0.6em;
+  border: 2px dashed #a3341f;
+  border-radius: 999px;
+  color: #8c2412;
+}
+.base__codigo {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8em;
+  padding: 0.6em 0.8em;
+  border-radius: 0.8em;
+  background: #221d33;
+  color: #cfc6e4;
+  word-spacing: normal;
+  font:
+    1em/1.45 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+}
+.base__codigo code {
+  font: inherit;
+  white-space: pre;
+}
+.base__codigo b {
+  padding: 0 0.4em;
+  border-radius: 0.4em;
+  color: #ffd873;
+}
+.base__codigo .tk-llamada {
+  color: #8fdcc7;
+}
+.base__codigo .tk-nombre {
+  color: #f0eaff;
+}
+.base__codigo .tk-numero {
+  color: #ffd873;
+}
+
+/* On a phone both codes do not fit side by side: the second one steps down. */
+@media (max-width: 40rem) and (max-aspect-ratio: 1/1) {
+  .base__placa--mercado .base__codigo {
+    margin-top: 2.9em;
+  }
+}
+/* Lying down there is no height for a step: they move apart, and closer to the ground's edge. */
+@media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
+  .base__placa {
+    margin-top: -0.5rem;
+    font-size: 10.5px;
+  }
+  .base__placa h3 {
+    font-size: 1.1em;
+  }
+  .base__placa--tesoreria {
+    translate: -58% 0;
+  }
+  .base__placa--mercado {
+    translate: -36% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .base__planeta {
+    transition: transform 900ms cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  .base__remache,
+  .base__placa {
+    transition:
+      left 900ms cubic-bezier(0.45, 0, 0.2, 1),
+      top 900ms cubic-bezier(0.45, 0, 0.2, 1),
+      rotate 900ms cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  .base__pasto {
+    transition: scale 700ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+  .base__bandera {
+    animation: base-flamea 2.6s ease-in-out infinite alternate;
+  }
+  .base__remache .rem__humo circle {
+    animation: base-humo 3.4s ease-out infinite;
+  }
+  .base__remache .rem__humo circle:nth-child(2) {
+    animation-delay: -1.1s;
+  }
+  .base__remache .rem__humo circle:nth-child(3) {
+    animation-delay: -2.2s;
+  }
+  /* They leave and the ground stays behind: the night is all that is left for the next cinematic. */
+  .base--sale .base__planeta {
+    translate: 0 var(--baja);
+    transition: translate 620ms 420ms cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  .base--sale .base__posado {
+    translate: 0 100%;
+    transition: translate 620ms 420ms cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  .base--sale .base__angie {
+    transform: translateX(120vw);
+    transition: transform 520ms 620ms cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  .base__angie {
+    animation: base-flota 3.2s ease-in-out infinite alternate;
+  }
+  .obra__parte--en-pie {
+    animation: base-cae 460ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+  .obra__campana--suena {
+    animation: base-suena 900ms ease-out both;
+  }
+  .base__codigo b {
+    animation: base-cambio 900ms ease-out;
+  }
+}
+@keyframes base-cae {
+  from {
+    opacity: 0;
+    translate: 0 -70px;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes base-suena {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: 24deg;
+  }
+  35% {
+    rotate: -19deg;
+  }
+  55% {
+    rotate: 12deg;
+  }
+  78% {
+    rotate: -6deg;
+  }
+}
+@keyframes base-flamea {
+  from {
+    transform: skewY(-3deg) scaleX(1);
+  }
+  to {
+    transform: skewY(4deg) scaleX(0.94);
+  }
+}
+@keyframes base-humo {
+  from {
+    opacity: 0.6;
+    transform: translateY(0) scale(0.7);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-34px) scale(1.4);
+  }
+}
+@keyframes base-flota {
+  from {
+    translate: -50% -48%;
+  }
+  to {
+    translate: -50% -54%;
+  }
+}
+@keyframes base-cambio {
+  from {
+    background: #ffd873;
+    color: #221d33;
+  }
+}

@@ -16,11 +16,10 @@ import { RetratoDeNaveComponent } from '../../components-draw/tripulacion/retrat
 import { azar } from '../../libs/azar';
 import { sinMovimiento } from '../../libs/muelle';
 import { conCompra, conParteDeFabrica, conPieza, conPuesta } from '../../libs/compras';
-import type { Partida } from '../../libs/partida';
+import { monedasGanadas, monedasGastadas, type Partida } from '../../libs/partida';
 import {
   PARTES,
   PIEZAS,
-  costoDe,
   piezaDe,
   type EquipoDeNave,
   type IdDePieza,
@@ -101,14 +100,20 @@ export class TallerComponent {
   readonly cambio = output<Partida>();
   readonly cerrar = output<void>();
 
-  protected readonly ganadas = computed(() => this.partida().establecidos.length);
-  protected readonly gastadas = computed(() => costoDe(this.partida().compradas));
+  protected readonly ganadas = computed(() => monedasGanadas(this.partida()));
+  protected readonly gastadas = computed(() => monedasGastadas(this.partida()));
   protected readonly saldo = computed(() => this.ganadas() - this.gastadas());
 
   /** The three computeds above, as they are shown. */
   protected readonly renglones = [
-    { codigo: $localize`ganadas = computed(() => resueltos().length)`, valor: this.ganadas },
-    { codigo: $localize`gastadas = computed(() => costo(compradas()))`, valor: this.gastadas },
+    {
+      codigo: $localize`ganadas = computed(() => resueltos().length + obras())`,
+      valor: this.ganadas,
+    },
+    {
+      codigo: $localize`gastadas = computed(() => costo(compradas()) + viajes())`,
+      valor: this.gastadas,
+    },
     { codigo: $localize`saldo = computed(() => ganadas() - gastadas())`, valor: this.saldo },
   ].map((r) => ({ ...r, tokens: tokensDeCodigo(r.codigo) }));
 

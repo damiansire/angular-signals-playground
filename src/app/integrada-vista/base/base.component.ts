@@ -1,0 +1,376 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  ViewEncapsulation,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { gsap } from 'gsap';
+import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
+import { RemacheComponent } from '../../components-draw/remache/remache.component';
+import { gradientesDeNaves } from '../../components-draw/tripulacion/nave-del-prologo';
+import { Tripulante } from '../../components-draw/tripulacion/tripulante';
+import { OBRAS, obraDe, partesEnPie, pasajeA, type Obra } from '../../libs/la-base';
+import { sinMovimiento } from '../../libs/muelle';
+import { saldoDe, type Partida } from '../../libs/partida';
+import { tokensDeCodigo } from '../../libs/resaltado-de-codigo';
+import { sonido } from '../../libs/sonido';
+import { el } from '../../libs/svg';
+import type { Visor } from '../cinematicas/camara';
+import { tocarEfecto } from '../efectos-grabados';
+import { MonedaComponent } from '../taller/moneda.component';
+import { ANGULOS, ESTRELLAS, FLORES, PASTO, RADIO, armarEscena, enElSuelo } from './base-escena';
+import { MercadoComponent } from './mercado.component';
+import { TesoreriaComponent, type EstadoDeParte } from './tesoreria.component';
+
+/** The screen settles first; then a part, its coin, and the next part. */
+const ANTES_MS = 750;
+const ANTES_DE_GIRAR_MS = 350;
+const GIRA_MS = 900;
+const ENTRE_PARTES_MS = 300;
+const ANTES_DEL_PAGO_MS = 480;
+const ENTRE_MONEDAS_MS = 120;
+/** The mouth of the hopper, from the foot of the treasury. */
+const TOLVA = { x: 24, y: -190 } as const;
+/** All the parts of the eleven buildings: with every one of them standing, the base is green. */
+const PARTES_DE_TODO = 36;
+const NOMBRES: Readonly<Record<Obra['id'], string>> = {
+  tesoreria: $localize`La tesorería`,
+  mercado: $localize`El mercado`,
+};
+/** Where each ship flies, and its size: the captain ahead. */
+const FORMACION = [
+  { i: 1, x: -104, y: -50, s: 0.5 },
+  { i: 2, x: -112, y: 50, s: 0.5 },
+  { i: 0, x: 0, y: 0, s: 0.66 },
+] as const;
+
+/**
+ * The base when a chapter closes (ADR 0045): the building of that chapter goes up part by part, one
+ * per challenge solved, and what the chapter paid goes into the treasury. Then the crew leaves for
+ * the next planet, and the trip is paid with those coins; if they are not enough, on credit.
+ *
+ * The buildings work as what they teach, with the signals of this very component: the treasury is
+ * `monedas`, and the market is `alcanza`, which reads it.
+ */
+@Component({
+  selector: 'app-base',
+  imports: [
+    MascotaVivaComponent,
+    MercadoComponent,
+    MonedaComponent,
+    RemacheComponent,
+    TesoreriaComponent,
+  ],
+  templateUrl: './base.component.html',
+  styleUrl: './base.component.css',
+  // The drawings of the buildings are components of their own, and share these styles.
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:pointermove)': 'mirar($event)' },
+})
+export class BaseComponent {
+  protected readonly textos = {
+    laBase: $localize`La base`,
+    viajar: $localize`Viajar`,
+    viajarFiado: $localize`Viajar fiado`,
+    monedas: $localize`monedas`,
+    debes: (cuantas: number) => $localize`Debes ${cuantas}:cuantas:`,
+    enPie: (hechas: number, partes: number) => $localize`${hechas}:hechas: de ${partes}:partes:`,
+  };
+  readonly partida = input.required<Partida>();
+  /** The position of the chapter that has just closed. */
+  readonly concepto = input.required<number>();
+  /** The number of the chapter the trip opens. */
+  readonly destino = input.required<number>();
+  /** The balance last seen on screen: the new coins are counted from there. */
+  readonly vistas = input(0);
+  readonly viajar = output<void>();
+
+  protected readonly pasaje = computed(() => pasajeA(this.destino()));
+  private readonly saldo = computed(() => saldoDe(this.partida()));
+  /** Already paid when they come back to a base they had left. */
+  protected readonly porPagar = computed(() =>
+    this.partida().viajes.includes(this.destino()) ? 0 : this.pasaje(),
+  );
+  protected readonly fiado = computed(() => this.porPagar() > this.saldo());
+
+  protected readonly monedas = linkedSignal(() => this.vistas());
+  protected readonly alcanza = computed(() => this.monedas() >= this.pasaje());
+
+  /** How many parts of the new building have landed so far. */
+  private readonly llegaron = signal(0);
+  private readonly nueva = computed(() => obraDe(this.concepto()));
+  protected readonly obras = computed(() =>
+    OBRAS.filter((o) => o.concepto <= this.concepto()).map((obra) => {
+      const enPie = partesEnPie(obra, this.partida().establecidos);
+      let orden = 0;
+      const estados = enPie.map((hecha): EstadoDeParte => {
+        if (!hecha) return 'falta';
+        return obra !== this.nueva() || orden++ < this.llegaron() ? 'en-pie' : 'por-llegar';
+      });
+      return {
+        id: obra.id,
+        nombre: NOMBRES[obra.id],
+        angulo: ANGULOS[obra.id],
+        estados,
+        hechas: estados.filter((e) => e === 'en-pie').length,
+        partes: obra.partes,
+      };
+    }),
+  );
+  protected readonly tesoreria = computed(() => this.obras().find((o) => o.id === 'tesoreria'));
+  protected readonly mercado = computed(() => this.obras().find((o) => o.id === 'mercado'));
+  /** The market reads the treasury once its counter stands: from there on, the thread is drawn. */
+  protected readonly hayHilo = computed(() => this.mercado()?.estados[0] === 'en-pie');
+  protected readonly terminada = signal(false);
+  protected readonly verde = computed(() =>
+    Math.min(1, (1.6 * this.obras().reduce((n, o) => n + o.hechas, 0)) / PARTES_DE_TODO),
+  );
+
+  protected readonly codigo = computed(() => ({
+    tesoreria: tokensDeCodigo($localize`monedas = signal(${this.monedas()}:saldo:)`),
+    mercado: tokensDeCodigo(
+      $localize`alcanza = computed(\n  () => monedas() >= ${this.pasaje()}:pasaje:\n)`,
+    ),
+  }));
+
+  private readonly visor = signal<Visor>({ ancho: 1600, alto: 720 });
+  /** The planet arrives as the last chapter left it, and turns until the new building is in sight. */
+  private readonly yaGiro = signal(false);
+  protected readonly escena = computed(() =>
+    armarEscena(this.visor(), this.obras().length, this.obras().length - (this.yaGiro() ? 0 : 1)),
+  );
+  protected readonly marco = computed(() => {
+    const { x, y, ancho, alto } = this.escena().vista;
+    return `${x} ${y} ${ancho} ${alto}`;
+  });
+  protected readonly radio = RADIO;
+  protected readonly angulos = ANGULOS;
+  protected readonly pasto = PASTO;
+  protected readonly flores = FLORES;
+  protected readonly estrellas = ESTRELLAS;
+
+  private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
+  private readonly lienzo = viewChild.required<ElementRef<HTMLElement>>('lienzo');
+  private readonly defs = viewChild.required<ElementRef<SVGDefsElement>>('defs');
+  private readonly flota = viewChild.required<ElementRef<SVGGElement>>('flota');
+  private readonly caen = viewChild.required<ElementRef<SVGGElement>>('caen');
+  private readonly hilo = viewChild<ElementRef<SVGPathElement>>('hilo');
+  private naves: Tripulante[] = [];
+  private timers: ReturnType<typeof setTimeout>[] = [];
+  /** Coins on their way to the box: they count when they land. */
+  private enElAire = 0;
+  protected readonly saliendo = signal(false);
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const caja = this.lienzo().nativeElement;
+      const medir = (): void =>
+        this.visor.set({ ancho: caja.clientWidth || 1600, alto: caja.clientHeight || 720 });
+      medir();
+      const observador = new ResizeObserver(medir);
+      observador.observe(caja);
+      destroyRef.onDestroy(() => observador.disconnect());
+
+      this.dibujarLaFlota();
+      this.titulo().nativeElement.focus({ preventScroll: true });
+      if (sinMovimiento() || this.obras().length < 2) this.yaGiro.set(true);
+      else this.luego(ANTES_DE_GIRAR_MS, () => this.yaGiro.set(true));
+      if (sinMovimiento()) this.darPorConstruida();
+      else this.construir();
+    });
+    destroyRef.onDestroy(() => {
+      this.limpiar();
+      for (const n of this.naves) n.apagar();
+      gsap.killTweensOf(this.caen().nativeElement.querySelectorAll('*'));
+    });
+  }
+
+  /** In the pixels of the screen, for what is not part of the drawing: the code, Remache, Angie. */
+  protected enPantalla(x: number, y: number): { readonly left: number; readonly top: number } {
+    const { vista, escala } = this.escena();
+    return { left: (x - vista.x) * escala, top: (y - vista.y) * escala };
+  }
+  protected suelo(angulo: number): { readonly left: number; readonly top: number } {
+    const p = enElSuelo(angulo, this.escena().giro);
+    return this.enPantalla(p.x, p.y);
+  }
+
+  /** From the foot of the treasury to the market's, under the grass. */
+  protected readonly caminoDelHilo = computed(() => {
+    const a = enElSuelo(ANGULOS.tesoreria + 5, 0);
+    const b = enElSuelo(ANGULOS.mercado - 5, 0);
+    return `M${a.x} ${a.y + 18}Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + 62} ${b.x} ${b.y + 18}`;
+  });
+
+  private dibujarLaFlota(): void {
+    const defs = this.defs().nativeElement;
+    gradientesDeNaves(defs, 'base');
+    this.naves = FORMACION.map(({ i, x, y, s }) => {
+      const g = el(this.flota().nativeElement, 'g', {
+        transform: `translate(${x} ${y}) scale(${s})`,
+      });
+      return new Tripulante(g, i, defs, 'base');
+    });
+  }
+
+  protected mirar(e: PointerEvent): void {
+    for (const n of this.naves) n.mirar(e.clientX, e.clientY);
+  }
+
+  private luego(ms: number, hacer: () => void): void {
+    this.timers.push(setTimeout(hacer, ms));
+  }
+  private limpiar(): void {
+    for (const t of this.timers) clearTimeout(t);
+    this.timers = [];
+  }
+
+  private cuantasEnPie(): number {
+    const obra = this.nueva();
+    return obra ? partesEnPie(obra, this.partida().establecidos).filter(Boolean).length : 0;
+  }
+
+  /**
+   * Each part lands with the coin its challenge paid; a finished building rings, and pays its parts
+   * again. The coins already counted before (a reload in the middle of the chapter) do not fall twice.
+   */
+  private construir(): void {
+    const partes = this.cuantasEnPie();
+    const entera = partes === this.nueva()?.partes;
+    let nuevas = this.saldo() - this.monedas();
+    if (nuevas < 0) this.monedas.set(this.saldo());
+    let ms = this.obras().length < 2 ? ANTES_MS : ANTES_DE_GIRAR_MS + GIRA_MS;
+    for (let k = 0; k < partes; k++, ms += ENTRE_PARTES_MS) {
+      const paga = nuevas-- > 0;
+      this.luego(ms, () => {
+        this.llegaron.update((n) => n + 1);
+        if (paga) this.echarUnaMoneda();
+      });
+    }
+    if (entera)
+      this.luego(ms, () => {
+        this.terminada.set(true);
+        this.naves.forEach((n, k) => {
+          n.animoUnRato('contenta', 1.6);
+          n.saltito(16, 0.09 * k);
+        });
+      });
+    ms += ANTES_DEL_PAGO_MS;
+    for (; nuevas > 0; nuevas--, ms += ENTRE_MONEDAS_MS)
+      this.luego(ms, () => this.echarUnaMoneda());
+  }
+
+  /** Everything where it ends up, for who does not want movement and for who does not wait. */
+  private darPorConstruida(): void {
+    this.limpiar();
+    gsap.killTweensOf(this.caen().nativeElement.querySelectorAll('*'));
+    this.caen().nativeElement.replaceChildren();
+    this.enElAire = 0;
+    this.yaGiro.set(true);
+    this.llegaron.set(this.cuantasEnPie());
+    this.monedas.set(this.saldo());
+    this.terminada.set(this.cuantasEnPie() === this.nueva()?.partes);
+  }
+
+  private dibujarMoneda(x: number, y: number): SVGGElement {
+    const g = el(this.caen().nativeElement, 'g', { transform: `translate(${x} ${y})` });
+    const moneda = el(g, 'g');
+    el(moneda, 'circle', { r: 15, fill: '#f5b942', stroke: '#4b2a14', 'stroke-width': 3 });
+    el(moneda, 'circle', { r: 10, fill: '#ffd873' });
+    return moneda;
+  }
+
+  private echarUnaMoneda(): void {
+    this.enElAire++;
+    const moneda = this.dibujarMoneda(TOLVA.x, TOLVA.y);
+    gsap.fromTo(
+      moneda,
+      { y: -250, scaleX: 0.3 },
+      {
+        y: 0,
+        scaleX: 1,
+        duration: 0.42,
+        ease: 'power2.in',
+        onComplete: () => {
+          moneda.parentNode?.removeChild(moneda);
+          if (this.enElAire === 0) return;
+          this.enElAire--;
+          this.monedas.update((n) => n + 1);
+          this.avisar();
+        },
+      },
+    );
+  }
+
+  /** The treasury changed: it feels it, and tells whoever reads it, along the thread. */
+  private avisar(): void {
+    if (sinMovimiento()) return;
+    const caja = this.lienzo().nativeElement.querySelector('.base__tesoreria');
+    if (caja)
+      gsap
+        .timeline()
+        .to(caja, { scaleY: 0.95, scaleX: 1.03, svgOrigin: '0 0', duration: 0.05 })
+        .to(caja, { scaleY: 1, scaleX: 1, duration: 0.3, ease: 'elastic.out(1.1, 0.5)' });
+    const hilo = this.hilo()?.nativeElement;
+    if (!hilo) return;
+    const largo = hilo.getTotalLength();
+    const punto = el(hilo.parentElement!, 'circle', { r: 9, class: 'base__aviso' });
+    const va = { t: 0 };
+    gsap.to(va, {
+      t: 1,
+      duration: 0.5,
+      ease: 'power1.inOut',
+      onUpdate: () => {
+        const p = hilo.getPointAtLength(va.t * largo);
+        punto.setAttribute('cx', String(p.x));
+        punto.setAttribute('cy', String(p.y));
+      },
+      onComplete: () => punto.remove(),
+    });
+  }
+
+  /** The fare leaves the box, and the crew leaves with it. */
+  protected salir(): void {
+    if (this.saliendo()) return;
+    this.saliendo.set(true);
+    if (!tocarEfecto('toque')) sonido().efecto('toque');
+    this.darPorConstruida();
+    const pasaje = this.porPagar();
+    if (sinMovimiento()) {
+      this.viajar.emit();
+      return;
+    }
+    if (pasaje > 0) {
+      this.monedas.update((n) => n - pasaje);
+      this.avisar();
+      if (!this.fiado())
+        for (let k = 0; k < pasaje; k++) {
+          const moneda = this.dibujarMoneda(TOLVA.x, TOLVA.y);
+          gsap.to(moneda, {
+            x: 40 + k * 34,
+            y: -170 - k * 22,
+            opacity: 0,
+            duration: 0.55,
+            delay: k * 0.07,
+            ease: 'power2.out',
+          });
+        }
+    }
+    const { vista, naves } = this.escena();
+    const lejos = vista.ancho / (FORMACION[0].s * naves.escala);
+    void Promise.all(this.naves.map((n, k) => n.irse(lejos, 0.45 + 0.08 * k))).then(() =>
+      this.viajar.emit(),
+    );
+  }
+}

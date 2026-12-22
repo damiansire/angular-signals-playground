@@ -38,6 +38,7 @@ describe('IntegradaVistaComponent', () => {
       alTerminarCinematica(): void;
       leerEtapa(concepto: number, desde: number): Promise<void>;
       mostrarElFin(): Promise<void>;
+      pasarPorLaBase(concepto: number, destino: number | undefined): Promise<void>;
     };
 
   /** Abre la hoja de una etapa y devuelve su `.subhost`, donde se monta la pantalla. */
@@ -683,6 +684,43 @@ describe('IntegradaVistaComponent', () => {
       await vi.waitFor(() =>
         expect(host.querySelector('app-contador-de-monedas')?.textContent).toContain('1 moneda'),
       );
+      fixture.destroy();
+    });
+
+    it('a chapter with a building goes by the base, and leaving pays the trip once (ADR 0045)', async () => {
+      const fixture = await montar();
+      const host: HTMLElement = fixture.nativeElement;
+      const salir = async (): Promise<void> => {
+        const pasa = viaje(fixture).pasarPorLaBase(0, 2);
+        // A deferred block is in the DOM before its first update: the plate says it is ready.
+        await vi.waitFor(() => expect(host.querySelector('.base__placa')).not.toBeNull());
+        expect(host.querySelector('.telon')).toBeNull();
+        host.querySelector<HTMLButtonElement>('.base__viajar')!.click();
+        await pasa;
+        await fixture.whenStable();
+      };
+      for (let vez = 0; vez < 2; vez++) {
+        await salir();
+        const guardado = JSON.parse(localStorage.getItem(CLAVE) ?? '{}');
+        expect(guardado.viajes).toEqual([2]);
+        expect(host.querySelector('app-base')).toBeNull();
+        // The night waits for the cinematic, and leaves with it.
+        expect(host.querySelector('.telon')).not.toBeNull();
+        await viaje(fixture).abrirCinematica(2);
+        await fixture.whenStable();
+        viaje(fixture).alTerminarCinematica();
+        await fixture.whenStable();
+        expect(host.querySelector('.telon')).toBeNull();
+      }
+      fixture.destroy();
+    });
+
+    it('a chapter without a building goes straight on', async () => {
+      const fixture = await montar();
+      await viaje(fixture).pasarPorLaBase(3, 5);
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('app-base')).toBeNull();
+      expect(JSON.parse(localStorage.getItem(CLAVE) ?? '{}').viajes ?? []).toEqual([]);
       fixture.destroy();
     });
 
