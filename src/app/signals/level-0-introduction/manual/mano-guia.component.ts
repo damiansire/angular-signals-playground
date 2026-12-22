@@ -10,14 +10,12 @@ import {
 } from '@angular/core';
 import { gsap } from 'gsap';
 import { sinMovimiento } from '../../../libs/muelle';
+import { YEMA, type Apoyo } from './guia.logica';
 
 /** Lo que la mano espera para entrar: primero se lee la ley. */
 const DEMORA_DE_ENTRADA_MS = 1200;
 
-export interface Punta {
-  readonly x: number;
-  readonly y: number;
-}
+export type Punta = Apoyo;
 
 /**
  * La mano del manual: un guante de papel que señala lo próximo que hay que tocar y lo toca de
@@ -30,7 +28,7 @@ export interface Punta {
     <div #mano class="mano" aria-hidden="true">
       <span #onda class="mano__onda"></span>
       <svg #guante class="mano__guante" viewBox="0 0 64 72" overflow="visible">
-        <g transform="rotate(-28 20 4)">
+        <g #giro>
           <rect class="mano__puno" x="15" y="58" width="28" height="11" rx="3" />
           <rect class="mano__papel" x="9" y="30" width="38" height="31" rx="12" />
           <rect class="mano__papel" x="26" y="28" width="11" height="15" rx="5.5" />
@@ -121,6 +119,7 @@ export class ManoGuiaComponent {
 
   private readonly mano = viewChild.required<ElementRef<HTMLElement>>('mano');
   private readonly guante = viewChild.required<ElementRef<SVGSVGElement>>('guante');
+  private readonly giro = viewChild.required<ElementRef<SVGGElement>>('giro');
   private readonly onda = viewChild.required<ElementRef<HTMLElement>>('onda');
   private visible = false;
   /** Hasta cuándo espera para entrar, en el reloj de `performance.now()`; `null` si no espera. */
@@ -139,7 +138,11 @@ export class ManoGuiaComponent {
     inject(DestroyRef).onDestroy(() => {
       this.amague?.kill();
       this.viaje?.kill();
-      gsap.killTweensOf([this.mano().nativeElement, this.guante().nativeElement]);
+      gsap.killTweensOf([
+        this.mano().nativeElement,
+        this.guante().nativeElement,
+        this.giro().nativeElement,
+      ]);
     });
   }
 
@@ -155,6 +158,7 @@ export class ManoGuiaComponent {
     const guante = this.guante().nativeElement;
     if (sinMovimiento()) {
       gsap.set(mano, { x: punta.x, y: punta.y, autoAlpha: 1, scale: 1 });
+      this.girar(punta.giro, 0);
       tocar();
       this.visible = true;
       this.soltar();
@@ -171,7 +175,8 @@ export class ManoGuiaComponent {
       if (!this.visible || (this.entraEn !== null && this.entraEn > performance.now())) {
         tl.set(mano, { x: punta.x + 40, y: punta.y + 40 });
         tl.to(mano, { autoAlpha: 1, scale: 1, duration: 0.2, ease: 'back.out(2)' });
-      }
+        this.girar(punta.giro, 0);
+      } else this.girar(punta.giro, 0.38);
       this.entraEn = null;
       this.visible = true;
       tl.to(mano, { x: punta.x, y: punta.y, duration: 0.38, ease: 'power2.inOut' })
@@ -198,6 +203,7 @@ export class ManoGuiaComponent {
     this.viaje?.kill();
     if (sinMovimiento()) {
       gsap.set(mano, { x: punta.x, y: punta.y, autoAlpha: 1 });
+      this.girar(punta.giro, 0);
       this.visible = true;
       return;
     }
@@ -208,6 +214,7 @@ export class ManoGuiaComponent {
       // página vuelve a medir mientras espera (lo hace al terminar de entrar la demo), sigue
       // esperando lo que le falta: antes ese viaje la traía enseguida, a medio segundo de la ley.
       gsap.set(mano, { x: punta.x + 36, y: punta.y + 44, scale: 0.4, autoAlpha: 0 });
+      this.girar(punta.giro, 0);
       this.viaje = gsap.to(mano, {
         x: punta.x,
         y: punta.y,
@@ -221,6 +228,7 @@ export class ManoGuiaComponent {
     } else {
       // Con la escala y la opacidad: si la página re-mide mientras la mano entra, este viaje corta
       // la entrada, y sin ellas la mano quedaba invisible.
+      this.girar(punta.giro, 0.45);
       this.viaje = gsap.to(mano, {
         x: punta.x,
         y: punta.y,
@@ -232,6 +240,17 @@ export class ManoGuiaComponent {
       });
     }
     this.visible = true;
+  }
+
+  /** The hand turns around its fingertip, which never leaves the spot it points at. */
+  private girar(giro: number, duration: number): void {
+    gsap.to(this.giro().nativeElement, {
+      rotation: giro,
+      svgOrigin: `${YEMA.x} ${YEMA.y}`,
+      duration,
+      ease: 'power2.inOut',
+      overwrite: true,
+    });
   }
 
   private irse(): void {

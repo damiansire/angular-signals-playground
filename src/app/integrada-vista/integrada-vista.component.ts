@@ -61,8 +61,8 @@ import {
 type ManoDelViaje = ManoGuiaComponent;
 type HojaDelHueco = HojaDelHuecoComponent;
 import {
-  cajaDeLoQueDice,
-  puntaDeLaMano,
+  dondeApoya,
+  mismoApoyo,
   sigueMostrando,
 } from '../signals/level-0-introduction/manual/guia.logica';
 import { guionDelManual, idDeLineaDelManual, type MomentoDelManual } from './guion-del-manual';
@@ -844,9 +844,8 @@ export class IntegradaVistaComponent {
       this.puntaDelViaje.set(null);
       return;
     }
-    const punta = puntaDeLaMano(cajaDeLoQueDice(objetivo), marco.getBoundingClientRect());
-    const antes = this.puntaDelViaje();
-    if (antes?.x !== punta.x || antes?.y !== punta.y) this.puntaDelViaje.set(punta);
+    const punta = dondeApoya(objetivo, marco);
+    if (!mismoApoyo(this.puntaDelViaje(), punta)) this.puntaDelViaje.set(punta);
   }
 
   /** "Muéstrame": the hand touches what the page points at, one by one, as in the manual. */
@@ -863,7 +862,7 @@ export class IntegradaVistaComponent {
       const ahora = this.objetivoDeLaPagina() ?? null;
       const objetivo = this.objetivoEnLaHoja();
       if (!sigueMostrando(antes, ahora, pasos, TOQUES_DE_MUESTRAME) || !objetivo) break;
-      const punta = puntaDeLaMano(cajaDeLoQueDice(objetivo), marco.getBoundingClientRect());
+      const punta = dondeApoya(objetivo, marco);
       await mano.tocar(punta, () => objetivo.click());
       antes = ahora;
       await new Promise((listo) => setTimeout(listo, 320));

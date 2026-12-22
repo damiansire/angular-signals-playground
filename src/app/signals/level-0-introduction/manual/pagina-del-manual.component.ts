@@ -20,7 +20,7 @@ import { sinMovimiento } from '../../../libs/muelle';
 import { VueloDeLaNave } from './vuelo-de-la-nave';
 import { PAGINA_DEL_MANUAL } from './pagina-del-manual';
 import { ManoGuiaComponent, type Punta } from './mano-guia.component';
-import { cajaDeLoQueDice, puntaDeLaMano, sigueMostrando } from './guia.logica';
+import { dondeApoya, mismoApoyo, sigueMostrando } from './guia.logica';
 
 /** Cuántos toques hace "Mostrame" como mucho: el árbol más largo del manual tiene nueve tags. */
 const TOPE_DE_TOQUES = 16;
@@ -248,12 +248,8 @@ export class PaginaDelManualComponent {
       this.punta.set(null);
       return;
     }
-    const punta = puntaDeLaMano(
-      cajaDeLoQueDice(objetivo),
-      this.marco().nativeElement.getBoundingClientRect(),
-    );
-    const antes = this.punta();
-    if (antes?.x !== punta.x || antes?.y !== punta.y) this.punta.set(punta);
+    const punta = dondeApoya(objetivo, this.marco().nativeElement);
+    if (!mismoApoyo(this.punta(), punta)) this.punta.set(punta);
   }
 
   /** Toca lo que la demo señala, uno por uno, hasta que no señala nada nuevo. */
@@ -265,10 +261,7 @@ export class PaginaDelManualComponent {
       const ahora = this.guia();
       const objetivo = this.objetivo(ahora);
       if (!sigueMostrando(antes, ahora, pasos, TOPE_DE_TOQUES) || !objetivo) break;
-      const punta = puntaDeLaMano(
-        cajaDeLoQueDice(objetivo),
-        this.marco().nativeElement.getBoundingClientRect(),
-      );
+      const punta = dondeApoya(objetivo, this.marco().nativeElement);
       await this.mano().tocar(punta, () => objetivo.click());
       antes = ahora;
       await new Promise((listo) => setTimeout(listo, this.respiro()));
