@@ -1,7 +1,10 @@
-# PROPUESTA sin aprobar: el planeta base
+# PROPUESTA aprobada en parte: el planeta base
 
-**Estado: propuesta del 2026-12-23. Nada de esto está aprobado ni en el juego.** Las líneas marcadas
-**candidata** no se graban ni entran a un guion sin el sí de Damian a ese texto. Mandan el
+**Estado: Damian aprobó tres puntos el 2026-12-23 y la primera parte está en el juego**
+([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)): la base es el
+planeta de Remache, si no alcanza se viaja fiado, y la línea de la Nave A en el capítulo 1. Hoy se ve la
+base al cerrar los capítulos 1 y 2. **Lo demás sigue siendo propuesta.** Una línea marcada
+**candidata** no se graba ni entra a un guion sin el sí de Damian a ese texto. Mandan el
 [README](./README.md) y el [recorrido](./recorrido.md).
 
 Sale de una idea de Damian ([H18](./pendientes.md)): tomar un planeta como base, mejorarlo, viajar a
@@ -62,7 +65,8 @@ nada: se apaga algo. Los desafíos y las páginas no cambian en ninguno.
   todos miran, escribe solo la tesorería.
 - **Se reusa:** la cinemática entera, la caja ámbar de Remache y las 7 páginas.
 - **Cambia:** nada obligatorio. Falta decir que ese planeta es la base:
-  - **candidata**, Nave A, después de `c1-sociedad`: «Este planeta puede ser la base.»
+  - **aprobada y en el juego** (`c1-base`), Nave A, después de `c1-sociedad`: «Este planeta puede ser la
+    base.» Todavía no tiene voz grabada.
 
 ### 2 · La red de mercado → el mercado
 
@@ -182,9 +186,9 @@ En la maqueta se ve con «¿Y si lo salta?»: salteando del 2 al 4, el viaje del
   moneda no abre nada, que es lo que pediste.
 - **Una puerta de verdad.** Sin monedas no se viaja. Rompe la regla de no bloquear y los enlaces directos.
 
-**No hace falta guardar nada nuevo.** Lo construido sale de los desafíos resueltos, y los viajes pagados,
-de los capítulos que ya se vieron. Entrar por un enlace directo no cobra. Una partida de hoy encontraría
-sus obras hechas y sus cuentas al día.
+**Se guardan solo los viajes pagados** (corregido al hacerlo). Lo construido sale de los desafíos
+resueltos. Los viajes no pueden salir de los capítulos vistos: una partida de antes encontraría una deuda
+por viajes que fueron gratis. Entrar por un enlace directo no cobra.
 
 ## La revelación y el final
 
@@ -198,7 +202,7 @@ sus obras hechas y sus cuentas al día.
 
 ## Lo que cuesta
 
-**Líneas:** una o dos nuevas, las candidatas. Cada una lleva su voz en español y en inglés.
+**Líneas:** la del capítulo 1, que ya entró, y a lo sumo una más, la candidata del 11. Cada una lleva su voz en español y en inglés.
 
 Aparte, y con base o sin ella, a los capítulos 3 a 11 les faltan las líneas de Angie (J9): 26 páginas por 3
 momentos, **78 líneas**. Conviene decidir la base antes de escribirlas, así ya la nombran.
@@ -232,9 +236,9 @@ pierden contra el cielo de noche. Hay que aclararlos.
 
 ## En qué orden
 
-1. **La base al cerrar los capítulos 1 y 2**, con sus monedas. Sin viajes, sin líneas y sin voces. Ya se juega y ya dice si
+1. **Hecho (2026-12-23). La base al cerrar los capítulos 1 y 2**, con sus monedas. Sin viajes, sin líneas y sin voces. Ya se juega y ya dice si
    la idea gusta.
-2. **El viaje al planeta vecino**, y la línea candidata del capítulo 1 si la aprobás.
+2. **El viaje al planeta vecino.**
 3. **Los capítulos 3 y 4**, junto con sus líneas de J9. El arco I queda completo, con el hangar.
 4. **El arco II**, del 5 al 8.
 5. **El arco III**, la revelación y el último cuadro.
@@ -242,6 +246,8 @@ pierden contra el cielo de noche. Hay que aclararlos.
 Cada paso se puede publicar solo. Si se frena en el 3, el juego queda entero.
 
 ## Lo que solo decide Damian
+
+Las preguntas 1 y 2, y la línea del capítulo 1, ya tienen su sí (2026-12-23). Faltan las otras.
 
 | #   | Pregunta                                          | Recomiendo                                             |
 | --- | ------------------------------------------------- | ------------------------------------------------------ |

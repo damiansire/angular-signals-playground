@@ -54,14 +54,14 @@ puede insinuar que ellos empiezan a cambiar.
 
 ## Personajes
 
-| Quién          | En el guion                     | Qué lo define                                                                                                                                                                                                                                                                             |
-| -------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Capitán        | `cap`                           | Da las órdenes y hace las preguntas que abren cada concepto ("¿Y quién le avisó a la pantalla?")                                                                                                                                                                                          |
-| Nave A         | `naveA`                         | "Extraño a mi familia." (la familia es la tripulación completa, con la exploradora) y el antojo que la exploradora pisa: "Y yo quiero unas papas fritas…". Es la que le dice "Siempre tan aguafiestas" a la exploradora                                                                   |
-| Nave B         | `naveB`                         | "Yo quiero comer helado de chocolate." Es la novata de la tripulación: pregunta lo que no sabe, y en el manual de a bordo el capitán y la Nave A le explican cada ley (2026-12-21)                                                                                                        |
-| La exploradora | `nave4`                         | La impaciente: "¡Oigan! Dejen de desear y apúrense, van muy lento." Queda afuera de la anomalía                                                                                                                                                                                           |
-| Remache        | `remache`                       | Una nave de carga vieja, varada en Signal Space hace años: la primera que encuentran. Todavía piensa como en Zone.js: anota todo en una pizarra y grita cada cambio a todo el planeta. Tiene voz propia (H15, 2026-12-21). Lo que dice está en la [propuesta](./propuesta-la-sociedad.md) |
-| Angie          | `voz`, después `mascota`        | La gema que espera en la colina, y es la exploradora. Habla tranquila, enseña sin apurar y no dice quién es hasta la penúltima etapa                                                                                                                                                      |
+| Quién          | En el guion              | Qué lo define                                                                                                                                                                                                                                                                             |
+| -------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Capitán        | `cap`                    | Da las órdenes y hace las preguntas que abren cada concepto ("¿Y quién le avisó a la pantalla?")                                                                                                                                                                                          |
+| Nave A         | `naveA`                  | "Extraño a mi familia." (la familia es la tripulación completa, con la exploradora) y el antojo que la exploradora pisa: "Y yo quiero unas papas fritas…". Es la que le dice "Siempre tan aguafiestas" a la exploradora                                                                   |
+| Nave B         | `naveB`                  | "Yo quiero comer helado de chocolate." Es la novata de la tripulación: pregunta lo que no sabe, y en el manual de a bordo el capitán y la Nave A le explican cada ley (2026-12-21)                                                                                                        |
+| La exploradora | `nave4`                  | La impaciente: "¡Oigan! Dejen de desear y apúrense, van muy lento." Queda afuera de la anomalía                                                                                                                                                                                           |
+| Remache        | `remache`                | Una nave de carga vieja, varada en Signal Space hace años: la primera que encuentran. Todavía piensa como en Zone.js: anota todo en una pizarra y grita cada cambio a todo el planeta. Tiene voz propia (H15, 2026-12-21). Lo que dice está en la [propuesta](./propuesta-la-sociedad.md) |
+| Angie          | `voz`, después `mascota` | La gema que espera en la colina, y es la exploradora. Habla tranquila, enseña sin apurar y no dice quién es hasta la penúltima etapa                                                                                                                                                      |
 
 Angie es **ella**. Desde que la tripulación oye su voz, le habla en femenino: "¿Estás loca?" y "tú,
 tan tranquila" (H9, 2026-11-22).
@@ -134,6 +134,10 @@ una sociedad. Esa sociedad es el hogar que la flota buscaba desde el [lore](./lo
 epílogo los trae de a poco, una nave a la vez. La moneda con que la fundan es la misma que se gana
 en cada desafío (H16, 2026-12-21; [ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)). Las líneas del epílogo no cambian por esto; cómo se
 funda la sociedad está en [los capítulos 1 y 2](./propuesta-la-sociedad.md), aprobados y en el juego.
+
+**La base** (H18, 2026-12-23) es el planeta de Remache. Lo propone la Nave A en el capítulo 1, y la
+tripulación lo va construyendo con lo que resuelve quien juega. Angie los acompaña y mira: ni construye ni
+paga ([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)).
 
 Cuenta el renacimiento de Angular **sin nombrarlo**: ni "comunidad" ni "DevRel" ni personas reales.
 Quien conoce Angular lo reconoce; quien no, ve una flota que deja de tener miedo.

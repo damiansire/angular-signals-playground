@@ -15,19 +15,16 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
   no cómo: el epílogo aprobado no menciona a los varados ni la mudanza, y "una nave a la vez" se
   usa para migrar a signals y para trasladar naves al hogar sin que nada lo explique. Para después.
   Está en la [propuesta](./propuesta-la-sociedad.md#pendiente-cómo-traen-a-la-sociedad-al-hogar-h17).
-- **H18. Un planeta como base** (idea de Damian, 2026-12-23, sin decidir). En sus palabras: «que tomen
-  un planeta como base para mejorarlo y viajen a otro para conseguir materiales y creen una moneda
-  con economía»; «luego de que Angie aparece los lleva a un planeta como el que ella tenía, y el
-  jugador necesita viajar a otros planetas para conseguir recursos, irlo aumentando y crear una
-  moneda, y con eso va desbloqueando nuevos conceptos». Se sigue después de la revisión del juego
-  hasta el capítulo 2. Lo que hay que resolver para armar la propuesta:
-  - Cómo se junta con lo aprobado: la moneda del capítulo 1, la red de mercado del capítulo 2 y el
-    hogar (H14) ya existen, y hoy la tripulación llega al planeta de Remache.
-  - La propuesta, capítulo por capítulo y con las cuentas de la moneda, está en
-    [el planeta base](./propuesta-el-planeta-base.md). Nada entra al juego sin el sí de Damian.
-  - Si los conceptos se desbloquean construyendo, cambia la regla de no bloquear el avance
-    ([ADR 0002](../adr/0002-capa-de-juego-cinematicas-partida-y-sonido.md)) y la de una moneda por
-    desafío ([ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)).
+- **H18. Un planeta como base** (idea de Damian, 2026-12-23, aprobada en parte). En sus palabras: «que
+  tomen un planeta como base para mejorarlo y viajen a otro para conseguir materiales y creen una moneda
+  con economía». La base es el planeta de
+  Remache, si no alcanza se viaja fiado, y la Nave A lo dice en el capítulo 1 (`c1-base`). Está en el
+  juego al cerrar los capítulos 1 y 2
+  ([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). Falta, en este
+  orden, según la [propuesta](./propuesta-el-planeta-base.md):
+  - Grabar la voz de `c1-base`, en español y en inglés: hoy suena con blips. Gasta crédito.
+  - El viaje al planeta vecino, entre la base y el capítulo 2.
+  - Los capítulos 3 a 11, y las cuatro preguntas que le quedan a Damian.
 
 ## Decidido, falta en el código
 

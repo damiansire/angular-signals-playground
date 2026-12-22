@@ -2547,3 +2547,18 @@ desafío resuelto.
 - [x] La mano de «Muéstrame» no tapa la palabra que toca ni la del botón de al lado: elige desde dónde
       entrar según las letras que hay alrededor (`apoyoDeLaMano`). Medido en las diez páginas de los
       capítulos 1 y 2, a 390×844 y 1663×875: a lo sumo roza una letra.
+
+## La base (ADR 0045)
+
+- [x] (2026-12-23) Con dos obras, las naves vuelan sobre la bandera y no al costado: ahí tapaban el cartel
+      del mercado. Miradas a 1663×875, 3396×1355 y 390×844.
+- [x] (2026-12-23) Entre una pantalla de noche y otra no aparece la hoja crema de abajo: al irse la base
+      queda su cielo (`telon`) hasta que abre la cinemática.
+- [x] (2026-12-23) Lo que está dibujado en el SVG y lo que es HTML encima se van juntos: Remache bajaba más
+      rápido que el suelo que pisa. Los dos usan el alto de la ventana (`--baja`).
+- [x] (2026-12-23) En el teléfono las dos placas de código van escalonadas: lado a lado se pisaban. Y la
+      bandera entra entera con una sola obra.
+- [x] (2026-12-23) El número de la tesorería llega con su caja: aparecía escrito en el aire. Sin caja ni
+      ventana va claro, porque atrás tiene la noche.
+- [x] (2026-12-23) Una parte salteada es punteada entera: la manivela conservaba su violeta.
+- [x] (2026-12-23) En la barra del teléfono una deuda es «-3»: «Debes 3» partía el título en tres renglones.

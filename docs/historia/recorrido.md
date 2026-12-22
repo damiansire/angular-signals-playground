@@ -269,6 +269,10 @@ el viaje donde quedó. Las pistas de Angie ya están en el guion: el
 helado (`c4-helado`), "lentos" (`c5-lentos`), el silencio del capítulo 6 y la frecuencia
 (`c7-frecuencia`).
 
+Al cerrar los capítulos 1 y 2 se pasa por la base, el planeta de Remache: se levanta la obra del capítulo,
+una parte por desafío, y las monedas pagan el viaje al siguiente, o queda fiado
+([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). Nadie habla.
+
 Al cerrar los arcos I y II se abre el taller de las naves, donde se gastan las monedas de los desafíos
 resueltos; el III se cierra con la historia, y el taller queda en el último cuadro
 ([ADR 0039](../adr/0039-las-monedas-y-el-taller-de-las-naves.md)). No es un momento de la historia:

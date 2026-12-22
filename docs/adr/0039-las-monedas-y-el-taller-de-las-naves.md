@@ -10,7 +10,8 @@ silencio al acertar y no bloquear el avance
 
 ## Decisión
 
-1. **Una moneda por desafío resuelto, y nada más.** Las 36 páginas del viaje dan una cada una, la
+1. **Una moneda por desafío resuelto, y nada más.** (Desde el 2026-12-23 también paga la obra terminada,
+   y viajar cuesta: [ADR 0045](./0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md).) Las 36 páginas del viaje dan una cada una, la
    primera vez. Se puede saltear igual, pero saltear no paga. No hay tiempos, rachas ni castigos.
 2. **Lo ganado no se guarda: se deriva.** `ganadas` sale de `establecidos`, y la partida guarda solo
    lo comprado y lo puesto. El saldo es ganadas menos gastadas, un `computed()`, y el taller lo muestra
@@ -42,7 +43,9 @@ silencio al acertar y no bloquear el avance
 
 ## Después, si funciona
 
-La base: la flota, que se migra de Zone.js a signals por partes. Más adelante, una nave propia para
+La base es el planeta de Remache y ya empezó
+([ADR 0045](./0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). La flota, que se migra
+de Zone.js a signals por partes, queda para después. Más adelante, una nave propia para
 quien juega. Las dos tocan la historia y se deciden con Damian antes.
 
 La moneda ya entró a la historia (H16, 2026-12-21): es la que la tripulación usa para fundar la
