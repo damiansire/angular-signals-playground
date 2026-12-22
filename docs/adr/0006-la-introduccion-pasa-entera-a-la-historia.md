@@ -3,7 +3,7 @@
 ## Contexto
 
 Con el manual de a bordo (2026-11-09), los sub-niveles 0/1 a 0/5 salieron de la molécula y la
-Introducción quedó con uno solo: "El signal avisa quién lo lee." El recorrido por etapas
+Introducción quedó con uno solo: "El signal avisa a quien lo lee." El recorrido por etapas
 ([docs/historia](../historia/recorrido.md)) lo ubica en "La voz y Angie": Angie les muestra Signal
 Space y cómo se actualiza su árbol. Damian lo pidió como parte de la primera etapa de la historia
 continua: los ejercicios entran a la cinemática como el manual, y los niveles numerados dejan de

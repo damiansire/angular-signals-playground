@@ -235,7 +235,7 @@ caótico." (`dentro-caotico`), la línea que ya se escuchó desde el sol.
 5. El pacto, de `leccion-entiendes` a `leccion-reglas`. Con el lore nuevo, "No puedo intervenir con
    ustedes." es el bucle.
 6. Angie les presenta Signal Space y les muestra cómo se actualiza el árbol: el desafío 6 de la
-   Introducción de antes, "El signal avisa quién lo lee." (`signals-change-detection`). Es el mismo
+   Introducción de antes, "El signal avisa a quien lo lee." (`signals-change-detection`). Es el mismo
    árbol de la página 5, pero ahora se encienden solo los dos nodos que leen el valor: en casa se
    revisaban 7, en Signal Space se revisan 2.
 
@@ -489,7 +489,7 @@ chocolate, las papas fritas).
 | Etapa                   | Desafíos de hoy                                                                                                                                                                                                   |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | El manual de a bordo    | 0/1 El HTML es un árbol de nodos. · 0/2 El DOM está vivo. · 0/3 No todo cambio cuesta lo mismo. · 0/4 A mano, te olvidás un lugar. · 0/5 Zone.js revisa todo el árbol.                                            |
-| La voz y Angie          | 0/6 El signal avisa quién lo lee.                                                                                                                                                                                 |
+| La voz y Angie          | 0/6 El signal avisa a quien lo lee.                                                                                                                                                                               |
 | La moneda que avisa     | 1/1 Variables (repaso pre-signals) · 1/2 Qué es un signal · 1/3 Tipos de signal · 1/4 Leer un signal: el getter () · 1/5 Writable Signal · 1/6 Update Signal · 1/7 Read-only signals: asReadonly()                |
 | La red de mercado       | 2/1 Computed signals · 2/2 Dependencias dinámicas · 2/3 Perezoso y memoizado                                                                                                                                      |
 | La baliza               | 3/1 Dependencias del effect · 3/2 Intervalo filtrado · 3/3 Limpieza con onCleanup                                                                                                                                 |

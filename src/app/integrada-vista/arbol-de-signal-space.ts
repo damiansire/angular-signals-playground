@@ -8,7 +8,7 @@ import type { PaginaDelManual } from './manual-de-a-bordo';
  */
 export const ARBOL_DE_SIGNAL_SPACE: PaginaDelManual = {
   id: 'signals-change-detection',
-  ley: $localize`El signal avisa quién lo lee.`,
+  ley: $localize`El signal avisa a quien lo lee.`,
   enLaNave: $localize`Aquí solo se entera quien lee.`,
   cargar: () =>
     import('../signals/level-0-introduction/sub-levels/signals-change-detection/signals-change-detection.component').then(
