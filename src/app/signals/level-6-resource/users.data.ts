@@ -17,5 +17,3 @@ export function lookupUser(id: number): DemoUser {
   }
   return user;
 }
-
-export const KNOWN_USER_IDS = Object.keys(USERS).map(Number);
