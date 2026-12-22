@@ -87,7 +87,7 @@ describe('la nave abierta del minijuego de operadores', () => {
 
   it('se puede saltar sin resolverla', async () => {
     const n = await abrir(1);
-    n.host.querySelector<HTMLButtonElement>('.na-saltar')!.click();
+    n.fixture.componentInstance.irse();
     await vi.waitFor(() => expect(n.saltar).toHaveBeenCalledTimes(1));
     expect(n.establecido).not.toHaveBeenCalled();
   });

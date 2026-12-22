@@ -106,7 +106,7 @@
   bottom: 5.5%;
   z-index: 3;
   /* The button that skips the line has its place at the right, and the box never reaches it. */
-  width: min(94%, 1320px, 100% - 9rem);
+  width: min(94%, 82.5rem, 100% - 9rem);
   transform: translateX(-50%);
   display: flex;
   justify-content: center;
@@ -252,18 +252,6 @@
 /* Every button of the game in one bar, top right. */
 .prologo__hud--controles {
   right: 1rem;
-  /* The bar is one box over the corner: only its buttons take the pointer, so the skip button of an
-     open ship can sit in the place held for «adelantar» and still be reached. */
-  pointer-events: none;
-}
-.prologo__hud--controles button {
-  pointer-events: auto;
-}
-/* In a gap of the operators the skip button of the open ship takes the place of «adelantar» (it
-   skips that gap, not a line), so its place stays held, empty, to keep the others where they are. */
-.prologo--operadores .prologo__hud .prologo__adelanta[hidden] {
-  display: grid;
-  visibility: hidden;
 }
 
 /* On a narrow screen the box needs the whole width: the button goes under it. */
@@ -278,8 +266,8 @@
   font-family: var(--mono, ui-monospace, monospace);
   font-size: 0.74rem;
   letter-spacing: 0.06em;
-  /* 44 px de alto: el mínimo cómodo para apuntarle. */
-  min-height: 44px;
+  /* 44 px at the least, the comfortable minimum to aim at; more on a big window, like the rest. */
+  min-height: 2.75rem;
   padding: 0.6rem 0.9rem;
   border-radius: 999px;
   border: 1px solid var(--hud-borde);
@@ -301,10 +289,10 @@
   outline-offset: 2px;
 }
 
-/* Un botón-ícono es un círculo de 44 px: el mismo blanco cómodo, sin la palabra. */
+/* An icon button is a circle of the same size, without the word. */
 .prologo__hud .prologo__icono {
-  width: 44px;
-  height: 44px;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   display: grid;
   place-items: center;
@@ -313,8 +301,8 @@
   display: none;
 }
 .prologo__hud .ico {
-  width: 20px;
-  height: 20px;
+  width: 1.25rem;
+  height: 1.25rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

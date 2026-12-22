@@ -56,7 +56,6 @@ export class HojaDelHuecoComponent {
   protected readonly textos = {
     pasoDe: (paso: number, total: number, encargo: string) =>
       $localize`${paso}:paso: de ${total}:total:. ${encargo}:encargo:`,
-    saltarEsteArreglo: $localize`Saltar este arreglo`,
   };
   readonly hueco = input.required<HuecoDelPrologo>();
   readonly paso = input.required<number>();
@@ -111,8 +110,12 @@ export class HojaDelHuecoComponent {
     });
   }
 
-  /** Skipping is leaving with the ship as it is: the story goes on just the same (ADR 0002). */
-  protected irse(): void {
+  /**
+   * Skipping is leaving with the ship as it is: the story goes on just the same (ADR 0002). Its
+   * button lives in the game's bar: placed by hand from here, it landed on whichever one the bar
+   * had grown since, and "full screen" skipped the gap.
+   */
+  irse(): void {
     if (this.saliendo() || this.resuelto) return;
     this.retirar();
     this.luego(() => this.saltar.emit(), sinMovimiento() ? 0 : SALIDA_MS);

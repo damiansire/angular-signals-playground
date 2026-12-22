@@ -57,6 +57,7 @@ import {
 } from '../signals/level-0-introduction/manual/mano-guia.component';
 // Only for the type: the hand is queried by its name, so its code stays in its deferred chunk.
 type ManoDelViaje = ManoGuiaComponent;
+type HojaDelHueco = HojaDelHuecoComponent;
 import { puntaDeLaMano, sigueMostrando } from '../signals/level-0-introduction/manual/guia.logica';
 import { guionDelManual, idDeLineaDelManual, type MomentoDelManual } from './guion-del-manual';
 import { palabrasDeLinea } from '../libs/guion';
@@ -321,6 +322,7 @@ export class IntegradaVistaComponent {
     saltar: $localize`Saltar`,
     cuatroNavesVuelvenACasa: $localize`Prólogo animado: cuatro naves vuelven a casa, una anomalía se traga a tres, y del otro lado lo que parecía caos es un patrón con orden`,
     adelantarElDialogo: $localize`Adelantar el diálogo`,
+    saltarEsteArreglo: $localize`Saltar este arreglo`,
     pausa: $localize`Pausa`,
     sonidoSi: $localize`Sonido: sí`,
     hazClickEnLaRadio: $localize`Haz click en la radio para cambiar la música`,
@@ -556,6 +558,7 @@ export class IntegradaVistaComponent {
    */
   protected readonly huecos = signal<readonly HuecoDelPrologo[]>([]);
   protected readonly hueco = signal<number | null>(null);
+  protected readonly hojaDelHueco = viewChild<HojaDelHueco>('hojaDelHueco');
   protected readonly huecoActual = computed(() => {
     const i = this.hueco();
     return i === null ? null : (this.huecos()[i] ?? null);

@@ -508,6 +508,7 @@
         <div class="prologo__velo" aria-hidden="true"></div>
         @defer (on immediate) {
           <app-hoja-del-hueco
+            #hojaDelHueco
             [hueco]="h"
             [paso]="hueco()! + 1"
             [total]="huecos().length"
@@ -541,6 +542,20 @@
             <path d="M5.5 5.5 12 12l-6.5 6.5M12.5 5.5 19 12l-6.5 6.5" />
           </svg>
         </button>
+        <!-- In a gap of the operators, the same place skips that gap instead of a line. -->
+        @if (huecoActual()) {
+          <button
+            class="prologo__salta-hueco prologo__icono"
+            type="button"
+            [attr.aria-label]="textos.saltarEsteArreglo"
+            [title]="textos.saltarEsteArreglo"
+            (click)="hojaDelHueco()?.irse()"
+          >
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5.5 5.5 12 12l-6.5 6.5M12.5 5.5 19 12l-6.5 6.5" />
+            </svg>
+          </button>
+        }
         <button
           class="prologo__pause prologo__icono"
           type="button"

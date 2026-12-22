@@ -331,7 +331,7 @@
   position: absolute;
   left: 50%;
   bottom: 5.5%;
-  width: min(94%, 1320px, 100% - 9rem);
+  width: min(94%, 82.5rem, 100% - 9rem);
   transform: translateX(-50%);
   display: flex;
   justify-content: center;
@@ -398,41 +398,6 @@
   white-space: nowrap;
 }
 
-/* In the game's bar, top right, in the place held by «adelantar»: one button before the home one. */
-.na-saltar {
-  position: absolute;
-  top: 1rem;
-  right: calc(1rem + 44px + 0.45rem);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--hud-borde);
-  background: var(--hud-fondo);
-  color: var(--hud-tinta);
-  cursor: pointer;
-  transition:
-    color 0.15s,
-    border-color 0.15s;
-}
-.na-saltar:hover {
-  color: var(--hud-tinta-viva);
-  border-color: var(--hud-borde-vivo);
-}
-.na-saltar:focus-visible {
-  outline: 2px solid #eb9b3c;
-  outline-offset: 2px;
-}
-.na-saltar svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 @media (max-width: 700px) {
   .na-dialogo {
     bottom: calc(5.5% + 44px + 0.7rem);
