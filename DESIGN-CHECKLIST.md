@@ -2535,6 +2535,15 @@ desafío resuelto.
 - [x] Los números del manual van en JetBrains Mono: el cero de la otra letra se leía «o».
 - [x] El pensamiento de la despedida entra en el teléfono: con la cámara cerca se cortaba en los dos lados.
 - [ ] La silueta de la colina, mirada de cerca a 3396×1355, se nota hecha de tramos rectos a la derecha.
-- [ ] En el teléfono las cinemáticas dejan bandas grandes arriba y abajo: las escenas son de 16:9.
-      Queda para cuando se rehagan las escenas.
-- [ ] En el teléfono, la mano de «Muéstrame» tapa por un momento la palabra del botón que toca (1/5 y 2/3).
+- [x] En una pantalla vertical las cinemáticas llenan la escena: una cámara encuadra a quien habla o lo que
+      cambia, línea por línea ([ADR 0044](./docs/adr/0044-en-vertical-una-camara-sigue-la-cinematica.md)).
+      Con la escena de 16:9 entera quedaban dos bandas vacías y las naves medían 24 px. Miradas las 15,
+      línea por línea, a 390×844, y una parte a 360×640 y 820×1180. En apaisado no cambió ningún píxel.
+- [x] Un dibujo que llega al borde del lienzo sigue de largo: con la cámara, los planetas de los capítulos 1
+      y 2 terminaban en un corte recto.
+- [x] Un CSS con `transform` sobre un `<g transform>` de SVG borra su lugar. En el capítulo 2, los dos varados
+      saltaban fuera de su planeta justo cuando Remache los nombra, también en escritorio. Se anima
+      `translate`, y se buscó lo mismo en las 15 escenas.
+- [x] La mano de «Muéstrame» no tapa la palabra que toca ni la del botón de al lado: elige desde dónde
+      entrar según las letras que hay alrededor (`apoyoDeLaMano`). Medido en las diez páginas de los
+      capítulos 1 y 2, a 390×844 y 1663×875: a lo sumo roza una letra.
