@@ -1,4 +1,15 @@
 /**
+ * The attribute (`_ngcontent-…`) that Angular's emulated encapsulation puts on what a component's
+ * template creates, and that its CSS asks for: whatever is created by hand has to carry it, or those
+ * styles do not reach it. It is an internal detail of Angular with no public API: if a version renames
+ * it, the styles of everything made by hand break with no error. That is why only this function looks
+ * for it, and its test does so in a real component. `null` if `elemento` is not from a template.
+ */
+export function atributoDeEncapsulacion(elemento: Element): string | null {
+  return elemento.getAttributeNames().find((a) => a.startsWith('_ngcontent')) ?? null;
+}
+
+/**
  * La armonización de los sub-niveles embebidos (`.card--dissolve .subhost …` en el CSS de la vista)
  * solo alcanza a los elementos que llevan el atributo de encapsulación de la vista, y ese atributo lo
  * estampa el motor al montar. Lo que el sub-nivel crea DESPUÉS (un `@if` que se abre con un click, una

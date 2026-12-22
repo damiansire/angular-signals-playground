@@ -19,6 +19,7 @@ import { tocarGolpeMusical } from './musica-de-fondo';
 import { tocarColina } from './musica-de-la-colina';
 import { VOCES_GRABADAS, type VozGrabada } from './voces-grabadas';
 import { angieEnLuz, cintasDeLuz } from './angie-en-luz';
+import { atributoDeEncapsulacion } from './estampado-tardio';
 import {
   COLORES_DE_HAZ,
   COLORES_DE_LUZ,
@@ -524,7 +525,7 @@ export function initInicioAngie(host: HTMLElement, cuerpo?: AngieDeLaColina): In
   let soltarEnElPico = false;
   // Lo que se crea a mano no lleva el atributo de encapsulación de Angular: sin él, el CSS del
   // componente no lo alcanza y la luz quedaba como un span sin estilo.
-  const enc = escena.getAttributeNames().find((a) => a.startsWith('_ngcontent'));
+  const enc = atributoDeEncapsulacion(escena);
   const crear = (clase: string): HTMLSpanElement => {
     const el = document.createElement('span');
     el.className = clase;

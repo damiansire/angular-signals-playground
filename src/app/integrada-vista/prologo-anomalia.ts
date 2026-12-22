@@ -14,6 +14,7 @@ import { PAGINAS_DEL_MANUAL, type PaginaDelManual } from './manual-de-a-bordo';
 import { ARBOL_DE_SIGNAL_SPACE } from './arbol-de-signal-space';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
 import { angieEnLuz, cintasDeLuz, type AngieEnLuz } from './angie-en-luz';
+import { atributoDeEncapsulacion } from './estampado-tardio';
 import { cintaAfinada } from './estela-de-luz';
 import { COLORES_DE_LUZ, ejeRecto } from './haces-de-luz';
 import {
@@ -224,7 +225,7 @@ const NOMBRES: Record<Hablante, string> = {
  */
 function escribirFrase(destino: HTMLElement, txt: string): void {
   // Creado a mano no lleva el atributo de encapsulación, y sin él el CSS de la vista no lo alcanza.
-  const enc = destino.getAttributeNames().find((a) => a.startsWith('_ngcontent'));
+  const enc = atributoDeEncapsulacion(destino);
   destino.replaceChildren(
     ...tramosDeFrase(txt).map((tramo) => {
       if (!tramo.codigo) return document.createTextNode(tramo.texto);

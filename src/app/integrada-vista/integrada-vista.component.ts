@@ -89,7 +89,7 @@ import { PAGINAS_DEL_MANUAL, pasoEnElManual, type PaginaDelManual } from './manu
 import { HojaDelHuecoComponent } from './hoja-del-hueco/hoja-del-hueco.component';
 import { PAGINA_DEL_MANUAL } from '../signals/level-0-introduction/manual/pagina-del-manual';
 import { VueloDeLaNave } from '../signals/level-0-introduction/manual/vuelo-de-la-nave';
-import { vigilarEstampado } from './estampado-tardio';
+import { atributoDeEncapsulacion, vigilarEstampado } from './estampado-tardio';
 import { apagarLaTele, encenderLaTele } from './tele-del-manual';
 import { tocarManual } from './musica-del-manual';
 import {
@@ -1365,11 +1365,8 @@ export class IntegradaVistaComponent {
   private arrancar(): void {
     // Nombre del atributo de encapsulación que Angular pone a los elementos del template: se estampa
     // en lo que las páginas montan a mano, para que el CSS scopeado les aplique.
-    this.enc =
-      this.host
-        .querySelector('#stage')
-        ?.getAttributeNames()
-        .find((a) => a.startsWith('_ngcontent')) ?? null;
+    const escenario = this.host.querySelector('#stage');
+    this.enc = escenario && atributoDeEncapsulacion(escenario);
     const subCounts = this.subComponents.map((subs) => subs.length);
     this.partida.set(cargarPartida(this.almacen, subCounts));
     vestirLasNaves(this.partida().equipo);

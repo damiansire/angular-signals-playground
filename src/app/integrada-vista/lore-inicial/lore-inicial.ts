@@ -33,6 +33,7 @@ import {
   FRIO,
 } from './lore-dibujo';
 
+import { atributoDeEncapsulacion } from '../estampado-tardio';
 import { cintaAfinada } from '../estela-de-luz';
 import { LUGAR_DE_LA_AYUDA } from './lore-detalles';
 import { chispaDe, latidoAntesDeDespegar, ritmoDelDespegue, zoneALaVista } from './lore-huida';
@@ -340,7 +341,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
       return;
     }
     // Made by hand, the words lack the encapsulation attribute, and the view's CSS would miss them.
-    const enc = frase!.getAttributeNames().find((a) => a.startsWith('_ngcontent'));
+    const enc = atributoDeEncapsulacion(frase!);
     frase!.replaceChildren(
       ...palabrasDeLinea(linea.txt).flatMap((p, i) => {
         const span = document.createElement('span');
