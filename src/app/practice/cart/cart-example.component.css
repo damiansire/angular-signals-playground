@@ -296,11 +296,11 @@
   font-size: 0.7rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--source-deep);
+  color: #8a5a12;
   margin: 0 0 0.3rem;
 }
 .goal--done .goal__label {
-  color: var(--derived);
+  color: #1f6f5c;
 }
 .goal__text {
   font-size: 0.95rem;

@@ -83,7 +83,7 @@
           {{ textos.cuponCafe10 }}
         </button>
 
-        <dl class="summary" aria-live="polite">
+        <dl class="summary">
           <div
             class="summary__row"
             data-part="subtotal"
@@ -119,10 +119,9 @@
           data-part="envio"
           [class.goal--done]="freeShipping()"
           [class.is-linked]="linked() === 'envio'"
-          aria-live="polite"
         >
           <p class="goal__label">{{ textos.reto }}</p>
-          <p class="goal__text">
+          <p class="goal__text" aria-live="polite">
             @if (freeShipping()) {
               {{ textos.envioGratisConseguido[0] }}<em>{{ textos.envioGratisConseguido[1] }}</em
               >{{ textos.envioGratisConseguido[2] }}
@@ -136,7 +135,7 @@
             class="goal__bar"
             role="progressbar"
             [attr.aria-label]="textos.progresoAlEnvioGratis"
-            [attr.aria-valuenow]="subtotal()"
+            [attr.aria-valuenow]="shippingBarValue()"
             [attr.aria-valuemax]="freeShippingGoal"
           >
             <span class="goal__fill" [style.width.%]="progress() * 100"></span>

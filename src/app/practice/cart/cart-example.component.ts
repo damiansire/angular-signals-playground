@@ -180,6 +180,8 @@ export class CartExampleComponent {
   readonly count = computed(() => itemCount(this.catalog, this.qty()));
   readonly freeShipping = computed(() => qualifiesFreeShipping(this.subtotal(), FREE_SHIPPING));
   readonly progress = computed(() => shippingProgress(this.subtotal(), FREE_SHIPPING));
+  /** Past the goal the bar stays full: a value over its maximum is not a valid one. */
+  readonly shippingBarValue = computed(() => Math.min(this.subtotal(), FREE_SHIPPING));
   readonly missingForFree = computed(() => Math.max(0, FREE_SHIPPING - this.subtotal()));
 
   private readonly currency = new Intl.NumberFormat('es-AR', {

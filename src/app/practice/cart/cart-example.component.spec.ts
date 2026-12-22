@@ -111,6 +111,16 @@ describe('CartExampleComponent', () => {
     expect(subtotal()).toBe(c.subtotal());
   });
 
+  it('pasada la meta, la barra del envío queda en su máximo', () => {
+    const fixture = create();
+    const c = fixture.componentInstance;
+    c.qty.set({ cafe: 9 });
+    fixture.detectChanges();
+    expect(c.subtotal()).toBeGreaterThan(c.freeShippingGoal);
+    const barra = (fixture.nativeElement as HTMLElement).querySelector('[role="progressbar"]')!;
+    expect(barra.getAttribute('aria-valuenow')).toBe(barra.getAttribute('aria-valuemax'));
+  });
+
   it('linkTo enciende el fragmento activo y unlink lo apaga', () => {
     const c = create().componentInstance;
     expect(c.linked()).toBeNull();
