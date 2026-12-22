@@ -249,11 +249,13 @@ export class EscenaVivoComponent extends EscenaDelManual {
   private porElHilo(ficha: SVGGElement): gsap.core.Tween {
     const trazo = this.hilo();
     const hilo = trazo instanceof SVGPathElement ? trazo : null;
-    const largo = hilo?.getTotalLength() ?? 0;
     const p = { t: 0 };
     const mover = () => {
+      // Measured each time: the page lays the thread on its own frame, and on a loaded machine the
+      // run can start first. An empty path throws, and the value never reached its node.
+      const largo = hilo?.getTotalLength() ?? 0;
       const m = hilo?.getScreenCTM();
-      if (hilo && m) {
+      if (hilo && m && largo > 0) {
         const punto = hilo.getPointAtLength(p.t * largo).matrixTransform(m);
         gsap.set(ficha, this.aLaPantalla(punto));
       }

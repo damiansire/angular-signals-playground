@@ -68,6 +68,12 @@ describe('DomIsAliveComponent', () => {
       expect(etapas()[1].classList).toContain('pm-etapa--ahora');
     });
 
+    it('the value arrives even if the thread is not drawn yet', async () => {
+      el.querySelector('.dia-hilo path')!.removeAttribute('d');
+      await correr();
+      expect(nodo('title')).toBe('activo');
+    });
+
     it('nada cambia hasta que el valor llega al nodo', async () => {
       click('.dia-correr');
       expect(mano()).toBe('[data-guia="en-camino"]');
