@@ -24,6 +24,7 @@ export const PLANOS: Readonly<Record<number, Planos>> = {
     'c1-mas': [345, 170, 815, 460],
     varados: [940, -240, 1560, 240],
     sociedad: [780, 60, 1560, 850],
+    base: [622, 520, 1200, 900],
     moneda: [790, 350, 1360, 850],
     guardar: [1110, 380, 1420, 770],
   },

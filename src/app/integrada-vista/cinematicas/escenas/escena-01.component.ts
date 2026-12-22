@@ -51,6 +51,17 @@ import { RemacheComponent } from '../../../components-draw/remache/remache.compo
           <ellipse cx="760" cy="820" rx="40" ry="9" class="cine-e1__crater" />
           <ellipse cx="1300" cy="830" rx="34" ry="8" class="cine-e1__crater" />
           <ellipse cx="1060" cy="870" rx="60" ry="12" class="cine-e1__crater" />
+          <!-- The flag of the base, the same one that waits there when the chapter closes. -->
+          <g transform="translate(745 757) rotate(-28)">
+            <g class="cine-e1__bandera">
+              <path d="M-3 6V-118H3V6Z" fill="#efe3c8" />
+              <path
+                class="cine-e1__tela"
+                d="M3 -116C22 -126 40 -106 62 -116V-78C40 -68 22 -88 3 -78Z"
+                fill="#ffcf5a"
+              />
+            </g>
+          </g>
           <!-- The furrow her crash left. -->
           <path d="M1000 735C930 738 860 748 800 762" class="cine-e1__surco" />
         </g>
@@ -139,6 +150,24 @@ import { RemacheComponent } from '../../../components-draw/remache/remache.compo
       stroke: #c9ae7c;
       stroke-width: 7;
       stroke-linecap: round;
+    }
+
+    /* ---- The flag: planted with a bounce, on Ship A's word ---- */
+    .cine-e1__bandera {
+      stroke: #3a342a;
+      stroke-width: 3;
+      stroke-linejoin: round;
+      scale: 1 0;
+      transition: scale var(--resorte-rebote-ms, 620ms) var(--resorte-rebote, ease-out);
+    }
+    .cine.b-base .cine-e1__bandera {
+      scale: 1;
+    }
+    .cine-e1__tela {
+      transform-origin: 3px -97px;
+    }
+    .cine.b-base .cine-e1__tela {
+      animation: cine-e1-flamea 2.4s ease-in-out infinite alternate;
     }
 
     /* ---- Remache: lies tilted with her nose in the dust; wakes with a hop ---- */
@@ -348,6 +377,14 @@ import { RemacheComponent } from '../../../components-draw/remache/remache.compo
       }
       35% {
         transform: translateY(-3cqh) rotate(4deg);
+      }
+    }
+    @keyframes cine-e1-flamea {
+      from {
+        transform: skewY(-3deg);
+      }
+      to {
+        transform: skewY(4deg) scaleX(0.94);
       }
     }
     @keyframes cine-e1-humo {

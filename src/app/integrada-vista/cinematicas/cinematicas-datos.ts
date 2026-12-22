@@ -26,7 +26,7 @@ export const CINEMATICAS: readonly Cinematica[] = [
     // The amber box opens the chapter as before: it lies next to Remache on her planet, and it
     // becomes the society's money box (docs/historia/propuesta-la-sociedad.md).
     apertura: ['titulo', 'naves', 'planeta'],
-    beats: ['planeta', 'remache', 'varados', 'sociedad', 'moneda', 'guardar'],
+    beats: ['planeta', 'remache', 'varados', 'sociedad', 'base', 'moneda', 'guardar'],
     lineas: [
       {
         id: 'c1-estrellada',
@@ -52,6 +52,12 @@ export const CINEMATICAS: readonly Cinematica[] = [
         quien: 'naveA',
         txt: $localize`:@@c1-sociedad:Si nos juntamos…\nsomos una sociedad.`,
         beat: 'sociedad',
+      },
+      {
+        id: 'c1-base',
+        quien: 'naveA',
+        txt: $localize`:@@c1-base:Este planeta puede ser la base.`,
+        beat: 'base',
       },
       {
         id: 'c1-moneda',
