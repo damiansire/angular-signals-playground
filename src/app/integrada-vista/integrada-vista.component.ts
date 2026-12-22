@@ -297,6 +297,7 @@ function esDelEpilogo(capitulo: number): boolean {
   host: {
     '(document:keydown)': 'teclaDelManual($event)',
     '(document:keydown.escape)': 'dejarLaPartida()',
+    '(document:pointerdown)': 'conTeclado = false',
   },
 })
 export class IntegradaVistaComponent {
@@ -385,6 +386,21 @@ export class IntegradaVistaComponent {
    */
   protected alLlegarALaColina(): void {
     this.inicio?.revelar();
+    this.recuperarElFoco('.ini__foco');
+  }
+
+  /** What they last played with: given by a script, the focus also draws its ring for the mouse. */
+  protected conTeclado = false;
+  /**
+   * A screen that leaves takes the focus with it, and with the keyboard the next Tab started over from
+   * the top of the page: it goes to the one thing to do on the screen that takes its place. If the
+   * focus is already on something in use, it stays there.
+   */
+  private recuperarElFoco(selector: string): void {
+    if (!this.conTeclado) return;
+    const conFoco = this.host.ownerDocument.activeElement;
+    if (conFoco && conFoco !== this.host.ownerDocument.body && !conFoco.closest('[inert]')) return;
+    this.host.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   }
 
   /** Con una partida para retomar, el aviso no lleva a la colina: sigue la historia donde quedó. */
@@ -975,6 +991,7 @@ export class IntegradaVistaComponent {
    * `preventDefault` frena el scroll nativo y le avisa a quien más escuche la tecla que ya se usó.
    */
   protected teclaDelManual(e: KeyboardEvent): void {
+    this.conTeclado = true;
     const hoja = this.hojaDelManual()?.nativeElement;
     if (this.pagina() === null || !hoja || e.defaultPrevented) return;
     const objetivo = e.target instanceof Element ? e.target : null;
@@ -1200,6 +1217,7 @@ export class IntegradaVistaComponent {
             if (momento) musicaDeFondo().tocar(momento);
           },
         });
+        this.cuandoSeVeaElPrologo(() => this.recuperarElFoco('.prologo__pause'));
       },
       (error: unknown) => {
         if (pedido !== this.pedidoPrologo) return;
