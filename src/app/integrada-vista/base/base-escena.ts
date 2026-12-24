@@ -8,10 +8,20 @@ import { COLORES_DE_FLOR, mataDePasto } from '../planeta/pasto';
  */
 export const RADIO = 900;
 
-export const ANGULOS = { remache: -24, tesoreria: 0, bandera: 10.7, mercado: 21.5 } as const;
+export const ANGULOS = {
+  remache: -24,
+  tesoreria: 0,
+  bandera: 10.7,
+  mercado: 21.5,
+  baliza: 38.5,
+} as const;
 
-/** What must always fit: two buildings side by side, and one with the crew above and its code below. */
+/** How far the planet turns for the new building to be in sight, by how many there are. */
+const GIROS = [0, 0, -10.5, -17.6] as const;
+
+/** What must always fit: the buildings side by side, and one with the crew above and its code below. */
 const ANCHO = 760;
+const ANCHO_DE_TRES = 940;
 const ALTO = 620;
 
 export interface Punto {
@@ -23,6 +33,8 @@ export interface EscenaDeLaBase {
   /** The window on the scene, in its units; `escala` is how many pixels one of them takes. */
   readonly vista: Punto & { readonly ancho: number; readonly alto: number };
   readonly escala: number;
+  /** How much smaller all of it is for the third building to fit: the flight gets that back. */
+  readonly acerca: number;
   readonly giro: number;
   readonly naves: Punto & { readonly escala: number };
   readonly angie: Punto & { readonly ancho: number };
@@ -37,7 +49,8 @@ export function enElSuelo(angulo: number, giro: number): Punto {
 /** `alaVista`: the buildings the planet has turned to. The sky is laid out for all of them. */
 export function armarEscena(visor: Visor, obras: number, alaVista = obras): EscenaDeLaBase {
   const vertical = esVertical(visor);
-  const escala = Math.min(visor.ancho / ANCHO, visor.alto / ALTO) || 1;
+  const deDos = Math.min(visor.ancho / ANCHO, visor.alto / ALTO) || 1;
+  const escala = obras > 2 ? Math.min(visor.ancho / ANCHO_DE_TRES, deDos) || 1 : deDos;
   const ancho = visor.ancho / escala;
   const alto = visor.alto / escala;
   const y = -alto * (vertical ? 0.62 : 0.6);
@@ -45,12 +58,13 @@ export function armarEscena(visor: Visor, obras: number, alaVista = obras): Esce
   return {
     vista: { x: -media, y, ancho, alto },
     escala,
+    acerca: deDos / escala,
     // With one building there is room for Remache beside it; on a phone, only if she moves in.
-    giro: alaVista > 1 ? -10.5 : vertical ? 7.5 : 0,
+    giro: alaVista > 1 ? GIROS[Math.min(alaVista, GIROS.length - 1)] : vertical ? 7.5 : 0,
     // Over the flag once there are two buildings: at the side they flew across the market's board.
     naves: vertical
       ? { x: 175, y: Math.max(y + 130, -540), escala: 1.2 }
-      : { x: obras > 1 ? 62 : Math.min(media - 170, 400), y: y + 105, escala: 1 },
+      : { x: obras > 2 ? -96 : obras > 1 ? 62 : Math.min(media - 170, 400), y: y + 105, escala: 1 },
     angie: vertical
       ? { x: -media + 145, y: Math.max(y + 130, -540), ancho: 200 }
       : { x: -Math.min(media - 130, 480), y: y + 120, ancho: 150 },
@@ -63,7 +77,8 @@ const PASTO_HASTA = 52;
 const libre = (g: number): boolean =>
   Math.abs(g - ANGULOS.remache) > 9 &&
   Math.abs(g - ANGULOS.tesoreria) > 10 &&
-  Math.abs(g - ANGULOS.mercado) > 12;
+  Math.abs(g - ANGULOS.mercado) > 12 &&
+  Math.abs(g - ANGULOS.baliza) > 5;
 
 /** The base turns green as it is built: each tuft waits for its share (`desde`, from 0 to 1). */
 export const PASTO = Array.from({ length: 74 }, (_, i) => ({

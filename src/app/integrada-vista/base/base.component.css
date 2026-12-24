@@ -209,6 +209,14 @@ app-base {
 .obra__parte > .obra__luz--si {
   fill: #6fe0b4;
 }
+/* The effect of the beacon turns it on: at rest it is dark. */
+.obra__destello {
+  fill: #ff9a76;
+  fill-opacity: 0.34;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
 /* Skipped: what is missing stays dotted, as every open debt in the journey (ADR 0002). */
 .obra__parte.obra__parte--falta > :is(path, rect, circle),
 .obra__parte.obra__parte--falta .obra__campana path {
@@ -316,6 +324,20 @@ app-base {
   .base__placa--mercado .base__codigo {
     margin-top: 2.9em;
   }
+  /* With three, the one in the middle goes under the other two, name and all. */
+  .base__placa--mercado.base__placa--son-tres {
+    margin-top: 10.8em;
+  }
+  /* Its name grows with a debt, and it was touching the edge of the screen. */
+  .base__placa--tesoreria.base__placa--son-tres {
+    translate: calc(-50% + 7px) 0;
+  }
+  .base__placa--son-tres .base__codigo {
+    margin-top: 0;
+  }
+  .base__placa--baliza .base__codigo {
+    translate: -14% 0;
+  }
 }
 /* Lying down there is no height for a step: they move apart, and closer to the ground's edge. */
 @media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
@@ -331,6 +353,20 @@ app-base {
   }
   .base__placa--mercado {
     translate: -36% 0;
+  }
+  .base__placa--tesoreria.base__placa--son-tres {
+    translate: -64% 0;
+  }
+  /* With three there is no room for the code of the one in the middle: its board says the same. */
+  .base__placa--mercado.base__placa--son-tres {
+    translate: -50% 0;
+  }
+  .base__placa--mercado.base__placa--son-tres .base__codigo {
+    display: none;
+  }
+  .base__placa--baliza {
+    margin-top: -0.9rem;
+    translate: -68% 0;
   }
 }
 

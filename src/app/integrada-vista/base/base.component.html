@@ -13,7 +13,7 @@
         [fiado]="fiado()"
         [codigo]="codigo()"
         [verde]="verde()"
-        [hilo]="hayHilo() ? caminoDelHilo() : null"
+        [hilos]="hilos()"
         [destino]="destino()"
         [escena]="escena()"
         [desdeArriba]="desdeArriba()"
@@ -89,9 +89,9 @@
             <ellipse cx="560" cy="380" rx="66" ry="13" transform="rotate(26 560 380)" />
           </g>
 
-          @if (hayHilo()) {
+          @for (d of hilos(); track d) {
             <g>
-              <path #hilo class="base__hilo" [attr.d]="caminoDelHilo()" />
+              <path #hilo class="base__hilo" [attr.d]="d" />
             </g>
           }
 
@@ -128,6 +128,11 @@
               />
             </g>
           }
+          @if (baliza(); as b) {
+            <g [attr.transform]="'rotate(' + b.angulo + ' 0 ' + radio + ')'">
+              <g app-baliza class="base__obra" [estados]="b.estados" [lee]="monedas()" />
+            </g>
+          }
         </g>
         <g
           #flota
@@ -162,6 +167,8 @@
             class="base__placa"
             [class.base__placa--mercado]="obra.id === 'mercado'"
             [class.base__placa--tesoreria]="obra.id === 'tesoreria' && obras().length > 1"
+            [class.base__placa--baliza]="obra.id === 'baliza'"
+            [class.base__placa--son-tres]="obras().length > 2"
             [style.left.px]="pie.left"
             [style.top.px]="pie.top + 58 * escena().escala"
             [style.--u.px]="escena().escala"

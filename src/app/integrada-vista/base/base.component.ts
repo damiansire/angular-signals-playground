@@ -13,6 +13,7 @@ import {
   output,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { gsap } from 'gsap';
 import { MascotaVivaComponent } from '../../components-draw/mascota-viva/mascota-viva.component';
@@ -29,6 +30,7 @@ import type { Visor } from '../cinematicas/camara';
 import { tocarEfecto } from '../efectos-grabados';
 import { MonedaComponent } from '../taller/moneda.component';
 import { VueloComponent } from '../vuelo/vuelo.component';
+import { BalizaComponent } from './baliza.component';
 import { ANGULOS, ESTRELLAS, FLORES, PASTO, RADIO, armarEscena, enElSuelo } from './base-escena';
 import { MercadoComponent } from './mercado.component';
 import { TesoreriaComponent, type EstadoDeParte } from './tesoreria.component';
@@ -49,7 +51,18 @@ const PARTES_DE_TODO = 36;
 const NOMBRES: Readonly<Record<Obra['id'], string>> = {
   tesoreria: $localize`La tesorería`,
   mercado: $localize`El mercado`,
+  baliza: $localize`:@@obra-baliza:La baliza`,
 };
+/** From the foot of the treasury to another one, under the grass and as deep as `hondo`. */
+function hiloHasta(angulo: number, hondo: number): string {
+  const a = enElSuelo(ANGULOS.tesoreria + 5, 0);
+  const b = enElSuelo(angulo, 0);
+  return `M${a.x} ${a.y + 18}Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + hondo} ${b.x} ${b.y + 18}`;
+}
+const HILOS = {
+  mercado: hiloHasta(ANGULOS.mercado - 5, 62),
+  baliza: hiloHasta(ANGULOS.baliza - 1.5, 200),
+} as const;
 /** What says that the hand wants the ship already, while the building still goes up. */
 const TECLAS_DE_VUELO = /^(Arrow(Left|Right|Up|Down)|Key[WASD])$/;
 /** How they left the base: flying to the other planet, or with the button. */
@@ -68,11 +81,12 @@ const FORMACION = [
  * the next planet, and the trip is paid with those coins; if they are not enough, on credit.
  *
  * The buildings work as what they teach, with the signals of this very component: the treasury is
- * `monedas`, and the market is `alcanza`, which reads it.
+ * `monedas`, the market is `alcanza`, which reads it, and the beacon is an effect that reads it too.
  */
 @Component({
   selector: 'app-base',
   imports: [
+    BalizaComponent,
     MascotaVivaComponent,
     MercadoComponent,
     MonedaComponent,
@@ -143,8 +157,13 @@ export class BaseComponent {
   );
   protected readonly tesoreria = computed(() => this.obras().find((o) => o.id === 'tesoreria'));
   protected readonly mercado = computed(() => this.obras().find((o) => o.id === 'mercado'));
-  /** The market reads the treasury once its counter stands: from there on, the thread is drawn. */
-  protected readonly hayHilo = computed(() => this.mercado()?.estados[0] === 'en-pie');
+  protected readonly baliza = computed(() => this.obras().find((o) => o.id === 'baliza'));
+  /** Each building that reads the treasury has its thread, from when its first part stands. */
+  protected readonly hilos = computed(() =>
+    this.obras()
+      .filter((o) => o.id !== 'tesoreria' && o.estados[0] === 'en-pie')
+      .map((o) => HILOS[o.id as keyof typeof HILOS]),
+  );
   protected readonly terminada = signal(false);
   /** Nothing else goes up or falls: from here on the ship can be flown. */
   private readonly construida = signal(false);
@@ -165,6 +184,7 @@ export class BaseComponent {
     mercado: tokensDeCodigo(
       $localize`alcanza = computed(\n  () => monedas() >= ${this.pasaje()}:pasaje:\n)`,
     ),
+    baliza: tokensDeCodigo($localize`effect(() =>\n  destellar(monedas())\n)`),
   }));
 
   private readonly visor = signal<Visor>({ ancho: 1600, alto: 720 });
@@ -192,7 +212,7 @@ export class BaseComponent {
   private readonly flota = viewChild<ElementRef<SVGGElement>>('flota');
   private readonly caen = viewChild<ElementRef<SVGGElement>>('caen');
   private readonly vuelo = viewChild<VueloComponent>('vuelo');
-  private readonly hilo = viewChild<ElementRef<SVGPathElement>>('hilo');
+  private readonly hilosPuestos = viewChildren<ElementRef<SVGPathElement>>('hilo');
   private readonly injector = inject(Injector);
   private naves: Tripulante[] = [];
   private timers: ReturnType<typeof setTimeout>[] = [];
@@ -253,13 +273,6 @@ export class BaseComponent {
     const p = enElSuelo(angulo, this.escena().giro);
     return this.enPantalla(p.x, p.y);
   }
-
-  /** From the foot of the treasury to the market's, under the grass. */
-  protected readonly caminoDelHilo = computed(() => {
-    const a = enElSuelo(ANGULOS.tesoreria + 5, 0);
-    const b = enElSuelo(ANGULOS.mercado - 5, 0);
-    return `M${a.x} ${a.y + 18}Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + 62} ${b.x} ${b.y + 18}`;
-  });
 
   private dibujarLaFlota(): void {
     const defs = this.defs()?.nativeElement;
@@ -406,22 +419,22 @@ export class BaseComponent {
         .timeline()
         .to(caja, { scaleY: 0.95, scaleX: 1.03, svgOrigin: '0 0', duration: 0.05 })
         .to(caja, { scaleY: 1, scaleX: 1, duration: 0.3, ease: 'elastic.out(1.1, 0.5)' });
-    const hilo = this.hilo()?.nativeElement;
-    if (!hilo) return;
-    const largo = hilo.getTotalLength();
-    const punto = el(hilo.parentElement!, 'circle', { r: 9, class: 'base__aviso' });
-    const va = { t: 0 };
-    gsap.to(va, {
-      t: 1,
-      duration: 0.5,
-      ease: 'power1.inOut',
-      onUpdate: () => {
-        const p = hilo.getPointAtLength(va.t * largo);
-        punto.setAttribute('cx', String(p.x));
-        punto.setAttribute('cy', String(p.y));
-      },
-      onComplete: () => punto.remove(),
-    });
+    for (const { nativeElement: hilo } of this.hilosPuestos()) {
+      const largo = hilo.getTotalLength();
+      const punto = el(hilo.parentElement!, 'circle', { r: 9, class: 'base__aviso' });
+      const va = { t: 0 };
+      gsap.to(va, {
+        t: 1,
+        duration: 0.5,
+        ease: 'power1.inOut',
+        onUpdate: () => {
+          const p = hilo.getPointAtLength(va.t * largo);
+          punto.setAttribute('cx', String(p.x));
+          punto.setAttribute('cy', String(p.y));
+        },
+        onComplete: () => punto.remove(),
+      });
+    }
   }
 
   /** The fare leaves the box, and the crew leaves with it. */
