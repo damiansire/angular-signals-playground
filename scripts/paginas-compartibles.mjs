@@ -144,7 +144,12 @@ export async function rutasConocidas() {
     logLevel: 'error',
   });
   const { CINEMATICAS } = await import(`${pathToFileURL(salida).href}?t=${Date.now()}`);
-  return ['practica/carrito', ...CINEMATICAS.map((c) => `cine/${c.capitulo}`)];
+  return [
+    'practica/carrito',
+    'vuelo/2',
+    'vuelo/3',
+    ...CINEMATICAS.map((c) => `cine/${c.capitulo}`),
+  ];
 }
 
 /** Writes `paginas` next to the index.html of `carpeta`, the index itself included if listed. */

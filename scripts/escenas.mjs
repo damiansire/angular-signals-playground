@@ -99,8 +99,8 @@ const prologo = (linea, espera, ver = '.prologo') => ({
 
 /**
  * Every scene: `url` from the base, `partida` saved before it opens, `aviso` if the choice on Angie's
- * planet comes first (the adventure is taken), `espera` until it has settled, `toca` a button to press after that and `ver`,
- * what has to be on screen.
+ * planet comes first (the adventure is taken), `espera` until it has settled, `toca` a button to press after that,
+ * `sostiene` a key to hold for so long, and `ver`, what has to be on screen.
  */
 export const ESCENAS = [
   { id: 'inicio-aviso', url: '', espera: AVISO_MS, ver: 'app-aviso-auriculares' },
@@ -172,6 +172,17 @@ export const ESCENAS = [
     toca: 'button:has-text("Seguir el viaje")',
     ver: '.base',
   })),
+  // The trip that leaves from the base: the ship just handed over, and out in space.
+  ...[2, 3].flatMap((capitulo) => [
+    { id: `vuelo-${capitulo}-base`, url: `vuelo/${capitulo}`, espera: 6000, ver: '.vuelo' },
+    {
+      id: `vuelo-${capitulo}-viaje`,
+      url: `vuelo/${capitulo}`,
+      espera: 6000,
+      sostiene: { tecla: 'ArrowUp', ms: 3000 },
+      ver: '.vuelo__saltar',
+    },
+  ]),
   { id: 'taller-fin', url: '', partida: EN_EL_FIN, aviso: true, espera: 5000, ver: '.cine' },
   {
     id: 'taller-abierto',
@@ -268,6 +279,11 @@ async function capturar(navegador, escena, tamano, o) {
     if (escena.toca) {
       await pagina.locator(escena.toca).click({ timeout: 5000 });
       await pagina.waitForTimeout(escena.espera);
+    }
+    if (escena.sostiene) {
+      await pagina.keyboard.down(escena.sostiene.tecla);
+      await pagina.waitForTimeout(escena.sostiene.ms);
+      await pagina.keyboard.up(escena.sostiene.tecla);
     }
     const visible = pagina.locator(escena.ver).first();
     if (!(await visible.isVisible())) {
