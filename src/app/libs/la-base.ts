@@ -5,7 +5,7 @@
  */
 
 export interface Obra {
-  readonly id: 'tesoreria' | 'mercado';
+  readonly id: 'tesoreria' | 'mercado' | 'baliza';
   /** The chapter's position in the journey, the one the ids of the saved game use. */
   readonly concepto: number;
   /** One per page of the chapter. */
@@ -16,10 +16,11 @@ export interface Obra {
 export const OBRAS: readonly Obra[] = [
   { id: 'tesoreria', concepto: 0, partes: 7 },
   { id: 'mercado', concepto: 1, partes: 3 },
+  { id: 'baliza', concepto: 2, partes: 3 },
 ];
 
 /** What it costs to leave for a chapter's planet, by the number of that chapter. */
-const PASAJES: Readonly<Record<number, number>> = { 2: 3, 3: 4 };
+const PASAJES: Readonly<Record<number, number>> = { 2: 3, 3: 4, 4: 4 };
 
 export function obraDe(concepto: number): Obra | null {
   return OBRAS.find((o) => o.concepto === concepto) ?? null;

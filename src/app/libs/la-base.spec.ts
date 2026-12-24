@@ -52,9 +52,9 @@ describe('la base', () => {
   });
 
   it('a chapter without a building pays nothing more and its trip is free', () => {
-    expect(obraDe(2)).toBeNull();
-    expect(pasajeA(4)).toBe(0);
-    expect(conViajePagado(PARTIDA_VACIA, 4)).toBe(PARTIDA_VACIA);
+    expect(obraDe(3)).toBeNull();
+    expect(pasajeA(5)).toBe(0);
+    expect(conViajePagado(PARTIDA_VACIA, 5)).toBe(PARTIDA_VACIA);
   });
 
   it('leaving for a planet costs its fare once', () => {
