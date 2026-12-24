@@ -40,6 +40,7 @@ import {
 } from './cinematica-guion';
 import { encuadrar, esVertical, planoDe, type Visor } from './camara';
 import { cargarEscena } from './escenas';
+import { NOMBRES } from './nombres';
 import { PLANOS } from './planos';
 import { queHaceElToque } from '../toque-de-dialogo';
 import { etapaDe } from '../viaje';
@@ -48,18 +49,6 @@ import { precargarGolpesMusicales, tocarGolpeMusical } from '../musica-de-fondo'
 import { precargarEfectos, tocarEfecto } from '../efectos-grabados';
 
 export type FinDeCinematica = 'fin' | 'salteada';
-
-/** Names on screen: the same ones the prologue's dialogue box uses. */
-const NOMBRES: Readonly<Record<Hablante, string>> = {
-  cap: $localize`Capitán`,
-  naveA: $localize`Nave A`,
-  naveB: $localize`Nave B`,
-  nave4: $localize`Exploradora`,
-  mascota: 'Angie',
-  todos: $localize`Todos`,
-  nino: $localize`Niño de la flota`,
-  remache: $localize`Remache`,
-};
 
 /** La tarjeta del capítulo se lee en el centro y después se corre a un rincón, sin irse. */
 const TITULO_AL_RINCON_MS = 2400;
