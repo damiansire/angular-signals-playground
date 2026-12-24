@@ -87,6 +87,30 @@ for (const [charla, vertical] of CHARLAS.flatMap((c) => [[c, false] as const, [c
       for (const encima of [-250, 330]) expect(seguirLasLuces(encima).puestas).toEqual([0, 2, 3]);
     });
 
+    it('following Angie with the arrows, and slow to correct, takes the same ones', () => {
+      for (const cada of [3, 18, 30]) {
+        const pesas = pesasDe(BALANZAS, islas, camino);
+        const n = naveEn(camino[2].x, camino[2].y, mundo);
+        const puestas: number[] = [];
+        let mando = SIN_MANDO;
+        for (let paso = 0; paso * DT < 90; paso++) {
+          const { avance } = enElCamino(camino, n.x, n.y);
+          if (avance > camino.length - 8) break;
+          if (paso % cada === 0) {
+            const angie = camino[Math.round(avance + 1.7)];
+            const flecha = (d: number): number => (Math.abs(d) > 90 ? Math.sign(d) : 0);
+            const [x, y] = [flecha(angie.x - n.x), flecha(angie.y - n.y)];
+            const largo = Math.hypot(x, y) || 1;
+            mando = { x: x / largo, y: y / largo };
+          }
+          volar(n, mando, mundo, DT);
+          const puesta = acarrear(pesas, islas, n, avance, DT);
+          if (puesta) puestas.push(pesas.indexOf(puesta));
+        }
+        expect(puestas).toEqual([0, 2, 3]);
+      }
+    });
+
     it('going for the other ones: coming back to the way, they get to the scale', () => {
       const subeEn = (avance: number): number => {
         const cual = islas.findIndex(({ luz }) => avance > luz - 9 && avance < luz - 4);
