@@ -159,13 +159,13 @@ export const ESCENAS = [
   { id: 'planeta-lluvia', url: 'planeta?llueve', espera: 6000, ver: '.pl__escena' },
   { id: 'planeta-nieve', url: 'planeta?nieva&navidad', espera: 9000, ver: '.pl__escena' },
   // The base, when a chapter with a building closes: from its last page, already solved.
-  ...[1, 2].map((capitulo) => ({
+  ...[1, 2, 3].map((capitulo) => ({
     id: `base-${capitulo}`,
     url: `?nivel=${capitulo}&sub-nivel=${PAGINAS[capitulo - 1]}`,
     partida: {
       ...EN_EL_VIAJE,
       establecidos: resueltas(PAGINAS.slice(0, capitulo)),
-      viajes: capitulo > 1 ? [2] : [],
+      viajes: [2, 3].slice(0, capitulo - 1),
     },
     aviso: true,
     espera: 4500,
@@ -173,7 +173,7 @@ export const ESCENAS = [
     ver: '.base',
   })),
   // The trip that leaves from the base: the ship just handed over, and out in space.
-  ...[2, 3].flatMap((capitulo) => [
+  ...[2, 3, 4].flatMap((capitulo) => [
     { id: `vuelo-${capitulo}-base`, url: `vuelo/${capitulo}`, espera: 6000, ver: '.vuelo' },
     {
       id: `vuelo-${capitulo}-viaje`,

@@ -148,6 +148,7 @@ export async function rutasConocidas() {
     'practica/carrito',
     'vuelo/2',
     'vuelo/3',
+    'vuelo/4',
     ...CINEMATICAS.map((c) => `cine/${c.capitulo}`),
   ];
 }
