@@ -19,6 +19,14 @@ export const routes: Routes = [
     title: $localize`Sala de proyección · Angular Signals`,
   },
   {
+    path: 'vuelo/:capitulo',
+    loadComponent: () =>
+      import('./integrada-vista/vuelo/vuelo-preview.component').then(
+        (m) => m.VueloPreviewComponent,
+      ),
+    title: $localize`Pista de vuelo · Angular Signals`,
+  },
+  {
     // Angie's life on her little planet, to leave on with music. The first screen goes to it (ADR 0040).
     path: 'music',
     loadComponent: () =>
