@@ -1,14 +1,15 @@
 # Volar de un planeta al otro
 
 **Estado: en el juego desde el 2026-12-24, para los capítulos 2 y 3**
-([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)). Damian probó cómo se maneja y dio el sí.
-Los otros capítulos, al final, son una propuesta sin su sí.
+([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)) **y 4**
+([ADR 0047](../adr/0047-en-el-viaje-a-los-planetas-gemelos-se-lleva-una-pesa.md)). Damian probó cómo se maneja y
+dio el sí. Los capítulos 5 a 11, al final, son una propuesta sin su sí.
 
 Pedido de Damian del 2026-12-24: que pasar de un capítulo a otro se sienta como un juego y no como una
 cinemática. Se escribió antes de programar, como pidió. De las referencias se toman ideas, no dibujos.
 
-Alcance: dos tramos, de la base al planeta vecino (capítulo 2) y de la base al planeta coral
-(capítulo 3). Los demás capítulos quedan como están.
+Alcance: se empezó por dos tramos, de la base al planeta vecino (capítulo 2) y de la base al planeta coral
+(capítulo 3). Después se sumó el de los planetas gemelos (capítulo 4). Los demás quedan como están.
 
 ## Por qué hoy se siente cinemática
 
@@ -66,12 +67,12 @@ su botón y la cinemática.
 
 ## Los otros capítulos
 
-**Propuesta, sin el sí de Damian.** Todos se vuelan igual que estos dos; cambia una cosa, y esa cosa es el
-concepto. Antes de cada viaje hay que levantar en la base la obra del capítulo anterior.
+**El 4 ya está hecho; del 5 al 11 es una propuesta sin el sí de Damian.** Todos se vuelan igual; cambia una
+cosa, y esa cosa es el concepto. Antes de cada viaje hay que levantar en la base la obra del capítulo anterior.
 
 | Cap. | Viaje a                    | Qué se maneja, y cómo muestra el concepto                                                                                                                   |
 | ---- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4    | Los planetas gemelos       | Llevás una pesa a la balanza de la aduana: si es igual a la que está, no se enciende nada; si es distinta, avisa a todos (`equal`).                         |
+| 4 ✔  | Los planetas gemelos       | Llevás una pesa a cada balanza del camino: si es igual a la que está, no se enciende nada; si es distinta, avisa a todos (`equal`).                         |
 | 5    | El sector nuevo            | Angie propone un camino de luces y, si te desviás, el camino pasa a ser el tuyo; al cambiar el mapa, vuelve a proponer (`linkedSignal()`).                  |
 | 6    | El borde de la banda vieja | Apuntás el plato con la nave y la pregunta tarda en volver; si apuntás a otro lado antes, la respuesta vieja se descarta (`resource()`).                    |
 | 7    | El planeta de los cables   | Llevás la punta de un cable: por un borde la otra nave te copia, por el otro te avisa, y con el doble se mueven las dos (`input()`, `output()`, `model()`). |

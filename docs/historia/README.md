@@ -139,7 +139,8 @@ funda la sociedad está en [los capítulos 1 y 2](./propuesta-la-sociedad.md), a
 tripulación lo va construyendo con lo que resuelve quien juega. Angie los acompaña y mira: ni construye ni
 paga ([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). De ahí al
 planeta siguiente vuela quien juega, con la nave del capitán, y ella va adelante marcando el camino
-([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)).
+([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)). Camino a los planetas gemelos lleva pesas
+a tres balanzas ([ADR 0047](../adr/0047-en-el-viaje-a-los-planetas-gemelos-se-lleva-una-pesa.md)).
 
 Cuenta el renacimiento de Angular **sin nombrarlo**: ni "comunidad" ni "DevRel" ni personas reales.
 Quien conoce Angular lo reconoce; quien no, ve una flota que deja de tener miedo.

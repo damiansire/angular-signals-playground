@@ -132,7 +132,7 @@ Para leer un tramo de la vista integrada toque por toque (la skill general `guio
    cada cosa en cada instante); el prólogo en `prologo-anomalia.ts` (el motor), `prologo-escena.ts` (las
    paradas) y `operadores-del-prologo.ts`; el manual y el árbol en `manual-de-a-bordo.ts` y
    `signals/level-0-introduction/`; el viaje en `viaje.ts`, `cinematicas/escenas/escena-NN` y los
-   viajes que se vuelan (capítulos 2 y 3) en `vuelo/`, que dice las mismas líneas, y cada
+   viajes que se vuelan (capítulos 2 a 4) en `vuelo/`, que dice las mismas líneas, y cada
    página en `signals/level-N-*/sub-levels/` (demo + `closingSystem`); quién habla con qué voz en
    `voces-grabadas.ts`. El recorrido entero se partió en 7 partes: arranque y colina, prólogo hasta
    el manual, manual y árbol, adentro hasta Angie, arco I (con la mecánica del viaje), arco II, y

@@ -2562,6 +2562,11 @@ desafío resuelto.
       ventana va claro, porque atrás tiene la noche.
 - [x] (2026-12-23) Una parte salteada es punteada entera: la manivela conservaba su violeta.
 - [x] (2026-12-23) En la barra del teléfono una deuda es «-3»: «Debes 3» partía el título en tres renglones.
+- [x] (2026-12-24) Con tres obras la base entra entera en 390×844 y en 844×390: la tesorería y la baliza se cortaban
+      a los costados y los códigos se pisaban. Todo se achica junto, y las placas van en dos filas (teléfono) o el
+      mercado queda sin código (acostado).
+- [x] (2026-12-24) Cada obra que lee la tesorería tiene su hilo, y la moneda corre por todos: con uno solo, la baliza
+      parecía encenderse porque sí.
 
 ## El vuelo entre planetas (ADR 0046)
 
@@ -2586,3 +2591,24 @@ desafío resuelto.
       Lo que se pinta de ensayo no se ve: quedaban fantasmas del texto y de la pista en el cielo.
 - [x] (2026-12-24) Las clases de estado van en la hoja que cambia y no en la raíz: en la raíz, cada una
       recalculaba el dibujo entero y frenaba el teléfono.
+- [x] (2026-12-24) Lo que se ensaya detrás del dibujo quieto se guarda en su lugar **antes** de entregar la nave. El
+      loop duerme hasta que alguien vuela, y una balanza quedaba dibujada encima de la base. En `/vuelo/4` no se
+      veía: apareció cerrando el capítulo de verdad.
+
+### Las balanzas y los gemelos (ADR 0047)
+
+- [x] (2026-12-24) La pesa que da la respuesta de la charla se engancha siguiendo a Angie, aunque se corte la curva.
+      La otra queda a un costado: estaban tan juntas que se enganchaba la equivocada, o ninguna.
+- [x] (2026-12-24) La cámara encuadra la balanza mientras contesta, dentro de lo que deja libre la caja de diálogo:
+      en el teléfono acostado le tapaba el código.
+- [x] (2026-12-24) Una balanza va delante de los planetas lejanos, y el planeta al que se baja, delante de ella: la
+      base, de lejos, le tapaba un platillo.
+- [x] (2026-12-24) Los gemelos se ven siempre de a dos, también en vertical: el segundo quedaba afuera y era un
+      planeta más.
+- [x] (2026-12-24) Se aterriza bien en los dos: demasiado juntos, el de al lado frenaba la bajada.
+- [x] (2026-12-24) El hilo del que cuelgan los platillos es claro: con la tinta de siempre se perdía contra la noche,
+      y las pesas parecían flotar.
+- [x] (2026-12-24) El halo punteado pide que la enganchen y se apaga al colgarla: si seguía, parecía que faltaba algo.
+- [x] (2026-12-24) Las balanzas se ubican según cuánto dura la charla, no en un punto fijo: en inglés dura menos, la
+      última quedaba fuera del camino y el viaje no arrancaba. Un viaje nuevo se vuela también en inglés.
+- [x] (2026-12-24) Una balanza que no está en pantalla no se dibuja: costaban un 8 % de cada cuadro en el celular.

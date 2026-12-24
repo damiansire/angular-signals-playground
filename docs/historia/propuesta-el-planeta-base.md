@@ -3,7 +3,7 @@
 **Estado: Damian aprobó tres puntos el 2026-12-23 y la primera parte está en el juego**
 ([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)): la base es el
 planeta de Remache, si no alcanza se viaja fiado, y la línea de la Nave A en el capítulo 1. Hoy se ve la
-base al cerrar los capítulos 1 y 2. **Lo demás sigue siendo propuesta.** Una línea marcada
+base al cerrar los capítulos 1, 2 y 3. **Lo demás sigue siendo propuesta.** Una línea marcada
 **candidata** no se graba ni entra a un guion sin el sí de Damian a ese texto. Mandan el
 [README](./README.md) y el [recorrido](./recorrido.md).
 
@@ -83,6 +83,8 @@ nada: se apaga algo. Los desafíos y las páginas no cambian en ninguno.
 - **Se reusa:** la baliza coral, la doble baliza, el rastro y los 3 desafíos. «Suena cuando cambia la caja»
   (`c3-baliza`) queda exacta: la caja es la tesorería.
 - **Cambia:** ninguna línea.
+- **En el juego desde el 2026-12-24:** destella cuando cambian las monedas
+  ([ADR 0047](../adr/0047-en-el-viaje-a-los-planetas-gemelos-se-lleva-una-pesa.md)).
 
 ### 4 · Las coordenadas gemelas → la aduana
 
@@ -92,6 +94,7 @@ nada: se apaga algo. Los desafíos y las páginas no cambian en ninguno.
   las de los planetas gemelos.
 - **Cambia:** ninguna línea. La aduana se dibuja **pegada a una caja**: `equal` es una opción de esa caja,
   no una pieza suelta.
+- **Falta la obra.** El viaje ya se vuela, y sus balanzas muestran el `equal` en el camino.
 
 ### 5 · El mapa de rutas → el puerto
 
@@ -240,7 +243,8 @@ pierden contra el cielo de noche. Hay que aclararlos.
    la idea gusta.
 2. **Hecho (2026-12-24). El viaje al planeta vecino, y también al planeta coral.** Los vuela quien juega
    ([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)).
-3. **Los capítulos 3 y 4**, junto con sus líneas de J9. El arco I queda completo, con el hangar.
+3. **Los capítulos 3 y 4**, junto con sus líneas de J9. Hechos (2026-12-24): la baliza y el viaje a los
+   planetas gemelos. Faltan la aduana y las líneas. El arco I queda completo, con el hangar.
 4. **El arco II**, del 5 al 8.
 5. **El arco III**, la revelación y el último cuadro.
 
