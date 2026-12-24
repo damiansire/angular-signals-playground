@@ -14,6 +14,9 @@ import { BaseComponent, type SalidaDeLaBase } from '../base/base.component';
 import { CinematicaComponent } from '../cinematicas/cinematica.component';
 import { cinematicaDe } from '../cinematicas/cinematicas-datos';
 
+/** The chapters whose trip leaves from the base: the one after each building. */
+const DESTINOS: readonly number[] = OBRAS.map((o) => o.concepto + 2);
+
 /** The saved game of who has just closed the chapter before this one, with everything solved. */
 function partidaAlVolarA(capitulo: number): { readonly antes: Partida; readonly ahora: Partida } {
   let antes = PARTIDA_VACIA;
@@ -29,7 +32,7 @@ function partidaAlVolarA(capitulo: number): { readonly antes: Partida; readonly 
 
 /**
  * The airfield: the base of a chapter and the trip that leaves from it, without playing up to there
- * (`/vuelo/2` and `/vuelo/3`, the chapter they fly to). As the screening room of the cinematics, it
+ * (`/vuelo/2` to `/vuelo/4`, the chapter they fly to). As the screening room of the cinematics, it
  * does not touch the saved game.
  */
 @Component({
@@ -105,10 +108,14 @@ export class VueloPreviewComponent {
   };
   private readonly ruta = inject(ActivatedRoute);
   protected readonly capitulo = toSignal(
-    this.ruta.paramMap.pipe(map((p) => (p.get('capitulo') === '3' ? 3 : 2))),
-    { initialValue: 2 },
+    this.ruta.paramMap.pipe(
+      map((p) => DESTINOS.find((d) => String(d) === p.get('capitulo')) ?? DESTINOS[0]),
+    ),
+    { initialValue: DESTINOS[0] },
   );
-  protected readonly otro = computed(() => (this.capitulo() === 2 ? 3 : 2));
+  protected readonly otro = computed(
+    () => DESTINOS[(DESTINOS.indexOf(this.capitulo()) + 1) % DESTINOS.length],
+  );
   protected readonly partida = computed(() => partidaAlVolarA(this.capitulo()));
   protected readonly vistas = computed(() => saldoDe(this.partida().antes));
   protected readonly cine = computed(() => cinematicaDe(this.capitulo()));

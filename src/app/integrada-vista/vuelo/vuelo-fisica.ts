@@ -37,6 +37,8 @@ export interface Nave extends Movil {
   cerca: number;
   /** What is left of the push of the last lights, from 0 to 1. */
   impulso: number;
+  /** How much what it carries slows it, from 0 to 1. */
+  lastre: number;
 }
 
 export interface Punto {
@@ -58,6 +60,8 @@ export const VELOCIDAD_DE_CRUCERO = 900;
 /** How much faster the push of a light makes it, at its strongest. */
 const EMPUJE_DE_LA_LUZ = 0.3;
 const DURA_EL_EMPUJE_S = 1.5;
+/** And how much slower a weight makes it. */
+const FRENO_DE_LA_PESA = 0.32;
 /** How soon the ship answers the hand, and how soon it stops once the hand lets go. */
 const RESPONDE_S = 0.26;
 const FLOTA_S = 0.55;
@@ -106,7 +110,7 @@ export function sobre(p: Planeta, angulo: number, altura: number): { x: number; 
 }
 
 export function naveEn(x: number, y: number, mundo: Mundo): Nave {
-  const n: Nave = { x, y, vx: 0, vy: 0, arriba: 0, altura: 0, cerca: 0, impulso: 0 };
+  const n: Nave = { x, y, vx: 0, vy: 0, arriba: 0, altura: 0, cerca: 0, impulso: 0, lastre: 0 };
   medir(n, mundo.planetas);
   n.arriba = anguloSobre(mundo.planetas[n.cerca], x, y);
   return n;
@@ -153,7 +157,10 @@ export function volar(n: Nave, mando: Mando, mundo: Mundo, dt: number): void {
 
   const cos = Math.cos(n.arriba);
   const sin = Math.sin(n.arriba);
-  const tope = velocidadTope(n.altura) * (1 + EMPUJE_DE_LA_LUZ * n.impulso);
+  const tope =
+    velocidadTope(n.altura) *
+    (1 + EMPUJE_DE_LA_LUZ * n.impulso) *
+    (1 - FRENO_DE_LA_PESA * n.lastre);
   let quiereX = (mando.x * cos - mando.y * sin) * tope;
   let quiereY = (mando.x * sin + mando.y * cos) * tope;
   if (pegada < 1) {

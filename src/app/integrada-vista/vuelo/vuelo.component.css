@@ -39,6 +39,9 @@
 .vuelo[data-destino='3'] .vuelo__alla {
   background: linear-gradient(#1d113f, #6a2f6b 52%, #e2806f);
 }
+.vuelo[data-destino='4'] .vuelo__alla {
+  background: linear-gradient(#0c1a45, #235f88 52%, #86cdd0);
+}
 .vuelo__cierre {
   visibility: hidden;
   transition: opacity 440ms ease-in;
@@ -83,7 +86,8 @@
 }
 /* A planet far away is drawn closer than it is: the lights of the way pass behind it. The one they
    are at goes in front of the other. */
-.vuelo__astro {
+.vuelo__astro,
+.vuelo__capa--balanzas {
   z-index: 1;
 }
 .vuelo__sombra,
@@ -131,6 +135,9 @@
 }
 .vuelo[data-destino='3'] .vuelo__astro--destino {
   --tierra: #f3cdb9;
+}
+.vuelo[data-destino='4'] :is(.vuelo__astro--destino, .vuelo__isla) {
+  --tierra: #b3dfe3;
 }
 .vuelo__disco {
   --mide: calc((var(--r) - 2) * var(--u));
@@ -219,7 +226,7 @@
   position: absolute;
   left: calc(60 * var(--u));
   top: calc(-900 * var(--u));
-  width: calc(300 * var(--u));
+  width: calc(520 * var(--u));
   will-change: transform;
 }
 .vuelo__remache {
@@ -299,6 +306,8 @@
 /* ── The way ── */
 .vuelo__luz,
 .vuelo__raya,
+.vuelo__isla,
+.vuelo__pesa,
 .vuelo__cartel {
   position: absolute;
   left: 0;
@@ -338,6 +347,51 @@
 }
 .vuelo[data-destino='3'] .vuelo__luz--prendida b {
   background: radial-gradient(circle, #fff1ea 0 24%, rgba(255, 90, 74, 0.5) 27%, transparent 70%);
+}
+.vuelo__isla--ensaya,
+.vuelo__pesa--ensaya {
+  opacity: 0.004;
+}
+.vuelo__isla--lejos,
+.vuelo__pesa--lejos {
+  display: none;
+}
+.vuelo__pesa svg {
+  position: absolute;
+  left: calc(-80 * var(--u));
+  top: calc(-4 * var(--u));
+  width: calc(160 * var(--u));
+  overflow: visible;
+  transform-origin: 50% 66%;
+  transition:
+    opacity 200ms ease-out,
+    scale 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.vuelo__pesa--guardada svg {
+  opacity: 0;
+  scale: 0.5;
+  transition: none;
+}
+.vuelo__cuerda {
+  stroke: #efe3c8;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.vuelo__pesa--cuelga .vuelo__cuerda {
+  opacity: 1;
+}
+/* It asks to be taken. */
+.vuelo__halo {
+  fill: rgba(255, 210, 122, 0.12);
+  stroke: #ffd27a;
+  stroke-width: 4;
+  stroke-dasharray: 13 13;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.vuelo__pesa--espera .vuelo__halo {
+  opacity: 1;
 }
 .vuelo__raya b {
   position: absolute;

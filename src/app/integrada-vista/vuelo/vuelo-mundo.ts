@@ -52,7 +52,16 @@ const VAIVEN = { angulo: 27, largo: 3900 } as const;
 const PRIMERA_LUZ = 11 * GRADO;
 const ULTIMA_LUZ = 170;
 
-export function tramoDe(charlaMs: number, vertical: boolean): Tramo {
+/** What is left between two twin planets: over the ground of one, the other one is never the closest. */
+const ENTRE_GEMELOS = 420;
+
+/** At which light the way tops its rise number `cresta`. */
+export function luzDeLaCresta(cresta: number): number {
+  return (VAIVEN.largo * (cresta + 0.5)) / ENTRE_LUCES;
+}
+
+/** `gemelos`: the planet they arrive at has another one just like it, and either one is the place. */
+export function tramoDe(charlaMs: number, vertical: boolean, gemelos = false): Tramo {
   const largo = Math.max(6000, (charlaMs / 1000) * DE_CORRIDO);
   const cuantas = Math.round(largo / ENTRE_LUCES);
   const { sale, cruza, llega } = PENDIENTES[vertical ? 'alta' : 'ancha'];
@@ -78,7 +87,13 @@ export function tramoDe(charlaMs: number, vertical: boolean): Tramo {
     y: fin.y + ULTIMA_LUZ + RADIO_DEL_DESTINO,
     radio: RADIO_DEL_DESTINO,
   };
-  return { planetas: [LA_BASE, destino], camino, borde: vertical ? 1050 : 640 };
+  // On the side they come from, so both are in sight all the way.
+  const otro = { ...destino, x: destino.x - 2 * RADIO_DEL_DESTINO - ENTRE_GEMELOS };
+  return {
+    planetas: [LA_BASE, destino, ...(gemelos ? [otro] : [])],
+    camino,
+    borde: vertical ? 1050 : 640,
+  };
 }
 
 /** The dashes of the sky's edge, and how many are drawn around where the ship is. */

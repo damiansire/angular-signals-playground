@@ -11,12 +11,13 @@ import {
 const GRADO = Math.PI / 180;
 const MUNDO = tramoDe(40_000, false);
 const ALLA = MUNDO.planetas[1];
+const GEMELOS = tramoDe(40_000, false, true);
 const RADIO_DE_ALLA = ALLA.radio;
 const media = (c: { readonly cosa: keyof typeof MEDIA_COSA }): number =>
   MEDIA_COSA[c.cosa] / RADIO_DE_ALLA / GRADO;
 
 describe('the planets they arrive at', () => {
-  for (const destino of [2, 3]) {
+  for (const destino of [2, 3, 4]) {
     const { hay, prende } = lugarDe(destino);
 
     it(`leaves the ground free where they land (chapter ${destino})`, () => {
@@ -57,20 +58,25 @@ describe('where Angie waits', () => {
 });
 
 describe('landing on the other planet', () => {
-  for (const destino of [2, 3]) {
+  for (const [destino, mundo, alla] of [
+    [2, MUNDO, ALLA],
+    [3, MUNDO, ALLA],
+    [4, GEMELOS, GEMELOS.planetas[1]],
+    [4, GEMELOS, GEMELOS.planetas[2]],
+  ] as const) {
     const cosas = lugarDe(destino).hay.map((c): Ocupado => [c.angulo * GRADO, media(c) * GRADO]);
 
-    it(`never settles on top of something, wherever they come from (chapter ${destino})`, () => {
+    it(`never settles on top of something, wherever they come from (chapter ${destino}, planet ${mundo.planetas.indexOf(alla)})`, () => {
       for (let desde = -90; desde <= 90; desde += 6) {
         for (const corre of [-470, 0, 470]) {
-          const lugar = sobre(ALLA, desde * GRADO, 112);
-          const n = naveEn(lugar.x, lugar.y, MUNDO);
+          const lugar = sobre(alla, desde * GRADO, 112);
+          const n = naveEn(lugar.x, lugar.y, mundo);
           n.vx = Math.cos(desde * GRADO) * corre;
           n.vy = Math.sin(desde * GRADO) * corre;
           const claro = claroMasCerca(desde * GRADO + (corre * 0.26) / RADIO_DE_ALLA, cosas);
           for (let t = 0; t < 2.6; t += 1 / 60)
-            volar(n, pilotoAlClaro(anguloSobre(ALLA, n.x, n.y), claro), MUNDO, 1 / 60);
-          const donde = anguloSobre(ALLA, n.x, n.y);
+            volar(n, pilotoAlClaro(anguloSobre(alla, n.x, n.y), claro), mundo, 1 / 60);
+          const donde = anguloSobre(alla, n.x, n.y);
           expect(n.altura).toBeLessThan(ALTURA_MINIMA + 24);
           for (const [a, m] of cosas)
             expect(Math.abs(a - donde), `from ${desde} at ${corre}`).toBeGreaterThan(m);

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { Cosa } from './lugares';
+import { PesaComponent } from './pesa.component';
 
 /** Where the eyes of each stranded ship are: they sleep until somebody comes. */
 const OJOS: Partial<Record<Cosa, readonly (readonly [number, number])[]>> = {
@@ -25,6 +26,7 @@ const OJOS: Partial<Record<Cosa, readonly (readonly [number, number])[]>> = {
   // An SVG element can only be hosted by attribute.
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'g[app-cosa]',
+  imports: [PesaComponent],
   template: `
     <svg:g
       stroke="#2b1b33"
@@ -189,6 +191,52 @@ const OJOS: Partial<Record<Cosa, readonly (readonly [number, number])[]>> = {
             stroke-opacity="0.7"
           />
           <svg:circle cx="4" cy="-40" r="7" [attr.fill]="luz()" stroke-width="2.6" />
+        }
+        @case ('pesas') {
+          <svg:path d="M-104 10V-8H104V10Z" fill="#a8743f" />
+          @for (x of [-52, 52]; track x) {
+            <svg:g [attr.transform]="'translate(' + x + ' -8) scale(0.74)'">
+              <svg:g app-pesa rotulo="7" />
+            </svg:g>
+          }
+        }
+        @case ('cartel') {
+          <svg:path d="M-7 10V-70H7V10Z" fill="#85553a" />
+          <svg:rect x="-56" y="-124" width="112" height="58" rx="10" fill="#fff8e6" />
+          <svg:path
+            d="M-32 -78C-44 -92 -46 -98 -46 -102A14 14 0 0 1 -18 -102C-18 -98 -20 -92 -32 -78Z"
+            [attr.fill]="prendida() ? '#ffb43d' : '#b9b0c4'"
+          />
+          <svg:text
+            x="18"
+            y="-83"
+            text-anchor="middle"
+            font-family="ui-monospace, Menlo, Consolas, monospace"
+            font-weight="700"
+            font-size="33"
+            fill="#2b1b33"
+            stroke="none"
+          >
+            3,4
+          </svg:text>
+        }
+        @case ('helados') {
+          @for (x of [-38, 38]; track x) {
+            <svg:g [attr.transform]="'translate(' + x + ' 0)'">
+              <svg:path d="M-27 -74H27L4 6Q0 12 -4 6Z" fill="#e8b36a" />
+              <svg:path
+                d="M-17 -46L12 -30M-10 -20L22 -52M16 -46L-12 -30"
+                stroke="#b9762c"
+                stroke-width="3"
+              />
+              <svg:path
+                d="M-34 -72C-42 -104 -24 -130 0 -130S42 -104 34 -72C28 -62 20 -74 12 -66S-4 -58 -10 -68S-28 -62 -34 -72Z"
+                fill="#7a4a33"
+              />
+              <svg:path d="M-18 -104A20 20 0 0 1 -2 -118" fill="none" stroke="#c99a7d" />
+              <svg:circle cy="-138" r="10" fill="#e8604f" />
+            </svg:g>
+          }
         }
       }
       @for (o of ojos(); track $index) {

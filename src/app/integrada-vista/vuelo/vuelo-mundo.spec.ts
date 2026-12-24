@@ -15,7 +15,7 @@ import {
   type Movil,
   type Nave,
 } from './vuelo-fisica';
-import { enElCielo, sobreElHorizonte, zoomA } from './vuelo-camara';
+import { dePares, enElCielo, sobreElHorizonte, zoomA } from './vuelo-camara';
 import {
   alLado,
   circuloDe,
@@ -194,6 +194,57 @@ describe('the camera', () => {
     const n = naveEn(p.x, p.y, tramoDe(charlaDel(2), false));
     expect(n.arriba).toBeCloseTo(1.2);
     expect(n.altura).toBeCloseTo(300);
+  });
+});
+
+describe('two twin planets', () => {
+  const [, uno, otro] = tramoDe(33_000, false, true).planetas;
+  const media = { x: 690, y: 360 };
+  const ZOOM = 0.62;
+  const verDesde = (x: number, y: number) => {
+    const vistos = [uno, otro].map((p) =>
+      enElCielo((p.x - x) * ZOOM, (p.y - y) * ZOOM, p.radio * ZOOM, media),
+    );
+    const lejos = [uno, otro].map((p) => Math.hypot(p.x - x, p.y - y) - p.radio);
+    return dePares(
+      [vistos[0], vistos[1]],
+      [lejos[0], lejos[1]],
+      { x: (otro.x - uno.x) * ZOOM, y: (otro.y - uno.y) * ZOOM },
+      uno.radio * ZOOM,
+      media.x,
+    );
+  };
+
+  it('are the same planet twice, without touching', () => {
+    expect(otro.radio).toBe(uno.radio);
+    expect(uno.x - otro.x).toBeGreaterThan(2 * uno.radio);
+  });
+
+  it('are both in sight all the way, next to each other', () => {
+    for (let x = 0; x < otro.x - 3000; x += 500) {
+      const [a, b] = verDesde(x, -2000);
+      const radio = uno.radio * ZOOM * a.escala;
+      expect(Math.hypot(a.x - b.x, a.y - b.y), `from ${x}`).toBeGreaterThan(2 * radio);
+      for (const p of [a, b]) expect(Math.abs(p.x), `from ${x}`).toBeLessThan(media.x);
+    }
+  });
+
+  it('close by, each one is exactly where it is', () => {
+    for (const p of [uno, otro]) {
+      const [a, b] = verDesde(p.x, p.y - p.radio - 200);
+      expect(a.escala).toBe(1);
+      expect(a.x).toBeCloseTo((uno.x - p.x) * ZOOM);
+      expect(b.x).toBeCloseTo((otro.x - p.x) * ZOOM);
+    }
+  });
+
+  it('do not jump when one is as far as the other', () => {
+    const medio = (uno.x + otro.x) / 2;
+    for (let x = medio - 900; x < medio + 900; x += 10) {
+      const [antes] = verDesde(x, -2600);
+      const [ahora] = verDesde(x + 10, -2600);
+      expect(Math.abs(ahora.x - antes.x), `at ${x - medio}`).toBeLessThan(26);
+    }
   });
 });
 

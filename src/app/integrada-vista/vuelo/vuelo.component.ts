@@ -27,6 +27,7 @@ import { sonido } from '../../libs/sonido';
 import { el } from '../../libs/svg';
 import { HUECO, partes } from '../../libs/textos';
 import { ANGULOS, ESTRELLAS, FLORES, PASTO, RADIO, type EscenaDeLaBase } from '../base/base-escena';
+import { BalizaComponent } from '../base/baliza.component';
 import { MercadoComponent } from '../base/mercado.component';
 import { TesoreriaComponent, type EstadoDeParte } from '../base/tesoreria.component';
 import { caraDeAngie } from '../caras-de-angie';
@@ -37,9 +38,24 @@ import { precargarEfectos, tocarEfecto } from '../efectos-grabados';
 import { MonedaComponent } from '../taller/moneda.component';
 import { etapaDe } from '../viaje';
 import { VOCES_GRABADAS } from '../voces-grabadas';
-import { CosaDelLugarComponent } from './cosa-del-lugar.component';
-import { MEDIA_COSA, lugarDe } from './lugares';
+import { BalanzaComponent } from './balanza.component';
 import {
+  acarrear,
+  balanzasDe,
+  inclinacion,
+  islasDe,
+  loQueHayQueVer,
+  pesasDe,
+  rotuloDe,
+  siguenSolas,
+  type Isla,
+  type PesaSuelta,
+} from './balanzas';
+import { CosaDelLugarComponent } from './cosa-del-lugar.component';
+import { MEDIA_COSA, lugarDe, sonGemelos } from './lugares';
+import { PesaComponent } from './pesa.component';
+import {
+  dePares,
   enElCielo,
   seguirALaNave,
   sobreElHorizonte,
@@ -80,6 +96,7 @@ import {
   claroMasCerca,
   dondeEsperarlos,
   enRacimos,
+  luzDeLaCresta,
   obraCercana,
   pilotoAlClaro,
   rodear,
@@ -172,6 +189,9 @@ const CIELO_DE_ALLA = { desde: 1900, hasta: 300 } as const;
  */
 const DE_LEJOS = { entra: 0.27, sale: 0.32 } as const;
 
+/** Lower than this over a planet it goes in front of everything else that is out there. */
+const DELANTE_DE_TODO = 2400;
+
 /** What the lights of the way answer: how many times they throb with that line. */
 const LATEN: Readonly<Record<string, number>> = { 'c3-sono': 1, 'c3-dos': 2, 'c3-rastro': 1 };
 
@@ -193,9 +213,11 @@ const PIEZAS = [
   'tesoreria',
   'remache',
   'mercado',
+  'baliza',
   'otro-lado',
   'destino',
   'camino',
+  'balanzas',
   'angie',
   'naves',
   'charla',
@@ -204,6 +226,9 @@ type Pieza = (typeof PIEZAS)[number];
 
 /** And then, before the still drawing goes away. */
 const CUADROS_DE_ENSAYO = 4;
+
+/** How far out of the screen a scale starts to be drawn. Farther, it cost its share of each frame. */
+const ASOMA = 700;
 
 /** The dust of the landing: where each puff goes, and its size. */
 const BOCANADAS = [
@@ -228,10 +253,13 @@ const BOCANADAS = [
 @Component({
   selector: 'app-vuelo',
   imports: [
+    BalanzaComponent,
+    BalizaComponent,
     CosaDelLugarComponent,
     MascotaVivaComponent,
     MercadoComponent,
     MonedaComponent,
+    PesaComponent,
     RemacheComponent,
     RetratoDeNaveComponent,
     TesoreriaComponent,
@@ -261,8 +289,8 @@ export class VueloComponent {
   readonly codigo = input.required<Readonly<Record<Obra['id'], readonly Token[]>>>();
   /** How green the base is, from 0 to 1. */
   readonly verde = input.required<number>();
-  /** The thread from the treasury to the market, once there is one. */
-  readonly hilo = input<string | null>(null);
+  /** The threads from the treasury to what reads it. */
+  readonly hilos = input<readonly string[]>([]);
   readonly destino = input.required<number>();
   /** The still drawing it takes over from, and how far from the top of the screen that one starts. */
   readonly escena = input.required<EscenaDeLaBase>();
@@ -340,6 +368,12 @@ export class VueloComponent {
   protected readonly crateresDeAlla = CRATERES_DEL_DESTINO;
   protected readonly bocanadas = BOCANADAS;
   protected readonly lugar = computed(() => lugarDe(this.destino()));
+  /** The planets they may arrive at, by their place in `Mundo.planetas`. */
+  protected readonly destinos = computed(() => (sonGemelos(this.destino()) ? [1, 2] : [1]));
+  protected readonly balanzas = computed(() => balanzasDe(this.destino()));
+  protected readonly pesas = computed(() =>
+    this.balanzas().flatMap((b) => b.pesas.map((p) => rotuloDe(p.valor()))),
+  );
   /** What stands on the other planet by now. */
   protected readonly hayAlla = computed(() =>
     this.lugar().hay.filter((c) => !c.desde || this.dichas().has(c.desde)),
@@ -389,7 +423,10 @@ export class VueloComponent {
   protected readonly cerca = signal<Obra['id'] | null>(null);
   protected readonly llegando = signal(false);
   /** Where on the other planet the ships raised its dust. */
-  protected readonly polvareda = signal<{ readonly angulo: number } | null>(null);
+  protected readonly polvareda = signal<{
+    readonly angulo: number;
+    readonly planeta: number;
+  } | null>(null);
   /** Where the trip is. */
   protected readonly momento = computed(() => {
     if (this.cerrando()) return 'cierra';
@@ -421,6 +458,10 @@ export class VueloComponent {
   private readonly astros = viewChildren<ElementRef<HTMLElement>>('astro');
   private readonly suelos = viewChildren<ElementRef<HTMLElement>>('suelo');
   private readonly ejes = viewChildren<ElementRef<HTMLElement>>('eje');
+  private readonly capaDeBalanzas = viewChild<ElementRef<HTMLElement>>('capaDeBalanzas');
+  private readonly balanzasPuestas = viewChildren(BalanzaComponent);
+  private readonly islasPuestas = viewChildren<ElementRef<HTMLElement>>('isla');
+  private readonly pesasPuestas = viewChildren<ElementRef<HTMLElement>>('pesa');
   private readonly cartel = viewChild.required<ElementRef<HTMLElement>>('cartel');
   private readonly naves = viewChildren<ElementRef<HTMLElement>>('nave');
   private readonly sombras = viewChildren<ElementRef<HTMLElement>>('sombra');
@@ -438,7 +479,11 @@ export class VueloComponent {
   private readonly portes: Porte[] = TRIPULACION.map(() => ({ ...PORTE_QUIETO }));
   private readonly rumbo = { x: 1, y: 0 };
   /** Which planets are seen from so far that the little drawing is enough. */
-  private readonly deLejos = [false, true];
+  private readonly deLejos = [false, true, true];
+  private islas: readonly Isla[] = [];
+  private sueltas: PesaSuelta[] = [];
+  /** Which of the planets they land on. */
+  private elegido: number | null = null;
   private anguloDelCartel = 0;
   private readonly prendidas = new Set<number>();
   private avance = 0;
@@ -528,6 +573,8 @@ export class VueloComponent {
       const esperar = (): void => {
         if (faltan-- > 0) return void requestAnimationFrame(esperar);
         this.ensayo.set(false);
+        // The loop sleeps until somebody flies, and the scales are still where they were rehearsed.
+        this.pintar();
         this.listo.emit();
       };
       esperar();
@@ -595,7 +642,11 @@ export class VueloComponent {
 
   private empezar(): void {
     const { vista, naves, angie, giro, escala } = this.escena();
-    this.mundo = tramoDe(loQueDuraLaCharla(this.turnos()), this.ancho / this.alto < 1.15);
+    const vertical = this.ancho / this.alto < 1.15;
+    const charla = loQueDuraLaCharla(this.turnos());
+    this.mundo = tramoDe(charla, vertical, sonGemelos(this.destino()));
+    this.islas = islasDe(this.balanzas(), this.mundo.camino, luzDeLaCresta);
+    this.sueltas = pesasDe(this.balanzas(), this.islas, this.mundo.camino);
 
     const quieto = (x: number, y: number): Movil => ({ ...this.delDibujo(x, y), vx: 0, vy: 0 });
     const cap = this.delDibujo(naves.x, naves.y);
@@ -744,14 +795,51 @@ export class VueloComponent {
     volar(n, mando, this.mundo, dt);
     acomodar(this.portes[CAPITAN], n, this.llegando() ? SIN_MANDO : mando, dt);
     this.loQuePasa();
-    seguirALaNave(this.camara, n, this.media, this.hace, dt);
+    this.llevarPesas(dt);
+    const ver = this.llegando() ? null : this.loQueHayQueVer();
+    seguirALaNave(this.camara, n, this.media, this.hace, dt, this.escena().acerca, ver);
     if (this.despegado()) this.corrida *= 1 - parte(dt, 0.35);
     this.seguirAlCapitan(dt);
     this.guiar(dt);
     const angulo = anguloSobre(LA_BASE, n.x, n.y);
     this.anguloDelCartel += vuelta(angulo - this.anguloDelCartel) * parte(dt, 0.3);
-    return this.pintar() || conMano;
+    return this.pintar() || conMano || siguenSolas(this.sueltas);
   };
+
+  private get alla(): Planeta {
+    return this.mundo.planetas[this.elegido ?? Math.max(1, this.nave.cerca)];
+  }
+
+  /** The scale close by, for the middle of what the box of the talk leaves free. */
+  private loQueHayQueVer(): (Punto & { readonly cuanto: number }) | null {
+    const ver = loQueHayQueVer(this.islas, this.nave);
+    if (!ver) return null;
+    const { arriba, abajo } = this.tapa;
+    const tapado = (abajo - arriba) / 2 / (this.camara.zoom * this.escala());
+    const { arriba: a } = this.nave;
+    return { ...ver, x: ver.x - Math.sin(a) * tapado, y: ver.y + Math.cos(a) * tapado };
+  }
+
+  private llevarPesas(dt: number): void {
+    const puesta = acarrear(this.sueltas, this.islas, this.nave, this.avance, dt);
+    if (puesta && this.balanzasPuestas()[puesta.isla]?.poner(puesta.valor()))
+      tocarEfecto('chasquido');
+  }
+
+  /** What changed is told to everybody: the lights of the way pass it on, to both sides. */
+  protected seEnteran(isla: number): void {
+    tocarEfecto('onda');
+    const { luz } = this.islas[isla];
+    const pozo = this.capaDelMundo().nativeElement.children;
+    const primera = this.primeraLuz();
+    for (let i = primera; i < primera + POZO_DE_LUCES; i++) {
+      const queda = this.prendidas.has(i) ? 1.35 : 0.7;
+      pozo[i % POZO_DE_LUCES].firstElementChild?.animate(
+        { scale: [queda, 2.8, queda] },
+        { duration: 620, delay: Math.abs(i - luz) * 70, easing: 'ease-out' },
+      );
+    }
+  }
 
   /** What the place where they are changes: the lights, the buildings, the edge and the arrival. */
   private loQuePasa(): void {
@@ -773,9 +861,9 @@ export class VueloComponent {
     }
     if (!this.despegado()) return;
     this.recorrido = Math.max(this.recorrido, avance / (this.mundo.camino.length - 1));
-    if (n.cerca === 1 && n.altura < ATERRIZA_A && !this.llegando()) this.aterrizar();
+    if (n.cerca > 0 && n.altura < ATERRIZA_A && !this.llegando()) this.aterrizar();
     if (this.llegando()) {
-      const angulo = anguloSobre(this.mundo.planetas[1], n.x, n.y);
+      const angulo = anguloSobre(this.alla, n.x, n.y);
       this.piloto = pilotoAlClaro(angulo, this.claro);
       if (!this.polvareda() && n.altura < LEVANTA_POLVO_A) this.posarse(angulo);
     }
@@ -802,7 +890,8 @@ export class VueloComponent {
   /** The ground is theirs: the ship settles by itself, and the talk ends in its own time. */
   private aterrizar(): void {
     const n = this.nave;
-    const destino = this.mundo.planetas[1];
+    this.elegido = n.cerca;
+    const destino = this.alla;
     const suyo = anguloSobre(destino, n.x, n.y);
     // Coming in fast it does not stop right there.
     const corre = n.vx * Math.cos(suyo) + n.vy * Math.sin(suyo);
@@ -818,7 +907,7 @@ export class VueloComponent {
   }
 
   private posarse(angulo: number): void {
-    this.polvareda.set({ angulo: angulo / GRADO });
+    this.polvareda.set({ angulo: angulo / GRADO, planeta: this.elegido ?? 1 });
     if (!tocarEfecto('aterriza')) sonido().efecto('toque');
     this.terminarSiToca();
   }
@@ -883,8 +972,8 @@ export class VueloComponent {
    */
   private guiar(dt: number): void {
     const n = this.nave;
-    const { camino, planetas, borde } = this.mundo;
-    const destino = planetas[1];
+    const { camino, borde } = this.mundo;
+    const destino = this.alla;
     const vaPor = this.avance + DELANTE_VA_ANGIE.luces;
     const suyo = anguloSobre(LA_BASE, n.x, n.y);
     const falta = vuelta(anguloSobre(LA_BASE, camino[0].x, camino[0].y) - suyo);
@@ -894,7 +983,7 @@ export class VueloComponent {
     const altura = Math.max(300, n.altura + suLugar);
     const paso = (DELANTE_VA_ANGIE.tope * 0.8) / (RADIO + altura);
     let meta: Punto;
-    if (this.llegando() || (n.cerca === 1 && vaPor > camino.length - 1)) {
+    if (this.llegando() || (n.cerca > 0 && vaPor > camino.length - 1)) {
       const ellos = [n, ...this.companeras].map((m) => anguloSobre(destino, m.x, m.y));
       meta = this.espera ?? this.dondeEspera(destino, ellos);
     } else if (n.cerca === 0 && n.altura < borde * 0.8 && Math.abs(falta) > paso) {
@@ -997,6 +1086,8 @@ export class VueloComponent {
     const zoom = c.zoom.toFixed(4);
 
     this.capa(this.capaDelMundo(), 1);
+    const deBalanzas = this.capaDeBalanzas();
+    if (deBalanzas) this.capa(deBalanzas, 1);
     this.capa(this.capaDePolvo(), 1);
     this.capaDelCielo();
     this.repartir(
@@ -1008,6 +1099,7 @@ export class VueloComponent {
     );
     this.lucesALaVista();
     this.elBorde();
+    this.lasBalanzas();
     this.losPlanetas();
 
     const llamea = performance.now() / 1000;
@@ -1046,7 +1138,7 @@ export class VueloComponent {
     }
     this.opacar(this.noche(), suavizar(n.altura, 420, 1700) * NOCHE_CERRADA);
     const { desde, hasta } = CIELO_DE_ALLA;
-    this.opacar(this.cieloDeAlla(), n.cerca === 1 ? suavizar(n.altura, desde, hasta) : 0);
+    this.opacar(this.cieloDeAlla(), n.cerca > 0 ? suavizar(n.altura, desde, hasta) : 0);
     return this.cambio;
   }
 
@@ -1126,10 +1218,16 @@ export class VueloComponent {
     });
   }
 
+  /** The first of the lights that are drawn now. */
+  private primeraLuz(): number {
+    const ultima = this.mundo.camino.length - POZO_DE_LUCES;
+    return limitar(Math.round(this.avance) - LUCES_ATRAS, 0, ultima);
+  }
+
   private lucesALaVista(): void {
     const u = this.escala();
     const { camino } = this.mundo;
-    const desde = limitar(Math.round(this.avance) - LUCES_ATRAS, 0, camino.length - POZO_DE_LUCES);
+    const desde = this.primeraLuz();
     const pozo = this.capaDelMundo().nativeElement.children;
     for (let i = desde; i < desde + POZO_DE_LUCES; i++) {
       const luz = pozo[i % POZO_DE_LUCES] as HTMLElement;
@@ -1139,6 +1237,38 @@ export class VueloComponent {
       );
       luz.classList.toggle('vuelo__luz--prendida', this.prendidas.has(i));
     }
+  }
+
+  /** The scales and their weights, upright for whoever looks. */
+  private lasBalanzas(): void {
+    const u = this.escala();
+    const { arriba } = this.nave;
+    const en = (x: number, y: number, grados: number): string =>
+      `translate(${(x * u).toFixed(1)}px, ${(y * u).toFixed(1)}px) rotate(${grados}deg)`;
+    // Behind the still drawing, all of them are painted once where the screen is.
+    const ensaya = this.ensayo() ? this.camara : null;
+    const derecho = +(vuelta(arriba) / GRADO).toFixed(2);
+    const { x: cx, y: cy, zoom } = this.camara;
+    const aLaVista = Math.hypot(this.ancho, this.alto) / 2 / (zoom * u) + ASOMA;
+    const lejos = (p: Punto): boolean => !ensaya && Math.hypot(p.x - cx, p.y - cy) > aLaVista;
+    this.islasPuestas().forEach((e, i) => {
+      const isla = this.islas[i];
+      e.nativeElement.classList.toggle('vuelo__isla--lejos', lejos(isla));
+      if (lejos(isla)) return;
+      const { x, y } = ensaya ?? isla;
+      this.poner(e, en(x, y, derecho));
+    });
+    this.pesasPuestas().forEach((e, i) => {
+      const p = this.sueltas[i];
+      const { classList } = e.nativeElement;
+      classList.toggle('vuelo__pesa--lejos', lejos(p));
+      if (lejos(p)) return;
+      const { x, y } = ensaya ?? p;
+      this.poner(e, en(x, y, inclinacion(p, arriba)));
+      classList.toggle('vuelo__pesa--espera', p.estado === 'espera');
+      classList.toggle('vuelo__pesa--cuelga', p.estado === 'cuelga');
+      classList.toggle('vuelo__pesa--guardada', p.estado === 'guardada');
+    });
   }
 
   /** The dashes around where they are, and the sign that follows them along the edge. */
@@ -1170,13 +1300,34 @@ export class VueloComponent {
     const sin = Math.sin(arriba);
     const giro = `rotate(${(-arriba).toFixed(5)}rad)`;
     const quienes = [this.nave, ...this.companeras];
-    const vistos = this.mundo.planetas.map((p) => {
-      const dx = (p.x - c.x) * c.zoom;
-      const dy = (p.y - c.y) * c.zoom;
-      const radio = p.radio * c.zoom;
-      const v = enElCielo(dx * cos + dy * sin, dy * cos - dx * sin, radio, this.media);
-      return { ...v, radio: radio * v.escala };
+    const enLaPantalla = (dx: number, dy: number): Punto => ({
+      x: (dx * cos + dy * sin) * c.zoom,
+      y: (dy * cos - dx * sin) * c.zoom,
     });
+    const solos = this.mundo.planetas.map((p) => {
+      const { x, y } = enLaPantalla(p.x - c.x, p.y - c.y);
+      return enElCielo(x, y, p.radio * c.zoom, this.media);
+    });
+    const [, uno, otro] = this.mundo.planetas;
+    if (otro) {
+      const lejos = [uno, otro].map((p) => Math.hypot(p.x - c.x, p.y - c.y) - p.radio);
+      const aUnLado = enLaPantalla(otro.x - uno.x, otro.y - uno.y);
+      solos.splice(
+        1,
+        2,
+        ...dePares(
+          [solos[1], solos[2]],
+          [lejos[0], lejos[1]],
+          aUnLado,
+          uno.radio * c.zoom,
+          this.media.x,
+        ),
+      );
+    }
+    const vistos = solos.map((v, i) => ({
+      ...v,
+      radio: this.mundo.planetas[i].radio * c.zoom * v.escala,
+    }));
     const suelo = vistos[this.nave.cerca];
     this.mundo.planetas.forEach((p, i) => {
       const v = vistos[i];
@@ -1197,7 +1348,7 @@ export class VueloComponent {
         if (this.deLejos[i] !== estaba)
           s.nativeElement.dataset['lejos'] = this.deLejos[i] ? 'si' : 'no';
       }
-      const delante = i === this.nave.cerca ? '2' : '';
+      const delante = i === this.nave.cerca && this.nave.altura < DELANTE_DE_TODO ? '2' : '';
       if (astro.style.zIndex !== delante) astro.style.zIndex = delante;
       if (i !== this.nave.cerca) return;
       quienes.forEach((m, k) => {

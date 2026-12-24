@@ -1,9 +1,20 @@
 /**
  * What stands on the planet each trip arrives at (docs/historia/propuesta-el-planeta-base.md): the
- * neighbour has more stranded ones, and the fuel; the coral planet, corals and the beacons.
+ * neighbour has more stranded ones, and the fuel; the coral planet, corals and the beacons; the
+ * twin planets, one same thing on each.
  */
 export type Cosa =
-  'platillo' | 'capsula' | 'cohete' | 'combustible' | 'rama' | 'abanico' | 'tubos' | 'baliza';
+  | 'platillo'
+  | 'capsula'
+  | 'cohete'
+  | 'combustible'
+  | 'rama'
+  | 'abanico'
+  | 'tubos'
+  | 'baliza'
+  | 'pesas'
+  | 'cartel'
+  | 'helados';
 
 export interface LoQueHay {
   readonly cosa: Cosa;
@@ -29,6 +40,9 @@ export const MEDIA_COSA: Readonly<Record<Cosa, number>> = {
   abanico: 78,
   tubos: 62,
   baliza: 34,
+  pesas: 104,
+  cartel: 58,
+  helados: 74,
 };
 
 /** The way ends over the top of the planet: this much to each side, in degrees, is theirs to land. */
@@ -58,6 +72,23 @@ const CORAL: Lugar = {
   ],
 };
 
+const GEMELO: Lugar = {
+  prende: 'c4-criterio',
+  hay: [
+    { cosa: 'pesas', angulo: -57 },
+    { cosa: 'cartel', angulo: -36 },
+    // "Two chocolate ice creams look identical too."
+    { cosa: 'helados', angulo: 41, desde: 'c4-helado' },
+    { cosa: 'pesas', angulo: 61 },
+  ],
+};
+
+const LUGARES: Readonly<Record<number, Lugar>> = { 2: VECINO, 3: CORAL, 4: GEMELO };
+
 export function lugarDe(destino: number): Lugar {
-  return destino === 3 ? CORAL : VECINO;
+  return LUGARES[destino] ?? VECINO;
+}
+/** Whether what they arrive at is two planets, one just like the other. */
+export function sonGemelos(destino: number): boolean {
+  return destino === 4;
 }

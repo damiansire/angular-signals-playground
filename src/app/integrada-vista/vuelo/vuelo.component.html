@@ -64,9 +64,11 @@
           [style.--a.deg]="c.giro"
         ></i>
       }
-      @if (hilo() && puesta('mercado')) {
-        <svg class="vuelo__hilo" viewBox="60 0 300 190">
-          <path class="base__hilo" [attr.d]="hilo()" />
+      @if (hilos().length && puesta('baliza')) {
+        <svg class="vuelo__hilo" viewBox="60 0 520 340">
+          @for (d of hilos(); track d) {
+            <path class="base__hilo" [attr.d]="d" />
+          }
         </svg>
       }
       <div class="vuelo__puesto" [style.--a.deg]="angulos.bandera">
@@ -98,8 +100,10 @@
                   [valor]="monedas()"
                   [suena]="cerca() === o.id"
                 />
-              } @else {
+              } @else if (o.id === 'mercado') {
                 <g app-mercado [estados]="o.estados" [precio]="pasaje()" [alcanza]="alcanza()" />
+              } @else {
+                <g app-baliza [estados]="o.estados" [lee]="monedas()" />
               }
             </svg>
           </div>
@@ -109,6 +113,8 @@
               [class.vuelo__placa--cerca]="cerca() === o.id"
               [class.base__placa--mercado]="o.id === 'mercado'"
               [class.base__placa--tesoreria]="o.id === 'tesoreria' && obras().length > 1"
+              [class.base__placa--baliza]="o.id === 'baliza'"
+              [class.base__placa--son-tres]="obras().length > 2"
             >
               <h3>
                 {{ o.nombre }}
@@ -159,6 +165,9 @@
                   <rect x="-68" y="-164" width="136" height="130" rx="24" fill="#f2ab41" />
                   <circle cy="-96" r="36" fill="#fff8e6" />
                   <path d="M-10 -198H58L44 -164H6Z" fill="#b9a6ea" />
+                } @else if (o.id === 'baliza') {
+                  <path d="M-36 8L-24 -92H24L36 8Z" fill="#cbbcf2" />
+                  <path d="M-28 -92V-134A28 28 0 0 1 28 -134V-92Z" fill="#ff5a4a" />
                 } @else {
                   <path d="M-90 -50V-150M90 -50V-150" stroke-width="12" />
                   <path d="M-106 8V-58H106V8Z" fill="#c98d4f" />
@@ -178,7 +187,7 @@
     }
   </div>
 
-  @if (puesta('destino')) {
+  @for (planeta of puesta('destino') ? destinos() : []; track planeta) {
     <div #astro class="vuelo__astro vuelo__astro--destino" aria-hidden="true">
       <i class="vuelo__disco vuelo__disco--tinta"><b></b></i>
       <i class="vuelo__disco"><b></b></i>
@@ -214,17 +223,19 @@
           </div>
         }
         @if (polvareda(); as p) {
-          <div class="vuelo__puesto" [style.--a.deg]="p.angulo">
-            @for (b of bocanadas; track $index) {
-              <i
-                class="vuelo__bocanada"
-                [style.--x]="b.x"
-                [style.--y]="b.y"
-                [style.--mide]="b.mide"
-                [style.--i]="$index"
-              ></i>
-            }
-          </div>
+          @if (p.planeta === planeta) {
+            <div class="vuelo__puesto" [style.--a.deg]="p.angulo">
+              @for (b of bocanadas; track $index) {
+                <i
+                  class="vuelo__bocanada"
+                  [style.--x]="b.x"
+                  [style.--y]="b.y"
+                  [style.--mide]="b.mide"
+                  [style.--i]="$index"
+                ></i>
+              }
+            </div>
+          }
         }
       </div>
       <div #suelo class="vuelo__suelo vuelo__suelo--lejos" data-lejos="si">
@@ -266,6 +277,25 @@
           }
         </div>
       </div>
+    </div>
+  }
+  <!-- Over the planets far away, that are drawn closer than they are. -->
+  @if (balanzas().length && puesta('balanzas')) {
+    <div #capaDeBalanzas class="vuelo__capa vuelo__capa--balanzas" aria-hidden="true">
+      @for (b of balanzas(); track b.id) {
+        <div #isla class="vuelo__isla" [class.vuelo__isla--ensaya]="ensayo()">
+          <app-balanza [balanza]="b" (avisa)="seEnteran($index)" />
+        </div>
+      }
+      @for (rotulo of pesas(); track $index) {
+        <div #pesa class="vuelo__pesa" [class.vuelo__pesa--ensaya]="ensayo()">
+          <svg viewBox="-80 -4 160 200">
+            <path class="vuelo__cuerda" d="M0 0V74" />
+            <circle class="vuelo__halo" cy="128" r="92" />
+            <g app-pesa transform="translate(0 186)" [rotulo]="rotulo" />
+          </svg>
+        </div>
+      }
     </div>
   }
 

@@ -91,6 +91,14 @@ describe('BaseComponent', () => {
       expect(placa(1)).toContain('true');
     });
 
+    it('each building that reads the treasury has its thread', async () => {
+      const partida = conPaginas(2, [0, 1, 2], conPaginas(1, [0, 1, 2], TESORERIA_ENTERA));
+      await abrir(partida, 2);
+      expect(cuantas('.base__placa')).toBe(3);
+      expect(placa(2)).toContain('destellar(monedas())');
+      expect(cuantas('.base__hilo')).toBe(2);
+    });
+
     it('a debt is told as a debt', async () => {
       await abrir(conViajePagado(PARTIDA_VACIA, 2), 1);
       expect(placa(0)).toContain('Debes 3');
@@ -153,6 +161,31 @@ describe('BaseComponent', () => {
       expect(placa(0)).toContain('monedas = signal(11)');
     }, 20000);
 
+    it('the scales of the way are not over the base while nobody flies', async () => {
+      // A size that changes later repaints everything, and would hide that nobody else did.
+      const Real = window.ResizeObserver;
+      vi.stubGlobal(
+        'ResizeObserver',
+        class extends Real {
+          constructor(avisar: ResizeObserverCallback) {
+            let medido = false;
+            super((...que) => {
+              if (!medido) avisar(...que);
+              medido = true;
+            });
+          }
+        },
+      );
+      onTestFinished(() => void vi.unstubAllGlobals());
+      const partida = conPaginas(2, [0, 1, 2], conPaginas(1, [0, 1, 2], TESORERIA_ENTERA));
+      await abrir(partida, 2);
+      await vi.waitFor(() => expect(cuantas('.vuelo')).toBe(1), 8000);
+      await vi.waitFor(() => expect(cuantas('.base__mundo')).toBe(0), 4000);
+      const islas = [...raiz().querySelectorAll('.vuelo__isla')];
+      expect(islas.length).toBe(3);
+      for (const e of islas) expect(e.checkVisibility()).toBe(false);
+    }, 20000);
+
     describe('another tab in the middle of the way out does not leave them in the dark', () => {
       const pestana = (estado: DocumentVisibilityState): void => {
         vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(estado);
@@ -208,13 +241,12 @@ describe('the ground of the base', () => {
       { ancho: 3396, alto: 1223 },
       { ancho: 390, alto: 731 },
     ])
-      for (const obras of [1, 2]) {
-        const { vista, giro } = armarEscena(visor, obras);
-        const deLaVista = obras === 1 ? ['tesoreria'] : ['tesoreria', 'mercado'];
-        for (const obra of deLaVista as (keyof typeof ANGULOS)[]) {
-          const { x } = enElSuelo(ANGULOS[obra], giro);
-          expect(Math.abs(x) + 116).toBeLessThan(vista.ancho / 2);
+      OBRAS.forEach((_, i) => {
+        const { vista, giro } = armarEscena(visor, i + 1);
+        for (const { id } of OBRAS.slice(0, i + 1)) {
+          const { x } = enElSuelo(ANGULOS[id], giro);
+          expect(Math.abs(x) + 116, id).toBeLessThan(vista.ancho / 2);
         }
-      }
+      });
   });
 });
