@@ -137,7 +137,9 @@ funda la sociedad está en [los capítulos 1 y 2](./propuesta-la-sociedad.md), a
 
 **La base** (H18, 2026-12-23) es el planeta de Remache. Lo propone la Nave A en el capítulo 1, y la
 tripulación lo va construyendo con lo que resuelve quien juega. Angie los acompaña y mira: ni construye ni
-paga ([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)).
+paga ([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). De ahí al
+planeta siguiente vuela quien juega, con la nave del capitán, y ella va adelante marcando el camino
+([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)).
 
 Cuenta el renacimiento de Angular **sin nombrarlo**: ni "comunidad" ni "DevRel" ni personas reales.
 Quien conoce Angular lo reconoce; quien no, ve una flota que deja de tener miedo.

@@ -77,7 +77,7 @@ Esto es lo que funciona:
   código mientras un barrido mide contra el dev server: un error de compilación
   a mitad de camino pone su overlay oscuro encima y contamina las capturas.
 - **Todas las escenas de una vez:** con el dev server corriendo, `npm run escenas` captura cada
-  momento del juego (inicio, lore, prólogo, cinemáticas, las 36 páginas, la base, el planeta y la práctica)
+  momento del juego (inicio, lore, prólogo, cinemáticas, las 36 páginas, la base, el vuelo, el planeta y la práctica)
   en escritorio y celular, y deja una hoja por grupo en `pruebas/escenas/`. Mirala después de un
   cambio visual para encontrar lo que se rompió en una pantalla que no abriste. Para un grupo solo,
   `npm run escenas -- cine`; para la pantalla ancha, `--tamano ultra`, y para la mitad de esa
@@ -131,7 +131,8 @@ Para leer un tramo de la vista integrada toque por toque (la skill general `guio
    `aviso-auriculares/`; la cinemática del lore en `lore-inicial/` (`lore-escena.ts` dice dónde está
    cada cosa en cada instante); el prólogo en `prologo-anomalia.ts` (el motor), `prologo-escena.ts` (las
    paradas) y `operadores-del-prologo.ts`; el manual y el árbol en `manual-de-a-bordo.ts` y
-   `signals/level-0-introduction/`; el viaje en `viaje.ts`, `cinematicas/escenas/escena-NN` y cada
+   `signals/level-0-introduction/`; el viaje en `viaje.ts`, `cinematicas/escenas/escena-NN` y los
+   viajes que se vuelan (capítulos 2 y 3) en `vuelo/`, que dice las mismas líneas, y cada
    página en `signals/level-N-*/sub-levels/` (demo + `closingSystem`); quién habla con qué voz en
    `voces-grabadas.ts`. El recorrido entero se partió en 7 partes: arranque y colina, prólogo hasta
    el manual, manual y árbol, adentro hasta Angie, arco I (con la mecánica del viaje), arco II, y

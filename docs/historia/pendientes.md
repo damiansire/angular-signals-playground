@@ -20,11 +20,13 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
   con economía». La base es el planeta de
   Remache, si no alcanza se viaja fiado, y la Nave A lo dice en el capítulo 1 (`c1-base`). Está en el
   juego al cerrar los capítulos 1 y 2
-  ([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). Falta, en este
-  orden, según la [propuesta](./propuesta-el-planeta-base.md):
+  ([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). Desde el
+  2026-12-24 los viajes a los capítulos 2 y 3 los vuela quien juega
+  ([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)). Falta, en este orden, según la
+  [propuesta](./propuesta-el-planeta-base.md):
   - Grabar la voz de `c1-base`, en español y en inglés: hoy suena con blips. Gasta crédito.
-  - El viaje al planeta vecino, entre la base y el capítulo 2.
-  - Los capítulos 3 a 11, y las cuatro preguntas que le quedan a Damian.
+  - Los capítulos 3 a 11, y las cuatro preguntas que le quedan a Damian. Qué se maneja en cada viaje está
+    [propuesto](./propuesta-volar-entre-planetas.md#los-otros-capítulos), sin su sí todavía.
 
 ## Decidido, falta en el código
 

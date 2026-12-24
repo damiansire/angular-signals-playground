@@ -271,7 +271,9 @@ helado (`c4-helado`), "lentos" (`c5-lentos`), el silencio del capítulo 6 y la f
 
 Al cerrar los capítulos 1 y 2 se pasa por la base, el planeta de Remache: se levanta la obra del capítulo,
 una parte por desafío, y las monedas pagan el viaje al siguiente, o queda fiado
-([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). Nadie habla.
+([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). Nadie habla. El
+viaje se vuela, y las líneas de la cinemática del capítulo 2 o del 3 suenan en el camino; con «Viajar» se
+ve la cinemática ([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)).
 
 Al cerrar los arcos I y II se abre el taller de las naves, donde se gastan las monedas de los desafíos
 resueltos; el III se cierra con la historia, y el taller queda en el último cuadro

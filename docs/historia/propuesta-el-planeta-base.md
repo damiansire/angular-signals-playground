@@ -238,7 +238,8 @@ pierden contra el cielo de noche. Hay que aclararlos.
 
 1. **Hecho (2026-12-23). La base al cerrar los capítulos 1 y 2**, con sus monedas. Sin viajes, sin líneas y sin voces. Ya se juega y ya dice si
    la idea gusta.
-2. **El viaje al planeta vecino.**
+2. **Hecho (2026-12-24). El viaje al planeta vecino, y también al planeta coral.** Los vuela quien juega
+   ([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)).
 3. **Los capítulos 3 y 4**, junto con sus líneas de J9. El arco I queda completo, con el hangar.
 4. **El arco II**, del 5 al 8.
 5. **El arco III**, la revelación y el último cuadro.

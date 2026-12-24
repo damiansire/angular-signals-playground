@@ -2562,3 +2562,27 @@ desafío resuelto.
       ventana va claro, porque atrás tiene la noche.
 - [x] (2026-12-23) Una parte salteada es punteada entera: la manivela conservaba su violeta.
 - [x] (2026-12-23) En la barra del teléfono una deuda es «-3»: «Debes 3» partía el título en tres renglones.
+
+## El vuelo entre planetas (ADR 0046)
+
+- [x] (2026-12-24) El planeta al que se llega tiene sus cosas, con la tinta y el volumen de las obras de la
+      base: la primera versión tenía figuras lisas y parecía de otro juego.
+- [x] (2026-12-24) La nave no aterriza sobre lo que está parado en el planeta, y Angie espera al lado o
+      flotando más arriba. Probado llegando desde −90° a 90°, a tres velocidades. Angie elige su lugar una
+      sola vez: al buscarlo mientras las naves frenaban, les pasaba por encima.
+- [x] (2026-12-24) Un planeta lejano es un dibujo aparte, con tinta gruesa y sin detalles: el de cerca,
+      achicado, era ruido. Sus loops se frenan mientras está lejos.
+- [x] (2026-12-24) El horizonte no corta al planeta lejano: un pedazo verde detrás del suelo no se leía como
+      la base. Sólo se pone cuando se vuela hacia el otro lado.
+- [x] (2026-12-24) El cielo toma el color del planeta al bajar (violeta en el 2, coral en el 3). Antes la
+      llegada era la misma noche de siempre.
+- [x] (2026-12-24) La antena y las patas del platillo van claras sobre su tinta: oscuras se perdían contra
+      la noche.
+- [x] (2026-12-24) Con el teléfono acostado no hay lugar arriba de las naves, y la pista de cómo moverse va
+      abajo: las tapaba.
+- [x] (2026-12-24) Angie no queda detrás de la caja de diálogo: se corre a donde se la ve, esté la caja abajo
+      (escritorio) o arriba (teléfono). Pasaba al subir derecho en vez de seguir las luces.
+- [x] (2026-12-24) Las pausas de armar la escena pasan antes de entregar la nave, detrás del dibujo quieto.
+      Lo que se pinta de ensayo no se ve: quedaban fantasmas del texto y de la pista en el cielo.
+- [x] (2026-12-24) Las clases de estado van en la hoja que cambia y no en la raíz: en la raíz, cada una
+      recalculaba el dibujo entero y frenaba el teléfono.

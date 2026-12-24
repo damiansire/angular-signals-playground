@@ -58,6 +58,7 @@ La plomería (un solo contexto, nada tira) la decidió el
 | La revelación y la salida   | Un tema grabado para cada una (2026-12-17)                                                                               | La revelación sale del tema de Angie; al quedar el último cuadro, vuelve el tema de la colina                       | `musica-de-fondo.ts`                             |
 | El taller de las naves      | Sigue el tema que venía sonando; probar suena `toque` y comprar, `pop` (2026-12-20)                                      | Sin sonido de premio: las monedas se cuentan calladas (ADR 0039)                                                    | `taller/taller.component.ts`                     |
 | La base                     | Sigue el tema que venía sonando; viajar suena `toque` (2026-12-23)                                                       | Sin sonido de premio: la obra se levanta y las monedas se cuentan calladas (ADR 0045)                               | `base/base.component.ts`                         |
+| El vuelo entre planetas     | Sigue el tema que venía sonando; las voces grabadas del capítulo, y `aterriza` al posarse (2026-12-24)                   | Las mismas líneas y voces de la cinemática; esperan si la nave flota, y ninguna se corta (ADR 0046)                 | `vuelo/vuelo.component.ts`                       |
 | La radio                    | Cambia la emisora del momento (2026-12-17)                                                                               | Ver abajo                                                                                                           | `radio/radio.ts`                                 |
 | Las voces grabadas          | La voz de Gemini de cada personaje (2026-11-12, español neutro)                                                          | Reemplaza a los blips donde hay grabación; si no llegó o no entra en la ventana, blips; la línea dura lo que su voz | `libs/sonido.ts`, `voces-grabadas.ts`            |
 | Las voces de los personajes | Blips con un timbre por personaje                                                                                        | Se distingue quién habla sin leer; la misma frase suena siempre igual; nunca sigue hablando cuando el texto se fue  | `libs/sonido.ts` (`PERFILES`, `planDeBlips`)     |
@@ -198,6 +199,16 @@ la colina. Los golpes siguen siendo los que Damian eligió de oído; cambia cuá
 - [x] (2026-12-21, Damian: «saca el efecto de sonido como a lata cuando agarra la taza») En la ventana
       de `/music`, Angie toma de la taza sin sonido: el `sorbo` de Lyria sonaba a lata. Sigue sonando
       en el desayuno del planeta.
+
+## El vuelo entre planetas
+
+Pedido (2026-12-24, Damian): que las líneas del capítulo suenen mientras se vuela, con el mismo texto y las
+mismas voces, sin gastar crédito.
+
+- [x] (2026-12-24) Suenan todas y en orden en los dos tramos, a toda velocidad y despacio: el camino dura lo
+      que dura la charla. Se comprobó que cargan y cuándo empiezan, no de oído.
+- [x] (2026-12-24) Volar no suena: un motor de fondo taparía las voces.
+- [ ] **A revisar de oído:** que `aterriza` no tape el final de la última línea.
 
 ## La voz sobre la música
 
