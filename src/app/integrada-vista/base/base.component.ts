@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   ViewEncapsulation,
   afterNextRender,
   computed,
@@ -27,6 +28,7 @@ import { el } from '../../libs/svg';
 import type { Visor } from '../cinematicas/camara';
 import { tocarEfecto } from '../efectos-grabados';
 import { MonedaComponent } from '../taller/moneda.component';
+import { VueloComponent } from '../vuelo/vuelo.component';
 import { ANGULOS, ESTRELLAS, FLORES, PASTO, RADIO, armarEscena, enElSuelo } from './base-escena';
 import { MercadoComponent } from './mercado.component';
 import { TesoreriaComponent, type EstadoDeParte } from './tesoreria.component';
@@ -38,6 +40,8 @@ const GIRA_MS = 900;
 const ENTRE_PARTES_MS = 300;
 const ANTES_DEL_PAGO_MS = 480;
 const ENTRE_MONEDAS_MS = 120;
+/** The last coin lands, the bell stops, and the ship is theirs. */
+const DESPUES_DE_CONSTRUIR_MS = 900;
 /** The mouth of the hopper, from the foot of the treasury. */
 const TOLVA = { x: 24, y: -190 } as const;
 /** All the parts of the eleven buildings: with every one of them standing, the base is green. */
@@ -46,6 +50,11 @@ const NOMBRES: Readonly<Record<Obra['id'], string>> = {
   tesoreria: $localize`La tesorería`,
   mercado: $localize`El mercado`,
 };
+/** What says that the hand wants the ship already, while the building still goes up. */
+const TECLAS_DE_VUELO = /^(Arrow(Left|Right|Up|Down)|Key[WASD])$/;
+/** How they left the base: flying to the other planet, or with the button. */
+export type SalidaDeLaBase = 'volando' | 'boton';
+
 /** Where each ship flies, and its size: the captain ahead. */
 const FORMACION = [
   { i: 1, x: -104, y: -50, s: 0.5 },
@@ -69,13 +78,18 @@ const FORMACION = [
     MonedaComponent,
     RemacheComponent,
     TesoreriaComponent,
+    VueloComponent,
   ],
   templateUrl: './base.component.html',
   styleUrl: './base.component.css',
   // The drawings of the buildings are components of their own, and share these styles.
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:pointermove)': 'mirar($event)' },
+  host: {
+    '(document:pointermove)': 'mirar($event)',
+    '(document:pointerdown)': 'tomarElMando($event)',
+    '(document:keydown)': 'tomarElMando($event)',
+  },
 })
 export class BaseComponent {
   protected readonly textos = {
@@ -93,7 +107,7 @@ export class BaseComponent {
   readonly destino = input.required<number>();
   /** The balance last seen on screen: the new coins are counted from there. */
   readonly vistas = input(0);
-  readonly viajar = output<void>();
+  readonly viajar = output<SalidaDeLaBase>();
 
   protected readonly pasaje = computed(() => pasajeA(this.destino()));
   private readonly saldo = computed(() => saldoDe(this.partida()));
@@ -132,6 +146,16 @@ export class BaseComponent {
   /** The market reads the treasury once its counter stands: from there on, the thread is drawn. */
   protected readonly hayHilo = computed(() => this.mercado()?.estados[0] === 'en-pie');
   protected readonly terminada = signal(false);
+  /** Nothing else goes up or falls: from here on the ship can be flown. */
+  private readonly construida = signal(false);
+  /** Without movement, or with the background life paused, the base stays a drawing with its button. */
+  private readonly quieta = signal(sinMovimiento());
+  protected readonly sePuedeVolar = computed(
+    () => this.construida() && !this.quieta() && (this.enVuelo() || !this.saliendo()),
+  );
+  /** The flight is on the screen, in the place of the still drawing. */
+  protected readonly enVuelo = signal(false);
+  protected readonly despego = signal(false);
   protected readonly verde = computed(() =>
     Math.min(1, (1.6 * this.obras().reduce((n, o) => n + o.hechas, 0)) / PARTES_DE_TODO),
   );
@@ -144,6 +168,8 @@ export class BaseComponent {
   }));
 
   private readonly visor = signal<Visor>({ ancho: 1600, alto: 720 });
+  /** The height of the bar above the drawing: the flight takes the whole screen. */
+  protected readonly desdeArriba = signal(0);
   /** The planet arrives as the last chapter left it, and turns until the new building is in sight. */
   private readonly yaGiro = signal(false);
   protected readonly escena = computed(() =>
@@ -161,10 +187,13 @@ export class BaseComponent {
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly lienzo = viewChild.required<ElementRef<HTMLElement>>('lienzo');
-  private readonly defs = viewChild.required<ElementRef<SVGDefsElement>>('defs');
-  private readonly flota = viewChild.required<ElementRef<SVGGElement>>('flota');
-  private readonly caen = viewChild.required<ElementRef<SVGGElement>>('caen');
+  // The still drawing is not there anymore once they fly.
+  private readonly defs = viewChild<ElementRef<SVGDefsElement>>('defs');
+  private readonly flota = viewChild<ElementRef<SVGGElement>>('flota');
+  private readonly caen = viewChild<ElementRef<SVGGElement>>('caen');
+  private readonly vuelo = viewChild<VueloComponent>('vuelo');
   private readonly hilo = viewChild<ElementRef<SVGPathElement>>('hilo');
+  private readonly injector = inject(Injector);
   private naves: Tripulante[] = [];
   private timers: ReturnType<typeof setTimeout>[] = [];
   /** Coins on their way to the box: they count when they land. */
@@ -173,11 +202,26 @@ export class BaseComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const host = (inject(ElementRef) as ElementRef<HTMLElement>).nativeElement;
     afterNextRender(() => {
       const caja = this.lienzo().nativeElement;
-      const medir = (): void =>
+      const medir = (): void => {
         this.visor.set({ ancho: caja.clientWidth || 1600, alto: caja.clientHeight || 720 });
+        this.desdeArriba.set(caja.offsetTop);
+      };
       medir();
+      const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+      const mirarSiSeMueve = (): void =>
+        this.quieta.set(reducido.matches || host.closest('.fondo-en-pausa') !== null);
+      mirarSiSeMueve();
+      const alCambiar = (): void => {
+        mirarSiSeMueve();
+        // In the middle of the trip there is no drawing to go back to: they arrive.
+        if (this.quieta() && this.despego()) this.viajar.emit('volando');
+        else if (this.quieta() && this.enVuelo()) this.volverAlDibujo();
+      };
+      reducido.addEventListener('change', alCambiar);
+      destroyRef.onDestroy(() => reducido.removeEventListener('change', alCambiar));
       const observador = new ResizeObserver(medir);
       observador.observe(caja);
       destroyRef.onDestroy(() => observador.disconnect());
@@ -189,11 +233,15 @@ export class BaseComponent {
       if (sinMovimiento()) this.darPorConstruida();
       else this.construir();
     });
-    destroyRef.onDestroy(() => {
-      this.limpiar();
-      for (const n of this.naves) n.apagar();
-      gsap.killTweensOf(this.caen().nativeElement.querySelectorAll('*'));
-    });
+    destroyRef.onDestroy(() => this.soltarElDibujo());
+  }
+
+  private soltarElDibujo(): void {
+    this.limpiar();
+    for (const n of this.naves) n.apagar();
+    this.naves = [];
+    const caen = this.caen()?.nativeElement;
+    if (caen) gsap.killTweensOf(caen.querySelectorAll('*'));
   }
 
   /** In the pixels of the screen, for what is not part of the drawing: the code, Remache, Angie. */
@@ -214,10 +262,12 @@ export class BaseComponent {
   });
 
   private dibujarLaFlota(): void {
-    const defs = this.defs().nativeElement;
+    const defs = this.defs()?.nativeElement;
+    const flota = this.flota()?.nativeElement;
+    if (!defs || !flota) return;
     gradientesDeNaves(defs, 'base');
     this.naves = FORMACION.map(({ i, x, y, s }) => {
-      const g = el(this.flota().nativeElement, 'g', {
+      const g = el(flota, 'g', {
         transform: `translate(${x} ${y}) scale(${s})`,
       });
       return new Tripulante(g, i, defs, 'base');
@@ -226,6 +276,33 @@ export class BaseComponent {
 
   protected mirar(e: PointerEvent): void {
     for (const n of this.naves) n.mirar(e.clientX, e.clientY);
+  }
+
+  /** Who already wants to fly does not wait for the building: it is finished at once. */
+  protected tomarElMando(e: PointerEvent | KeyboardEvent): void {
+    if (this.construida() || this.saliendo() || this.quieta()) return;
+    if (e instanceof KeyboardEvent) {
+      if (!TECLAS_DE_VUELO.test(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+    } else if (!(e.target instanceof Node) || !this.lienzo().nativeElement.contains(e.target))
+      return;
+    this.darPorConstruida();
+  }
+
+  protected alTomarElVuelo(): void {
+    this.soltarElDibujo();
+    this.enVuelo.set(true);
+  }
+  private volverAlDibujo(): void {
+    this.enVuelo.set(false);
+    afterNextRender(() => this.dibujarLaFlota(), { injector: this.injector });
+  }
+
+  /** The edge of the sky is behind: what the trip costs leaves the treasury, and the bars leave. */
+  protected pagarEnVuelo(): void {
+    if (this.despego() || this.saliendo()) return;
+    this.despego.set(true);
+    if (!tocarEfecto('toque')) sonido().efecto('toque');
+    this.monedas.update((n) => n - this.porPagar());
   }
 
   private luego(ms: number, hacer: () => void): void {
@@ -269,22 +346,27 @@ export class BaseComponent {
     ms += ANTES_DEL_PAGO_MS;
     for (; nuevas > 0; nuevas--, ms += ENTRE_MONEDAS_MS)
       this.luego(ms, () => this.echarUnaMoneda());
+    this.luego(ms + DESPUES_DE_CONSTRUIR_MS, () => this.construida.set(true));
   }
 
   /** Everything where it ends up, for who does not want movement and for who does not wait. */
   private darPorConstruida(): void {
     this.limpiar();
-    gsap.killTweensOf(this.caen().nativeElement.querySelectorAll('*'));
-    this.caen().nativeElement.replaceChildren();
+    const caen = this.caen()?.nativeElement;
+    if (caen) {
+      gsap.killTweensOf(caen.querySelectorAll('*'));
+      caen.replaceChildren();
+    }
     this.enElAire = 0;
     this.yaGiro.set(true);
     this.llegaron.set(this.cuantasEnPie());
     this.monedas.set(this.saldo());
     this.terminada.set(this.cuantasEnPie() === this.nueva()?.partes);
+    this.construida.set(true);
   }
 
-  private dibujarMoneda(x: number, y: number): SVGGElement {
-    const g = el(this.caen().nativeElement, 'g', { transform: `translate(${x} ${y})` });
+  private dibujarMoneda(caen: SVGGElement, x: number, y: number): SVGGElement {
+    const g = el(caen, 'g', { transform: `translate(${x} ${y})` });
     const moneda = el(g, 'g');
     el(moneda, 'circle', { r: 15, fill: '#f5b942', stroke: '#4b2a14', 'stroke-width': 3 });
     el(moneda, 'circle', { r: 10, fill: '#ffd873' });
@@ -292,8 +374,10 @@ export class BaseComponent {
   }
 
   private echarUnaMoneda(): void {
+    const caen = this.caen()?.nativeElement;
+    if (!caen) return;
     this.enElAire++;
-    const moneda = this.dibujarMoneda(TOLVA.x, TOLVA.y);
+    const moneda = this.dibujarMoneda(caen, TOLVA.x, TOLVA.y);
     gsap.fromTo(
       moneda,
       { y: -250, scaleX: 0.3 },
@@ -345,18 +429,25 @@ export class BaseComponent {
     if (this.saliendo()) return;
     this.saliendo.set(true);
     if (!tocarEfecto('toque')) sonido().efecto('toque');
+    const vuelo = this.enVuelo() ? this.vuelo() : null;
     this.darPorConstruida();
     const pasaje = this.porPagar();
     if (sinMovimiento()) {
-      this.viajar.emit();
+      this.viajar.emit('boton');
       return;
     }
+    if (vuelo) {
+      this.monedas.update((n) => n - pasaje);
+      void vuelo.irse().then(() => this.viajar.emit('boton'));
+      return;
+    }
+    const caen = this.caen()?.nativeElement;
     if (pasaje > 0) {
       this.monedas.update((n) => n - pasaje);
       this.avisar();
-      if (!this.fiado())
+      if (caen && !this.fiado())
         for (let k = 0; k < pasaje; k++) {
-          const moneda = this.dibujarMoneda(TOLVA.x, TOLVA.y);
+          const moneda = this.dibujarMoneda(caen, TOLVA.x, TOLVA.y);
           gsap.to(moneda, {
             x: 40 + k * 34,
             y: -170 - k * 22,
@@ -370,7 +461,7 @@ export class BaseComponent {
     const { vista, naves } = this.escena();
     const lejos = vista.ancho / (FORMACION[0].s * naves.escala);
     void Promise.all(this.naves.map((n, k) => n.irse(lejos, 0.45 + 0.08 * k))).then(() =>
-      this.viajar.emit(),
+      this.viajar.emit('boton'),
     );
   }
 }

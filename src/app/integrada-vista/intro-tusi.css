@@ -34,6 +34,12 @@
   animation-play-state: paused;
 }
 
+/* Paused and at opacity 0 the hill still has its layers put together on every frame that something
+   else moves: a third of the cost of each one while flying over the base, which covers it whole. */
+.stage--tapado .tusi__overlay.gone {
+  content-visibility: hidden;
+}
+
 /* barra inferior: el sonido como toggle amable (no advertencia) */
 .tusi__ov-capbar {
   position: absolute;

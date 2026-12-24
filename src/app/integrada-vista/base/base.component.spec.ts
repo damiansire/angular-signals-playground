@@ -4,7 +4,7 @@ import { conEstablecido, conViajePagado, PARTIDA_VACIA, type Partida } from '../
 import { signalsRoutesTree } from '../../signals/signals-routes-tree';
 import { OBRAS } from '../../libs/la-base';
 import { armarEscena, enElSuelo, ANGULOS } from './base-escena';
-import { BaseComponent } from './base.component';
+import { BaseComponent, type SalidaDeLaBase } from './base.component';
 
 @Component({
   imports: [BaseComponent],
@@ -13,7 +13,7 @@ import { BaseComponent } from './base.component';
     [concepto]="concepto()"
     [destino]="concepto() + 2"
     [vistas]="vistas()"
-    (viajar)="viajes.set(viajes() + 1)"
+    (viajar)="viajes.set(viajes() + 1); salida.set($event)"
   />`,
 })
 class DuenoComponent {
@@ -21,6 +21,7 @@ class DuenoComponent {
   readonly concepto = signal(0);
   readonly vistas = signal(0);
   readonly viajes = signal(0);
+  readonly salida = signal<SalidaDeLaBase | null>(null);
 }
 
 const conPaginas = (concepto: number, paginas: readonly number[], p = PARTIDA_VACIA): Partida =>
@@ -46,7 +47,14 @@ describe('BaseComponent', () => {
     beforeEach(() => {
       const real = window.matchMedia.bind(window);
       vi.spyOn(window, 'matchMedia').mockImplementation((q) =>
-        q.includes('prefers-reduced-motion') ? { ...real(q), matches: true } : real(q),
+        q.includes('prefers-reduced-motion')
+          ? {
+              ...real(q),
+              matches: true,
+              addEventListener: () => undefined,
+              removeEventListener: () => undefined,
+            }
+          : real(q),
       );
     });
     afterEach(() => vi.restoreAllMocks());
@@ -88,6 +96,15 @@ describe('BaseComponent', () => {
       expect(placa(0)).toContain('Debes 3');
     });
 
+    it('there is nothing to fly: the drawing and its button are all there is', async () => {
+      await abrir(TESORERIA_ENTERA);
+      await new Promise((listo) => setTimeout(listo, 1200));
+      expect(cuantas('.vuelo')).toBe(0);
+      expect(cuantas('.base__mundo')).toBe(1);
+      boton().click();
+      expect(fixture.componentInstance.salida()).toBe('boton');
+    });
+
     it('a trip already paid is not charged again', async () => {
       await abrir(conViajePagado(TESORERIA_ENTERA, 2));
       expect(raiz().querySelector('.base__precio')).toBeNull();
@@ -103,6 +120,79 @@ describe('BaseComponent', () => {
     expect(cuantas('.obra__parte--por-llegar')).toBe(0);
     expect(placa(0)).toContain('monedas = signal(11)');
     await vi.waitFor(() => expect(fixture.componentInstance.viajes()).toBe(1), 4000);
+    expect(fixture.componentInstance.salida()).toBe('boton');
+  });
+
+  describe('flown', () => {
+    const tecla = (tipo: 'keydown' | 'keyup', code: string): boolean =>
+      document.dispatchEvent(new KeyboardEvent(tipo, { code, key: code, bubbles: true }));
+    /** The first arrow does not wait for the building: it finishes it, and the ship is theirs. */
+    const tomarElMando = async (): Promise<void> => {
+      await abrir(TESORERIA_ENTERA);
+      tecla('keydown', 'ArrowUp');
+      await fixture.whenStable();
+      expect(cuantas('.obra__parte--por-llegar')).toBe(0);
+      await vi.waitFor(() => expect(cuantas('.vuelo')).toBe(1), 4000);
+      await vi.waitFor(() => expect(cuantas('.base__mundo')).toBe(0), 4000);
+      expect(placa(0)).toContain('monedas = signal(14)');
+    };
+
+    it('the edge of the sky takes the fare once, and skipping the rest is having flown', async () => {
+      await tomarElMando();
+      tecla('keydown', 'Escape');
+      expect(cuantas('[data-momento="cierra"]')).toBe(0);
+      tecla('keydown', 'ArrowUp');
+      await vi.waitFor(() => expect(cuantas('.base__barra--se-va')).toBe(2), 8000);
+      tecla('keyup', 'ArrowUp');
+      expect(placa(0)).toContain('monedas = signal(11)');
+      expect(fixture.componentInstance.viajes()).toBe(0);
+      tecla('keydown', 'Escape');
+      tecla('keydown', 'Escape');
+      await vi.waitFor(() => expect(fixture.componentInstance.viajes()).toBe(1), 4000);
+      expect(fixture.componentInstance.salida()).toBe('volando');
+      expect(placa(0)).toContain('monedas = signal(11)');
+    }, 20000);
+
+    describe('another tab in the middle of the way out does not leave them in the dark', () => {
+      const pestana = (estado: DocumentVisibilityState): void => {
+        vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(estado);
+        document.dispatchEvent(new Event('visibilitychange'));
+      };
+      const irYVolver = async (): Promise<void> => {
+        pestana('hidden');
+        await new Promise((listo) => setTimeout(listo, 60));
+        pestana('visible');
+      };
+      afterEach(() => vi.restoreAllMocks());
+
+      it('flown', async () => {
+        await tomarElMando();
+        tecla('keydown', 'ArrowUp');
+        await vi.waitFor(() => expect(cuantas('.base__barra--se-va')).toBe(2), 8000);
+        tecla('keyup', 'ArrowUp');
+        tecla('keydown', 'Escape');
+        await irYVolver();
+        await vi.waitFor(() => expect(fixture.componentInstance.viajes()).toBe(1), 4000);
+      }, 20000);
+
+      it('with the button', async () => {
+        await tomarElMando();
+        boton().click();
+        await irYVolver();
+        await vi.waitFor(() => expect(fixture.componentInstance.viajes()).toBe(1), 4000);
+      }, 20000);
+    });
+
+    it('the button still leaves for the cinematic, and pays once too', async () => {
+      await tomarElMando();
+      boton().click();
+      boton().click();
+      await fixture.whenStable();
+      expect(placa(0)).toContain('monedas = signal(11)');
+      await vi.waitFor(() => expect(fixture.componentInstance.viajes()).toBe(1), 4000);
+      expect(fixture.componentInstance.salida()).toBe('boton');
+      expect(cuantas('.base__barra--se-va')).toBe(0);
+    }, 20000);
   });
 });
 

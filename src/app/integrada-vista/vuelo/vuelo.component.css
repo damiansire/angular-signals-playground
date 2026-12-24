@@ -1,0 +1,701 @@
+/* The trip, flown. Whatever moves is a layer of its own (`will-change: transform`) and nothing else
+   changes on each frame. Sizes are in units of the base's drawing: `--u` is how many pixels one takes
+   at full size, and the view only steps back from there, so no layer is ever stretched. */
+:host {
+  position: absolute;
+  inset: 0;
+}
+.vuelo {
+  --tinta: #2b1b33;
+  --alto: #10123a;
+  --medio: #2a2560;
+  --bajo: #5a3f86;
+  position: absolute;
+  inset: 0;
+  /* Clipped, and strict: what goes out of the screen must not make the page's own layer grow. */
+  overflow: clip;
+  contain: strict;
+  background: linear-gradient(var(--alto), var(--medio) 55%, var(--bajo));
+  touch-action: none;
+  cursor: grab;
+}
+.vuelo:active {
+  cursor: grabbing;
+}
+.vuelo__noche,
+.vuelo__alla,
+.vuelo__cierre {
+  position: absolute;
+  inset: 0;
+  background: #10123a;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+/* The sky of each planet has its color: they arrive somewhere else. */
+.vuelo__alla {
+  background: linear-gradient(#1a1247, #4c3587 52%, #a283cd);
+}
+.vuelo[data-destino='3'] .vuelo__alla {
+  background: linear-gradient(#1d113f, #6a2f6b 52%, #e2806f);
+}
+.vuelo__cierre {
+  visibility: hidden;
+  transition: opacity 440ms ease-in;
+}
+.vuelo__cierre--cubre {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* ── Layers ── */
+.vuelo__capa,
+.vuelo__astro,
+.vuelo__suelo,
+.vuelo__nave,
+.vuelo__angie,
+.vuelo__ayuda {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.vuelo__suelo {
+  will-change: auto;
+  transition: opacity 1ms;
+}
+/* One takes the place of the other once it is already there. */
+.vuelo__suelo[data-lejos='si'] {
+  opacity: 0;
+  transition: opacity 1ms 240ms;
+}
+.vuelo__suelo--lejos {
+  opacity: 0;
+  transition: opacity 240ms ease-in 160ms;
+}
+.vuelo__suelo--lejos[data-lejos='si'] {
+  opacity: 1;
+  transition: opacity 240ms ease-out;
+}
+/* A planet far away is drawn closer than it is: the lights of the way pass behind it. The one they
+   are at goes in front of the other. */
+.vuelo__astro {
+  z-index: 1;
+}
+.vuelo__sombra,
+.vuelo__angie,
+.vuelo__nave,
+.vuelo__ayuda,
+.vuelo__charla,
+.vuelo .vuelo__saltar,
+.vuelo__cierre {
+  z-index: 3;
+}
+.vuelo__racimo,
+.vuelo__polvo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+/* One drawing for each group: as separate elements each star was a layer again. */
+.vuelo__racimo {
+  overflow: visible;
+  fill: rgb(255, 248, 228);
+}
+.vuelo__racimo--responde {
+  fill: rgb(255, 227, 168);
+  stroke: rgb(255, 227, 168);
+  stroke-width: 1.4;
+}
+.vuelo__racimo--responde circle {
+  fill-opacity: 1;
+}
+.vuelo__polvo {
+  border-radius: 50%;
+  background: rgba(255, 248, 228, 0.42);
+}
+
+/* ── Planets: two plain discs, the ink and the ground. They never turn. ── */
+.vuelo__astro {
+  --r: 900;
+  --tierra: #e9d8b4;
+}
+.vuelo__astro--destino {
+  --r: 750;
+  --tierra: #d9cfe6;
+}
+.vuelo[data-destino='3'] .vuelo__astro--destino {
+  --tierra: #f3cdb9;
+}
+.vuelo__disco {
+  --mide: calc((var(--r) - 2) * var(--u));
+  position: absolute;
+  left: calc(-1 * var(--mide));
+  top: calc(-1 * var(--mide));
+  width: calc(2 * var(--mide));
+  height: calc(2 * var(--mide));
+  border-radius: 50%;
+  overflow: hidden;
+}
+.vuelo__disco--tinta {
+  --mide: calc((var(--r) + 2) * var(--u));
+}
+.vuelo__disco b {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, #5fb08a var(--verde, 0%), var(--tierra));
+  will-change: transform;
+}
+.vuelo__disco--tinta b {
+  background: #3a342a;
+}
+
+/* ── What stands on the ground, each at its angle ── */
+.vuelo__puesto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--a)) translateY(calc(var(--r) * var(--u) * -1));
+  will-change: transform;
+}
+.vuelo__puesto > svg,
+.vuelo__obra {
+  position: absolute;
+  overflow: visible;
+}
+.vuelo__parcela {
+  left: calc(-90 * var(--u));
+  top: calc(-50 * var(--u));
+  width: calc(180 * var(--u));
+}
+.vuelo__obra {
+  left: calc(-190 * var(--u));
+  top: calc(-275 * var(--u));
+  width: calc(390 * var(--u));
+  transform-origin: 48.7% 91.7%;
+}
+.vuelo__obra svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+/* Drawn at the size it is seen from far away, and only shrunk from there. */
+.vuelo__postal {
+  --k: 0.2;
+  position: absolute;
+  left: calc(-940 * var(--u));
+  top: calc((-280 - var(--r)) * var(--u));
+  width: calc(1880 * var(--k) * var(--u));
+  transform: scale(calc(1 / var(--k)));
+  transform-origin: 0 0;
+  overflow: visible;
+  will-change: transform;
+}
+.vuelo__postal-pasto {
+  fill: none;
+  stroke: #3f8f6c;
+  stroke-width: 24;
+  stroke-dasharray: 26 34;
+}
+.vuelo__asta {
+  left: calc(-6 * var(--u));
+  top: calc(-122 * var(--u));
+  width: calc(12 * var(--u));
+}
+.vuelo__bandera {
+  left: 0;
+  top: calc(-128 * var(--u));
+  width: calc(66 * var(--u));
+  transform-origin: 4.5% 52%;
+}
+.vuelo__hilo {
+  position: absolute;
+  left: calc(60 * var(--u));
+  top: calc(-900 * var(--u));
+  width: calc(300 * var(--u));
+  will-change: transform;
+}
+.vuelo__remache {
+  position: absolute;
+  width: calc(250 * var(--u));
+  translate: -50% -89%;
+  rotate: 5deg;
+  transform-origin: 50% 90%;
+}
+.vuelo__crater {
+  position: absolute;
+  left: calc((var(--x) - var(--rx)) * var(--u));
+  top: calc((var(--y) - var(--ry)) * var(--u));
+  width: calc(2 * var(--rx) * var(--u));
+  height: calc(2 * var(--ry) * var(--u));
+  border-radius: 50%;
+  background: rgba(122, 90, 44, 0.16);
+  rotate: var(--a);
+  will-change: transform;
+}
+.vuelo__eje {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.vuelo__eje .base__placa {
+  top: calc(58 * var(--u));
+  transition: none;
+}
+.vuelo__cosa {
+  left: calc(-120 * var(--u));
+  top: calc(-170 * var(--u));
+  width: calc(240 * var(--u));
+  transform-origin: 50% 94%;
+}
+.vuelo__destello {
+  position: absolute;
+  left: calc(-86 * var(--u));
+  top: calc(-126 * var(--u));
+  width: calc(180 * var(--u));
+  height: calc(172 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 190, 0.85) 0 7%,
+    rgba(255, 90, 74, 0.4) 24%,
+    transparent 66%
+  );
+  opacity: 0;
+  will-change: opacity;
+}
+.vuelo__bocanada {
+  position: absolute;
+  left: calc(var(--mide) * var(--u) / -2);
+  top: calc(var(--mide) * var(--u) / -2);
+  width: calc(var(--mide) * var(--u));
+  height: calc(var(--mide) * var(--u));
+  border-radius: 50%;
+  background: color-mix(in srgb, #fff 45%, var(--tierra));
+  opacity: 0;
+}
+.vuelo__sombra {
+  position: absolute;
+  left: calc(-58 * var(--u));
+  top: calc(-6 * var(--u));
+  width: calc(116 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: 50%;
+  background: rgba(43, 27, 51, 0.2);
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* ── The way ── */
+.vuelo__luz,
+.vuelo__raya,
+.vuelo__cartel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.vuelo__luz b {
+  --mide: calc(64 * var(--u));
+  position: absolute;
+  left: calc(var(--mide) / -2);
+  top: calc(var(--mide) / -2);
+  width: var(--mide);
+  height: var(--mide);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #ffe3a8 0 17%,
+    rgba(255, 210, 122, 0.24) 20%,
+    transparent 66%
+  );
+  scale: 0.7;
+}
+.vuelo[data-destino='3'] .vuelo__luz b {
+  background: radial-gradient(circle, #ff8d7c 0 17%, rgba(255, 90, 74, 0.26) 20%, transparent 66%);
+}
+.vuelo .vuelo__luz--prendida b {
+  background: radial-gradient(
+    circle,
+    #fff6dc 0 24%,
+    rgba(255, 210, 122, 0.42) 27%,
+    transparent 70%
+  );
+  scale: 1.35;
+  transition: scale 320ms cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.vuelo[data-destino='3'] .vuelo__luz--prendida b {
+  background: radial-gradient(circle, #fff1ea 0 24%, rgba(255, 90, 74, 0.5) 27%, transparent 70%);
+}
+.vuelo__raya b {
+  position: absolute;
+  left: calc(-13 * var(--u));
+  top: calc(-2.5 * var(--u));
+  width: calc(26 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 99px;
+  background: #f2c27a;
+  scale: 1;
+  transition: scale 260ms ease-in;
+}
+.vuelo__cartel-caja {
+  position: absolute;
+  bottom: calc(16 * var(--u));
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+  padding: 0.5em 0.9em 0.6em;
+  border: 2px solid #f2c27a;
+  border-radius: 0.8em;
+  background: #1b1813;
+  color: #efe6d6;
+  font: 700 max(15px, calc(14 * var(--u))) / 1.15 var(--font-display, system-ui, sans-serif);
+  word-spacing: 0.12em;
+  white-space: nowrap;
+  transition:
+    scale 300ms cubic-bezier(0.5, -0.6, 0.8, 0.4) 160ms,
+    background-color 120ms ease-out;
+}
+.vuelo__cartel-caja span {
+  color: #f2c27a;
+}
+/* Paid: the edge lets them through and closes behind. Then it is not there anymore, nor its cost.
+   Each piece carries its own state: a class on `.vuelo` had the browser look again at everything
+   inside, and on a phone the takeoff froze. */
+.vuelo__raya--cruzada,
+.vuelo__cartel--pagado {
+  visibility: hidden;
+  transition: visibility 0s 500ms;
+}
+.vuelo__raya--cruzada b {
+  scale: 0 1;
+}
+.vuelo__cartel--pagado .vuelo__cartel-caja {
+  background: #f2c27a;
+  color: #1b1813;
+  scale: 0;
+}
+.vuelo__cartel--pagado .vuelo__cartel-caja span {
+  color: #1b1813;
+}
+
+/* ── Who flies ── */
+.vuelo__flota {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.vuelo__flota svg {
+  position: absolute;
+  left: calc(-150 * var(--s) * var(--u));
+  top: calc(-78 * var(--s) * var(--u));
+  width: calc(250 * var(--s) * var(--u));
+  height: calc(150 * var(--s) * var(--u));
+  overflow: visible;
+}
+.vuelo__llama {
+  transform-origin: 33.6% 52%;
+  will-change: transform;
+}
+.vuelo__angie app-mascota-viva {
+  position: absolute;
+  width: calc(150 * var(--u));
+  translate: -50% -50%;
+}
+
+/* ── How it is flown ── */
+.vuelo__ayuda p {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: 0 -100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0.5em 0.9em;
+  border-radius: 99px;
+  background: rgba(27, 24, 19, 0.86);
+  color: #efe6d6;
+  font: 600 max(14px, calc(12.5 * var(--u))) / 1.2 var(--font-display, system-ui, sans-serif);
+  word-spacing: 0.12em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+.vuelo__ayuda--ensaya p {
+  opacity: 0.004;
+  transition: none;
+}
+.vuelo__ayuda--se-ve p {
+  opacity: 1;
+}
+.vuelo__ayuda svg {
+  height: 1.7em;
+  fill: none;
+  stroke: #f2c27a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* ── Who talks ── */
+.vuelo__charla {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(16px, 5vh, 64px);
+  translate: -50% 0;
+  width: min(92vw, 44rem);
+  pointer-events: none;
+}
+.vuelo__linea {
+  --c: #f2c27a;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 18px);
+  padding: 0.7rem 1.1rem 0.7rem 0.8rem;
+  border-radius: 1.1rem;
+  background: #1b1813;
+  opacity: 0;
+}
+/* Any fainter and it is not painted at all. */
+.vuelo__linea--ensaya {
+  opacity: 0.004;
+}
+.vuelo__linea--habla {
+  opacity: 1;
+}
+.vuelo__linea[data-quien='naveA'] {
+  --c: #c9b6ea;
+}
+.vuelo__linea[data-quien='naveB'] {
+  --c: #f2a58e;
+}
+.vuelo__linea[data-quien='mascota'] {
+  --c: #f4ece0;
+}
+.vuelo__linea[data-quien='remache'] {
+  --c: #8fd3c4;
+}
+.vuelo__retrato {
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 5.4vw, 3.75rem);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  background: radial-gradient(circle at 50% 40%, #3a342a 0%, #221e17 100%);
+  overflow: hidden;
+}
+.vuelo__retrato app-retrato-de-nave {
+  width: 88%;
+}
+.vuelo__retrato-angie {
+  width: 82%;
+  translate: 0 12%;
+}
+.vuelo__retrato-remache {
+  width: 118%;
+  translate: 6% 6%;
+}
+.vuelo__linea p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.vuelo__nombre {
+  color: var(--c);
+  font:
+    600 0.75rem/1 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.vuelo__frase {
+  color: #f6efe2;
+  font:
+    500 clamp(17px, 1.5vw, 1.5rem) / 1.28 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  text-wrap: balance;
+}
+.vuelo .vuelo__saltar {
+  position: absolute;
+  top: 14px;
+  right: clamp(12px, 2vw, 28px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(239, 230, 214, 0.28);
+  border-radius: 999px;
+  background: rgba(27, 24, 19, 0.6);
+  color: #efe6d6;
+  font:
+    500 0.875rem/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.vuelo__saltar:hover {
+  border-color: rgba(239, 230, 214, 0.6);
+}
+.vuelo__saltar:focus-visible {
+  outline: 2px solid #f2c27a;
+  outline-offset: 3px;
+}
+.vuelo__saltar kbd {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(239, 230, 214, 0.12);
+  font:
+    0.6875rem/1 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+@media (pointer: coarse) {
+  .vuelo__saltar kbd {
+    display: none;
+  }
+}
+
+/* Upright, the hand is at the bottom: they talk from above. */
+@media (max-aspect-ratio: 1/1) {
+  .vuelo__charla {
+    top: 68px;
+    bottom: auto;
+  }
+  .vuelo__angie app-mascota-viva {
+    width: calc(190 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vuelo__flota {
+    animation: vuelo-flota 3s ease-in-out calc(var(--i, 1) * -0.9s) infinite alternate;
+  }
+  .vuelo__bandera {
+    animation: vuelo-flamea 2.6s ease-in-out infinite alternate;
+  }
+  .vuelo__obra--cerca {
+    animation: vuelo-saluda 520ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  /* The stranded ones, when somebody comes at last. */
+  .vuelo__cosa--saluda {
+    animation: vuelo-saluda 560ms cubic-bezier(0.3, 1.5, 0.5, 1) calc(420ms + var(--i) * 110ms);
+  }
+  /* "And now two sound. The old one did not stop": each at its own time. */
+  .vuelo__destello {
+    animation: vuelo-destella 1500ms ease-in-out infinite;
+  }
+  .vuelo__destello--vieja {
+    animation-delay: -620ms;
+  }
+  /* Nobody sees them there. */
+  .vuelo__suelo[data-lejos='si'] :is(.vuelo__bandera, .vuelo__destello) {
+    animation-play-state: paused;
+  }
+  .vuelo__bocanada {
+    animation: vuelo-bocanada 900ms cubic-bezier(0.15, 0.7, 0.3, 1) calc(var(--i) * 18ms) both;
+  }
+  .vuelo__placa--cerca {
+    animation: vuelo-placa 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .vuelo__linea--habla {
+    animation: vuelo-habla 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  /* What the still drawing did not have comes in softly. */
+  .vuelo__astro--destino,
+  .vuelo__capa--camino,
+  .vuelo__racimo--nuevo,
+  .vuelo__polvo,
+  .vuelo__sombra {
+    animation: vuelo-asoma 900ms ease-out;
+  }
+  .vuelo__saltar {
+    animation: vuelo-asoma 300ms ease-out 420ms backwards;
+  }
+}
+@keyframes vuelo-flota {
+  from {
+    transform: translateY(calc(4 * var(--u))) rotate(-1.2deg);
+  }
+  to {
+    transform: translateY(calc(-4 * var(--u))) rotate(1.2deg);
+  }
+}
+@keyframes vuelo-flamea {
+  from {
+    transform: skewY(-3deg) scaleX(1);
+  }
+  to {
+    transform: skewY(4deg) scaleX(0.94);
+  }
+}
+@keyframes vuelo-saluda {
+  30% {
+    transform: scale(1.05, 0.92);
+  }
+  65% {
+    transform: scale(0.97, 1.06);
+  }
+}
+@keyframes vuelo-destella {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+}
+@keyframes vuelo-bocanada {
+  from {
+    opacity: 0.9;
+    transform: scale(0.25);
+  }
+  40% {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u))) scale(1);
+  }
+}
+@keyframes vuelo-placa {
+  50% {
+    scale: 1.12;
+  }
+}
+@keyframes vuelo-asoma {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vuelo-habla {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}

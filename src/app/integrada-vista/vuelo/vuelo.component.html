@@ -1,0 +1,358 @@
+<div
+  #raiz
+  class="vuelo"
+  [attr.data-momento]="momento()"
+  [attr.data-destino]="destino()"
+  [style.--u.px]="escala()"
+>
+  <div #noche class="vuelo__noche"></div>
+  <div #cieloDeAlla class="vuelo__alla"></div>
+  <div #capaDeEstrellas class="vuelo__capa" aria-hidden="true">
+    @for (r of racimos(); track $index) {
+      <svg class="vuelo__racimo" [class.vuelo__racimo--nuevo]="r.nuevo" width="1" height="1">
+        @for (e of r.estrellas; track $index) {
+          <circle
+            [attr.cx]="e.x"
+            [attr.cy]="e.y"
+            [attr.r]="e.lado / 2"
+            [attr.fill-opacity]="e.brillo"
+          />
+        }
+      </svg>
+    }
+  </div>
+  <div #capaDePolvo class="vuelo__capa" aria-hidden="true">
+    @for (lado of polvo; track $index) {
+      <i class="vuelo__polvo" [style.width.px]="lado" [style.height.px]="lado"></i>
+    }
+  </div>
+
+  <!-- In the order of `Mundo.planetas`: the closest one is drawn in front of the other. -->
+  <div #astro class="vuelo__astro vuelo__astro--base" aria-hidden="true">
+    <div #suelo class="vuelo__suelo">
+      @for (p of parcelasPuestas(); track p.centro) {
+        <div class="vuelo__puesto" [style.--a.deg]="p.centro">
+          <svg class="vuelo__parcela" viewBox="-90 -50 180 70">
+            @for (m of p.matas; track $index) {
+              <path
+                [attr.transform]="'rotate(' + (m.angulo - p.centro) + ' 0 ' + radio + ')'"
+                [attr.d]="m.d"
+                [attr.fill]="m.clara ? '#7cc08a' : '#3f8f6c'"
+              />
+            }
+            @for (f of p.flores; track $index) {
+              <g [attr.transform]="'rotate(' + (f.angulo - p.centro) + ' 0 ' + radio + ')'">
+                <path [attr.d]="'M0 4V' + -f.alto" stroke="#3f8f6c" stroke-width="3" />
+                <circle [attr.cy]="-f.alto" r="6" [attr.fill]="f.color" />
+                <circle [attr.cy]="-f.alto" r="2.4" fill="#e9a52c" />
+              </g>
+            }
+          </svg>
+        </div>
+      }
+    </div>
+    <i class="vuelo__disco vuelo__disco--tinta"><b></b></i>
+    <i class="vuelo__disco"><b [style.--verde]="verde() * 100 + '%'"></b></i>
+    <div #suelo class="vuelo__suelo">
+      @for (c of crateres; track $index) {
+        <i
+          class="vuelo__crater"
+          [style.--x]="c.x"
+          [style.--y]="c.y - radio"
+          [style.--rx]="c.rx"
+          [style.--ry]="c.ry"
+          [style.--a.deg]="c.giro"
+        ></i>
+      }
+      @if (hilo() && puesta('mercado')) {
+        <svg class="vuelo__hilo" viewBox="60 0 300 190">
+          <path class="base__hilo" [attr.d]="hilo()" />
+        </svg>
+      }
+      <div class="vuelo__puesto" [style.--a.deg]="angulos.bandera">
+        <svg class="vuelo__asta" viewBox="-6 -122 12 130">
+          <path d="M-3 4V-118H3V4Z" fill="#efe3c8" stroke="#2b1b33" stroke-width="2.4" />
+        </svg>
+        <svg class="vuelo__bandera" viewBox="0 -128 66 60">
+          <path
+            d="M3 -116C22 -126 40 -106 62 -116V-78C40 -68 22 -88 3 -78Z"
+            fill="#ffcf5a"
+            stroke="#2b1b33"
+            stroke-width="3"
+          />
+        </svg>
+      </div>
+      @if (puesta('remache')) {
+        <div class="vuelo__puesto" [style.--a.deg]="angulos.remache">
+          <div class="vuelo__remache"><app-remache /></div>
+        </div>
+      }
+      @for (o of obrasPuestas(); track o.id) {
+        <div class="vuelo__puesto" [style.--a.deg]="o.angulo">
+          <div class="vuelo__obra" [class.vuelo__obra--cerca]="cerca() === o.id">
+            <svg viewBox="-190 -275 390 300">
+              @if (o.id === 'tesoreria') {
+                <g
+                  app-tesoreria
+                  [estados]="o.estados"
+                  [valor]="monedas()"
+                  [suena]="cerca() === o.id"
+                />
+              } @else {
+                <g app-mercado [estados]="o.estados" [precio]="pasaje()" [alcanza]="alcanza()" />
+              }
+            </svg>
+          </div>
+          <div #eje class="vuelo__eje">
+            <div
+              class="base__placa"
+              [class.vuelo__placa--cerca]="cerca() === o.id"
+              [class.base__placa--mercado]="o.id === 'mercado'"
+              [class.base__placa--tesoreria]="o.id === 'tesoreria' && obras().length > 1"
+            >
+              <h3>
+                {{ o.nombre }}
+                @if (o.id === 'tesoreria' && monedas() < 0) {
+                  <span class="base__debe">{{ textos.debes(-monedas()) }}</span>
+                } @else if (o.hechas < o.partes) {
+                  <span class="base__partes">{{ textos.enPie(o.hechas, o.partes) }}</span>
+                }
+              </h3>
+              <div class="base__codigo">
+                <code>
+                  @for (t of codigo()[o.id]; track $index) {
+                    <span [class]="'tk-' + t.tipo">{{ t.texto }}</span>
+                  }
+                </code>
+                @if (o.id === 'mercado') {
+                  <b>{{ alcanza() }}</b>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+    <!-- From far away, one little drawing instead of all of that: shrunk that much, its lines broke
+         into noise, and each piece still cost its share of every frame. -->
+    @if (puesta('destino')) {
+      <div #suelo class="vuelo__suelo vuelo__suelo--lejos">
+        <svg class="vuelo__postal" viewBox="-940 -280 1880 2160">
+          <circle class="vuelo__postal-pasto" cy="900" r="905" [style.opacity]="verde()" />
+          <g stroke="#2b1b33" stroke-width="7" stroke-linejoin="round">
+            <g [attr.transform]="'rotate(' + angulos.remache + ' 0 900)'">
+              <path
+                d="M-118 -60C-118 -100 -90 -118 -60 -118H96C122 -118 134 -96 134 -60S122 -8 96 -8H-70C-100 -8 -118 -26 -118 -60Z"
+                fill="#d99a45"
+              />
+              <path d="M-116 -56H134V-40H-116Z" fill="#5fae9f" stroke="none" />
+              <ellipse cx="-78" cy="-104" rx="38" ry="24" fill="#8fb3b0" />
+            </g>
+            <g [attr.transform]="'rotate(' + angulos.bandera + ' 0 900)'">
+              <path d="M0 4V-118" stroke="#efe3c8" stroke-width="9" />
+              <path d="M3 -118H64V-78H3Z" fill="#ffcf5a" />
+            </g>
+            @for (o of obras(); track o.id) {
+              <g [attr.transform]="'rotate(' + o.angulo + ' 0 900)'">
+                @if (o.id === 'tesoreria') {
+                  <path d="M-98 8V-34H98V8Z" fill="#dccaa2" />
+                  <rect x="-68" y="-164" width="136" height="130" rx="24" fill="#f2ab41" />
+                  <circle cy="-96" r="36" fill="#fff8e6" />
+                  <path d="M-10 -198H58L44 -164H6Z" fill="#b9a6ea" />
+                } @else {
+                  <path d="M-90 -50V-150M90 -50V-150" stroke-width="12" />
+                  <path d="M-106 8V-58H106V8Z" fill="#c98d4f" />
+                  <path d="M-100 -186H100L118 -134H-118Z" fill="#fbf8ef" />
+                  <path
+                    d="M-64 -186H-26L-32 -134H-78ZM26 -186H64L78 -134H32Z"
+                    fill="#4fb39b"
+                    stroke-width="3"
+                  />
+                  <rect x="-62" y="-252" width="124" height="54" rx="12" fill="#2b2433" />
+                }
+              </g>
+            }
+          </g>
+        </svg>
+      </div>
+    }
+  </div>
+
+  @if (puesta('destino')) {
+    <div #astro class="vuelo__astro vuelo__astro--destino" aria-hidden="true">
+      <i class="vuelo__disco vuelo__disco--tinta"><b></b></i>
+      <i class="vuelo__disco"><b></b></i>
+      <div #suelo class="vuelo__suelo" data-lejos="si">
+        @for (c of crateresDeAlla; track $index) {
+          <i
+            class="vuelo__crater"
+            [style.--x]="c.x"
+            [style.--y]="c.y"
+            [style.--rx]="c.rx"
+            [style.--ry]="c.ry"
+            [style.--a.deg]="c.giro"
+          ></i>
+        }
+        @for (c of hayAlla(); track c.angulo) {
+          <div class="vuelo__puesto" [style.--a.deg]="c.angulo">
+            <svg
+              class="vuelo__cosa"
+              [class.vuelo__cosa--saluda]="llegando()"
+              [style.--i]="$index"
+              viewBox="-120 -170 240 180"
+            >
+              <g
+                app-cosa
+                [cual]="c.cosa"
+                [prendida]="dichas().has(lugar().prende)"
+                [pista]="c.angulo < 0 ? 1 : -1"
+              />
+            </svg>
+            @if (c.cosa === 'baliza' && despegado()) {
+              <i class="vuelo__destello" [class.vuelo__destello--vieja]="!c.desde"></i>
+            }
+          </div>
+        }
+        @if (polvareda(); as p) {
+          <div class="vuelo__puesto" [style.--a.deg]="p.angulo">
+            @for (b of bocanadas; track $index) {
+              <i
+                class="vuelo__bocanada"
+                [style.--x]="b.x"
+                [style.--y]="b.y"
+                [style.--mide]="b.mide"
+                [style.--i]="$index"
+              ></i>
+            }
+          </div>
+        }
+      </div>
+      <div #suelo class="vuelo__suelo vuelo__suelo--lejos" data-lejos="si">
+        <svg class="vuelo__postal" viewBox="-940 -280 1880 2160">
+          @for (c of hayAlla(); track c.angulo) {
+            <g [attr.transform]="'rotate(' + c.angulo + ' 0 750)'">
+              <g
+                app-cosa
+                [deLejos]="true"
+                [cual]="c.cosa"
+                [prendida]="dichas().has(lugar().prende)"
+              />
+            </g>
+          }
+        </svg>
+      </div>
+    </div>
+  }
+
+  @if (puesta('camino')) {
+    <i #sombra class="vuelo__sombra"></i>
+    <i #sombra class="vuelo__sombra"></i>
+    <i #sombra class="vuelo__sombra"></i>
+
+    <div #capaDelMundo class="vuelo__capa vuelo__capa--camino" aria-hidden="true">
+      @for (l of luces; track l) {
+        <i class="vuelo__luz"><b></b></i>
+      }
+      @for (r of rayas; track r) {
+        <i class="vuelo__raya" [class.vuelo__raya--cruzada]="despegado()"><b></b></i>
+      }
+      <div #cartel class="vuelo__cartel" [class.vuelo__cartel--pagado]="despegado()">
+        <div class="vuelo__cartel-caja">
+          <strong>{{ nombreDelDestino() }}</strong>
+          @if (porPagar() > 0) {
+            <span>
+              {{ fiado() ? textos.viajarFiado : textos.viajar }} <app-moneda /> {{ porPagar() }}
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (puesta('angie')) {
+    <div #angie class="vuelo__angie" aria-hidden="true">
+      <div class="vuelo__flota"><app-mascota-viva [expresion]="cara()" /></div>
+    </div>
+  }
+  @for (t of puesta('naves') ? tripulacion : []; track t.i) {
+    <div
+      #nave
+      class="vuelo__nave"
+      [style.--s]="t.escala * tamanoDeNave()"
+      [style.--i]="$index"
+      aria-hidden="true"
+    >
+      <div class="vuelo__flota">
+        <svg class="vuelo__llama" viewBox="-150 -78 250 150"></svg>
+        <svg class="vuelo__casco" viewBox="-150 -78 250 150"></svg>
+      </div>
+    </div>
+  }
+
+  @if (puesta('charla')) {
+    <div
+      #ayuda
+      class="vuelo__ayuda"
+      [class.vuelo__ayuda--se-ve]="pista()"
+      [class.vuelo__ayuda--ensaya]="ensayo()"
+    >
+      <p>
+        @if (conDedo) {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9.5" cy="6.5" r="4.5" />
+            <path
+              d="M9.5 6.5V16L6.5 14C5 13 3.6 14.6 4.7 16L9 21.5H17L18.6 15.4C19 13.8 18 13 16.6 12.8L12 12V6.5C12 4 9.5 4 9.5 6.5Z"
+            />
+          </svg>
+          {{ textos.conElDedo }}
+        } @else {
+          <svg viewBox="0 0 34 24" aria-hidden="true">
+            <path
+              d="M12.5 1.5h9v9h-9ZM1.5 13h9v9h-9ZM12.5 13h9v9h-9ZM23.5 13h9v9h-9Z"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M17 8V4M15 6L17 4L19 6M17 15.5V19.5M15 17.5L17 19.5L19 17.5M8 17.5H4M6 15.5L4 17.5L6 19.5M26 17.5H30M28 15.5L30 17.5L28 19.5"
+            />
+          </svg>
+          {{ textos.conTeclas }}
+        }
+      </p>
+    </div>
+
+    <div #charla class="vuelo__charla" aria-live="polite">
+      @for (l of enLaCaja() ? [enLaCaja()!] : []; track l.id) {
+        <div
+          class="vuelo__linea"
+          [class.vuelo__linea--habla]="linea()"
+          [class.vuelo__linea--ensaya]="ensayo()"
+          [attr.aria-hidden]="linea() ? null : true"
+          [attr.data-quien]="l.quien"
+        >
+          <span class="vuelo__retrato" aria-hidden="true">
+            @if (retratoDe(l.quien); as nave) {
+              <app-retrato-de-nave [indice]="nave" />
+            } @else if (l.quien === 'cap') {
+              <app-retrato-de-nave [indice]="0" />
+            } @else if (l.quien === 'remache') {
+              <app-remache class="vuelo__retrato-remache" [retrato]="true" />
+            } @else {
+              <app-mascota-viva class="vuelo__retrato-angie" [expresion]="caraDe(l.id)" />
+            }
+          </span>
+          <p>
+            <span class="vuelo__nombre">{{ nombreDe(l.quien) }}</span>
+            <span class="vuelo__frase">{{ l.txt }}</span>
+          </p>
+        </div>
+      }
+    </div>
+  }
+
+  @if (despegado()) {
+    <button class="vuelo__saltar" type="button" (click)="saltar()">
+      {{ textos.saltar[0] }}<kbd aria-hidden="true">Esc</kbd>{{ textos.saltar[1] }}
+    </button>
+  }
+  <div class="vuelo__cierre" [class.vuelo__cierre--cubre]="cerrando()"></div>
+</div>

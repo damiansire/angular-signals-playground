@@ -7,6 +7,7 @@ app-base {
   display: block;
 }
 .base {
+  position: relative;
   --tinta: #2b1b33;
   --barra: #1b1813;
   --dorado: #f2c27a;
@@ -73,12 +74,38 @@ app-base {
   white-space: nowrap;
 }
 
+/* The bars stay in front of the flight, and leave with the takeoff. */
+.base__barra {
+  z-index: 1;
+  transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+.base__barra--se-va {
+  transform: translateY(-102%);
+  visibility: hidden;
+  transition:
+    transform 420ms cubic-bezier(0.5, 0, 0.8, 0.4),
+    visibility 0s 420ms;
+}
+.base__barra--pie.base__barra--se-va {
+  transform: translateY(102%);
+}
+/* The buildings are already standing: they do not fall again, nor do their numbers change. */
+.vuelo .obra__parte--en-pie,
+.base .vuelo .base__codigo b {
+  animation: none;
+}
+
 /* ── The planet ── */
 .base__escena {
   position: relative;
   min-height: 0;
   overflow: hidden;
   background: linear-gradient(#10123a, #2a2560 55%, #5a3f86);
+}
+/* Flying, the base is drawn by the flight, behind the bars. */
+.base__escena--vacia {
+  background: none;
+  pointer-events: none;
 }
 .base__cielo {
   position: absolute;

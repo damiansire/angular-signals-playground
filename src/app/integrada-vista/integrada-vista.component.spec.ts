@@ -38,7 +38,8 @@ describe('IntegradaVistaComponent', () => {
       alTerminarCinematica(): void;
       leerEtapa(concepto: number, desde: number): Promise<void>;
       mostrarElFin(): Promise<void>;
-      pasarPorLaBase(concepto: number, destino: number | undefined): Promise<void>;
+      pasarPorLaBase(concepto: number, destino: number | undefined): Promise<boolean>;
+      salirDeLaBase(salida: 'volando' | 'boton'): void;
     };
 
   /** Abre la hoja de una etapa y devuelve su `.subhost`, donde se monta la pantalla. */
@@ -712,6 +713,21 @@ describe('IntegradaVistaComponent', () => {
         await fixture.whenStable();
         expect(host.querySelector('.telon')).toBeNull();
       }
+      fixture.destroy();
+    });
+
+    it('who flew to the next planet does not see its cinematic: the trip told it', async () => {
+      const fixture = await montar();
+      const host: HTMLElement = fixture.nativeElement;
+      const pasa = viaje(fixture).pasarPorLaBase(0, 2);
+      await vi.waitFor(() => expect(host.querySelector('.base__placa')).not.toBeNull());
+      viaje(fixture).salirDeLaBase('volando');
+      expect(await pasa).toBe(true);
+      await fixture.whenStable();
+      const guardado = JSON.parse(localStorage.getItem(CLAVE) ?? '{}');
+      expect(guardado.viajes).toEqual([2]);
+      expect(guardado.cinematicas).toEqual([2]);
+      expect(host.querySelector('.telon')).toBeNull();
       fixture.destroy();
     });
 

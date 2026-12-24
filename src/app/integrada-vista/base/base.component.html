@@ -1,177 +1,208 @@
 <section class="base" [class.base--sale]="saliendo()" aria-labelledby="base-titulo">
-  <header class="base__barra">
+  <!-- Once the building stands the ship is theirs (docs/historia/propuesta-volar-entre-planetas.md).
+       Without movement, the drawing below and its button are all there is. -->
+  @defer (when sePuedeVolar(); prefetch on immediate) {
+    @if (sePuedeVolar()) {
+      <app-vuelo
+        #vuelo
+        [obras]="obras()"
+        [monedas]="monedas()"
+        [pasaje]="pasaje()"
+        [alcanza]="alcanza()"
+        [porPagar]="porPagar()"
+        [fiado]="fiado()"
+        [codigo]="codigo()"
+        [verde]="verde()"
+        [hilo]="hayHilo() ? caminoDelHilo() : null"
+        [destino]="destino()"
+        [escena]="escena()"
+        [desdeArriba]="desdeArriba()"
+        (listo)="alTomarElVuelo()"
+        (despego)="pagarEnVuelo()"
+        (llego)="viajar.emit('volando')"
+      />
+    }
+  }
+  <header class="base__barra" [class.base__barra--se-va]="despego()">
     <h2 #titulo id="base-titulo" class="base__titulo" tabindex="-1">{{ textos.laBase }}</h2>
   </header>
 
-  <div #lienzo class="base__escena" [style.--baja]="escena().vista.alto + 'px'">
-    <div class="base__cielo" aria-hidden="true">
-      @for (e of estrellas; track $index) {
-        <i
-          [style.left.%]="e.x"
-          [style.top.%]="e.y"
-          [style.width.px]="e.r"
-          [style.height.px]="e.r"
-          [style.opacity]="e.o"
-        ></i>
-      }
-    </div>
-
-    <svg class="base__mundo" [attr.viewBox]="marco()" aria-hidden="true">
-      <defs #defs></defs>
-      <g
-        class="base__planeta"
-        [style.transform-origin]="'0 ' + radio + 'px'"
-        [style.transform]="'rotate(' + escena().giro + 'deg)'"
-      >
-        @for (m of pasto; track $index) {
-          <g [attr.transform]="'rotate(' + m.giro + ' 0 ' + radio + ')'">
-            <path
-              class="base__pasto"
-              [class.base__pasto--crece]="m.desde < verde()"
-              [attr.d]="m.d"
-              [attr.fill]="m.clara ? '#7cc08a' : '#3f8f6c'"
-            />
-          </g>
+  <div
+    #lienzo
+    class="base__escena"
+    [class.base__escena--vacia]="enVuelo()"
+    [style.--baja]="escena().vista.alto + 'px'"
+  >
+    @if (!enVuelo()) {
+      <div class="base__cielo" aria-hidden="true">
+        @for (e of estrellas; track $index) {
+          <i
+            [style.left.%]="e.x"
+            [style.top.%]="e.y"
+            [style.width.px]="e.r"
+            [style.height.px]="e.r"
+            [style.opacity]="e.o"
+          ></i>
         }
-        @for (f of flores; track $index) {
-          <g [attr.transform]="'rotate(' + f.giro + ' 0 ' + radio + ')'">
-            <g class="base__pasto" [class.base__pasto--crece]="f.desde < verde()">
-              <path [attr.d]="'M0 4V' + -f.alto" stroke="#3f8f6c" stroke-width="3" />
-              <circle [attr.cy]="-f.alto" r="6" [attr.fill]="f.color" />
-              <circle [attr.cy]="-f.alto" r="2.4" fill="#e9a52c" />
-            </g>
-          </g>
-        }
-
-        <circle class="base__suelo" cx="0" [attr.cy]="radio" [attr.r]="radio" />
-        <circle
-          class="base__verde"
-          cx="0"
-          [attr.cy]="radio"
-          [attr.r]="radio"
-          [style.opacity]="verde()"
-        />
-        <g class="base__crateres">
-          <ellipse cx="-250" cy="150" rx="46" ry="10" />
-          <ellipse cx="250" cy="214" rx="58" ry="12" />
-          <ellipse cx="-40" cy="300" rx="70" ry="14" />
-          <ellipse cx="-520" cy="330" rx="60" ry="12" transform="rotate(-24 -520 330)" />
-          <ellipse cx="560" cy="380" rx="66" ry="13" transform="rotate(26 560 380)" />
-        </g>
-
-        @if (hayHilo()) {
-          <g>
-            <path #hilo class="base__hilo" [attr.d]="caminoDelHilo()" />
-          </g>
-        }
-
-        <g [attr.transform]="'rotate(' + angulos.bandera + ' 0 ' + radio + ')'">
-          <path d="M-3 4V-118H3V4Z" fill="#efe3c8" stroke="#2b1b33" stroke-width="2.4" />
-          <path
-            class="base__bandera"
-            d="M3 -116C22 -126 40 -106 62 -116V-78C40 -68 22 -88 3 -78Z"
-            fill="#ffcf5a"
-            stroke="#2b1b33"
-            stroke-width="3"
-          />
-        </g>
-        @if (tesoreria(); as t) {
-          <g [attr.transform]="'rotate(' + t.angulo + ' 0 ' + radio + ')'">
-            <g
-              app-tesoreria
-              class="base__obra base__tesoreria"
-              [estados]="t.estados"
-              [valor]="monedas()"
-              [suena]="t.hechas === t.partes && (terminada() || obras().length > 1)"
-            />
-            <g #caen></g>
-          </g>
-        }
-        @if (mercado(); as m) {
-          <g [attr.transform]="'rotate(' + m.angulo + ' 0 ' + radio + ')'">
-            <g
-              app-mercado
-              class="base__obra"
-              [estados]="m.estados"
-              [precio]="pasaje()"
-              [alcanza]="alcanza()"
-            />
-          </g>
-        }
-      </g>
-      <g
-        #flota
-        [attr.transform]="
-          'translate(' +
-          escena().naves.x +
-          ' ' +
-          escena().naves.y +
-          ') scale(' +
-          escena().naves.escala +
-          ')'
-        "
-      />
-    </svg>
-
-    @let remache = suelo(angulos.remache);
-    <div class="base__posado">
-      <div
-        class="base__remache"
-        aria-hidden="true"
-        [style.left.px]="remache.left"
-        [style.top.px]="remache.top"
-        [style.width.px]="250 * escena().escala"
-        [style.--giro]="angulos.remache + escena().giro + 'deg'"
-      >
-        <app-remache />
       </div>
 
-      @for (obra of obras(); track obra.id) {
-        @let pie = suelo(obra.angulo);
-        <div
-          class="base__placa"
-          [class.base__placa--mercado]="obra.id === 'mercado'"
-          [class.base__placa--tesoreria]="obra.id === 'tesoreria' && obras().length > 1"
-          [style.left.px]="pie.left"
-          [style.top.px]="pie.top + 58 * escena().escala"
-          [style.--u.px]="escena().escala"
+      <svg class="base__mundo" [attr.viewBox]="marco()" aria-hidden="true">
+        <defs #defs></defs>
+        <g
+          class="base__planeta"
+          [style.transform-origin]="'0 ' + radio + 'px'"
+          [style.transform]="'rotate(' + escena().giro + 'deg)'"
         >
-          <h3>
-            {{ obra.nombre }}
-            @if (obra.id === 'tesoreria' && monedas() < 0) {
-              <span class="base__debe">{{ textos.debes(-monedas()) }}</span>
-            } @else if (obra.hechas < obra.partes) {
-              <span class="base__partes">{{ textos.enPie(obra.hechas, obra.partes) }}</span>
-            }
-          </h3>
-          <div class="base__codigo">
-            <code>
-              @for (t of codigo()[obra.id]; track $index) {
-                <span [class]="'tk-' + t.tipo">{{ t.texto }}</span>
-              }
-            </code>
-            @if (obra.id === 'mercado') {
-              @for (v of [alcanza()]; track v) {
-                <b>{{ v }}</b>
-              }
-            }
-          </div>
+          @for (m of pasto; track $index) {
+            <g [attr.transform]="'rotate(' + m.giro + ' 0 ' + radio + ')'">
+              <path
+                class="base__pasto"
+                [class.base__pasto--crece]="m.desde < verde()"
+                [attr.d]="m.d"
+                [attr.fill]="m.clara ? '#7cc08a' : '#3f8f6c'"
+              />
+            </g>
+          }
+          @for (f of flores; track $index) {
+            <g [attr.transform]="'rotate(' + f.giro + ' 0 ' + radio + ')'">
+              <g class="base__pasto" [class.base__pasto--crece]="f.desde < verde()">
+                <path [attr.d]="'M0 4V' + -f.alto" stroke="#3f8f6c" stroke-width="3" />
+                <circle [attr.cy]="-f.alto" r="6" [attr.fill]="f.color" />
+                <circle [attr.cy]="-f.alto" r="2.4" fill="#e9a52c" />
+              </g>
+            </g>
+          }
+
+          <circle class="base__suelo" cx="0" [attr.cy]="radio" [attr.r]="radio" />
+          <circle
+            class="base__verde"
+            cx="0"
+            [attr.cy]="radio"
+            [attr.r]="radio"
+            [style.opacity]="verde()"
+          />
+          <g class="base__crateres">
+            <ellipse cx="-250" cy="150" rx="46" ry="10" />
+            <ellipse cx="250" cy="214" rx="58" ry="12" />
+            <ellipse cx="-40" cy="300" rx="70" ry="14" />
+            <ellipse cx="-520" cy="330" rx="60" ry="12" transform="rotate(-24 -520 330)" />
+            <ellipse cx="560" cy="380" rx="66" ry="13" transform="rotate(26 560 380)" />
+          </g>
+
+          @if (hayHilo()) {
+            <g>
+              <path #hilo class="base__hilo" [attr.d]="caminoDelHilo()" />
+            </g>
+          }
+
+          <g [attr.transform]="'rotate(' + angulos.bandera + ' 0 ' + radio + ')'">
+            <path d="M-3 4V-118H3V4Z" fill="#efe3c8" stroke="#2b1b33" stroke-width="2.4" />
+            <path
+              class="base__bandera"
+              d="M3 -116C22 -126 40 -106 62 -116V-78C40 -68 22 -88 3 -78Z"
+              fill="#ffcf5a"
+              stroke="#2b1b33"
+              stroke-width="3"
+            />
+          </g>
+          @if (tesoreria(); as t) {
+            <g [attr.transform]="'rotate(' + t.angulo + ' 0 ' + radio + ')'">
+              <g
+                app-tesoreria
+                class="base__obra base__tesoreria"
+                [estados]="t.estados"
+                [valor]="monedas()"
+                [suena]="t.hechas === t.partes && (terminada() || obras().length > 1)"
+              />
+              <g #caen></g>
+            </g>
+          }
+          @if (mercado(); as m) {
+            <g [attr.transform]="'rotate(' + m.angulo + ' 0 ' + radio + ')'">
+              <g
+                app-mercado
+                class="base__obra"
+                [estados]="m.estados"
+                [precio]="pasaje()"
+                [alcanza]="alcanza()"
+              />
+            </g>
+          }
+        </g>
+        <g
+          #flota
+          [attr.transform]="
+            'translate(' +
+            escena().naves.x +
+            ' ' +
+            escena().naves.y +
+            ') scale(' +
+            escena().naves.escala +
+            ')'
+          "
+        />
+      </svg>
+
+      @let remache = suelo(angulos.remache);
+      <div class="base__posado">
+        <div
+          class="base__remache"
+          aria-hidden="true"
+          [style.left.px]="remache.left"
+          [style.top.px]="remache.top"
+          [style.width.px]="250 * escena().escala"
+          [style.--giro]="angulos.remache + escena().giro + 'deg'"
+        >
+          <app-remache />
         </div>
-      }
-    </div>
-    @let angie = enPantalla(escena().angie.x, escena().angie.y);
-    <div
-      class="base__angie"
-      aria-hidden="true"
-      [style.left.px]="angie.left"
-      [style.top.px]="angie.top"
-      [style.width.px]="escena().angie.ancho * escena().escala"
-    >
-      <app-mascota-viva [vidaPropia]="true" />
-    </div>
+
+        @for (obra of obras(); track obra.id) {
+          @let pie = suelo(obra.angulo);
+          <div
+            class="base__placa"
+            [class.base__placa--mercado]="obra.id === 'mercado'"
+            [class.base__placa--tesoreria]="obra.id === 'tesoreria' && obras().length > 1"
+            [style.left.px]="pie.left"
+            [style.top.px]="pie.top + 58 * escena().escala"
+            [style.--u.px]="escena().escala"
+          >
+            <h3>
+              {{ obra.nombre }}
+              @if (obra.id === 'tesoreria' && monedas() < 0) {
+                <span class="base__debe">{{ textos.debes(-monedas()) }}</span>
+              } @else if (obra.hechas < obra.partes) {
+                <span class="base__partes">{{ textos.enPie(obra.hechas, obra.partes) }}</span>
+              }
+            </h3>
+            <div class="base__codigo">
+              <code>
+                @for (t of codigo()[obra.id]; track $index) {
+                  <span [class]="'tk-' + t.tipo">{{ t.texto }}</span>
+                }
+              </code>
+              @if (obra.id === 'mercado') {
+                @for (v of [alcanza()]; track v) {
+                  <b>{{ v }}</b>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+      @let angie = enPantalla(escena().angie.x, escena().angie.y);
+      <div
+        class="base__angie"
+        aria-hidden="true"
+        [style.left.px]="angie.left"
+        [style.top.px]="angie.top"
+        [style.width.px]="escena().angie.ancho * escena().escala"
+      >
+        <app-mascota-viva [vidaPropia]="true" />
+      </div>
+    }
   </div>
 
-  <footer class="base__barra base__barra--pie">
+  <footer class="base__barra base__barra--pie" [class.base__barra--se-va]="despego()">
     <button type="button" class="base__viajar" (click)="salir()">
       {{ fiado() ? textos.viajarFiado : textos.viajar }}
       @if (porPagar() > 0) {

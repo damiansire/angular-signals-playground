@@ -130,7 +130,7 @@ import {
 } from '../libs/partida';
 import { obraDe } from '../libs/la-base';
 import { vestirLasNaves } from '../components-draw/tripulacion/hangar';
-import { BaseComponent } from './base/base.component';
+import { BaseComponent, type SalidaDeLaBase } from './base/base.component';
 import { ContadorDeMonedasComponent } from './taller/contador-de-monedas.component';
 import { TallerComponent } from './taller/taller.component';
 import { CinematicaComponent } from './cinematicas/cinematica.component';
@@ -1591,9 +1591,13 @@ export class IntegradaVistaComponent {
         }
         await this.leerEtapa(lugar.concepto, lugar.pagina);
         const sigue = siguienteEtapa(lugar.concepto, subs);
-        await this.pasarPorLaBase(lugar.concepto, CAPITULO_DE_CONCEPTO[sigue.concepto]);
+        const volaron = await this.pasarPorLaBase(
+          lugar.concepto,
+          CAPITULO_DE_CONCEPTO[sigue.concepto],
+        );
         if (cierraUnArco(lugar.concepto, subs)) await this.abrirElTaller();
-        lugar = sigue;
+        // Flying there told what its cinematic tells: the chapter opens on its first page.
+        lugar = volaron ? { ...sigue, pagina: 0 } : sigue;
       }
       if (!esElFin(lugar, subs)) {
         // El cierre: recargar acá vuelve a la revelación, no al principio del viaje.
@@ -1661,24 +1665,28 @@ export class IntegradaVistaComponent {
     readonly concepto: number;
     readonly destino: number;
   } | null>(null);
-  private alSalirDeLaBase: (() => void) | null = null;
+  private alSalirDeLaBase: ((salida: SalidaDeLaBase) => void) | null = null;
   /** The night stays behind until the next cinematic is over: without it, a cream screen flashed. */
   protected readonly telon = signal(false);
-  private async pasarPorLaBase(concepto: number, destino: number | undefined): Promise<void> {
-    if (!obraDe(concepto) || destino === undefined) return;
+  /** Whether they flew to the next planet by hand, with the lines of its cinematic on the way. */
+  private async pasarPorLaBase(concepto: number, destino: number | undefined): Promise<boolean> {
+    if (!obraDe(concepto) || destino === undefined) return false;
     this.contarMonedas();
     this.escenarioInerte(true);
     this.enLaBase.set({ concepto, destino });
-    await new Promise<void>((listo) => (this.alSalirDeLaBase = listo));
+    const salida = await new Promise<SalidaDeLaBase>((listo) => (this.alSalirDeLaBase = listo));
+    const volaron = salida === 'volando';
     this.alSalirDeLaBase = null;
     this.guardar(conViajePagado(this.partida(), destino));
+    if (volaron) this.guardar(conCinematica(this.partida(), destino));
     this.contarMonedas();
-    this.telon.set(true);
+    this.telon.set(!volaron);
     this.enLaBase.set(null);
     this.escenarioInerte(false);
+    return volaron;
   }
-  protected salirDeLaBase(): void {
-    this.alSalirDeLaBase?.();
+  protected salirDeLaBase(salida: SalidaDeLaBase): void {
+    this.alSalirDeLaBase?.(salida);
   }
 
   /** The ships' workshop, at the end of an arc and from the story's last frame. */

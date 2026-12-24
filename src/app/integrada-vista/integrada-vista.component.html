@@ -11,7 +11,7 @@
   </div>
 }
 
-<div class="stage" id="stage">
+<div class="stage" id="stage" [class.stage--tapado]="enLaBase()">
   <!-- The start screen (intro-tusi.ts): the hill, until the player enters. -->
   <div class="intro" id="intro">
     <div class="tusi">
@@ -942,7 +942,7 @@
       [concepto]="b.concepto"
       [destino]="b.destino"
       [vistas]="monedas().antes"
-      (viajar)="salirDeLaBase()"
+      (viajar)="salirDeLaBase($event)"
     />
   }
 }
