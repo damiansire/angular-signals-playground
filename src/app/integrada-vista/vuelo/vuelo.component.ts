@@ -67,6 +67,12 @@ import {
   PORTE_QUIETO,
   SIN_MANDO,
   acomodar,
+  conElCamino,
+  dejarEstela,
+  dibujoDe,
+  enLaEstela,
+  estelaDe,
+  prenderLuz,
   anguloSobre,
   enElCamino,
   naveEn,
@@ -76,6 +82,7 @@ import {
   suavizar,
   volar,
   vuelta,
+  type Estela,
   type Mando,
   type Movil,
   type Nave,
@@ -87,6 +94,7 @@ import {
   ALCANCE_DE_LA_LUZ,
   CRATERES,
   CRATERES_DEL_DESTINO,
+  ENTRE_LUCES,
   FLORES_DEL_OTRO_LADO,
   LA_BASE,
   PASTO_DEL_OTRO_LADO,
@@ -118,8 +126,8 @@ const GRADO = Math.PI / 180;
 
 /** The crew: the captain, and where the other two fly behind. */
 const TRIPULACION = [
-  { i: 1, atras: 112, lado: -50, escala: 0.5, rapidez: 5.2 },
-  { i: 2, atras: 116, lado: 52, escala: 0.5, rapidez: 4.3 },
+  { i: 1, atras: 112, lado: -50, escala: 0.5, rapidez: 9 },
+  { i: 2, atras: 126, lado: 52, escala: 0.5, rapidez: 7.5 },
   { i: 0, atras: 0, lado: 0, escala: 0.66, rapidez: 0 },
 ] as const;
 const CAPITAN = 2;
@@ -129,6 +137,11 @@ const CAPITAN = 2;
  * from closer than `cerca` of that, so she is not on top of the captain.
  */
 const DELANTE_VA_ANGIE = { tope: 340, x: 0.6, y: 0.58, cerca: 0.78, luces: 1.7 } as const;
+/**
+ * The faster they go, the further she looks and the sooner she moves: late in a curve, whoever
+ * followed her missed the lights. In seconds of flight, and per second.
+ */
+const APURA_A_ANGIE = { mira: 0.25, quieta: 4.6, rapida: 8 } as const;
 /** The room she leaves on the ground, in degrees, to each ship; and her half, to what stands there. */
 const SITIO = { naves: 18, suyo: 7 } as const;
 /** How high she waits: on the ground, or over what stands there. */
@@ -142,7 +155,7 @@ const TOQUE_MS = 220;
 const LLEGA_AL_TOQUE = { cerca: 46, segundos: 2.6 } as const;
 
 /** The hand: this close to the ship it asks for nothing, and this far (of the short side) for all. */
-const MANO = { muerta: 24, toda: 0.24 } as const;
+const MANO = { muerta: 24, toda: 0.15 } as const;
 const TECLAS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -173,6 +186,10 @@ const SE_CALLAN_MS = 1800;
 /** How far away the stars are: they barely move, and turn with the view. */
 const LEJANIA_DE_LAS_ESTRELLAS = 0.045;
 const MARGEN_DEL_CIELO = 12;
+/** At speed the specks of dust are streaks: this many times as long, from one speed to the other. */
+const RAYAS_DE_POLVO = { largo: 30, desde: 640, hasta: 1350, margen: 60 } as const;
+/** Only one of every so many streaks turns on each frame: nobody sees it, and all at once it cost. */
+const TANDAS_DE_POLVO = 4;
 /** How many stars move as one. */
 const POR_RACIMO = 3;
 /** The biggest screen this was measured on: a smaller one takes fewer stars and specks. */
@@ -473,11 +490,13 @@ export class VueloComponent {
   private nave!: Nave;
   private camara!: Camara;
   private guia!: Movil;
-  private readonly companeras: Movil[] = [];
+  private readonly companeras: (Movil & { nariz: number })[] = [];
+  /** Where the captain went by, and how much the other two follow it instead of floating at its side. */
+  private estela: Estela = [];
+  private porLaEstela = 0;
   /** Where each one of them has to be, behind the captain. */
   private readonly puestos: Punto[] = [];
   private readonly portes: Porte[] = TRIPULACION.map(() => ({ ...PORTE_QUIETO }));
-  private readonly rumbo = { x: 1, y: 0 };
   /** Which planets are seen from so far that the little drawing is enough. */
   private readonly deLejos = [false, true, true];
   private islas: readonly Isla[] = [];
@@ -506,6 +525,8 @@ export class VueloComponent {
   private tapa = { arriba: 0, abajo: 0 };
   private hace = 0;
   private posadas: { estrellas: Punto[]; polvo: Punto[] } = { estrellas: [], polvo: [] };
+  private readonly rayasDePolvo: string[] = [];
+  private tanda = 0;
   /** How far out of the screen a group of stars has to be to come in by the other side unseen. */
   private margen = MARGEN_DEL_CIELO;
   private readonly teclas = new Set<string>();
@@ -660,7 +681,12 @@ export class VueloComponent {
     };
     this.guia = quieto(angie.x, angie.y);
     for (const { atras, lado } of TRIPULACION.slice(0, CAPITAN))
-      this.companeras.push(quieto(naves.x - atras * naves.escala, naves.y + lado * naves.escala));
+      this.companeras.push({
+        ...quieto(naves.x - atras * naves.escala, naves.y + lado * naves.escala),
+        nariz: this.nave.arriba,
+      });
+    this.nave.nariz = this.nave.arriba;
+    this.estela = estelaDe(this.nave, LA_BASE);
     this.corrida = this.desdeArriba() + (vista.alto * escala) / 2 - this.alto / 2;
     this.anguloDelCartel = anguloSobre(LA_BASE, cap.x, cap.y);
     this.repartirElCielo();
@@ -763,7 +789,10 @@ export class VueloComponent {
     }
     x = limitar(x, -1, 1);
     y = limitar(y, -1, 1);
-    if (x || y) return { x: x / Math.hypot(x, y), y: y / Math.hypot(x, y) };
+    if (x || y) {
+      const largo = Math.hypot(x, y);
+      return conElCamino({ x: x / largo, y: y / largo }, this.nave, this.mundo.camino);
+    }
     const hacia = this.dedo ?? (this.meta && this.enPantalla(this.meta.x, this.meta.y));
     if (!hacia) return SIN_MANDO;
     const s = this.enPantalla(this.nave.x, this.nave.y);
@@ -793,7 +822,8 @@ export class VueloComponent {
     const n = this.nave;
     if (this.meta && (this.meta.segundos -= dt) < 0) this.meta = null;
     volar(n, mando, this.mundo, dt);
-    acomodar(this.portes[CAPITAN], n, this.llegando() ? SIN_MANDO : mando, dt);
+    const motor = this.llegando() ? 0 : Math.min(1, Math.hypot(mando.x, mando.y));
+    acomodar(this.portes[CAPITAN], n.nariz - n.arriba, n.dobla, n.altura, motor, dt);
     this.loQuePasa();
     this.llevarPesas(dt);
     const ver = this.llegando() ? null : this.loQueHayQueVer();
@@ -851,7 +881,7 @@ export class VueloComponent {
       if (this.prendidas.has(i) || Math.hypot(luz.x - n.x, luz.y - n.y) > ALCANCE_DE_LA_LUZ)
         continue;
       this.prendidas.add(i);
-      n.impulso = 1;
+      prenderLuz(n);
     }
     if (n.cerca === 0) {
       const ids = this.obras().map((o) => o.id);
@@ -912,36 +942,40 @@ export class VueloComponent {
     this.terminarSiToca();
   }
 
+  /** Flying, the other two go by where the captain went; floating, they wait behind it, level. */
   private seguirAlCapitan(dt: number): void {
     const n = this.nave;
+    dejarEstela(this.estela, n);
+    const v = Math.hypot(n.vx, n.vy);
+    this.porLaEstela += (suavizar(v, 60, 260) - this.porLaEstela) * parte(dt, 0.2);
+    const va = this.porLaEstela;
+    const suyo = this.portes[CAPITAN];
+    const lado = suyo.haciaDonde;
     const cos = Math.cos(n.arriba);
     const sin = Math.sin(n.arriba);
-    const vx = n.vx * cos + n.vy * sin;
-    const vy = n.vy * cos - n.vx * sin;
-    const v = Math.hypot(vx, vy);
-    const va = suavizar(v, 60, 260);
-    const lado = this.portes[CAPITAN].haciaDonde;
-    const llega = parte(dt, 0.22);
-    this.rumbo.x += (lado * (1 - va) + (vx / (v || 1)) * va - this.rumbo.x) * llega;
-    this.rumbo.y += ((vy / (v || 1)) * va - this.rumbo.y) * llega;
     const k = this.tamanoDeNave();
     this.companeras.forEach((c, i) => {
       const { atras, lado: aUnLado, escala, rapidez } = TRIPULACION[i];
-      const x = (-this.rumbo.x * atras - this.rumbo.y * aUnLado) * k;
-      const y = (-this.rumbo.y * atras + this.rumbo.x * aUnLado) * k;
+      const paso = enLaEstela(this.estela, n, atras * k);
+      const haciaX = Math.cos(paso.hacia);
+      const haciaY = Math.sin(paso.hacia);
+      const volandoX = paso.x - haciaY * aUnLado * k;
+      const volandoY = paso.y + haciaX * aUnLado * k;
+      const flotandoX = n.x + lado * (-atras * cos - aUnLado * sin) * k;
+      const flotandoY = n.y + lado * (-atras * sin + aUnLado * cos) * k;
       const meta = this.sobreElSuelo(
-        n.x + x * cos - y * sin,
-        n.y + x * sin + y * cos,
+        flotandoX + (volandoX - flotandoX) * va,
+        flotandoY + (volandoY - flotandoY) * va,
         62 * escala * k + 22,
       );
       this.puestos[i] = meta;
-      perseguir(c, meta.x, meta.y, n.vx, n.vy, rapidez, dt);
+      perseguir(c, meta.x, meta.y, haciaX * v, haciaY * v, rapidez, dt);
+      const quiere = va > 0.5 ? paso.hacia : n.arriba + (lado > 0 ? 0 : Math.PI);
+      const gira = vuelta(quiere - c.nariz) * parte(dt, 0.1);
+      c.nariz += gira;
       const porte = this.portes[i];
-      porte.haciaDonde = lado;
-      const suyo = this.portes[CAPITAN];
-      porte.lado += (suyo.lado - porte.lado) * parte(dt, 0.12 + i * 0.05);
-      porte.cabeceo += (suyo.cabeceo - porte.cabeceo) * parte(dt, 0.16 + i * 0.05);
-      porte.motor += (suyo.motor - porte.motor) * parte(dt, 0.14);
+      const motor = porte.motor + (suyo.motor - porte.motor) * parte(dt, 0.1 + i * 0.05);
+      acomodar(porte, c.nariz - n.arriba, gira / dt, n.altura, motor, dt);
     });
   }
 
@@ -974,7 +1008,8 @@ export class VueloComponent {
     const n = this.nave;
     const { camino, borde } = this.mundo;
     const destino = this.alla;
-    const vaPor = this.avance + DELANTE_VA_ANGIE.luces;
+    const v = Math.hypot(n.vx, n.vy);
+    const vaPor = this.avance + DELANTE_VA_ANGIE.luces + (v * APURA_A_ANGIE.mira) / ENTRE_LUCES;
     const suyo = anguloSobre(LA_BASE, n.x, n.y);
     const falta = vuelta(anguloSobre(LA_BASE, camino[0].x, camino[0].y) - suyo);
     /** Her half and the one of a ship: closer than this, she is on top of it. */
@@ -1016,7 +1051,9 @@ export class VueloComponent {
     const firme = alLado(this.guia, va, naves, (p) =>
       this.aLaVista(this.sobreElSuelo(p.x, p.y, 105), suLugar),
     );
-    perseguir(this.guia, firme.x, firme.y, n.vx, n.vy, 4.6, dt);
+    const { quieta, rapida } = APURA_A_ANGIE;
+    const rapidez = quieta + (rapida - quieta) * suavizar(v, 300, 900);
+    perseguir(this.guia, firme.x, firme.y, n.vx, n.vy, rapidez, dt);
     // They turn faster than she follows: whichever gets to her moves her aside.
     const { guia } = this;
     for (const nave of [n, una, otra]) {
@@ -1090,12 +1127,17 @@ export class VueloComponent {
     if (deBalanzas) this.capa(deBalanzas, 1);
     this.capa(this.capaDePolvo(), 1);
     this.capaDelCielo();
+    const raya = this.rayaDelPolvo();
+    this.tanda = (this.tanda + 1) % TANDAS_DE_POLVO;
+    for (let i = this.tanda; i < this.polvo.length; i += TANDAS_DE_POLVO)
+      this.rayasDePolvo[i] = raya;
     this.repartir(
       this.capaDePolvo().nativeElement,
       this.posadas.polvo,
       1,
       c.zoom,
-      MARGEN_DEL_CIELO,
+      RAYAS_DE_POLVO.margen,
+      this.rayasDePolvo,
     );
     this.lucesALaVista();
     this.elBorde();
@@ -1106,13 +1148,12 @@ export class VueloComponent {
     this.portes.forEach((porte, i) => {
       const m = i === CAPITAN ? n : this.companeras[i];
       const p = this.enPantalla(m.x, m.y);
-      const lado = Math.abs(porte.lado) < 0.05 ? 0.05 : porte.lado;
       this.poner(
         this.naves()[i],
-        `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${zoom}) scaleX(${lado.toFixed(3)}) rotate(${(-porte.cabeceo).toFixed(4)}rad)`,
+        `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${zoom}) ${dibujoDe(porte)}`,
       );
       const chispa = porte.motor > 0.04 ? 0.13 * Math.sin(llamea * 47 + i * 2) * porte.motor : 0;
-      const largo = 0.82 + porte.motor * 0.7 + n.impulso * 0.4 * porte.motor + chispa;
+      const largo = 0.82 + porte.motor * 0.6 + n.impulso * 1.1 * porte.motor + chispa;
       this.ponerEn(this.llamas[i], `scaleX(${largo.toFixed(2)})`);
     });
 
@@ -1193,6 +1234,7 @@ export class VueloComponent {
     lejania: number,
     zoom: number,
     margen: number,
+    rayas: readonly string[] = [],
   ): void {
     const { arriba } = this.nave;
     const cos = Math.cos(arriba);
@@ -1213,9 +1255,18 @@ export class VueloComponent {
         puntos[i] = { x: qx + nx * cos - ny * sin, y: qy + nx * sin + ny * cos };
       this.ponerEn(
         capa.children[i] as HTMLElement,
-        `translate(${puntos[i].x.toFixed(1)}px, ${puntos[i].y.toFixed(1)}px)`,
+        `translate(${puntos[i].x.toFixed(1)}px, ${puntos[i].y.toFixed(1)}px)${rayas[i] ?? ''}`,
       );
     });
+  }
+
+  /** How the dust is drawn at this speed: it goes by along where the ship moves. */
+  private rayaDelPolvo(): string {
+    const { vx, vy } = this.nave;
+    const { largo, desde, hasta } = RAYAS_DE_POLVO;
+    const estira = 1 + (largo - 1) * suavizar(Math.hypot(vx, vy), desde, hasta);
+    if (estira < 1.05) return '';
+    return ` rotate(${Math.atan2(vy, vx).toFixed(2)}rad) scaleX(${estira.toFixed(1)})`;
   }
 
   /** The first of the lights that are drawn now. */

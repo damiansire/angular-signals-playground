@@ -9,6 +9,7 @@ import {
   enElCamino,
   naveEn,
   perseguir,
+  prenderLuz,
   sobre,
   volar,
   type Mando,
@@ -60,7 +61,7 @@ function seguirLasLuces(n: Nave, mundo: Tramo): { segundos: number; luces: numbe
       const luz = mundo.camino[i];
       if (luz && Math.hypot(luz.x - n.x, luz.y - n.y) < ALCANCE_DE_LA_LUZ && !prendidas.has(i)) {
         prendidas.add(i);
-        n.impulso = 1;
+        prenderLuz(n);
       }
     }
     segundos += 1 / 60;
@@ -175,7 +176,7 @@ describe('the camera', () => {
 
   it('steps back as it climbs, and is at full size over the ground', () => {
     expect(zoomA(100)).toBe(1);
-    expect(zoomA(3000)).toBeCloseTo(0.62);
+    expect(zoomA(3000)).toBeCloseTo(0.7);
     expect(apego(100)).toBe(1);
     expect(apego(3000)).toBe(0);
   });

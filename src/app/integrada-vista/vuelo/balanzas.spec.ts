@@ -11,7 +11,7 @@ import {
   type PesaSuelta,
   type Valor,
 } from './balanzas';
-import { SIN_MANDO, enElCamino, naveEn, volar, type Nave } from './vuelo-fisica';
+import { SIN_MANDO, conElCamino, enElCamino, naveEn, volar, type Nave } from './vuelo-fisica';
 import { luzDeLaCresta, tramoDe } from './vuelo-mundo';
 
 const DT = 1 / 60;
@@ -103,7 +103,9 @@ for (const [charla, vertical] of CHARLAS.flatMap((c) => [[c, false] as const, [c
             const largo = Math.hypot(x, y) || 1;
             mando = { x: x / largo, y: y / largo };
           }
-          volar(n, mando, mundo, DT);
+          // With all the push of the lights, which is when there is the least time.
+          n.impulso = 1;
+          volar(n, conElCamino(mando, n, camino), mundo, DT);
           const puesta = acarrear(pesas, islas, n, avance, DT);
           if (puesta) puestas.push(pesas.indexOf(puesta));
         }

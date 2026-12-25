@@ -25,10 +25,10 @@ const RADIO_DEL_DESTINO = 750;
 /** One light every so many units of the way. */
 export const ENTRE_LUCES = 360;
 /** How close the ship has to pass to turn a light on. */
-export const ALCANCE_DE_LA_LUZ = 170;
+export const ALCANCE_DE_LA_LUZ = 205;
 
 /** What the way covers in a second at full speed, catching most of the lights. */
-const DE_CORRIDO = 970;
+const DE_CORRIDO = 1250;
 
 export interface Tramo extends Mundo {
   /** The height at which the sky of the base ends: crossing it is leaving. */
@@ -175,8 +175,8 @@ export function claroMasCerca(angulo: number, cosas: readonly Ocupado[]): number
 /** The hand of nobody: it takes the ship over what stands there and only then down. */
 export function pilotoAlClaro(angulo: number, claro: number): Mando {
   const falta = vuelta(claro - angulo);
-  if (Math.abs(falta) < YA_ESTA) return { x: 0, y: 0.35 };
-  return { x: limitar(falta / (10 * GRADO), -1, 1), y: -0.1 };
+  if (Math.abs(falta) < YA_ESTA) return { x: 0, y: 0.35, posa: true };
+  return { x: limitar(falta / (10 * GRADO), -1, 1), y: -0.1, posa: true };
 }
 
 /** Further than this from the captain, in radians, she would not be in sight. */

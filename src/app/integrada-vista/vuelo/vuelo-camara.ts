@@ -1,5 +1,13 @@
 import { limitar } from '../../libs/muelle';
-import { parte, perseguir, suavizar, type Movil, type Nave, type Punto } from './vuelo-fisica';
+import {
+  apego,
+  parte,
+  perseguir,
+  suavizar,
+  type Movil,
+  type Nave,
+  type Punto,
+} from './vuelo-fisica';
 
 /** Half of the screen, in units of the drawing at full size. */
 export interface Media {
@@ -15,7 +23,9 @@ export interface Camara extends Movil {
   delanteY: number;
 }
 
-const ZOOM_EN_EL_ESPACIO = 0.62;
+const ZOOM_EN_EL_ESPACIO = 0.7;
+/** With all the push of the lights it steps back a little more. */
+const SE_ABRE = 0.13;
 const RAPIDEZ = 5.5;
 /** The first moments it goes slower: it comes from the still drawing of the base. */
 const RAPIDEZ_AL_EMPEZAR = 1.4;
@@ -54,7 +64,8 @@ export function seguirALaNave(
 ): void {
   const cos = Math.cos(n.arriba);
   const sin = Math.sin(n.arriba);
-  c.zoom *= Math.pow(zoomA(n.altura, acerca, n.cerca === 0) / c.zoom, parte(dt, 0.55));
+  const abre = 1 - SE_ABRE * n.impulso * (1 - apego(n.altura));
+  c.zoom *= Math.pow((zoomA(n.altura, acerca, n.cerca === 0) * abre) / c.zoom, parte(dt, 0.55));
   const x = (media.x / c.zoom) * 0.42;
   const y = (media.y / c.zoom) * 0.3;
   let quiereX = limitar((n.vx * cos + n.vy * sin) * 0.55, -x, x);
