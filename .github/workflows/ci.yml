@@ -5,14 +5,20 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  # Weekly, because some things break without a commit: the runner image, the Node 22 release in use,
+  # the system packages of the headless Chromium, a dependency taken off npm.
+  schedule:
+    - cron: '23 5 * * 1' # Mondays 05:23 UTC, 14:23 in Japan
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Un run por rama; los push nuevos cancelan el anterior en curso.
+# One run per branch and event: a new push cancels the one in progress. The event is part of the group
+# because a weekly or manual run on master would otherwise cancel the CI of a push, and deploy.yml
+# only publishes after a push whose CI ended green.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
