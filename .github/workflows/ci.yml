@@ -25,6 +25,9 @@ jobs:
   quality:
     name: Lint, format y tests
     runs-on: ubuntu-latest
+    # A pull request cannot merge without this check, and a hung step would hold it for GitHub's default
+    # of six hours. A normal run takes two or three minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
