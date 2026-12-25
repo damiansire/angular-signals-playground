@@ -12,6 +12,15 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
+    ignore:
+      # Angular's compiler only accepts a closed range of TypeScript (22.3 asks for >=6.0 <6.1), so a
+      # newer minor or major cannot go in until Angular moves: only patches are useful here.
+      # Remove this when `npm view @angular/compiler-cli peerDependencies.typescript` accepts the
+      # version that is out.
+      - dependency-name: 'typescript'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
 
   - package-ecosystem: 'github-actions'
     directory: '/'
