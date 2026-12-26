@@ -179,6 +179,27 @@ realmente tocás; no inventes scopes nuevos.
 - El mensaje describe **solo el cambio**. Header ≤ 100 caracteres.
 - Sin atribución a herramientas ni `Co-Authored-By`.
 
+## Cómo entra un cambio
+
+`master` solo acepta pull requests, con `Lint, format y tests` y `hygiene` en verde, y los mergea
+con rebase. Un push directo se rechaza.
+
+- **Un PR por cambio que se pueda revertir solo.** Un arreglo va con su test; el refactor que
+  prepara una función, en su propio PR, antes.
+- **Con rebase, cada commit queda en `master`:** cada uno tiene que andar por su cuenta. La rama
+  sale de la última `master` de este repo (no la de un fork, que puede estar atrasada) y se pone al
+  día con rebase, sin commits de merge.
+- **La descripción va en inglés y es corta:** por qué hacía falta (`Why`), qué cambió
+  (`What changed`), cómo se comprobó (`Verification`) y qué más dependía de esto
+  (`Also updated`). Un cambio que se ve lleva una captura o un GIF.
+- **Lo revisa alguien que no lo escribió**, que puede ser otro agente. Lo que encontró queda en un
+  comentario del PR que empieza con `## Review of <commit>`. La documentación sola no la necesita;
+  lo que leen los agentes, sí: este archivo, `CLAUDE.md`, `CONTRIBUTING.md`, `DESIGN-CHECKLIST.md` y
+  `.claude/`.
+- **Quien mantiene el repo activa el merge después de la revisión** (`gh pr merge --auto --rebase`)
+  y GitHub lo mergea cuando los controles quedan en verde. Un commit nuevo pide otra revisión:
+  antes de subirlo se apaga el merge (`gh pr merge --disable-auto`), porque si no entra sin leer.
+
 ## Contribuciones
 
 Qué PRs se aceptan y cuáles no está en [CONTRIBUTING.md](./CONTRIBUTING.md). En
