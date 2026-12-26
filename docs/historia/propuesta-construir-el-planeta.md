@@ -14,9 +14,8 @@ Sale de un pedido suyo: poder construir «nuestro planeta», con tres juegos com
 Acá «nuestro planeta» es [la base](./propuesta-el-planeta-base.md) (H18), que hasta entonces crecía sola con los
 desafíos: quien juega no elegía nada de cómo queda.
 
-Hay tres maquetas que se juegan, en `pruebas/construir-el-planeta/index.html` (local, fuera de git). Su código
-está en la rama local `worktree-construir-el-planeta`, en `maquetas/construir-el-planeta/`, y se arma con
-`node maquetas/construir-el-planeta/construir.mjs`.
+Hay tres maquetas que se juegan, en `pruebas/construir-el-planeta/index.html` (local, fuera de git). La rama con
+su código se borró el 2026-12-26: lo de la idea 1 ya está en el juego.
 
 ## Lo que encontramos
 
