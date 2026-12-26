@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { MUESTRAS, SIN_CONSTRUIR, tocaLasObras, type Construido } from '../../libs/lo-construido';
 import { PARTIDA_VACIA, conEstablecido, saldoDe, type Partida } from '../../libs/partida';
+import { sonido } from '../../libs/sonido';
 import { lagosDe } from '../../libs/suelo-de-la-base';
 import { giroHacia, primerLugar, vistaDe } from './camara';
 import { ConstruirComponent } from './construir.component';
@@ -254,6 +255,24 @@ describe('ConstruirComponent', () => {
     await arrastrar([-34, 0], [0, 50], [40, 0]);
     expect(hecho().terreno.every((h) => h === 0)).toBe(true);
     expect(saldo()).toBe(21);
+  });
+
+  it('a long stroke does not pile up the same sound', async () => {
+    const camino = Array.from({ length: 80 }, (_, i) => i);
+    await abrir(RICO);
+    dueno().partida.set({
+      ...RICO,
+      construido: { ...SIN_CONSTRUIR, camino: camino.map((i) => medio() - 40 + i) },
+    });
+    await elegir('Borrar');
+    // Without a recording at hand, each sound asks for the plain one.
+    vi.spyOn(sonido(), 'efectosActivos').mockReturnValue(true);
+    vi.spyOn(sonido(), 'salidaDeEfectos').mockReturnValue(null);
+    const suena = vi.spyOn(sonido(), 'efecto').mockReturnValue(undefined);
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 5000);
+    await arrastrar(...camino.map((i) => [i - 40, 0] as const));
+    expect(hecho().camino).toEqual([]);
+    expect(suena).toHaveBeenCalledOnce();
   });
 
   it('the ground of the buildings is not touched', async () => {

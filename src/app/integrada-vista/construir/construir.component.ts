@@ -188,6 +188,8 @@ const AVISOS: Readonly<Record<Aviso, { readonly frase: string; readonly codigo: 
 };
 const DURA_EL_AVISO_MS = 6500;
 const DURA_LA_PISTA_MS = 4500;
+/** A sound waits this long to start again: erasing a path on every move, thirteen of them piled up. */
+const ENTRE_SONIDOS_MS = 200;
 
 /** This close to the ground the hand uses the tool; in the sky or deep inside, it turns the planet. */
 const ALCANCE = { encima: 75, debajo: -110 } as const;
@@ -401,6 +403,8 @@ export class ConstruirComponent {
   private cursor: number | null = null;
   private relojDePista: ReturnType<typeof setTimeout> | undefined;
   private relojDeAviso: ReturnType<typeof setTimeout> | undefined;
+  /** When each sound last started. */
+  private readonly sono = new Map<EfectoGrabado, number>();
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -597,6 +601,9 @@ export class ConstruirComponent {
   }
 
   private sonar(cual: EfectoGrabado, como?: ComoSuena): void {
+    const ahora = performance.now();
+    if (ahora - (this.sono.get(cual) ?? -Infinity) < ENTRE_SONIDOS_MS) return;
+    this.sono.set(cual, ahora);
     if (!tocarEfecto(cual, como)) sonido().efecto('toque');
   }
 
