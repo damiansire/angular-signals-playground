@@ -148,6 +148,23 @@ describe('ConstruirComponent', () => {
     expect(raiz().querySelector<HTMLButtonElement>('[aria-label="Deshacer"]')!.disabled).toBe(true);
   });
 
+  it('who owes a trip can also undo what they have just taken down', async () => {
+    await abrir(RICO);
+    const casa = { c: medio(), ancho: 110, pisos: 3, estilo: 'gema' } as const;
+    const construido = { ...SIN_CONSTRUIR, casas: [casa] };
+    dueno().partida.set({ ...conMonedas(3), viajes: [2, 3], construido });
+    await fixture.whenStable();
+    const debe = saldo();
+    expect(debe).toBeLessThan(0);
+    await elegir('Borrar');
+    await arrastrar([0, 40]);
+    expect(hecho()).toEqual(SIN_CONSTRUIR);
+    raiz().querySelector<HTMLButtonElement>('[aria-label="Deshacer"]')!.click();
+    await fixture.whenStable();
+    expect(hecho().casas).toEqual([casa]);
+    expect(saldo()).toBe(debe);
+  });
+
   it('a path over a lake makes its bridge appear, for free, and says so', async () => {
     await abrir(RICO);
     await arrastrar([-10, 0], [-6, -60], [10, -60]);
@@ -194,6 +211,17 @@ describe('ConstruirComponent', () => {
       await elegir('Casa');
       await arrastrar([6, 0]);
       expect(hecho().casas.map((c) => c.pisos)).toEqual([2]);
+    });
+
+    it('built over a lake it has stilts from the start, and nobody says that the ground moved', async () => {
+      await abrir(RICO);
+      await arrastrar([-10, 0], [-6, -60], [10, -60]);
+      await elegir('Casa');
+      await arrastrar([-10, 0], [10, 40]);
+      await elegir('Plantar');
+      await arrastrar([40, 0], [60, 0]);
+      expect(hecho().semillas.length).toBeGreaterThan(0);
+      expect(texto('.construir__cartel')).not.toContain('pilotes');
     });
 
     it('without enough coins it says how many are missing, and nothing is built', async () => {
