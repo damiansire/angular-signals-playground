@@ -158,26 +158,24 @@ cosa: si no alcanza, **te fían**. Con una traba de verdad, quien ya sabe `compu
 `resource()` se queda afuera, y los enlaces directos a una página dejan de servir.
 
 1. **Cada desafío resuelto paga una moneda** y levanta una parte de la obra. Son 36.
-2. **La obra terminada paga sus partes otra vez:** ya la usan los vecinos. Son otras 36.
+2. **La obra terminada paga sus partes otra vez:** ya la usan los vecinos. Son otras 36, y desde el 2026-12-26 el
+   doble, 72: lo que se gana de más es para
+   [construir con la mano](../adr/0048-el-planeta-se-construye-con-la-mano.md).
 3. **Salir a otro planeta cuesta monedas**, y el viaje abre el capítulo siguiente. Los ocho cuestan 36.
 4. **El hangar cuesta 36**, con los precios de hoy. Resolver todo alcanza justo para todo.
 5. **Si no alcanza, viajas fiado.** El contador dice «Debes 3» en punteado, y lo próximo que ganas lo
    paga. Nunca se cierra una puerta.
 6. **Lo que se saltea queda en punteado** y no paga. Se puede volver a construirlo.
 
-Con todo resuelto y sin comprar nada en el hangar, el saldo no se queda corto nunca:
+Con todo resuelto y sin comprar nada en el hangar ni construir, el saldo no se queda corto nunca:
 
 | Capítulo          | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  | 11  |
 | ----------------- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | El viaje cuesta   | —   | 3   | 4   | 4   | 4   | 5   | 5   | 5   | 6   | —   | —   |
-| El capítulo paga  | 14  | 6   | 6   | 4   | 4   | 6   | 12  | 8   | 4   | 6   | 2   |
-| Queda al cerrarlo | 14  | 17  | 19  | 19  | 19  | 20  | 27  | 30  | 28  | 34  | 36  |
+| El capítulo paga  | 21  | 9   | 9   | 6   | 6   | 9   | 18  | 12  | 6   | 9   | 3   |
+| Queda al cerrarlo | 21  | 27  | 32  | 34  | 36  | 40  | 53  | 60  | 60  | 69  | 72  |
 
 En la maqueta se ve con «¿Y si lo salta?»: salteando del 2 al 4, el viaje del 5 sale fiado.
-
-**Va a cambiar cuando se pueda construir con la mano** (aprobado el 2026-12-26): la obra terminada pagará el
-doble que hoy, y lo que se gana de más es para eso. La cuenta está en
-[su propuesta](./propuesta-construir-el-planeta.md#lo-que-cuesta).
 
 | Decisión vigente                                                                                    | ¿Aguanta?                                                                                   |
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |

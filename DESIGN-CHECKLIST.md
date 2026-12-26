@@ -2568,6 +2568,41 @@ desafío resuelto.
 - [x] (2026-12-24) Cada obra que lee la tesorería tiene su hilo, y la moneda corre por todos: con uno solo, la baliza
       parecía encenderse porque sí.
 
+## Construir el planeta (ADR 0048)
+
+- [x] (2026-12-26) Lo construido se dibuja con las mismas funciones en los tres lugares donde se ve: la pantalla de
+      construir, la base quieta y el vuelo. La línea del suelo cambiaba de grosor donde empezaba lo construido. Se
+      mira ampliado el borde donde se juntan.
+- [x] (2026-12-26) Entre dos pedazos del suelo no se ve la costura: cada uno mide píxeles enteros y pisa un poco al
+      de al lado. Mirarlo girando, no solo quieto.
+- [x] (2026-12-26) La nieve, la roca y la arena se afinan hacia los bordes: terminaban en un corte recto. En una
+      cuesta empinada se miden a través de ella, o quedan en un hilo.
+- [x] (2026-12-26) El suelo baja hasta lo más ancho del planeta: en una pantalla alta se veía el cielo por las dos
+      esquinas de abajo.
+- [x] (2026-12-26) Con el dedo no hay un botón que quede encendido después de tocarlo: el `:hover` va dentro de
+      `@media (hover: hover)`.
+- [x] (2026-12-26) El precio va arriba de la mano, y más arriba si es un dedo: lo tapaba.
+- [x] (2026-12-26) El cartel de lo que apareció solo va debajo de eso, en el suelo. Si no hay lugar (el teléfono
+      acostado) va al cielo: tapaba el puente del que hablaba. Con el teclado, sale debajo de la mano del teclado.
+- [x] (2026-12-26) Las monedas que se devuelven están en el acto. Las que se ganan se cuentan de a una; al deshacer,
+      el número quedaba atrasado.
+- [x] (2026-12-26) Al volver de construir, la base ya está en su lugar: giraba otra vez desde el principio, y con el
+      movimiento reducido el verde se fundía.
+- [x] (2026-12-26) Al volver tampoco se caen otra vez los edificios ni cambian sus números: la caída es solo de cuando
+      se construyen. Mirar los primeros 300 ms cuadro por cuadro: la foto del final no lo muestra.
+- [x] (2026-12-26) Con el mouse no queda un anillo de foco alrededor del botón por el que se entró: el foco vuelve a él
+      solo si se salió con el teclado, y si no, al título. `:focus-visible` no alcanza para saberlo, porque sigue
+      encendido después de un foco puesto por código.
+- [x] (2026-12-26) Un cartel no sobrevive a lo que cuenta: al deshacer el puente, «Este puente no lo puso nadie» se
+      va con él.
+- [x] (2026-12-26) Tocar entre los pilotes de una casa le suma un piso: decía que ahí no entraba otra.
+- [x] (2026-12-26) La nave no atraviesa las montañas, la sombra cae sobre el suelo que hay y el pasto sube con él.
+- [x] (2026-12-26) Un loop propio que casi no para usa su reloj (`crearMotor`) y no el compartido: en el compartido,
+      cada mascota dormida atrás de la pantalla se volvía a escribir en cada cuadro (2500 atributos por segundo).
+      Medir con un `MutationObserver` de atributos fuera de la pantalla: cero.
+- [x] (2026-12-26) El primer gesto cae donde se toca aunque la pantalla recién se abra: usaba la cámara de antes de
+      medir la ventana.
+
 ## El vuelo entre planetas (ADR 0046)
 
 - [x] (2026-12-24) El planeta al que se llega tiene sus cosas, con la tinta y el volumen de las obras de la

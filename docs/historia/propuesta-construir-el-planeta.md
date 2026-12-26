@@ -1,16 +1,18 @@
-# PROPUESTA aprobada, sin hacer: construir el planeta con la mano
+# PROPUESTA aprobada, en el juego: construir el planeta con la mano
 
-**Estado: Damian aprobó esto el 2026-12-26. Nada está en el juego todavía.**
+**Estado: Damian aprobó esto el 2026-12-26, y desde ese día está en el juego**
+([ADR 0048](../adr/0048-el-planeta-se-construye-con-la-mano.md)): se abre con «Construir», en la base o en el
+taller. Lo que sigue es cómo se llegó hasta ahí.
 
 - **Es en 2D**, para que no consuma tanto: sigue la idea 1, «Dibujarlo». La miniatura 3D queda descartada.
 - **Construir cuesta monedas**, con [estos precios](#lo-que-cuesta).
-- **Las monedas salen de la obra terminada**, que va a pagar el doble que hoy.
+- **Las monedas salen de la obra terminada**, que paga el doble que antes.
 
-Lo que falta para jugarlo está en [Para llevarlo al juego](#para-llevarlo-al-juego).
+Falta decidir [dos cosas](#lo-que-solo-decide-damian) sobre la idea 3.
 
 Sale de un pedido suyo: poder construir «nuestro planeta», con tres juegos como inspiración y sin copiarlos.
-Acá «nuestro planeta» es [la base](./propuesta-el-planeta-base.md) (H18), que hoy crece sola con los
-desafíos: quien juega no elige nada de cómo queda.
+Acá «nuestro planeta» es [la base](./propuesta-el-planeta-base.md) (H18), que hasta entonces crecía sola con los
+desafíos: quien juega no elegía nada de cómo queda.
 
 Hay tres maquetas que se juegan, en `pruebas/construir-el-planeta/index.html` (local, fuera de git). Su código
 está en la rama local `worktree-construir-el-planeta`, en `maquetas/construir-el-planeta/`, y se arma con
@@ -76,27 +78,16 @@ Está puesto en la maqueta 1, con las monedas y los viajes de verdad.
   falta. Fiado se viaja, porque eso abre un capítulo; una casa puede esperar.
 - **Lo que ya estaba es un regalo:** ni se cobra ni se devuelve.
 
-**Hoy no sobra ninguna moneda para esto.** Con las once obras se ganan 72, y se van 36 en los viajes y 36 en
-el hangar. Cobrar por construir sin sumar monedas obligaría a elegir entre el planeta y las naves, y rompería
+**Antes no sobraba ninguna moneda para esto.** Con las once obras se ganaban 72, y se iban 36 en los viajes y 36 en
+el hangar. Cobrar por construir sin sumar monedas obligaba a elegir entre el planeta y las naves, y rompía
 lo que cuida `monedas-del-viaje.spec.ts`: que resolver todo alcance para todo.
 
-**Por eso la obra terminada va a pagar el doble que hoy:** 2 por parte en vez de 1. Se ganan 108, un tercio
+**Por eso la obra terminada paga el doble que antes:** 2 por parte en vez de 1. Se ganan 108, un tercio
 para los viajes, otro para el hangar y otro para construir. Con las tres obras que ya están en el juego se
 ganan 62 y se van 47, así que ya hay 15 para construir. Una partida empezada no pierde nada, porque lo ganado
 se calcula de los desafíos. Se descartó sacarlas del hangar: quien quisiera las nueve piezas no construiría.
 
 La maqueta no tiene el hangar, así que ahí se pueden gastar en construir las 72 que quedan después de viajar.
-
-## Para llevarlo al juego
-
-1. **La cuenta.** `pagoDeLasObras`, en `libs/la-base.ts`, paga 2 por parte. Va junto con construir, no antes:
-   sola, esa moneda no tendría en qué gastarse. `monedas-del-viaje.spec.ts` suma los 36 de construir.
-2. **La partida** guarda lo construido (terreno, camino, casas y semillas), nunca el saldo.
-3. **La base** se dibuja hoy con un suelo liso y las obras en ángulos fijos. Hay que darle el suelo que se
-   mueve y cuidar que no se construya encima de una obra.
-4. **El dedo, el inglés y el sonido**, que las maquetas no tienen.
-5. **Un ADR** que cambia lo que el
-   [0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md) dice de cuánto paga una obra.
 
 ## Lo que solo decide Damian
 
@@ -104,9 +95,3 @@ La maqueta no tiene el hangar, así que ahí se pueden gastar en construir las 7
 | --- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | 1   | ¿Se suma después la 3, para traer materiales de los viajes? | Decidirlo con la 1 ya en el juego                                                      |
 | 2   | Si se suma, ¿quién empuja la bola?                          | La nave del capitán. En la maqueta empuja Angie, y el canon dice que ella no construye |
-
-## Lo que las maquetas no tienen
-
-- Sonido, ni textos en inglés.
-- Celular: se hicieron para mouse y teclado.
-- La partida del juego, el hangar y las obras de los desafíos.

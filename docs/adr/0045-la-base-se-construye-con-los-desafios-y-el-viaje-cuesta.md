@@ -18,7 +18,9 @@ acertar y no bloquear el avance.
 2. **La obra funciona como su concepto**, con los signals de la pantalla: la tesorería es `monedas`, un
    `signal()`, y el mercado es `alcanza`, un `computed()` que la lee.
 3. **La obra terminada paga sus partes otra vez, y salir al planeta siguiente cuesta.** Reemplaza el
-   punto 1 de la ADR 0039. Solo cobra un viaje que sale de la base, con el precio en el botón.
+   punto 1 de la ADR 0039. Solo cobra un viaje que sale de la base, con el precio en el botón. (Desde el
+   2026-12-26 paga 2 por parte, para poder construir con la mano:
+   [ADR 0048](./0048-el-planeta-se-construye-con-la-mano.md).)
 4. **Si no alcanza, se viaja fiado.** El saldo queda en negativo, se lee «Debes 3» y lo próximo que se
    gana lo paga. Ninguna puerta se cierra, y un enlace directo no cobra.
 5. **Los viajes pagados se guardan** (`viajes`, en la partida). Derivarlos de las cinemáticas vistas,
