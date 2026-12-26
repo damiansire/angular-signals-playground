@@ -1,0 +1,133 @@
+/* The buildings of the challenges (ADR 0045) and what is on the ground around them: the same on the base
+   and while something is built next to them by hand. `--tinta` comes from whoever shows them. */
+.base__hilo {
+  fill: none;
+  stroke: #6e4f24;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 15;
+}
+.base__bandera {
+  transform-origin: 3px -97px;
+}
+
+.obra__parte > :is(path, rect, circle),
+.obra__campana path {
+  stroke: var(--tinta);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.obra__parte path:not([fill]) {
+  fill: none;
+}
+.obra__parte .obra__brillo {
+  stroke: #fff;
+  stroke-opacity: 0.65;
+  stroke-width: 5;
+}
+.obra__clavos {
+  fill: #f7dfa6;
+}
+.obra__parte .obra__manivela {
+  stroke: #cbbcf2;
+  stroke-width: 7;
+}
+.obra__parte .obra__llamada {
+  stroke: #8a4f1d;
+  stroke-width: 2.6;
+}
+.obra__campana {
+  transform-origin: -36px -168px;
+}
+.obra__valor {
+  fill: var(--tinta);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.obra__valor--claro {
+  fill: #fff8e6;
+}
+/* The balance lands with the box; with no box and no window, the night is behind it. */
+.obra__valor--por-llegar {
+  opacity: 0;
+}
+.obra__parte > .obra__luz {
+  fill: #6d6378;
+  transition: fill 200ms ease-out;
+}
+.obra__parte > .obra__luz--si {
+  fill: #6fe0b4;
+}
+/* The effect of the beacon turns it on: at rest it is dark. */
+.obra__destello {
+  fill: #ff9a76;
+  fill-opacity: 0.34;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Skipped: what is missing stays dotted, as every open debt in the journey (ADR 0002). */
+.obra__parte.obra__parte--falta > :is(path, rect, circle),
+.obra__parte.obra__parte--falta .obra__campana path {
+  fill: #efe3c8;
+  fill-opacity: 0.08;
+  stroke: #efe3c8;
+  stroke-width: 2.6;
+  stroke-dasharray: 4 8;
+}
+.obra__parte--falta :is(text, .obra__clavos, .obra__brillo) {
+  opacity: 0;
+}
+.obra__parte--por-llegar {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .base__bandera {
+    animation: base-flamea 2.6s ease-in-out infinite alternate;
+  }
+  .obra__parte--en-pie {
+    animation: base-cae 460ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+  .obra__campana--suena {
+    animation: base-suena 900ms ease-out both;
+  }
+}
+@keyframes base-cae {
+  from {
+    opacity: 0;
+    translate: 0 -70px;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes base-suena {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: 24deg;
+  }
+  35% {
+    rotate: -19deg;
+  }
+  55% {
+    rotate: 12deg;
+  }
+  78% {
+    rotate: -6deg;
+  }
+}
+@keyframes base-flamea {
+  from {
+    transform: skewY(-3deg) scaleX(1);
+  }
+  to {
+    transform: skewY(4deg) scaleX(0.94);
+  }
+}

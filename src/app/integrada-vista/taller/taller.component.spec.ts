@@ -78,6 +78,16 @@ describe('TallerComponent', () => {
     expect(raiz().querySelector('.taller__accion')?.textContent).toMatch(/Te\s+falta\s+1\./);
   });
 
+  it('the coins are also spent on the base, and the balance answers when they come back', async () => {
+    await tocar(raiz().querySelector<HTMLButtonElement>('.taller__construir'));
+    await vi.waitFor(() => expect(raiz().querySelector('.construir')).not.toBeNull(), 4000);
+    const camino = Array.from({ length: 30 }, (_, i) => 400 + i);
+    dueno().partida.update((p) => ({ ...p, construido: { ...p.construido, camino } }));
+    await tocar(raiz().querySelector<HTMLButtonElement>('.construir__listo'));
+    expect(raiz().querySelector('.construir')).toBeNull();
+    expect(valores()).toEqual(['4', '1', '3']);
+  });
+
   it('always lets the player go on', async () => {
     await tocar(raiz().querySelector<HTMLButtonElement>('.taller__seguir'));
     expect(dueno().cerrado()).toBe(true);

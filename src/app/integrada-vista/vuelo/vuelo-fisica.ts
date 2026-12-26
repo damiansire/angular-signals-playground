@@ -11,6 +11,15 @@ export interface Planeta {
   readonly x: number;
   readonly y: number;
   readonly radio: number;
+  /**
+   * How much higher than round the ground is at an angle, for who built hills there: the lowest a ship
+   * flies goes up and down with them. Without it, the planet is round.
+   */
+  readonly suelo?: (angulo: number) => number;
+}
+
+export function sueloDe(p: Planeta, angulo: number): number {
+  return p.suelo?.(angulo) ?? 0;
 }
 
 /** Where the hand pushes, on the screen: right and down are positive, and a length of 1 is all of it. */
@@ -67,6 +76,8 @@ const RESPONDE_S = 0.26;
 const FLOTA_S = 0.55;
 /** The ground brakes by itself, more the closer it is: arriving is never a crash. */
 const FRENO_DEL_SUELO = 3.2;
+/** This far over a hill the ship does not go up with it anymore. */
+const SIGUE_AL_SUELO_HASTA = 420;
 /** The view turns to the ground's up no faster than this, in radians per second. */
 const GIRO_TOPE = 1.25;
 /** From here to there the wind goes from nothing to as strong as the engine. */
@@ -180,7 +191,9 @@ export function volar(n: Nave, mando: Mando, mundo: Mundo, dt: number): void {
 
   const corre = mueveY * ux - mueveX * uy;
   let sube = mueveX * ux + mueveY * uy;
-  const aire = n.altura - ALTURA_MINIMA;
+  const antes = Math.atan2(ux, -uy);
+  const suelo = sueloDe(planeta, antes);
+  const aire = n.altura - suelo - ALTURA_MINIMA;
   const baja = -aire * parte(dt, 1 / FRENO_DEL_SUELO);
   if (sube < baja) {
     sube = baja;
@@ -191,8 +204,10 @@ export function volar(n: Nave, mando: Mando, mundo: Mundo, dt: number): void {
   }
 
   // Flying low the way goes around the planet; out in space, straight.
-  const antes = Math.atan2(ux, -uy);
   const redondo = antes + corre / (r + sube / 2);
+  sube +=
+    (sueloDe(planeta, redondo) - suelo) *
+    (1 - suavizar(n.altura - suelo, ALTURA_MINIMA, SIGUE_AL_SUELO_HASTA));
   const rectoX = n.x + sube * ux - corre * uy;
   const rectoY = n.y + sube * uy + corre * ux;
   n.x = rectoX + (planeta.x + Math.sin(redondo) * (r + sube) - rectoX) * pegada;

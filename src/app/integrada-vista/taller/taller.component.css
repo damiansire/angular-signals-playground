@@ -39,6 +39,7 @@
 }
 .taller__barra--pie {
   justify-content: flex-end;
+  gap: 12px;
   min-height: clamp(60px, 8vh, 80px);
 }
 .taller__titulo {
@@ -57,7 +58,8 @@
   font-weight: 800;
   color: #ffd873;
 }
-.taller .taller__seguir {
+.taller .taller__seguir,
+.taller .taller__construir {
   padding: 0.5rem 1.05rem;
   border: 1px solid var(--dorado);
   border-radius: 999px;
@@ -69,7 +71,15 @@
 .taller__seguir:hover {
   background: #f7d39b;
 }
-.taller__seguir:focus-visible {
+.taller .taller__construir {
+  background: none;
+  color: var(--dorado);
+}
+.taller .taller__construir:hover {
+  background: rgb(242 194 122 / 16%);
+}
+.taller__seguir:focus-visible,
+.taller__construir:focus-visible {
   outline: 2px solid #efe6d6;
   outline-offset: 3px;
 }

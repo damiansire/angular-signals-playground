@@ -942,6 +942,7 @@
       [concepto]="b.concepto"
       [destino]="b.destino"
       [vistas]="monedas().antes"
+      (cambio)="guardar($event)"
       (viajar)="salirDeLaBase($event)"
     />
   }
