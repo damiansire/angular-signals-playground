@@ -2595,6 +2595,12 @@ desafío resuelto.
       encendido después de un foco puesto por código.
 - [x] (2026-12-26) Un cartel no sobrevive a lo que cuenta: al deshacer el puente, «Este puente no lo puso nadie» se
       va con él.
+- [x] (2026-12-26) Un cartel sale por lo que acaba de pasar, no por lo que ya había: «la casa se enteró» salía al
+      plantar, porque la casa estaba sobre el agua desde que se levantó.
+- [x] (2026-12-26) Lo construido no se pinta donde van los edificios: al lado de una loma, la franja de suelo tapaba
+      el pie de la baliza en la base quieta. Mirar ampliado el edificio de cada punta.
+- [x] (2026-12-26) Lo que se mide por el camino corto del anillo se da vuelta después de medio planeta: un lago muy
+      largo se quedaba sin arena en las orillas. Medir desde el medio.
 - [x] (2026-12-26) Tocar entre los pilotes de una casa le suma un piso: decía que ahí no entraba otra.
 - [x] (2026-12-26) La nave no atraviesa las montañas, la sombra cae sobre el suelo que hay y el pasto sube con él.
 - [x] (2026-12-26) Un loop propio que casi no para usa su reloj (`crearMotor`) y no el compartido: en el compartido,
