@@ -175,6 +175,10 @@ Con todo resuelto y sin comprar nada en el hangar, el saldo no se queda corto nu
 
 En la maqueta se ve con «¿Y si lo salta?»: salteando del 2 al 4, el viaje del 5 sale fiado.
 
+**Va a cambiar cuando se pueda construir con la mano** (aprobado el 2026-12-26): la obra terminada pagará el
+doble que hoy, y lo que se gana de más es para eso. La cuenta está en
+[su propuesta](./propuesta-construir-el-planeta.md#lo-que-cuesta).
+
 | Decisión vigente                                                                                    | ¿Aguanta?                                                                                   |
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [ADR 0002](../adr/0002-capa-de-juego-cinematicas-partida-y-sonido.md): no se bloquea                | Sí. Lo fiado y lo punteado son la «deuda visible» que ya pide                               |
@@ -252,16 +256,17 @@ Cada paso se puede publicar solo. Si se frena en el 3, el juego queda entero.
 
 ## Lo que solo decide Damian
 
-Las preguntas 1 y 2, y la línea del capítulo 1, ya tienen su sí (2026-12-23). Faltan las otras.
+Las preguntas 1 y 2, y la línea del capítulo 1, ya tienen su sí (2026-12-23). La 3, también (2026-12-26).
+Faltan las otras.
 
-| #   | Pregunta                                          | Recomiendo                                             |
-| --- | ------------------------------------------------- | ------------------------------------------------------ |
-| 1   | ¿Qué planeta es la base?                          | El de Remache, dibujado como el de Angie               |
-| 2   | ¿La moneda abre conceptos?                        | Sí: paga el viaje que los abre. Si no alcanza, te fían |
-| 3   | ¿En qué se gastan las monedas?                    | La mitad en los viajes y la mitad en el hangar         |
-| 4   | ¿Se ve el planeta de Angie en la revelación?      | Sí, sin que nadie lo diga                              |
-| 5   | ¿La base es el hogar al que llega la flota? (H17) | Sí. No se muda nadie                                   |
-| 6   | ¿Entran las dos líneas candidatas?                | La del capítulo 1, sí. La de Remache, al llegar al 11  |
+| #   | Pregunta                                          | Recomiendo                                                                                        |
+| --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 1   | ¿Qué planeta es la base?                          | El de Remache, dibujado como el de Angie                                                          |
+| 2   | ¿La moneda abre conceptos?                        | Sí: paga el viaje que los abre. Si no alcanza, te fían                                            |
+| 3   | ¿En qué se gastan las monedas?                    | Un tercio en viajes, otro en el hangar y otro en [construir](./propuesta-construir-el-planeta.md) |
+| 4   | ¿Se ve el planeta de Angie en la revelación?      | Sí, sin que nadie lo diga                                                                         |
+| 5   | ¿La base es el hogar al que llega la flota? (H17) | Sí. No se muda nadie                                                                              |
+| 6   | ¿Entran las dos líneas candidatas?                | La del capítulo 1, sí. La de Remache, al llegar al 11                                             |
 
 ## Dudas técnicas
 

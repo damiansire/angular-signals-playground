@@ -26,9 +26,12 @@ fecha y adónde fue. Los ids (H1, J1…) sirven para nombrarlos en una sesión (
   [0047](../adr/0047-en-el-viaje-a-los-planetas-gemelos-se-lleva-una-pesa.md)). Falta, en este orden, según la
   [propuesta](./propuesta-el-planeta-base.md):
   - Grabar la voz de `c1-base`, en español y en inglés: hoy suena con blips. Gasta crédito.
-  - Las obras de los capítulos 4 a 11, y las cuatro preguntas que le quedan a Damian. La que sigue es la
+  - Las obras de los capítulos 4 a 11, y las tres preguntas que le quedan a Damian. La que sigue es la
     aduana, porque de ahí se despega al capítulo 5. Qué se maneja en cada viaje está
     [propuesto](./propuesta-volar-entre-planetas.md#los-otros-capítulos), sin su sí todavía.
+  - Que quien juega construya el planeta con la mano, en 2D y pagando con monedas. Tiene su sí (2026-12-26) y
+    una maqueta; lo que falta para jugarlo está en la
+    [propuesta](./propuesta-construir-el-planeta.md#para-llevarlo-al-juego).
 
 ## Decidido, falta en el código
 
