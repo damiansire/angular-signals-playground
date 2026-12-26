@@ -140,7 +140,9 @@ tripulación lo va construyendo con lo que resuelve quien juega. Angie los acomp
 paga ([ADR 0045](../adr/0045-la-base-se-construye-con-los-desafios-y-el-viaje-cuesta.md)). De ahí al
 planeta siguiente vuela quien juega, con la nave del capitán, y ella va adelante marcando el camino
 ([ADR 0046](../adr/0046-el-viaje-al-planeta-siguiente-se-vuela.md)). Camino a los planetas gemelos lleva pesas
-a tres balanzas ([ADR 0047](../adr/0047-en-el-viaje-a-los-planetas-gemelos-se-lleva-una-pesa.md)).
+a tres balanzas ([ADR 0047](../adr/0047-en-el-viaje-a-los-planetas-gemelos-se-lleva-una-pesa.md)). Alrededor
+de las obras construye quien juega: montañas, lagos, caminos y plantas, y las casas donde van a vivir los varados
+([ADR 0048](../adr/0048-el-planeta-se-construye-con-la-mano.md)).
 
 Cuenta el renacimiento de Angular **sin nombrarlo**: ni "comunidad" ni "DevRel" ni personas reales.
 Quien conoce Angular lo reconoce; quien no, ve una flota que deja de tener miedo.
