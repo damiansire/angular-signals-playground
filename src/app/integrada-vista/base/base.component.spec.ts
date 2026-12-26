@@ -62,7 +62,7 @@ describe('BaseComponent', () => {
     it('a chapter solved raises the whole building, and the treasury holds what it paid', async () => {
       await abrir(TESORERIA_ENTERA);
       expect(cuantas('.obra__parte--falta')).toBe(0);
-      expect(placa(0)).toContain('monedas = signal(14)');
+      expect(placa(0)).toContain('monedas = signal(21)');
       expect(boton().textContent).toContain('3');
       expect(boton().textContent).not.toContain('fiado');
     });
@@ -83,11 +83,11 @@ describe('BaseComponent', () => {
 
     it('the market reads the treasury: the same coins say whether the trip is covered', async () => {
       const debe = conViajePagado(PARTIDA_VACIA, 2);
-      await abrir(conPaginas(1, [0, 1, 2], debe), 1);
-      expect(placa(0)).toContain('monedas = signal(3)');
+      await abrir(conPaginas(1, [0, 1], debe), 1);
+      expect(placa(0)).toContain('monedas = signal(-1)');
       expect(placa(1)).toContain('false');
       await abrir(conPaginas(1, [0, 1, 2], conViajePagado(TESORERIA_ENTERA, 2)), 1);
-      expect(placa(0)).toContain('monedas = signal(17)');
+      expect(placa(0)).toContain('monedas = signal(27)');
       expect(placa(1)).toContain('true');
     });
 
@@ -126,7 +126,7 @@ describe('BaseComponent', () => {
     boton().click();
     await fixture.whenStable();
     expect(cuantas('.obra__parte--por-llegar')).toBe(0);
-    expect(placa(0)).toContain('monedas = signal(11)');
+    expect(placa(0)).toContain('monedas = signal(18)');
     await vi.waitFor(() => expect(fixture.componentInstance.viajes()).toBe(1), 4000);
     expect(fixture.componentInstance.salida()).toBe('boton');
   });
@@ -142,7 +142,7 @@ describe('BaseComponent', () => {
       expect(cuantas('.obra__parte--por-llegar')).toBe(0);
       await vi.waitFor(() => expect(cuantas('.vuelo')).toBe(1), 4000);
       await vi.waitFor(() => expect(cuantas('.base__mundo')).toBe(0), 4000);
-      expect(placa(0)).toContain('monedas = signal(14)');
+      expect(placa(0)).toContain('monedas = signal(21)');
     };
 
     it('the edge of the sky takes the fare once, and skipping the rest is having flown', async () => {
@@ -152,13 +152,13 @@ describe('BaseComponent', () => {
       tecla('keydown', 'ArrowUp');
       await vi.waitFor(() => expect(cuantas('.base__barra--se-va')).toBe(2), 8000);
       tecla('keyup', 'ArrowUp');
-      expect(placa(0)).toContain('monedas = signal(11)');
+      expect(placa(0)).toContain('monedas = signal(18)');
       expect(fixture.componentInstance.viajes()).toBe(0);
       tecla('keydown', 'Escape');
       tecla('keydown', 'Escape');
       await vi.waitFor(() => expect(fixture.componentInstance.viajes()).toBe(1), 4000);
       expect(fixture.componentInstance.salida()).toBe('volando');
-      expect(placa(0)).toContain('monedas = signal(11)');
+      expect(placa(0)).toContain('monedas = signal(18)');
     }, 20000);
 
     it('the scales of the way are not over the base while nobody flies', async () => {
@@ -221,7 +221,7 @@ describe('BaseComponent', () => {
       boton().click();
       boton().click();
       await fixture.whenStable();
-      expect(placa(0)).toContain('monedas = signal(11)');
+      expect(placa(0)).toContain('monedas = signal(18)');
       await vi.waitFor(() => expect(fixture.componentInstance.viajes()).toBe(1), 4000);
       expect(fixture.componentInstance.salida()).toBe('boton');
       expect(cuantas('.base__barra--se-va')).toBe(0);

@@ -37,9 +37,15 @@ export function estaTerminada(obra: Obra, establecidos: readonly string[]): bool
   return partesEnPie(obra, establecidos).every(Boolean);
 }
 
-/** A finished building pays its parts once more: the neighbours already use it. */
+/** For the trips and for building by hand (ADR 0048); the coin of each challenge is the workshop's. */
+const PAGA_POR_PARTE = 2;
+
+/** A finished building pays again for its parts: the neighbours already use it. */
 export function pagoDeLasObras(establecidos: readonly string[]): number {
-  return OBRAS.reduce((n, o) => n + (estaTerminada(o, establecidos) ? o.partes : 0), 0);
+  return OBRAS.reduce(
+    (n, o) => n + (estaTerminada(o, establecidos) ? o.partes * PAGA_POR_PARTE : 0),
+    0,
+  );
 }
 
 export function pasajeA(capitulo: number): number {
