@@ -50,6 +50,18 @@ Commits are conventional and in English (`feat(scope): …`), with the scope tak
 from the directory table in [AGENTS.md](./AGENTS.md). Code comments are in
 English too; older Spanish ones get translated when that code is touched.
 
+## How a pull request gets in
+
+- One pull request per change that can be reverted on its own, on top of the latest `master` of this
+  repository. A fix brings its test.
+- The description is in English and short: why it was needed, what changed and how you checked it. A
+  visual change brings a screenshot or a GIF.
+- Pull requests are merged with rebase, so every commit stays in the history and has to work on its
+  own. Update your branch with rebase, not with merge commits.
+- Unless it only touches documentation, somebody who did not write the change reviews it, sometimes
+  with the help of an agent, and leaves what they found in a comment. The maintainer merges it when
+  the checks are green.
+
 ## Reporting a bug
 
 The most useful report names the screen (the URL is deep-linkable, for example
