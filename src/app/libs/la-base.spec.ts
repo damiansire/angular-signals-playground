@@ -44,11 +44,11 @@ describe('la base', () => {
     expect(estaTerminada(TESORERIA, todo(0, 6))).toBe(false);
   });
 
-  it('a finished building pays its parts again; an unfinished one, only its challenges', () => {
+  it('a finished building pays two for each part; an unfinished one, only its challenges', () => {
     expect(pagoDeLasObras(todo(0, 6))).toBe(0);
-    expect(pagoDeLasObras([...todo(0, 7), ...todo(1, 3)])).toBe(10);
+    expect(pagoDeLasObras([...todo(0, 7), ...todo(1, 3)])).toBe(20);
     expect(monedasGanadas(conResueltos(...todo(0, 6)))).toBe(6);
-    expect(monedasGanadas(conResueltos(...todo(0, 7)))).toBe(14);
+    expect(monedasGanadas(conResueltos(...todo(0, 7)))).toBe(21);
   });
 
   it('a chapter without a building pays nothing more and its trip is free', () => {
@@ -60,7 +60,7 @@ describe('la base', () => {
   it('leaving for a planet costs its fare once', () => {
     const lista = conResueltos(...todo(0, 7));
     const viajo = conViajePagado(lista, 2);
-    expect(saldoDe(viajo)).toBe(11);
+    expect(saldoDe(viajo)).toBe(18);
     expect(conViajePagado(viajo, 2)).toBe(viajo);
   });
 

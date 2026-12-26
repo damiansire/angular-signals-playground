@@ -1,9 +1,10 @@
+import { costoDeLoConstruido, type Construido } from './lo-construido';
 import { saldoDe, type Partida } from './partida';
 import { piezaDe, type Equipo, type EquipoDeNave, type IdDePieza, type Parte } from './piezas';
 
 /**
- * What the player does in the ships' workshop (ADR 0039), each one a new saved game. Apart from
- * `partida.ts`, which is in the initial bundle: only the workshop needs this.
+ * What the player does with the coins, in the ships' workshop (ADR 0039) and building on the base (ADR
+ * 0048), each one a new saved game. Apart from `partida.ts`, which is in the initial bundle.
  */
 
 /** Buys a piece, if it is not there yet and the balance covers it. */
@@ -11,6 +12,19 @@ export function conCompra(partida: Partida, id: IdDePieza): Partida {
   const pieza = piezaDe(id);
   if (!pieza || partida.compradas.includes(id) || pieza.precio > saldoDe(partida)) return partida;
   return { ...partida, compradas: [...partida.compradas, id] };
+}
+
+/** The most that what is built can cost: what already stands is paid for. */
+export function topeParaConstruir(partida: Partida): number {
+  const costo = costoDeLoConstruido(partida.construido);
+  return Math.max(costo, costo + saldoDe(partida));
+}
+
+/** Leaves the base as it was built. Nothing is built on credit; taking down is always possible. */
+export function conConstruido(partida: Partida, construido: Construido): Partida {
+  return costoDeLoConstruido(construido) > topeParaConstruir(partida)
+    ? partida
+    : { ...partida, construido };
 }
 
 /** Puts a bought piece on a ship: 0 the captain, 1 Ship A, 2 Ship B. */

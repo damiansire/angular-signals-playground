@@ -11,6 +11,12 @@
 
 import { costoDeLosViajes, leerViajes, pagoDeLasObras, pasajeA } from './la-base';
 import {
+  SIN_CONSTRUIR,
+  costoDeLoConstruido,
+  leerConstruido,
+  type Construido,
+} from './lo-construido';
+import {
   SIN_PIEZAS,
   costoDe,
   leerCompradas,
@@ -89,6 +95,8 @@ export interface Partida {
    * seen: whoever got there before the base existed, or by a link, owes nothing.
    */
   readonly viajes: readonly number[];
+  /** What was built on the base by hand (ADR 0048). Its coins are not stored: see `monedasGastadas`. */
+  readonly construido: Construido;
 }
 
 /**
@@ -123,6 +131,7 @@ export const PARTIDA_VACIA: Partida = {
   compradas: [],
   equipo: SIN_PIEZAS,
   viajes: [],
+  construido: SIN_CONSTRUIR,
 };
 
 /**
@@ -171,7 +180,8 @@ export function leerPartida(crudo: string | null, subPorConcepto: readonly numbe
 
   const prologo = dato['prologo'] === true;
   const sinElManual = prologo && v !== VERSION;
-  const compradas = leerCompradas(dato['compradas'], pagoDe([...establecidos]));
+  const ganadas = pagoDe([...establecidos]);
+  const compradas = leerCompradas(dato['compradas'], ganadas);
   return {
     establecidos: [...establecidos].sort(compararIds),
     cinematicas: [...cinematicas].sort((a, b) => a - b),
@@ -181,6 +191,7 @@ export function leerPartida(crudo: string | null, subPorConcepto: readonly numbe
     compradas,
     equipo: leerEquipo(dato['equipo'], compradas),
     viajes: leerViajes(dato['viajes']),
+    construido: leerConstruido(dato['construido'], ganadas - costoDe(compradas)),
   };
 }
 
@@ -284,7 +295,7 @@ export function conViajePagado(partida: Partida, capitulo: number): Partida {
 
 /**
  * A coin per challenge solved, once: solving it again or skipping it pays nothing (ADR 0039). A
- * building with all its parts pays them again (ADR 0045).
+ * building with all its parts pays for them again (ADR 0045), and twice (ADR 0048).
  */
 function pagoDe(establecidos: readonly string[]): number {
   return establecidos.length + pagoDeLasObras(establecidos);
@@ -295,7 +306,11 @@ export function monedasGanadas(partida: Partida): number {
 }
 
 export function monedasGastadas(partida: Partida): number {
-  return costoDe(partida.compradas) + costoDeLosViajes(partida.viajes);
+  return (
+    costoDe(partida.compradas) +
+    costoDeLosViajes(partida.viajes) +
+    costoDeLoConstruido(partida.construido)
+  );
 }
 
 /** Below zero is what is owed: a trip never waits for the coins (ADR 0045). */
