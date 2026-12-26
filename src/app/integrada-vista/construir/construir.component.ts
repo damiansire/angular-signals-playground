@@ -59,6 +59,7 @@ import {
   mismosTrechos,
   plantasDe,
   puentesDe,
+  type Cimiento,
 } from '../../libs/suelo-de-la-base';
 import { BalizaComponent } from '../base/baliza.component';
 import { ANGULOS, ESTRELLAS, HILOS, RADIO, verdeCon } from '../base/base-escena';
@@ -162,6 +163,9 @@ const FRENOS: Readonly<Record<Freno, { readonly corto: string; readonly pista: s
   },
 };
 
+/** How far down the stilts of a house go, all of them together. */
+const aire = ({ pilotes }: Cimiento): number => pilotes.reduce((n, p) => n + p.largo, 0);
+
 type Aviso = 'terreno' | 'agua' | 'puentes' | 'pilotes';
 /** What just happened by itself, with the line that made it. */
 const AVISOS: Readonly<Record<Aviso, { readonly frase: string; readonly codigo: string }>> = {
@@ -178,7 +182,7 @@ const AVISOS: Readonly<Record<Aviso, { readonly frase: string; readonly codigo: 
     codigo: $localize`puentes = computed(() => cruces(camino(), agua()))`,
   },
   pilotes: {
-    frase: $localize`El suelo bajó y la casa se enteró`,
+    frase: $localize`El suelo se movió y la casa se enteró`,
     codigo: $localize`pilotes = computed(() => apoyos(casas(), terreno()))`,
   },
 };
@@ -503,7 +507,8 @@ export class ConstruirComponent {
     this.callar();
     this.poner(antes);
     this.sonar('toque');
-    this.cambio.emit(conConstruido(this.partida(), antes));
+    // It was already paid for: whoever owes a trip also gets back what they have just taken down.
+    this.cambio.emit({ ...this.partida(), construido: antes });
   }
 
   protected verTodo(): void {
@@ -584,9 +589,11 @@ export class ConstruirComponent {
         ahora.puentes.find((q) => !dentroDe(antes.puentes, (q.a + q.b) / 2)) ?? ahora.puentes[0];
       this.avisar('puentes', { i: (nuevo.a + nuevo.b) / 2, h: -120 });
     }
-    const conPilotes = ahora.cimientos.find((p) => p.pilotes.length);
-    if (conPilotes && antes.casas === ahora.casas)
-      this.avisar('pilotes', { i: conPilotes.c, h: -120 });
+    // Built on a slope, a house has them from the start: the news is when the ground moves under it.
+    const sostenida =
+      antes.casas === ahora.casas &&
+      ahora.cimientos.find((p, k) => aire(p) > aire(antes.cimientos[k]));
+    if (sostenida) this.avisar('pilotes', { i: sostenida.c, h: -120 });
   }
 
   private sonar(cual: EfectoGrabado, como?: ComoSuena): void {

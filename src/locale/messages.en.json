@@ -278,7 +278,7 @@
     "777860130354242653": "water = computed(() => lakes(ground()))",
     "2015793601998989615": "Nobody put this bridge here: it's free",
     "5610167528877459067": "bridges = computed(() => crossings(path(), water()))",
-    "4481436661486997690": "The ground went down and the house found out",
+    "5188179468759124159": "The ground moved and the house found out",
     "1591482109089194630": "stilts = computed(() => supports(houses(), ground()))",
     "9030155054826313181": "A planet to build on. The arrow keys move the hand and raise or lower the ground; Enter uses the tool; the number keys pick it.",
     "4734114916345852171": "Tools",
