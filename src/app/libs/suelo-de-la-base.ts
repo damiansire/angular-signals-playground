@@ -147,3 +147,21 @@ export function plantasDe(
   };
   return semillas.map((i) => ({ i, planta: brota(i) }));
 }
+
+/** Where the ground starts to go up for who flies over it, before a hill. In samples. */
+const SE_VE_VENIR = 30;
+
+/**
+ * The lowest a ship flies over what was raised: never under the ground, and without its cliffs, that
+ * at that speed would be a jolt. It covers each hill from a little before to a little after.
+ */
+export function sueloParaVolar(terreno: Terreno): Terreno {
+  if (!terreno.length) return terreno;
+  const ventana = Array.from({ length: 2 * SE_VE_VENIR + 1 }, (_, k) => k - SE_VE_VENIR);
+  const encima = Array.from(terreno, (_, i) =>
+    Math.max(0, ...ventana.map((k) => terreno[enElAnillo(i + k)])),
+  );
+  return encima.map(
+    (_, i) => ventana.reduce((n, k) => n + encima[enElAnillo(i + k)], 0) / ventana.length,
+  );
+}

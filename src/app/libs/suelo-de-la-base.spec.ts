@@ -8,6 +8,7 @@ import {
   mismosTrechos,
   plantasDe,
   puentesDe,
+  sueloParaVolar,
   type Planta,
 } from './suelo-de-la-base';
 
@@ -129,6 +130,28 @@ describe('lo que aparece solo en la base (ADR 0048)', () => {
       expect(queCrece([400])).not.toEqual([null]);
       const alLado = 400 + Math.ceil(56 / PASO) + 1;
       expect(queCrece([alLado], [], [casa(400)])).not.toEqual([null]);
+    });
+  });
+
+  describe('the floor to fly over', () => {
+    const terreno = suelo([400, 1, 190], [500, 40, 120], [700, 30, -70]);
+    const volado = sueloParaVolar(terreno);
+
+    it('is never under the ground, nor lower than it was found', () => {
+      for (let i = 0; i < MUESTRAS; i++)
+        expect(volado[i]).toBeGreaterThanOrEqual(Math.max(0, terreno[i]) - 1e-9);
+      expect(volado[715]).toBe(0);
+    });
+
+    it('goes up before the cliff and not on it', () => {
+      const saltos = Array.from({ length: MUESTRAS - 1 }, (_, i) =>
+        Math.abs(volado[i + 1] - volado[i]),
+      );
+      expect(Math.max(...saltos)).toBeLessThan(0.7 * PASO);
+    });
+
+    it('nobody built: there is nothing to go over', () => {
+      expect(sueloParaVolar([])).toHaveLength(0);
     });
   });
 });
