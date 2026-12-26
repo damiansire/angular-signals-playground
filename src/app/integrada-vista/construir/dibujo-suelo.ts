@@ -1,5 +1,5 @@
 import { azar } from '../../libs/azar';
-import { MUESTRAS, PASO, distancia, enElAnillo } from '../../libs/lo-construido';
+import { MUESTRAS, PASO, distancia, enElAnillo, tocaLasObras } from '../../libs/lo-construido';
 import { limitar } from '../../libs/muelle';
 import {
   NIVEL,
@@ -242,7 +242,9 @@ export function dibujarLaOrilla(ctx: Lienzo, v: Vista, p: LoQueSeVe, tramo: Trec
   banda(PLAYA.tono, (i) => {
     const playa = dentroDe(playas, i);
     if (!playa) return 0;
-    return PLAYA.grueso * Math.min(1, distancia(i, playa.a) / 4, distancia(playa.b, i) / 4);
+    // From its middle: across a lake of half a planet, the short way to a shore is the other way around.
+    const aLaOrilla = (playa.b - playa.a) / 2 - Math.abs(distancia(i, (playa.a + playa.b) / 2));
+    return PLAYA.grueso * Math.min(1, aLaOrilla / 4);
   });
   for (const { desde, grueso, tono } of EN_LO_ALTO)
     banda(tono, (i) => {
@@ -317,12 +319,16 @@ export function dibujarSobreElDisco(ctx: Lienzo, v: Vista, p: LoQueSeVe, tramo: 
   dibujarElAgua(ctx, v, p, 0, tramo, NIVEL_SOBRE_EL_DISCO);
   const superficie = new Path2D();
   const franja = new Path2D();
-  for (let i = tramo.a; i <= tramo.b; i++) {
+  // Where the buildings go the ground is always the disc: painted again, it covered their feet.
+  const suyo = Array.from({ length: tramo.b - tramo.a + 1 }, (_, k) => tramo.a + k).filter(
+    (i) => !tocaLasObras(i, -1),
+  );
+  for (const i of suyo) {
     const en = punto(v, i, alturaEn(p.alturas, i));
     superficie.lineTo(...en);
     franja.lineTo(...en);
   }
-  for (let i = tramo.b; i >= tramo.a; i--)
+  for (const i of suyo.reverse())
     franja.lineTo(...punto(v, i, Math.min(alturaEn(p.alturas, i), 0) - FRANJA));
   franja.closePath();
   ctx.fillStyle = colorDeLaTierra(p.verde);
