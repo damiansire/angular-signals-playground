@@ -178,7 +178,8 @@ export const ESCENAS = [
     {
       id: `vuelo-${capitulo}-viaje`,
       url: `vuelo/${capitulo}`,
-      espera: 6000,
+      // The seven parts of the treasury take longer to come down, and the ship is not theirs before.
+      espera: capitulo === 2 ? 9000 : 6000,
       sostiene: { tecla: 'ArrowUp', ms: 3000 },
       ver: '.vuelo__saltar',
     },
