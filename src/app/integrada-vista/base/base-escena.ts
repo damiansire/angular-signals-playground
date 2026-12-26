@@ -80,6 +80,23 @@ const libre = (g: number): boolean =>
   Math.abs(g - ANGULOS.mercado) > 12 &&
   Math.abs(g - ANGULOS.baliza) > 5;
 
+/** From the foot of the treasury to another building, under the grass and as deep as `hondo`. */
+function hiloHasta(angulo: number, hondo: number): string {
+  const a = enElSuelo(ANGULOS.tesoreria + 5, 0);
+  const b = enElSuelo(angulo, 0);
+  return `M${a.x} ${a.y + 18}Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + hondo} ${b.x} ${b.y + 18}`;
+}
+export const HILOS = {
+  mercado: hiloHasta(ANGULOS.mercado - 5, 62),
+  baliza: hiloHasta(ANGULOS.baliza - 1.5, 200),
+} as const;
+
+/** All the parts of the eleven buildings: with every one of them standing, the base is green. */
+const PARTES_DE_TODO = 36;
+export function verdeCon(partes: number): number {
+  return Math.min(1, (1.6 * partes) / PARTES_DE_TODO);
+}
+
 /** The base turns green as it is built: each tuft waits for its share (`desde`, from 0 to 1). */
 export const PASTO = Array.from({ length: 74 }, (_, i) => ({
   giro: +(PASTO_DESDE + (i / 73) * (PASTO_HASTA - PASTO_DESDE) + azar(i) * 0.9).toFixed(2),

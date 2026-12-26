@@ -1,0 +1,372 @@
+/* Building the base by hand (ADR 0048), between the same two bars as the base: the planet takes all the
+   room there is, and what has to be read lies over the sky or deep inside of it. */
+app-construir {
+  position: fixed;
+  inset: 0;
+  z-index: 71;
+  display: block;
+}
+.construir {
+  --tinta: #2b1b33;
+  --barra: #1b1813;
+  --dorado: #f2c27a;
+  --crema: #efe6d6;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  background: #10123a;
+  color: var(--crema);
+  font-family: var(--font-display, system-ui, sans-serif);
+  word-spacing: 0.12em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.construir button {
+  font: inherit;
+  word-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.construir button:focus-visible {
+  outline: 2px solid var(--crema);
+  outline-offset: 2px;
+}
+
+/* ── Bars ── */
+.construir__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.4vw, 24px);
+  min-height: clamp(48px, 6vh, 60px);
+  padding: 0 clamp(12px, 3vw, 36px);
+  background: var(--barra);
+}
+.construir__barra--pie {
+  min-height: clamp(68px, 9vh, 104px);
+}
+.construir__titulo {
+  margin: 0;
+  font:
+    600 0.75rem/1 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  outline: none;
+}
+.construir__arriba {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.construir .construir__icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+}
+.construir .construir__icono[aria-pressed='true'] {
+  background: var(--dorado);
+  color: var(--barra);
+}
+.construir__icono:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.construir__icono svg,
+.construir__herramientas svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.construir__saldo {
+  display: flex;
+  margin-left: 8px;
+  color: #ffd873;
+  font-size: 18px;
+  font-weight: 800;
+}
+.construir__saldo--corto {
+  color: #ff9c86;
+}
+.construir .construir__listo {
+  flex: none;
+  min-height: 44px;
+  padding: 0.4rem 1.2rem;
+  border: 1px solid var(--dorado);
+  border-radius: 999px;
+  background: var(--dorado);
+  color: var(--barra);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.construir__herramientas {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.construir .construir__herramientas button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: clamp(54px, 5.4vw, 92px);
+  padding: 6px 8px 5px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font-size: clamp(12px, 1.5vh, 17px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.construir__herramientas svg {
+  width: clamp(28px, 3.6vh, 42px);
+  height: clamp(28px, 3.6vh, 42px);
+}
+.construir .construir__herramientas button[aria-pressed='true'] {
+  background: var(--dorado);
+  color: var(--barra);
+}
+
+/* ── The planet ── */
+.construir__escena {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(#10123a, #2a2560 55%, #5a3f86);
+}
+.construir__cielo,
+.construir__lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.construir__cielo i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff8e4;
+}
+.construir__lienzo {
+  touch-action: none;
+  outline: none;
+  cursor: crosshair;
+}
+.construir__lienzo:focus-visible {
+  outline: 3px solid var(--dorado);
+  outline-offset: -4px;
+}
+/* Its (0, 0) is the center of the planet, and it turns with it. */
+.construir__obras {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.construir__obras > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.construir .obra__parte--en-pie {
+  animation: none;
+}
+.construir__remache {
+  position: absolute;
+  width: 250px;
+  transform-origin: 0 0;
+  transform: rotate(var(--a)) translateY(-900px) translate(-50%, -89%) rotate(5deg);
+}
+
+/* ── Over it ── */
+.construir .construir__girar {
+  position: absolute;
+  left: clamp(4px, 1vw, 16px);
+  top: 18%;
+  background: rgb(27 24 19 / 60%);
+}
+.construir .construir__girar--derecha {
+  left: auto;
+  right: clamp(4px, 1vw, 16px);
+}
+.construir__pie {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(8px, 1.6vh, 20px);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+.construir__pista {
+  margin: 0;
+  padding: 0.45em 1em;
+  border-radius: 1.2em;
+  background: rgb(27 24 19 / 82%);
+  font-size: clamp(14px, 1.8vh, 21px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+.construir__estilos {
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.construir .construir__estilos button {
+  min-height: 44px;
+  padding: 0.3em 1em;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(27 24 19 / 82%);
+  font-size: clamp(14px, 1.7vh, 20px);
+  font-weight: 700;
+}
+.construir .construir__estilos button[aria-pressed='true'] {
+  background: var(--dorado);
+  color: var(--barra);
+}
+.construir__ficha {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  padding: 0.35em 0.8em;
+  border-radius: 999px;
+  background: #1d1626;
+  color: #ffcf8a;
+  font-size: clamp(17px, 2.2vh, 27px);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.construir__ficha--mal {
+  color: #ff9c86;
+}
+.construir__cartel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 0.6em 0.95em;
+  border-radius: 0.8em;
+  background: #221d33;
+  font-size: clamp(14px, 1.8vh, 21px);
+  pointer-events: none;
+  visibility: hidden;
+}
+.construir__cartel--se-ve {
+  visibility: visible;
+}
+.construir__cartel p {
+  margin: 0;
+  font-weight: 700;
+}
+.construir__cartel code {
+  display: block;
+  margin-top: 0.3em;
+  color: #cfc6e4;
+  word-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    0.95em/1.4 ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+}
+.construir__cartel .tk-llamada {
+  color: #8fdcc7;
+}
+.construir__cartel .tk-nombre {
+  color: #f0eaff;
+}
+.construir__hilos {
+  position: absolute;
+  right: calc(clamp(4px, 1vw, 16px) + 56px);
+  top: clamp(8px, 1.6vh, 20px);
+  width: clamp(300px, 40vh, 470px);
+  font-size: clamp(13px, 1.6vh, 18px);
+  pointer-events: none;
+}
+
+/* A finger leaves the last thing it touched hovered. */
+@media (hover: hover) {
+  .construir .construir__icono:hover:not(:disabled, [aria-pressed='true']) {
+    background: rgb(239 230 214 / 12%);
+  }
+  .construir .construir__listo:hover {
+    background: #f7d39b;
+  }
+  .construir .construir__herramientas button:hover:not([aria-pressed='true']) {
+    background: rgb(239 230 214 / 12%);
+  }
+  .construir .construir__girar:hover:not(:disabled) {
+    background: var(--barra);
+  }
+}
+@media (max-width: 40rem) {
+  .construir__barra {
+    padding-inline: 10px;
+  }
+  .construir .construir__herramientas button {
+    min-width: 0;
+    padding-inline: 7px;
+  }
+  /* There is no room for the graph without covering the planet. */
+  .construir__ver-hilos.construir__icono,
+  .construir__hilos {
+    display: none;
+  }
+  .construir .construir__listo {
+    padding-inline: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .construir__cartel--se-ve {
+    animation: construir-asoma 260ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .construir__saldo--corto {
+    animation: construir-corto 400ms;
+  }
+}
+@keyframes construir-asoma {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes construir-corto {
+  25% {
+    translate: -6px;
+  }
+  50% {
+    translate: 5px;
+  }
+  75% {
+    translate: -3px;
+  }
+}

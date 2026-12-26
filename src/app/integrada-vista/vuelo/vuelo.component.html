@@ -35,13 +35,31 @@
           <svg class="vuelo__parcela" viewBox="-90 -50 180 70">
             @for (m of p.matas; track $index) {
               <path
-                [attr.transform]="'rotate(' + (m.angulo - p.centro) + ' 0 ' + radio + ')'"
+                [attr.transform]="
+                  'rotate(' +
+                  (m.angulo - p.centro) +
+                  ' 0 ' +
+                  radio +
+                  ') translate(0 ' +
+                  -m.alza +
+                  ')'
+                "
                 [attr.d]="m.d"
                 [attr.fill]="m.clara ? '#7cc08a' : '#3f8f6c'"
               />
             }
             @for (f of p.flores; track $index) {
-              <g [attr.transform]="'rotate(' + (f.angulo - p.centro) + ' 0 ' + radio + ')'">
+              <g
+                [attr.transform]="
+                  'rotate(' +
+                  (f.angulo - p.centro) +
+                  ' 0 ' +
+                  radio +
+                  ') translate(0 ' +
+                  -f.alza +
+                  ')'
+                "
+              >
                 <path [attr.d]="'M0 4V' + -f.alto" stroke="#3f8f6c" stroke-width="3" />
                 <circle [attr.cy]="-f.alto" r="6" [attr.fill]="f.color" />
                 <circle [attr.cy]="-f.alto" r="2.4" fill="#e9a52c" />
@@ -63,6 +81,14 @@
           [style.--ry]="c.ry"
           [style.--a.deg]="c.giro"
         ></i>
+      }
+      @if (puesta('construido')) {
+        <app-lo-construido
+          [construido]="construido()"
+          [verde]="verde()"
+          [escala]="escala()"
+          [dePoco]="true"
+        />
       }
       @if (hilos().length && puesta('baliza')) {
         <svg class="vuelo__hilo" viewBox="60 0 520 340">
@@ -145,6 +171,9 @@
       <div #suelo class="vuelo__suelo vuelo__suelo--lejos">
         <svg class="vuelo__postal" viewBox="-940 -280 1880 2160">
           <circle class="vuelo__postal-pasto" cy="900" r="905" [style.opacity]="verde()" />
+          @let hecho = siluetas();
+          <path [attr.d]="hecho.cerros" [attr.fill]="tierra()" />
+          <path [attr.d]="hecho.lagos" fill="#5fbccb" />
           <g stroke="#2b1b33" stroke-width="7" stroke-linejoin="round">
             <g [attr.transform]="'rotate(' + angulos.remache + ' 0 900)'">
               <path
@@ -158,6 +187,32 @@
               <path d="M0 4V-118" stroke="#efe3c8" stroke-width="9" />
               <path d="M3 -118H64V-78H3Z" fill="#ffcf5a" />
             </g>
+            @for (c of hecho.casas; track c.angulo) {
+              <g
+                [attr.transform]="
+                  'rotate(' + c.angulo + ' 0 900) translate(0 ' + (-c.y - c.alto) + ')'
+                "
+              >
+                <rect
+                  [attr.x]="-c.ancho / 2"
+                  [attr.width]="c.ancho"
+                  [attr.height]="c.alto + 8"
+                  fill="#fdf1e2"
+                />
+                <path
+                  [attr.d]="
+                    'M' +
+                    (-c.ancho / 2 - 16) +
+                    ' 4Q0 -' +
+                    (90 + c.ancho * 0.3) +
+                    ' ' +
+                    (c.ancho / 2 + 16) +
+                    ' 4Z'
+                  "
+                  [attr.fill]="techos[c.estilo]"
+                />
+              </g>
+            }
             @for (o of obras(); track o.id) {
               <g [attr.transform]="'rotate(' + o.angulo + ' 0 900)'">
                 @if (o.id === 'tesoreria') {

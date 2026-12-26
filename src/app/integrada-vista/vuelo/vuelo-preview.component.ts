@@ -42,10 +42,11 @@ function partidaAlVolarA(capitulo: number): { readonly antes: Partida; readonly 
     @for (i of [intento()]; track i) {
       @if (salida() === null) {
         <app-base
-          [partida]="partida().ahora"
+          [partida]="partida()"
           [concepto]="capitulo() - 2"
           [destino]="capitulo()"
           [vistas]="vistas()"
+          (cambio)="partida.set($event)"
           (viajar)="salida.set($event)"
         />
       }
@@ -116,8 +117,9 @@ export class VueloPreviewComponent {
   protected readonly otro = computed(
     () => DESTINOS[(DESTINOS.indexOf(this.capitulo()) + 1) % DESTINOS.length],
   );
-  protected readonly partida = computed(() => partidaAlVolarA(this.capitulo()));
-  protected readonly vistas = computed(() => saldoDe(this.partida().antes));
+  private readonly alLlegar = computed(() => partidaAlVolarA(this.capitulo()));
+  protected readonly partida = linkedSignal(() => this.alLlegar().ahora);
+  protected readonly vistas = computed(() => saldoDe(this.alLlegar().antes));
   protected readonly cine = computed(() => cinematicaDe(this.capitulo()));
   protected readonly intento = linkedSignal(() => this.capitulo() * 100);
   protected readonly salida = linkedSignal<number, SalidaDeLaBase | null>({

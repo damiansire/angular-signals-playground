@@ -1,0 +1,193 @@
+<section class="construir" role="dialog" aria-modal="true" aria-labelledby="construir-titulo">
+  <header class="construir__barra">
+    <h2 #titulo id="construir-titulo" class="construir__titulo" tabindex="-1">
+      {{ textos.construir }}
+    </h2>
+    <div class="construir__arriba">
+      @if (conComputed()) {
+        <button
+          type="button"
+          class="construir__icono construir__ver-hilos"
+          [attr.aria-label]="textos.verHilos"
+          [title]="textos.verHilos"
+          [attr.aria-pressed]="conHilos()"
+          (click)="verHilos()"
+        >
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M8 9v5c0 5 8 3 8 9M24 9v5c0 5-8 3-8 9" />
+            <circle cx="8" cy="6.500" r="3" />
+            <circle cx="24" cy="6.500" r="3" />
+            <circle cx="16" cy="26" r="3" />
+          </svg>
+        </button>
+      }
+      <button
+        type="button"
+        class="construir__icono"
+        [attr.aria-label]="textos.verTodo"
+        [title]="textos.verTodo"
+        [attr.aria-pressed]="entero()"
+        (click)="verTodo()"
+      >
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="6.500" />
+          <path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="construir__icono"
+        [attr.aria-label]="textos.deshacer"
+        [title]="textos.deshacer"
+        [disabled]="!sePuedeDeshacer()"
+        (click)="deshacer()"
+      >
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M6 12h13a7 7 0 0 1 0 14H12M11.500 6L5.500 12l6 6" />
+        </svg>
+      </button>
+      <app-contador-de-monedas
+        class="construir__saldo"
+        [class.construir__saldo--corto]="corto()"
+        [valor]="saldo()"
+        [deAUna]="false"
+      />
+    </div>
+  </header>
+
+  <div class="construir__escena">
+    <div class="construir__cielo" aria-hidden="true">
+      @for (e of estrellas; track $index) {
+        <i
+          [style.left.%]="e.x"
+          [style.top.%]="e.y"
+          [style.width.px]="e.r"
+          [style.height.px]="e.r"
+          [style.opacity]="e.o"
+        ></i>
+      }
+    </div>
+    <canvas
+      #lienzo
+      class="construir__lienzo"
+      tabindex="0"
+      role="application"
+      [attr.aria-label]="textos.planeta"
+    ></canvas>
+
+    <!-- The buildings of the challenges, on their own ground: nothing is built there by hand. -->
+    <div #capaDeObras class="construir__obras" aria-hidden="true">
+      <svg width="1" height="1">
+        <g [attr.transform]="'translate(0 ' + -radio + ')'">
+          @for (d of hilosDeObras(); track d) {
+            <path class="base__hilo" [attr.d]="d" />
+          }
+          <g [attr.transform]="'rotate(' + angulos.bandera + ' 0 ' + radio + ')'">
+            <path d="M-3 4V-118H3V4Z" fill="#efe3c8" stroke="#2b1b33" stroke-width="2.4" />
+            <path
+              class="base__bandera"
+              d="M3 -116C22 -126 40 -106 62 -116V-78C40 -68 22 -88 3 -78Z"
+              fill="#ffcf5a"
+              stroke="#2b1b33"
+              stroke-width="3"
+            />
+          </g>
+          @for (o of obras(); track o.id) {
+            <g [attr.transform]="'rotate(' + o.angulo + ' 0 ' + radio + ')'">
+              @if (o.id === 'tesoreria') {
+                <g app-tesoreria [estados]="o.estados" [valor]="saldo()" [suena]="false" />
+              } @else if (o.id === 'mercado') {
+                <g app-mercado [estados]="o.estados" [precio]="pasaje()" [alcanza]="alcanza()" />
+              } @else {
+                <g app-baliza [estados]="o.estados" [lee]="saldo()" />
+              }
+            </g>
+          }
+        </g>
+      </svg>
+      <div class="construir__remache" [style.--a.deg]="angulos.remache"><app-remache /></div>
+    </div>
+
+    <button
+      type="button"
+      class="construir__icono construir__girar"
+      [attr.aria-label]="textos.girarIzquierda"
+      [title]="textos.girarIzquierda"
+      (click)="girar(-1)"
+    >
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6L10 16l10 10" /></svg>
+    </button>
+    <button
+      type="button"
+      class="construir__icono construir__girar construir__girar--derecha"
+      [attr.aria-label]="textos.girarDerecha"
+      [title]="textos.girarDerecha"
+      (click)="girar(1)"
+    >
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 6l10 10-10 10" /></svg>
+    </button>
+
+    @if (conHilos()) {
+      <app-hilos class="construir__hilos" [valores]="valores()" />
+    }
+
+    <div #cartel class="construir__cartel" [class.construir__cartel--se-ve]="aviso()">
+      @if (aviso(); as a) {
+        <p>{{ a.frase }}</p>
+        @if (a.codigo.length) {
+          <code>
+            @for (t of a.codigo; track $index) {
+              <span [class]="'tk-' + t.tipo">{{ t.texto }}</span>
+            }
+          </code>
+        }
+      }
+    </div>
+
+    <p
+      #etiqueta
+      class="construir__ficha"
+      aria-hidden="true"
+      [hidden]="!ficha()"
+      [class.construir__ficha--mal]="ficha()?.mal"
+    >
+      @if (ficha(); as f) {
+        {{ f.texto }}
+        @if (f.moneda) {
+          <app-moneda />
+        }
+      }
+    </p>
+
+    <div #pie class="construir__pie">
+      @if (herramienta() === 'casa') {
+        <div class="construir__estilos" role="group" [attr.aria-label]="textos.estilos">
+          @for (e of estilos; track e.id) {
+            <button
+              type="button"
+              [attr.aria-pressed]="estilo() === e.id"
+              (click)="elegirEstilo(e.id)"
+            >
+              {{ e.nombre }}
+            </button>
+          }
+        </div>
+      }
+      <p class="construir__pista" aria-live="polite">{{ pista() }}</p>
+    </div>
+  </div>
+
+  <footer class="construir__barra construir__barra--pie">
+    <div class="construir__herramientas" role="group" [attr.aria-label]="textos.herramientas">
+      @for (h of herramientas(); track h.id) {
+        <button type="button" [attr.aria-pressed]="herramienta() === h.id" (click)="elegir(h.id)">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path [attr.d]="h.d" /></svg>
+          {{ h.nombre }}
+        </button>
+      }
+    </div>
+    <button type="button" class="construir__listo" (click)="cerrar.emit($event.detail === 0)">
+      {{ textos.listo }}
+    </button>
+  </footer>
+</section>

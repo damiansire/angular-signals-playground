@@ -1,4 +1,6 @@
 import { azar } from '../../libs/azar';
+import { MUESTRAS } from '../../libs/lo-construido';
+import { alturaEn, sueloParaVolar } from '../../libs/suelo-de-la-base';
 import { cinematicaDe } from '../cinematicas/cinematicas-datos';
 import { relojDe } from '../cinematicas/cinematica-guion';
 import { loQueDuraLaCharla, turnosDe } from './vuelo-charla';
@@ -10,6 +12,7 @@ import {
   naveEn,
   perseguir,
   sobre,
+  sueloDe,
   volar,
   type Mando,
   type Movil,
@@ -111,6 +114,48 @@ describe('flying low over the base', () => {
       return n;
     });
     expect(Math.hypot(vuelos[0].x - vuelos[1].x, vuelos[0].y - vuelos[1].y)).toBeLessThan(40);
+  });
+});
+
+describe('flying low over what was built by hand', () => {
+  const llano = tramoDe(charlaDel(2), false);
+  /** A cliff as high as they get, a hole and a wide mountain. */
+  const terreno = Array.from({ length: MUESTRAS }, (_, i) =>
+    i > 260 && i < 266 ? 190 : i > 400 && i < 440 ? -70 : i > 600 && i < 700 ? 150 : 0,
+  );
+  const alturas = sueloParaVolar(terreno);
+  const suelo = (a: number): number => alturaEn(alturas, (a / (2 * Math.PI)) * MUESTRAS);
+  const [base, ...resto] = llano.planetas;
+  const mundo = { ...llano, planetas: [{ ...base, suelo }, ...resto] };
+  const sobreElSuelo = (n: Nave): number =>
+    n.altura - sueloDe(mundo.planetas[0], Math.atan2(n.x - base.x, base.y - n.y));
+
+  for (const porSegundo of [30, 165])
+    it(`the belly never goes into a hill, at ${porSegundo} frames per second`, () => {
+      const n = naveEn(0, -ALTURA_MINIMA, mundo);
+      let masBaja = Infinity;
+      for (let i = 0; i < porSegundo * 40; i++) {
+        volar(n, { x: 0.9, y: 0.4 }, mundo, 1 / porSegundo);
+        masBaja = Math.min(masBaja, sobreElSuelo(n));
+      }
+      expect(n.arriba).toBeGreaterThan(2 * Math.PI);
+      expect(masBaja).toBeGreaterThanOrEqual(ALTURA_MINIMA - 1);
+    });
+
+  it('high enough, the hills go by below without moving the ship', () => {
+    const n = naveEn(0, -640, mundo);
+    let lejos = 0;
+    for (let i = 0; i < 60 * 14; i++) {
+      volar(n, { x: 1, y: 0 }, mundo, 1 / 60);
+      lejos = Math.max(lejos, Math.abs(n.altura - 640));
+    }
+    const enLoLlano = naveEn(0, -640, llano);
+    let suyo = 0;
+    for (let i = 0; i < 60 * 14; i++) {
+      volar(enLoLlano, { x: 1, y: 0 }, llano, 1 / 60);
+      suyo = Math.max(suyo, Math.abs(enLoLlano.altura - 640));
+    }
+    expect(Math.abs(lejos - suyo)).toBeLessThan(12);
   });
 });
 

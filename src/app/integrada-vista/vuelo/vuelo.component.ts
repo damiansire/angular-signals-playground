@@ -21,9 +21,11 @@ import { NAVE_DEL_VIAJE } from '../../components-draw/tripulacion/quien-del-viaj
 import { RetratoDeNaveComponent } from '../../components-draw/tripulacion/retrato-de-nave.component';
 import { azar } from '../../libs/azar';
 import type { Obra } from '../../libs/la-base';
+import { SIN_CONSTRUIR, type Construido } from '../../libs/lo-construido';
 import { limitar, motorDeMuelles } from '../../libs/muelle';
 import type { Token } from '../../libs/resaltado-de-codigo';
 import { sonido } from '../../libs/sonido';
+import { alturaEn, sueloParaVolar } from '../../libs/suelo-de-la-base';
 import { el } from '../../libs/svg';
 import { HUECO, partes } from '../../libs/textos';
 import { ANGULOS, ESTRELLAS, FLORES, PASTO, RADIO, type EscenaDeLaBase } from '../base/base-escena';
@@ -34,6 +36,10 @@ import { caraDeAngie } from '../caras-de-angie';
 import { relojDe, type Hablante } from '../cinematicas/cinematica-guion';
 import { cinematicaDe } from '../cinematicas/cinematicas-datos';
 import { NOMBRES } from '../cinematicas/nombres';
+import { colorDeLaTierra } from '../construir/dibujo-suelo';
+import { LoConstruidoComponent } from '../construir/lo-construido.component';
+import { POR_GRADO, dondeCrece } from '../construir/pasto-de-la-base';
+import { siluetasDe, yaConstruido } from '../construir/ya-construido';
 import { precargarEfectos, tocarEfecto } from '../efectos-grabados';
 import { MonedaComponent } from '../taller/moneda.component';
 import { etapaDe } from '../viaje';
@@ -74,6 +80,7 @@ import {
   perseguir,
   sobre,
   suavizar,
+  sueloDe,
   volar,
   vuelta,
   type Mando,
@@ -210,6 +217,7 @@ const A_LA_VISTA = 60;
  */
 const PIEZAS = [
   'pasto',
+  'construido',
   'tesoreria',
   'remache',
   'mercado',
@@ -256,6 +264,7 @@ const BOCANADAS = [
     BalanzaComponent,
     BalizaComponent,
     CosaDelLugarComponent,
+    LoConstruidoComponent,
     MascotaVivaComponent,
     MercadoComponent,
     MonedaComponent,
@@ -289,6 +298,8 @@ export class VueloComponent {
   readonly codigo = input.required<Readonly<Record<Obra['id'], readonly Token[]>>>();
   /** How green the base is, from 0 to 1. */
   readonly verde = input.required<number>();
+  /** What was put there by hand. */
+  readonly construido = input<Construido>(SIN_CONSTRUIR);
   /** The threads from the treasury to what reads it. */
   readonly hilos = input<readonly string[]>([]);
   readonly destino = input.required<number>();
@@ -394,6 +405,7 @@ export class VueloComponent {
   /** The grass that has already grown, by pieces of ground. */
   protected readonly parcelas = computed(() => {
     const verde = this.verde();
+    const donde = dondeCrece(this.construido());
     const de = new Map<number, { matas: Mata[]; flores: Flor[] }>();
     const en = (angulo: number): { matas: Mata[]; flores: Flor[] } => {
       const cual = Math.round(angulo / PARCELA);
@@ -402,11 +414,15 @@ export class VueloComponent {
       return parcela;
     };
     const aca = PASTO.map(({ giro, ...m }) => ({ ...m, angulo: giro }));
-    for (const m of [...aca, ...PASTO_DEL_OTRO_LADO])
-      if (m.desde < verde) en(m.angulo).matas.push(m);
+    for (const m of [...aca, ...PASTO_DEL_OTRO_LADO]) {
+      const alza = m.desde < verde ? donde(m.angulo) : null;
+      if (alza !== null) en(m.angulo).matas.push({ ...m, alza });
+    }
     const flores = FLORES.map(({ giro, ...f }) => ({ ...f, angulo: giro }));
-    for (const f of [...flores, ...FLORES_DEL_OTRO_LADO])
-      if (f.desde < verde) en(f.angulo).flores.push(f);
+    for (const f of [...flores, ...FLORES_DEL_OTRO_LADO]) {
+      const alza = f.desde < verde ? donde(f.angulo) : null;
+      if (alza !== null) en(f.angulo).flores.push({ ...f, alza });
+    }
     return [...de].map(([cual, p]) => ({ centro: cual * PARCELA, ...p }));
   });
   protected readonly parcelasPuestas = computed(() => {
@@ -415,6 +431,11 @@ export class VueloComponent {
     return this.parcelas().filter((p) => Math.abs(p.centro) <= A_LA_VISTA);
   });
   protected readonly radio = RADIO;
+  protected readonly siluetas = computed(() =>
+    siluetasDe(yaConstruido(this.construido(), this.verde())),
+  );
+  protected readonly techos = { gema: '#e8175d', hongo: '#d9573a', taller: '#4fb39c' } as const;
+  protected readonly tierra = computed(() => colorDeLaTierra(this.verde()));
 
   protected readonly conDedo = matchMedia('(pointer: coarse)').matches;
   protected readonly pista = signal(false);
@@ -644,7 +665,11 @@ export class VueloComponent {
     const { vista, naves, angie, giro, escala } = this.escena();
     const vertical = this.ancho / this.alto < 1.15;
     const charla = loQueDuraLaCharla(this.turnos());
-    this.mundo = tramoDe(charla, vertical, sonGemelos(this.destino()));
+    const tramo = tramoDe(charla, vertical, sonGemelos(this.destino()));
+    const alturas = sueloParaVolar(this.construido().terreno);
+    const suelo = (angulo: number): number => alturaEn(alturas, (angulo / GRADO) * POR_GRADO);
+    const [base, ...resto] = tramo.planetas;
+    this.mundo = { ...tramo, planetas: [{ ...base, suelo }, ...resto] };
     this.islas = islasDe(this.balanzas(), this.mundo.camino, luzDeLaCresta);
     this.sueltas = pesasDe(this.balanzas(), this.islas, this.mundo.camino);
 
@@ -957,12 +982,18 @@ export class VueloComponent {
     return sobre(destino, angulo, encima ? ESPERA_A.encima : ESPERA_A.suelo);
   }
 
+  /** How high the ground of the base is, water and all. */
+  private pisoEn(angulo: number): number {
+    return Math.max(0, alturaEn(this.construido().terreno, (angulo / GRADO) * POR_GRADO));
+  }
+
   /** The same point, or right above it if it was under the ground. */
   private sobreElSuelo(x: number, y: number, altura: number): Punto {
     const p = this.mundo.planetas[this.nave.cerca];
     const r = Math.hypot(x - p.x, y - p.y) || 1;
-    if (r >= p.radio + altura) return { x, y };
-    const k = (p.radio + altura) / r;
+    const minimo = p.radio + sueloDe(p, anguloSobre(p, x, y)) + altura;
+    if (r >= minimo) return { x, y };
+    const k = minimo / r;
     return { x: p.x + (x - p.x) * k, y: p.y + (y - p.y) * k };
   }
 
@@ -1353,8 +1384,10 @@ export class VueloComponent {
       if (i !== this.nave.cerca) return;
       quienes.forEach((m, k) => {
         const a = anguloSobre(p, m.x, m.y);
-        const altura = Math.hypot(m.x - p.x, m.y - p.y) - p.radio;
-        const r = (p.radio - 9) * escala * u;
+        // The shadow lies on the ground there is, and not on the one it flies over.
+        const suelo = i === 0 ? this.pisoEn(a) : 0;
+        const altura = Math.hypot(m.x - p.x, m.y - p.y) - p.radio - suelo;
+        const r = (p.radio + suelo - 9) * escala * u;
         const s =
           escala * (1 - 0.72 * suavizar(altura, 50, 380)) * (1 - suavizar(altura, 380, 620));
         this.poner(
@@ -1485,11 +1518,14 @@ interface Racimo extends Punto {
 }
 interface Mata {
   readonly angulo: number;
+  /** How high the ground is there. */
+  readonly alza: number;
   readonly d: string;
   readonly clara: boolean;
 }
 interface Flor {
   readonly angulo: number;
+  readonly alza: number;
   readonly alto: number;
   readonly color: string;
 }

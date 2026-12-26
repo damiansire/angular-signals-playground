@@ -31,7 +31,20 @@ import { tocarEfecto } from '../efectos-grabados';
 import { MonedaComponent } from '../taller/moneda.component';
 import { VueloComponent } from '../vuelo/vuelo.component';
 import { BalizaComponent } from './baliza.component';
-import { ANGULOS, ESTRELLAS, FLORES, PASTO, RADIO, armarEscena, enElSuelo } from './base-escena';
+import { ConstruirComponent } from '../construir/construir.component';
+import { LoConstruidoComponent } from '../construir/lo-construido.component';
+import { dondeCrece } from '../construir/pasto-de-la-base';
+import {
+  ANGULOS,
+  ESTRELLAS,
+  FLORES,
+  HILOS,
+  PASTO,
+  RADIO,
+  armarEscena,
+  enElSuelo,
+  verdeCon,
+} from './base-escena';
 import { MercadoComponent } from './mercado.component';
 import { TesoreriaComponent, type EstadoDeParte } from './tesoreria.component';
 
@@ -46,23 +59,11 @@ const ENTRE_MONEDAS_MS = 120;
 const DESPUES_DE_CONSTRUIR_MS = 900;
 /** The mouth of the hopper, from the foot of the treasury. */
 const TOLVA = { x: 24, y: -190 } as const;
-/** All the parts of the eleven buildings: with every one of them standing, the base is green. */
-const PARTES_DE_TODO = 36;
 const NOMBRES: Readonly<Record<Obra['id'], string>> = {
   tesoreria: $localize`La tesorería`,
   mercado: $localize`El mercado`,
   baliza: $localize`:@@obra-baliza:La baliza`,
 };
-/** From the foot of the treasury to another one, under the grass and as deep as `hondo`. */
-function hiloHasta(angulo: number, hondo: number): string {
-  const a = enElSuelo(ANGULOS.tesoreria + 5, 0);
-  const b = enElSuelo(angulo, 0);
-  return `M${a.x} ${a.y + 18}Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + hondo} ${b.x} ${b.y + 18}`;
-}
-const HILOS = {
-  mercado: hiloHasta(ANGULOS.mercado - 5, 62),
-  baliza: hiloHasta(ANGULOS.baliza - 1.5, 200),
-} as const;
 /** What says that the hand wants the ship already, while the building still goes up. */
 const TECLAS_DE_VUELO = /^(Arrow(Left|Right|Up|Down)|Key[WASD])$/;
 /** How they left the base: flying to the other planet, or with the button. */
@@ -87,6 +88,8 @@ const FORMACION = [
   selector: 'app-base',
   imports: [
     BalizaComponent,
+    ConstruirComponent,
+    LoConstruidoComponent,
     MascotaVivaComponent,
     MercadoComponent,
     MonedaComponent,
@@ -95,7 +98,7 @@ const FORMACION = [
     VueloComponent,
   ],
   templateUrl: './base.component.html',
-  styleUrl: './base.component.css',
+  styleUrls: ['./obras.css', './base.component.css'],
   // The drawings of the buildings are components of their own, and share these styles.
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,6 +111,7 @@ const FORMACION = [
 export class BaseComponent {
   protected readonly textos = {
     laBase: $localize`La base`,
+    construir: $localize`Construir`,
     viajar: $localize`Viajar`,
     viajarFiado: $localize`Viajar fiado`,
     monedas: $localize`monedas`,
@@ -122,6 +126,8 @@ export class BaseComponent {
   /** The balance last seen on screen: the new coins are counted from there. */
   readonly vistas = input(0);
   readonly viajar = output<SalidaDeLaBase>();
+  /** What was built by hand, as a new saved game: this one is not kept here. */
+  readonly cambio = output<Partida>();
 
   protected readonly pasaje = computed(() => pasajeA(this.destino()));
   private readonly saldo = computed(() => saldoDe(this.partida()));
@@ -170,13 +176,24 @@ export class BaseComponent {
   /** Without movement, or with the background life paused, the base stays a drawing with its button. */
   private readonly quieta = signal(sinMovimiento());
   protected readonly sePuedeVolar = computed(
-    () => this.construida() && !this.quieta() && (this.enVuelo() || !this.saliendo()),
+    () =>
+      this.construida() &&
+      !this.quieta() &&
+      !this.construyendo() &&
+      (this.enVuelo() || !this.saliendo()),
   );
+  /** The screen to build by hand (ADR 0048), and whether it already covers this one. */
+  protected readonly construyendo = signal(false);
+  protected readonly tapada = signal(false);
+  /** The still drawing is made again: it is there at once, without turning into place. */
+  protected readonly reaparece = signal(false);
+  /** From then on its parts do not fall into place again. */
+  protected readonly yaConstruida = signal(false);
   /** The flight is on the screen, in the place of the still drawing. */
   protected readonly enVuelo = signal(false);
   protected readonly despego = signal(false);
   protected readonly verde = computed(() =>
-    Math.min(1, (1.6 * this.obras().reduce((n, o) => n + o.hechas, 0)) / PARTES_DE_TODO),
+    verdeCon(this.obras().reduce((n, o) => n + o.hechas, 0)),
   );
 
   protected readonly codigo = computed(() => ({
@@ -201,8 +218,18 @@ export class BaseComponent {
   });
   protected readonly radio = RADIO;
   protected readonly angulos = ANGULOS;
-  protected readonly pasto = PASTO;
-  protected readonly flores = FLORES;
+  protected readonly construido = computed(() => this.partida().construido);
+  /** The grass goes up with what was raised, and leaves its place to what was put there. */
+  private readonly crece = computed(() => dondeCrece(this.construido()));
+  private readonly encima = <T extends { readonly giro: number }>(
+    matas: readonly T[],
+  ): readonly (T & { readonly alza: number })[] =>
+    matas.flatMap((m) => {
+      const alza = this.crece()(m.giro);
+      return alza === null ? [] : [{ ...m, alza }];
+    });
+  protected readonly pasto = computed(() => this.encima(PASTO));
+  protected readonly flores = computed(() => this.encima(FLORES));
   protected readonly estrellas = ESTRELLAS;
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
@@ -212,6 +239,7 @@ export class BaseComponent {
   private readonly flota = viewChild<ElementRef<SVGGElement>>('flota');
   private readonly caen = viewChild<ElementRef<SVGGElement>>('caen');
   private readonly vuelo = viewChild<VueloComponent>('vuelo');
+  private readonly botonDeConstruir = viewChild<ElementRef<HTMLElement>>('botonDeConstruir');
   private readonly hilosPuestos = viewChildren<ElementRef<SVGPathElement>>('hilo');
   private readonly injector = inject(Injector);
   private naves: Tripulante[] = [];
@@ -293,7 +321,7 @@ export class BaseComponent {
 
   /** Who already wants to fly does not wait for the building: it is finished at once. */
   protected tomarElMando(e: PointerEvent | KeyboardEvent): void {
-    if (this.construida() || this.saliendo() || this.quieta()) return;
+    if (this.construida() || this.saliendo() || this.quieta() || this.construyendo()) return;
     if (e instanceof KeyboardEvent) {
       if (!TECLAS_DE_VUELO.test(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
     } else if (!(e.target instanceof Node) || !this.lienzo().nativeElement.contains(e.target))
@@ -305,9 +333,44 @@ export class BaseComponent {
     this.soltarElDibujo();
     this.enVuelo.set(true);
   }
-  private volverAlDibujo(): void {
+  /** The flight, if it was there, starts over when they come back: the ship waits at the base. */
+  protected irAConstruir(): void {
+    if (this.construyendo() || this.saliendo() || this.despego()) return;
+    if (!tocarEfecto('toque')) sonido().efecto('toque');
+    this.darPorConstruida();
+    this.construyendo.set(true);
+    if (this.enVuelo()) this.volverAlDibujo();
+  }
+  protected alTaparse(): void {
+    this.soltarElDibujo();
+    this.tapada.set(true);
+  }
+  /** What was spent is already counted there: the treasury opens with what is left. */
+  protected volverDeConstruir(conTeclado: boolean): void {
+    this.monedas.set(this.saldo());
+    this.tapada.set(false);
+    this.construyendo.set(false);
+    this.volverAlDibujo(() =>
+      ((conTeclado && this.botonDeConstruir()) || this.titulo()).nativeElement.focus({
+        preventScroll: true,
+      }),
+    );
+  }
+
+  private volverAlDibujo(despues?: () => void): void {
     this.enVuelo.set(false);
-    afterNextRender(() => this.dibujarLaFlota(), { injector: this.injector });
+    this.reaparece.set(true);
+    this.yaConstruida.set(true);
+    afterNextRender(
+      () => {
+        this.dibujarLaFlota();
+        // With everything already where it goes, what changes from here on can move again.
+        void this.lienzo().nativeElement.offsetWidth;
+        this.reaparece.set(false);
+        despues?.();
+      },
+      { injector: this.injector },
+    );
   }
 
   /** The edge of the sky is behind: what the trip costs leaves the treasury, and the bars leave. */

@@ -1,4 +1,22 @@
-<section class="base" [class.base--sale]="saliendo()" aria-labelledby="base-titulo">
+@defer (when construyendo(); prefetch on immediate) {
+  @if (construyendo()) {
+    <app-construir
+      [partida]="partida()"
+      [concepto]="concepto()"
+      (cambio)="cambio.emit($event)"
+      (listo)="alTaparse()"
+      (cerrar)="volverDeConstruir($event)"
+    />
+  }
+}
+<section
+  class="base"
+  [class.base--sale]="saliendo()"
+  [class.base--reaparece]="reaparece()"
+  [class.base--ya-construida]="yaConstruida()"
+  [attr.inert]="construyendo() ? '' : null"
+  aria-labelledby="base-titulo"
+>
   <!-- Once the building stands the ship is theirs (docs/historia/propuesta-volar-entre-planetas.md).
        Without movement, the drawing below and its button are all there is. -->
   @defer (when sePuedeVolar(); prefetch on immediate) {
@@ -13,6 +31,7 @@
         [fiado]="fiado()"
         [codigo]="codigo()"
         [verde]="verde()"
+        [construido]="construido()"
         [hilos]="hilos()"
         [destino]="destino()"
         [escena]="escena()"
@@ -33,7 +52,7 @@
     [class.base__escena--vacia]="enVuelo()"
     [style.--baja]="escena().vista.alto + 'px'"
   >
-    @if (!enVuelo()) {
+    @if (!enVuelo() && !tapada()) {
       <div class="base__cielo" aria-hidden="true">
         @for (e of estrellas; track $index) {
           <i
@@ -53,8 +72,12 @@
           [style.transform-origin]="'0 ' + radio + 'px'"
           [style.transform]="'rotate(' + escena().giro + 'deg)'"
         >
-          @for (m of pasto; track $index) {
-            <g [attr.transform]="'rotate(' + m.giro + ' 0 ' + radio + ')'">
+          @for (m of pasto(); track m.giro) {
+            <g
+              [attr.transform]="
+                'rotate(' + m.giro + ' 0 ' + radio + ') translate(0 ' + -m.alza + ')'
+              "
+            >
               <path
                 class="base__pasto"
                 [class.base__pasto--crece]="m.desde < verde()"
@@ -63,8 +86,12 @@
               />
             </g>
           }
-          @for (f of flores; track $index) {
-            <g [attr.transform]="'rotate(' + f.giro + ' 0 ' + radio + ')'">
+          @for (f of flores(); track f.giro) {
+            <g
+              [attr.transform]="
+                'rotate(' + f.giro + ' 0 ' + radio + ') translate(0 ' + -f.alza + ')'
+              "
+            >
               <g class="base__pasto" [class.base__pasto--crece]="f.desde < verde()">
                 <path [attr.d]="'M0 4V' + -f.alto" stroke="#3f8f6c" stroke-width="3" />
                 <circle [attr.cy]="-f.alto" r="6" [attr.fill]="f.color" />
@@ -150,6 +177,17 @@
 
       @let remache = suelo(angulos.remache);
       <div class="base__posado">
+        @let centro = enPantalla(0, radio);
+        <app-lo-construido
+          class="base__construido"
+          [construido]="construido()"
+          [verde]="verde()"
+          [escala]="escena().escala"
+          [alcance]="100"
+          [style.left.px]="centro.left"
+          [style.top.px]="centro.top"
+          [style.rotate]="escena().giro + 'deg'"
+        />
         <div
           class="base__remache"
           aria-hidden="true"
@@ -210,6 +248,9 @@
   </div>
 
   <footer class="base__barra base__barra--pie" [class.base__barra--se-va]="despego()">
+    <button #botonDeConstruir type="button" class="base__construir" (click)="irAConstruir()">
+      {{ textos.construir }}
+    </button>
     <button type="button" class="base__viajar" (click)="salir()">
       {{ fiado() ? textos.viajarFiado : textos.viajar }}
       @if (porPagar() > 0) {

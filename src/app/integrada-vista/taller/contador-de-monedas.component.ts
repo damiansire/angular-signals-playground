@@ -70,6 +70,8 @@ export class ContadorDeMonedasComponent {
   readonly valor = input.required<number>();
   /** The balance last seen on screen: the count starts there. */
   readonly desde = input<number>();
+  /** Whether what comes in is counted coin by coin. What a hand gives back is there at once. */
+  readonly deAUna = input(true);
 
   protected readonly visto = signal(0);
   protected readonly contando = signal(false);
@@ -90,7 +92,7 @@ export class ContadorDeMonedasComponent {
         this.visto.set(untracked(this.desde) ?? meta);
       }
       const sube = meta > untracked(this.visto);
-      if (sinMovimiento() || !sube) {
+      if (sinMovimiento() || !sube || !untracked(this.deAUna)) {
         // Spending is the player's own doing: the balance answers at once.
         this.contando.set(false);
         this.visto.set(meta);

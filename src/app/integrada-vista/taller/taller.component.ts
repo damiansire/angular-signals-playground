@@ -16,6 +16,7 @@ import { RetratoDeNaveComponent } from '../../components-draw/tripulacion/retrat
 import { azar } from '../../libs/azar';
 import { sinMovimiento } from '../../libs/muelle';
 import { conCompra, conParteDeFabrica, conPieza, conPuesta } from '../../libs/compras';
+import { OBRAS } from '../../libs/la-base';
 import { monedasGanadas, monedasGastadas, type Partida } from '../../libs/partida';
 import {
   PARTES,
@@ -30,6 +31,7 @@ import { chispas } from '../../libs/rastros';
 import { tokensDeCodigo } from '../../libs/resaltado-de-codigo';
 import { HUECO, partes } from '../../libs/textos';
 import { sonido } from '../../libs/sonido';
+import { ConstruirComponent } from '../construir/construir.component';
 import { tocarEfecto } from '../efectos-grabados';
 import { ContadorDeMonedasComponent } from './contador-de-monedas.component';
 import { DibujoDePiezaComponent } from './dibujo-de-pieza.component';
@@ -66,6 +68,7 @@ const NAVES = [$localize`Capitán`, $localize`Nave A`, $localize`Nave B`] as con
 @Component({
   selector: 'app-taller',
   imports: [
+    ConstruirComponent,
     ContadorDeMonedasComponent,
     DibujoDePiezaComponent,
     MonedaComponent,
@@ -80,6 +83,7 @@ export class TallerComponent {
   protected readonly textos = {
     elTaller: $localize`El taller`,
     laNave: $localize`La nave`,
+    construir: $localize`Construir en la base`,
     puesta: $localize`Puesta`,
     tuya: $localize`Tuya`,
     monedas: $localize`monedas`,
@@ -111,7 +115,7 @@ export class TallerComponent {
       valor: this.ganadas,
     },
     {
-      codigo: $localize`gastadas = computed(() => costo(compradas()) + viajes())`,
+      codigo: $localize`gastadas = computed(() => costo(compradas()) + viajes() + construido())`,
       valor: this.gastadas,
     },
     { codigo: $localize`saldo = computed(() => ganadas() - gastadas())`, valor: this.saldo },
@@ -149,6 +153,8 @@ export class TallerComponent {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
+  private readonly botonDeConstruir =
+    viewChild.required<ElementRef<HTMLElement>>('botonDeConstruir');
 
   constructor() {
     traerDibujos(dibujarPieza);
@@ -186,6 +192,21 @@ export class TallerComponent {
     if (!tocarEfecto('pop')) sonido().efecto('toque');
     this.rebotar(1);
     this.titulo().nativeElement.focus({ preventScroll: true });
+  }
+
+  /** The coins of the later chapters are spent on the base from here (ADR 0048). */
+  protected readonly construyendo = signal(false);
+  protected readonly ultimaObra = OBRAS[OBRAS.length - 1].concepto;
+  protected irAConstruir(): void {
+    this.probando.set(null);
+    this.construyendo.set(true);
+    if (!tocarEfecto('toque')) sonido().efecto('toque');
+  }
+  protected volverDeConstruir(conTeclado: boolean): void {
+    this.construyendo.set(false);
+    (conTeclado ? this.botonDeConstruir() : this.titulo()).nativeElement.focus({
+      preventScroll: true,
+    });
   }
 
   protected dejarDeProbar(): void {

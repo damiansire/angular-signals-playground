@@ -1,4 +1,20 @@
-<section class="taller" role="dialog" aria-modal="true" aria-labelledby="taller-titulo">
+@defer (when construyendo(); prefetch on idle) {
+  @if (construyendo()) {
+    <app-construir
+      [partida]="partida()"
+      [concepto]="ultimaObra"
+      (cambio)="cambio.emit($event)"
+      (cerrar)="volverDeConstruir($event)"
+    />
+  }
+}
+<section
+  class="taller"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="taller-titulo"
+  [attr.inert]="construyendo() ? '' : null"
+>
   <header class="taller__barra">
     <h2 #titulo class="taller__titulo" id="taller-titulo" tabindex="-1">{{ textos.elTaller }}</h2>
     <app-contador-de-monedas class="taller__saldo" [valor]="saldo()" [desde]="vistas()" />
@@ -108,6 +124,9 @@
   </div>
 
   <footer class="taller__barra taller__barra--pie">
+    <button #botonDeConstruir type="button" class="taller__construir" (click)="irAConstruir()">
+      {{ textos.construir }}
+    </button>
     <button type="button" class="taller__seguir" (click)="cerrar.emit()">
       {{ salida() }} &rarr;
     </button>

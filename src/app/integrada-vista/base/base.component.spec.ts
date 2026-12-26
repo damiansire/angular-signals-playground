@@ -13,6 +13,7 @@ import { BaseComponent, type SalidaDeLaBase } from './base.component';
     [concepto]="concepto()"
     [destino]="concepto() + 2"
     [vistas]="vistas()"
+    (cambio)="partida.set($event)"
     (viajar)="viajes.set(viajes() + 1); salida.set($event)"
   />`,
 })
@@ -111,6 +112,25 @@ describe('BaseComponent', () => {
       expect(cuantas('.base__mundo')).toBe(1);
       boton().click();
       expect(fixture.componentInstance.salida()).toBe('boton');
+    });
+
+    it('they go build and come back: what was spent is gone from the treasury', async () => {
+      await abrir(TESORERIA_ENTERA, 1);
+      raiz().querySelector<HTMLButtonElement>('.base__construir')!.click();
+      await vi.waitFor(() => expect(cuantas('.construir')).toBe(1), 4000);
+      await vi.waitFor(() => expect(cuantas('.base__mundo')).toBe(0));
+      expect(raiz().querySelector('.base')?.hasAttribute('inert')).toBe(true);
+      const { partida } = fixture.componentInstance;
+      const casas = [{ c: 220, ancho: 110, pisos: 2, estilo: 'gema' as const }];
+      partida.update((p) => ({ ...p, construido: { ...p.construido, casas } }));
+      await fixture.whenStable();
+      raiz().querySelector<HTMLButtonElement>('.construir__listo')!.click();
+      await fixture.whenStable();
+      expect(cuantas('.construir')).toBe(0);
+      expect(raiz().querySelector('.base')?.hasAttribute('inert')).toBe(false);
+      expect(placa(0)).toContain('monedas = signal(18)');
+      expect(cuantas('app-lo-construido canvas')).toBeGreaterThan(0);
+      expect(document.activeElement?.className).toBe('base__construir');
     });
 
     it('a trip already paid is not charged again', async () => {
