@@ -592,6 +592,8 @@ export class VueloComponent {
       // The first frame that has all of this on the screen, and what a video card takes to paint it.
       let faltan = CUADROS_DE_ENSAYO;
       const esperar = (): void => {
+        // They went to build before it was ready.
+        if (this.terminado) return;
         if (faltan-- > 0) return void requestAnimationFrame(esperar);
         this.ensayo.set(false);
         // The loop sleeps until somebody flies, and the scales are still where they were rehearsed.
