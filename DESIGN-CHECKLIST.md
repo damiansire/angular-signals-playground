@@ -2601,6 +2601,8 @@ desafío resuelto.
       el pie de la baliza en la base quieta. Mirar ampliado el edificio de cada punta.
 - [x] (2026-12-26) Lo que se mide por el camino corto del anillo se da vuelta después de medio planeta: un lago muy
       largo se quedaba sin arena en las orillas. Medir desde el medio.
+- [x] (2026-12-26) Un arrastre no encima el mismo sonido: al borrar un camino sonaban 62 «pff», hasta 13 a la vez. Contar
+      los `AudioBufferSourceNode` que arrancan en cada gesto; una captura no lo muestra.
 - [x] (2026-12-26) Tocar entre los pilotes de una casa le suma un piso: decía que ahí no entraba otra.
 - [x] (2026-12-26) La nave no atraviesa las montañas, la sombra cae sobre el suelo que hay y el pasto sube con él.
 - [x] (2026-12-26) Un loop propio que casi no para usa su reloj (`crearMotor`) y no el compartido: en el compartido,
