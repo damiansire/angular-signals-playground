@@ -87,6 +87,23 @@ const EN_EL_FIN = {
   ],
 };
 
+/**
+ * What a hand could have built by chapter 3: a hill, a lake with its bridge, two houses and some
+ * plants. As `Construido` in `lo-construido.ts`, three samples per degree.
+ */
+const loma = (i, centro, ancho) => Math.exp(-(((i - centro) / ancho) ** 2));
+const CONSTRUIDO = {
+  terreno: Array.from({ length: 1080 }, (_, i) =>
+    Math.round(150 * loma(i, 215, 13) - 66 * loma(i, 292, 15)),
+  ),
+  camino: Array.from({ length: 90 }, (_, k) => 246 + k),
+  casas: [
+    { c: 252, ancho: 110, pisos: 2, estilo: 'gema' },
+    { c: 335, ancho: 130, pisos: 1, estilo: 'hongo' },
+  ],
+  semillas: [186, 192, 199, 208, 236, 265, 355, 362, 370, 379],
+};
+
 const dosCifras = (n) => String(n).padStart(2, '0');
 const prologo = (linea, espera, ver = '.prologo') => ({
   id: `prologo-${linea}`,
@@ -100,7 +117,7 @@ const prologo = (linea, espera, ver = '.prologo') => ({
 /**
  * Every scene: `url` from the base, `partida` saved before it opens, `aviso` if the choice on Angie's
  * planet comes first (the adventure is taken), `espera` until it has settled, `toca` a button to press after that,
- * `sostiene` a key to hold for so long, and `ver`, what has to be on screen.
+ * or several in order, `sostiene` a key to hold for so long, and `ver`, what has to be on screen.
  */
 export const ESCENAS = [
   { id: 'inicio-aviso', url: '', espera: AVISO_MS, ver: 'app-aviso-auriculares' },
@@ -172,6 +189,32 @@ export const ESCENAS = [
     toca: 'button:has-text("Seguir el viaje")',
     ver: '.base',
   })),
+  // The base of chapter 3 with what was built by hand, and where it is built: the one of who has just
+  // got the first tools, and the one of who comes back with everything already up.
+  ...[
+    ['base-construida', '.base', []],
+    ['construir-algo', '.construir', ['.base__construir']],
+  ].map(([id, ver, despues]) => ({
+    id,
+    url: `?nivel=3&sub-nivel=${PAGINAS[2]}`,
+    partida: {
+      ...EN_EL_VIAJE,
+      establecidos: resueltas(PAGINAS.slice(0, 3)),
+      viajes: [2, 3],
+      construido: CONSTRUIDO,
+    },
+    aviso: true,
+    espera: 4500,
+    toca: ['button:has-text("Seguir el viaje")', ...despues],
+    ver,
+  })),
+  {
+    id: 'construir-vacio',
+    url: 'vuelo/2',
+    espera: 4000,
+    toca: '.base__construir',
+    ver: '.construir',
+  },
   // The trip that leaves from the base: the ship just handed over, and out in space.
   ...[2, 3, 4].flatMap((capitulo) => [
     { id: `vuelo-${capitulo}-base`, url: `vuelo/${capitulo}`, espera: 6000, ver: '.vuelo' },
@@ -277,8 +320,8 @@ async function capturar(navegador, escena, tamano, o) {
       await pagina.locator('.aa__item').first().click({ timeout: 5000 });
     }
     await pagina.waitForTimeout(escena.espera);
-    if (escena.toca) {
-      await pagina.locator(escena.toca).click({ timeout: 5000 });
+    for (const boton of [escena.toca ?? []].flat()) {
+      await pagina.locator(boton).click({ timeout: 5000 });
       await pagina.waitForTimeout(escena.espera);
     }
     if (escena.sostiene) {
